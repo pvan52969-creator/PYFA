@@ -9183,6 +9183,11 @@ input#group-assign-recorded-hours {
 .adjustment-makeup-cancel-table td.col-center { text-align: center; }
 .adjustment-makeup-cancel-table .srf-col-pick { width: 40px; min-width: 40px; }
 .adjustment-makeup-cancel-table .adj-makeup-status-col { width: 88px; min-width: 88px; }
+/* To Apply：明确状态，中性描边（非空「—」） */
+.adjustment-makeup-cancel-table .status.adj-makeup-status-open {
+  background: #f1f5f9;
+  color: #475569;
+}
 .adjustment-makeup-cancel-table th.adj-makeup-course-col,
 .adjustment-makeup-cancel-table td.adj-makeup-course-col {
   width: 180px;
@@ -9247,9 +9252,11 @@ input#group-assign-recorded-hours {
   display: inline-block; padding: 2px 10px; border-radius: 12px;
   font-size: 11px; font-weight: 600;
 }
+/* Replace Class（调课）蓝；Reschedule Class（补课 makeup）绿 — 文案已区分，色也分开 */
+/* 弃用两者同绿。原因：产品恢复 Replace vs Reschedule 命名区分 */
 .adj-type-badge.adj-reschedule { background: #dbeafe; color: #1d4ed8; }
-.adj-type-badge.adj-cancel     { background: #fee2e2; color: #b91c1c; }
 .adj-type-badge.adj-makeup     { background: #dcfce7; color: #15803d; }
+.adj-type-badge.adj-cancel     { background: #fee2e2; color: #b91c1c; }
 .adj-type-badge.adj-addclass   { background: #ede9fe; color: #6d28d9; }
 
 /* ???? ? ?????? */
@@ -9512,7 +9519,8 @@ input#group-assign-recorded-hours {
 #page-adjustment-approval > .schedule-card,
 #page-adjustment-admin > .schedule-card,
 #page-adjustment-record > .schedule-card,
-#page-adjustment-room-open > .schedule-card {
+#page-adjustment-room-open > .schedule-card,
+#page-adjustment-reason-type > .schedule-card {
   padding: 0;
 }
 #page-adjustment-approval > .schedule-card > .list-export-bar,
@@ -9520,7 +9528,8 @@ input#group-assign-recorded-hours {
   padding: 8px 16px;
 }
 #page-adjustment-admin > .schedule-card > .schedule-tt-export-bar.adjustment-apply-actions,
-#page-adjustment-room-open > .schedule-card > .schedule-tt-export-bar.adjustment-apply-actions {
+#page-adjustment-room-open > .schedule-card > .schedule-tt-export-bar.adjustment-apply-actions,
+#page-adjustment-reason-type > .schedule-card > .schedule-tt-export-bar.adjustment-apply-actions {
   padding: 8px 16px;
   margin-bottom: 0;
 }
@@ -9538,9 +9547,62 @@ input#group-assign-recorded-hours {
   right: 0;
 }
 
-.adj-room-open-table { min-width: 1080px; }
-.adj-room-open-table .adj-room-open-seg { white-space: normal; min-width: 220px; line-height: 1.45; }
+.adj-room-open-table { min-width: 1280px; }
+/* 弃用整段开放时间单元格样式。原因：列表已拆成日期范围 / 周次 / 星期 / 节次四列 */
+/* .adj-room-open-table .adj-room-open-seg { white-space: normal; min-width: 220px; line-height: 1.45; } */
+#page-adjustment-room-open .adj-room-open-table th.adj-room-open-group {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+#page-adjustment-room-open .adj-room-open-table td.adj-room-open-date {
+  white-space: nowrap;
+}
+/* 开放时间子列（含开放星期）：强制居中；避免被其它规则盖掉 */
+#page-adjustment-room-open .adj-room-open-table th.col-center,
+#page-adjustment-room-open .adj-room-open-table td.col-center {
+  text-align: center;
+}
 .adj-room-open-rooms-label { font-size: 13px; color: var(--text, #334155); line-height: 1.5; }
+/* 修改开放时间：教室信息栏 */
+#modal-adjustment-room-open .adj-room-open-info-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px 12px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: var(--blue-50, #f0f6ff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 8px;
+}
+#modal-adjustment-room-open .adj-room-open-info-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#modal-adjustment-room-open .adj-room-open-info-k {
+  font-size: 12px;
+  color: var(--text-3, #94a3b8);
+  line-height: 1.2;
+}
+#modal-adjustment-room-open .adj-room-open-info-v {
+  font-size: 13px;
+  color: var(--text, #334155);
+  font-weight: 500;
+  line-height: 1.35;
+  word-break: break-word;
+}
+/* 新增教室弹窗·可新增列表：表内框线（横竖格线） */
+#adjustment-room-open-picker-wrap .adj-room-open-table {
+  border: 1px solid var(--border);
+  border-collapse: collapse;
+}
+#adjustment-room-open-picker-wrap .adj-room-open-table th,
+#adjustment-room-open-picker-wrap .adj-room-open-table td {
+  border: 1px solid var(--border);
+  /* 可新增教室列表：表头与单元格数值居中 */
+  text-align: center;
+}
 #modal-adjustment-room-open .adj-room-open-picker-query {
   margin-bottom: 10px;
   padding: 0;
@@ -9550,6 +9612,8 @@ input#group-assign-recorded-hours {
   border-radius: 0;
 }
 #modal-adjustment-room-open .adj-room-open-form { margin-top: 16px; }
+/* form-item 的 display:flex 会盖掉原生 hidden，弹窗内统一强制隐藏 */
+#modal-adjustment-room-open .form-item[hidden],
 #adjustment-room-open-rooms-readonly-wrap[hidden],
 #adjustment-room-open-batch-scope-wrap[hidden] { display: none !important; }
 #modal-adjustment-room-open .adj-room-open-batch-scope {
@@ -9589,9 +9653,11 @@ input#group-assign-recorded-hours {
   border-spacing: 0;
 }
 .adjustment-table th, .adjustment-table td { white-space: nowrap; }
-/* Class Date 多日逐行：允许换行，避免被表级 nowrap 压成一行 */
+/* Class Date / 调课时间：单日与起止区间不软换行；多日仍靠 .adj-leave-period-multi 内 <br> 逐行 */
 .adjustment-table td.adj-col-times {
-  white-space: normal;
+  /* 弃用 white-space: normal。原因：单日「06 Apr 2026」列宽不足时会被软折行 */
+  /* white-space: normal; */
+  white-space: nowrap;
   line-height: 1.35;
   vertical-align: middle;
 }
@@ -9777,7 +9843,7 @@ input#group-assign-recorded-hours {
 #adjustment-teacher-sub-history .adjustment-table td:nth-child(1),
 #adjustment-teacher-tab-addition .adjustment-table th:nth-child(1),
 #adjustment-teacher-tab-addition .adjustment-table td:nth-child(1) {
-  left: 0; width: 40px; min-width: 40px; text-align: center;
+  left: 0; width: 40px; min-width: 40px; max-width: 40px; text-align: center;
 }
 #adjustment-teacher-sub-new .adjustment-table th:nth-child(2),
 #adjustment-teacher-sub-new .adjustment-table td:nth-child(2),
@@ -9785,25 +9851,33 @@ input#group-assign-recorded-hours {
 #adjustment-teacher-sub-history .adjustment-table td:nth-child(2),
 #adjustment-teacher-tab-addition .adjustment-table th:nth-child(2),
 #adjustment-teacher-tab-addition .adjustment-table td:nth-child(2) {
-  left: 40px; width: 52px; min-width: 52px;
+  left: 40px; width: 52px; min-width: 52px; max-width: 52px;
   box-shadow: none;
 }
+/* Status 需容纳 In Progress / Update Required；宽于旧 96 时 Stage.left 必须同步，否则横向滚动 Stage 会挪位 */
 #adjustment-teacher-sub-new .adjustment-table.adj-freeze-left-status th:nth-child(3),
 #adjustment-teacher-sub-new .adjustment-table.adj-freeze-left-status td:nth-child(3),
 #adjustment-teacher-sub-history .adjustment-table.adj-freeze-left-status th:nth-child(3),
 #adjustment-teacher-sub-history .adjustment-table.adj-freeze-left-status td:nth-child(3),
 #adjustment-teacher-tab-addition .adjustment-table.adj-freeze-left-status th:nth-child(3),
 #adjustment-teacher-tab-addition .adjustment-table.adj-freeze-left-status td:nth-child(3) {
-  left: 92px; width: 96px; min-width: 96px;
+  left: 92px;
+  width: 120px;
+  min-width: 120px;
+  max-width: 120px;
   box-shadow: none;
 }
+/* 40(check)+52(No)+120(Status)=212；弃用 left:188。原因：Status 实际宽于 96 导致 Stage 粘滞错位 */
 #adjustment-teacher-sub-new .adjustment-table.adj-freeze-left-status th:nth-child(4),
 #adjustment-teacher-sub-new .adjustment-table.adj-freeze-left-status td:nth-child(4),
 #adjustment-teacher-sub-history .adjustment-table.adj-freeze-left-status th:nth-child(4),
 #adjustment-teacher-sub-history .adjustment-table.adj-freeze-left-status td:nth-child(4),
 #adjustment-teacher-tab-addition .adjustment-table.adj-freeze-left-status th:nth-child(4),
 #adjustment-teacher-tab-addition .adjustment-table.adj-freeze-left-status td:nth-child(4) {
-  left: 188px; width: 96px; min-width: 96px;
+  left: 212px;
+  width: 96px;
+  min-width: 96px;
+  max-width: 96px;
   box-shadow: 6px 0 8px -6px rgba(15,52,96,.22);
 }
 .main .page.page-list.active #adjustment-teacher-sub-new .adjustment-table thead th:nth-child(4),
@@ -9814,9 +9888,76 @@ input#group-assign-recorded-hours {
 #adjustment-teacher-tab-addition .adjustment-table thead th:nth-child(4) {
   box-shadow: 6px 0 8px -6px rgba(15,52,96,.22), inset 0 -1px 0 var(--border);
 }
+/* 四列冻结时第 3 列（Status）不要当「末冻」画阴影，否则会与 Stage 叠影交织 */
+.main .page.page-list.active #adjustment-teacher-sub-new .adjustment-table thead th:nth-child(3),
+#adjustment-teacher-sub-new .adjustment-table thead th:nth-child(3),
+.main .page.page-list.active #adjustment-teacher-sub-history .adjustment-table thead th:nth-child(3),
+#adjustment-teacher-sub-history .adjustment-table thead th:nth-child(3),
+.main .page.page-list.active #adjustment-teacher-tab-addition .adjustment-table thead th:nth-child(3),
+#adjustment-teacher-tab-addition .adjustment-table thead th:nth-child(3) {
+  box-shadow: inset 0 -1px 0 var(--border);
+}
 .main .page.page-list.active .adjustment-table thead th:nth-child(3),
 .adjustment-table thead th:nth-child(3) {
   box-shadow: 6px 0 8px -6px rgba(15,52,96,.22), inset 0 -1px 0 var(--border);
+}
+/* New / History / Addition 去掉 Class Date 等列后：锁死中间列最小宽，避免左右冻结把 Ref/Type/Applicant 挤扁叠字 */
+#adjustment-teacher-sub-new .adjustment-table,
+#adjustment-teacher-sub-history .adjustment-table,
+#adjustment-teacher-tab-addition .adjustment-table {
+  min-width: 1280px;
+}
+#adjustment-teacher-sub-new .adjustment-table th:nth-child(5),
+#adjustment-teacher-sub-new .adjustment-table td:nth-child(5),
+#adjustment-teacher-sub-history .adjustment-table th:nth-child(5),
+#adjustment-teacher-sub-history .adjustment-table td:nth-child(5),
+#adjustment-teacher-tab-addition .adjustment-table th:nth-child(5),
+#adjustment-teacher-tab-addition .adjustment-table td:nth-child(5) {
+  min-width: 96px;
+  width: 96px;
+}
+#adjustment-teacher-sub-new .adjustment-table th:nth-child(6),
+#adjustment-teacher-sub-new .adjustment-table td:nth-child(6),
+#adjustment-teacher-sub-history .adjustment-table th:nth-child(6),
+#adjustment-teacher-sub-history .adjustment-table td:nth-child(6),
+#adjustment-teacher-tab-addition .adjustment-table th:nth-child(6),
+#adjustment-teacher-tab-addition .adjustment-table td:nth-child(6) {
+  min-width: 128px;
+  width: 128px;
+}
+#adjustment-teacher-sub-new .adjustment-table th:nth-child(7),
+#adjustment-teacher-sub-new .adjustment-table td:nth-child(7),
+#adjustment-teacher-sub-history .adjustment-table th:nth-child(7),
+#adjustment-teacher-sub-history .adjustment-table td:nth-child(7),
+#adjustment-teacher-sub-new .adjustment-table th:nth-child(8),
+#adjustment-teacher-sub-new .adjustment-table td:nth-child(8),
+#adjustment-teacher-sub-history .adjustment-table th:nth-child(8),
+#adjustment-teacher-sub-history .adjustment-table td:nth-child(8),
+#adjustment-teacher-tab-addition .adjustment-table th:nth-child(7),
+#adjustment-teacher-tab-addition .adjustment-table td:nth-child(7),
+#adjustment-teacher-tab-addition .adjustment-table th:nth-child(8),
+#adjustment-teacher-tab-addition .adjustment-table td:nth-child(8) {
+  min-width: 88px;
+  width: 88px;
+}
+#adjustment-teacher-sub-new .adjustment-table.adj-freeze-left-status th:nth-child(-n+4),
+#adjustment-teacher-sub-new .adjustment-table.adj-freeze-left-status td:nth-child(-n+4),
+#adjustment-teacher-sub-history .adjustment-table.adj-freeze-left-status th:nth-child(-n+4),
+#adjustment-teacher-sub-history .adjustment-table.adj-freeze-left-status td:nth-child(-n+4),
+#adjustment-teacher-tab-addition .adjustment-table.adj-freeze-left-status th:nth-child(-n+4),
+#adjustment-teacher-tab-addition .adjustment-table.adj-freeze-left-status td:nth-child(-n+4) {
+  /* 不透明底，横向滚动时不透出下层列文案 */
+  background-clip: padding-box;
+  z-index: 4;
+}
+.main .page.page-list.active #adjustment-teacher-sub-new .adjustment-table.adj-freeze-left-status thead th:nth-child(-n+4),
+#adjustment-teacher-sub-new .adjustment-table.adj-freeze-left-status thead th:nth-child(-n+4),
+.main .page.page-list.active #adjustment-teacher-sub-history .adjustment-table.adj-freeze-left-status thead th:nth-child(-n+4),
+#adjustment-teacher-sub-history .adjustment-table.adj-freeze-left-status thead th:nth-child(-n+4),
+.main .page.page-list.active #adjustment-teacher-tab-addition .adjustment-table.adj-freeze-left-status thead th:nth-child(-n+4),
+#adjustment-teacher-tab-addition .adjustment-table.adj-freeze-left-status thead th:nth-child(-n+4) {
+  z-index: 7;
+  background: var(--table-head-bg, var(--blue-50));
 }
 /* 公假日停课管理 / 记录：勾选列 + 序号冻结 */
 #adjustment-holiday-tab-manage .adjustment-table th:nth-child(1),
@@ -9996,10 +10137,15 @@ input#group-assign-recorded-hours {
 #modal-adjustment-teacher-picker.modal-drawer .modal,
 #modal-adjustment-batch.modal-drawer .modal,
 #modal-adjustment-batch-detail.modal-drawer .modal,
-#modal-adjustment-room-open.modal-drawer .modal,
+/* 弃用：#modal-adjustment-room-open 拉满侧栏右侧。原因：表单抽屉不必全宽，见下方独立宽度 */
 #modal-schedule-room-picker.is-approve-room .modal {
   width: calc(100vw - var(--sidebar-w));
   max-width: calc(100vw - var(--sidebar-w));
+}
+/* 教室开放时间：表单+可选教室列表，中等宽度即可 */
+#modal-adjustment-room-open.modal-drawer .modal {
+  width: min(720px, 94vw);
+  max-width: 94vw;
 }
 #modal-adjustment-apply .adj-apply-modal-head {
   display: flex;
@@ -10369,11 +10515,18 @@ input#group-assign-recorded-hours {
 }
 #modal-adjustment-apply .adj-apply-left-filters {
   margin-bottom: 0;
-  /* 首行仅 3 个条件 + 按钮：三等分自适应，避免按 4 列留空 */
+  /* 首行固定 3 个条件 + 按钮（第 4 列）；展开行仍每行最多 3 条件 */
   grid-template-columns: repeat(3, minmax(0, 1fr)) max-content;
 }
 #modal-adjustment-apply .adj-apply-left-filters > .srf-actions {
   grid-column: 4;
+  grid-row: 1;
+}
+/* 隐藏项不占格：加课藏 Week、节次藏 Course Name 时仍保持首行三等分 */
+#modal-adjustment-apply .adj-apply-left-filters > .srf-item[hidden],
+#modal-adjustment-apply .adj-apply-left-filters > .srf-item[style*="display: none"],
+#modal-adjustment-apply .adj-apply-left-filters > .srf-item[style*="display:none"] {
+  display: none !important;
 }
 #modal-adjustment-apply .adj-apply-left-filters > .srf-actions ~ .srf-item:nth-child(3n+5) { grid-column: 1; }
 #modal-adjustment-apply .adj-apply-left-filters > .srf-actions ~ .srf-item:nth-child(3n+6) { grid-column: 2; }
@@ -10468,6 +10621,19 @@ input#group-assign-recorded-hours {
   display: block;
   white-space: nowrap;
   line-height: 1.35;
+}
+/* 共同授课合块：课号 / 组名按课虚线分隔 */
+#adjustment-apply-left-table td.adj-col-code .adj-code-line.adj-link-bundle-seg,
+#adjustment-apply-left-table.is-addclass td.adj-col-code .adj-code-line.adj-link-bundle-seg,
+#adjustment-apply-left-table td.adj-col-group .adj-link-bundle-group-block.adj-link-bundle-seg,
+#adjustment-apply-left-table.is-addclass td.adj-col-group .adj-link-bundle-group-block.adj-link-bundle-seg {
+  border-top: 1px dashed var(--border, #cbd5e1);
+  margin-top: 4px;
+  padding-top: 4px;
+}
+#adjustment-apply-left-table td.adj-col-group .adj-link-bundle-group-block,
+#adjustment-apply-left-table.is-addclass td.adj-col-group .adj-link-bundle-group-block {
+  display: block;
 }
 /* 表头「Course / Code」两行叠放，单元格内容仍单行 */
 #adjustment-apply-left-table th.adj-col-code,
@@ -10606,6 +10772,19 @@ input#group-assign-recorded-hours {
   display: block;
   white-space: nowrap;
   line-height: 1.35;
+}
+/* 右侧明细：共同授课合块课号/组名按课虚线分隔（与左侧一致） */
+.adj-apply-detail-table td.adj-col-code .adj-code-line.adj-link-bundle-seg,
+.adj-apply-detail-table.data-table.compact td.adj-col-code .adj-code-line.adj-link-bundle-seg,
+.adj-apply-detail-table td.adj-col-group .adj-link-bundle-group-block.adj-link-bundle-seg,
+.adj-apply-detail-table.data-table.compact td.adj-col-group .adj-link-bundle-group-block.adj-link-bundle-seg {
+  border-top: 1px dashed var(--border, #cbd5e1);
+  margin-top: 4px;
+  padding-top: 4px;
+}
+.adj-apply-detail-table td.adj-col-group .adj-link-bundle-group-block,
+.adj-apply-detail-table.data-table.compact td.adj-col-group .adj-link-bundle-group-block {
+  display: block;
 }
 .adj-apply-detail-table th.adj-col-code,
 .adj-apply-detail-table.data-table.compact th.adj-col-code {
@@ -11109,6 +11288,7 @@ input#group-assign-recorded-hours {
 .adj-reason-teacher-cell {
   line-height: 1.45;
   white-space: normal;
+  text-align: center;
 }
 .adj-reason-hint-cell {
   max-width: 220px;
@@ -11817,7 +11997,7 @@ input#group-assign-recorded-hours {
 .adj-room-picker-table tr.is-current-room .srf-col-pick,
 .adj-room-picker-table tr.is-current-room .srf-col-room { background: var(--bg-2); }
 
-/* 调课详情 · Staff Details / Approval Log */
+/* 调课详情 · Application Details（原 Staff Details）/ Approval Log */
 .adj-detail-info {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px;
   padding: 14px 16px; background: var(--bg-2); border-radius: 8px; margin-bottom: 18px;
@@ -11848,7 +12028,7 @@ input#group-assign-recorded-hours {
 .adj-log-who { min-width: 0; }
 .adj-log-note { font-size: 12px; color: var(--text-2); margin-top: 3px; background: var(--bg-2); border-radius: 5px; padding: 4px 8px; }
 
-/* Staff Details：整块模块区（与 Approval Log 同构：标题+内容包在边框底色里） */
+/* Application Details：整块模块区（与 Approval Log 同构：标题+内容包在边框底色里） */
 #modal-adjustment-detail .adj-detail-section-staff {
   padding: 12px 14px 14px;
   background: var(--bg-2, #f8fafc);
@@ -11859,12 +12039,24 @@ input#group-assign-recorded-hours {
   margin-bottom: 10px;
 }
 /* 内层不再单独铺底，避免双层盒子；弃用 padding:10px 14px。原因：模块边框已由外层承担 */
+/* 三列等分整行宽度；末行仅 2 项时第 2 项落在中间列（grid 自动占 1、2 列） */
 #modal-adjustment-detail .adj-detail-section-staff .adj-detail-info {
-  gap: 3px 28px;
+  display: grid;
+  /* 弃用 max-content。原因：右列贴内容后容器右侧大块留白；改为三列平分 */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 16px;
+  row-gap: 6px;
   padding: 0;
   margin-bottom: 0;
   background: transparent;
   border-radius: 0;
+  width: 100%;
+}
+#modal-adjustment-detail .adj-detail-section-staff .adj-detail-field {
+  min-width: 0;
+}
+#modal-adjustment-detail .adj-detail-section-staff .adj-detail-field.full {
+  grid-column: 1 / -1;
 }
 #modal-adjustment-detail .adj-detail-section-staff .adj-detail-field,
 #modal-adjustment-detail .adj-detail-log-summary .adj-detail-field {
@@ -11876,18 +12068,34 @@ input#group-assign-recorded-hours {
 }
 #modal-adjustment-detail .adj-detail-section-staff .adj-detail-k,
 #modal-adjustment-detail .adj-detail-log-summary .adj-detail-k {
-  color: var(--text-1); font-weight: 700; flex: 0 0 auto; white-space: nowrap;
-  /* 原 min-width: 132px 导致 log summary 短标签与值空隙过大；Staff 仍保留对齐宽 */
+  color: var(--text-1); font-weight: 700; white-space: nowrap;
 }
+/* 全区块统一标签栏宽（含 Reason / Supporting Document），冒号对齐 */
 #modal-adjustment-detail .adj-detail-section-staff .adj-detail-k {
-  min-width: 132px;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  /* 弃用 150/168 分档。原因：full 行冒号与上行不齐；统一按 Supporting Document */
+  flex: 0 0 168px;
+  width: 168px;
+  min-width: 168px;
+  max-width: 168px;
+  white-space: nowrap;
 }
 #modal-adjustment-detail .adj-detail-log-summary .adj-detail-k {
+  flex: 0 0 auto;
   min-width: 0;
 }
-#modal-adjustment-detail .adj-detail-section-staff .adj-detail-k::after,
+#modal-adjustment-detail .adj-detail-section-staff .adj-detail-k::after {
+  content: ':';
+  margin-left: auto;
+  padding-left: 4px;
+  flex-shrink: 0;
+}
 #modal-adjustment-detail .adj-detail-log-summary .adj-detail-k::after {
-  content: ':'; margin-left: 1px;
+  content: ':';
+  margin-left: 1px;
 }
 #modal-adjustment-detail .adj-detail-section-staff .adj-detail-v,
 #modal-adjustment-detail .adj-detail-log-summary .adj-detail-v {
@@ -11896,7 +12104,7 @@ input#group-assign-recorded-hours {
 #modal-adjustment-detail .adj-detail-h-note {
   font-size: 12px; font-weight: 400; color: var(--text-3); margin-left: 4px;
 }
-/* Approval Log：浅蓝底 + 边框，与 Staff Details / 下方课节区分更明显 */
+/* Approval Log：浅蓝底 + 边框，与 Application Details / 下方课节区分更明显 */
 #modal-adjustment-detail .adj-detail-section-log {
   padding: 12px 14px 14px;
   background: var(--blue-50, #eff6ff);

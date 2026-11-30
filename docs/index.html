@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
-  <meta name="portal-build" content="2f67a7e">
+  <meta name="portal-build" content="257aeca">
 </head>
 <body>
 <div id="sch-detail-boot-loading" class="sch-detail-boot-loading" aria-live="polite" aria-busy="true">
@@ -253,7 +253,7 @@
               <div class="portal-app-grid" id="portal-app-grid"></div>
             </div> --> <!-- 原单区块展示全部应用，改 Basic Service / 教学运行 分组 -->
           </div>
-          <div class="portal-build-version" aria-label="原型版本" title="git 2f67a7e">1128排课</div>
+          <div class="portal-build-version" aria-label="原型版本" title="git 257aeca">1130排课</div>
         </div>
       </div>
     </section>
@@ -2363,7 +2363,7 @@
                     <span class="slt-info-tip schedule-module-col-tip">
                       <button type="button" class="slt-info-btn" aria-label="调课管理说明" title="调课管理说明">!</button>
                       <div class="slt-info-popover schedule-module-col-tip-popover" role="note">
-                        <p class="slt-info-formula">控制教师端 / 管理端「申请调 / 停 / 补 / 加」类按钮是否可用（如 Replace Class、Cancel Class、Apply 补课、Additional Class、代发起调/停/补/加）。</p>
+                        <p class="slt-info-formula">控制教师端 / 管理端「申请调 / 停 / 补 / 加」类按钮是否可用（如 Replace Class、Cancel Class、Apply 补课 Reschedule Class、Additional Class、代发起调/停/补/加）。</p>
                         <p class="slt-info-formula"><strong>勾选禁用</strong>：上述按钮不可用。<br><strong>不勾选开放</strong>：再按学期「教师调课开放时间」「调/补/加可选日期范围」等窗口判断能否发起。</p>
                       </div>
                     </span>
@@ -5246,19 +5246,54 @@
                   <label for="adjustment-teacher-makeup-cancel-term">Academic Session</label>
                   <select class="input input-sm" id="adjustment-teacher-makeup-cancel-term"></select>
                 </div>
+                <!-- Status 放在 Stage 左侧。原因：产品要求第一行顺序 Academic Session → Status → Stage → Date -->
                 <div class="schedule-query-field">
-                  <label for="adjustment-teacher-makeup-category">Category</label>
-                  <select class="input input-sm" id="adjustment-teacher-makeup-category">
+                  <label for="adjustment-teacher-makeup-status">Status</label>
+                  <select class="input input-sm" id="adjustment-teacher-makeup-status">
                     <option value="">全部</option>
+                    <!-- 弃用 Pending / 「—」/「可申请」。原因：空态统一为 To Apply；撤销单独 Cancelled -->
+                    <option value="open">To Apply</option>
+                    <option value="applying">In Progress</option>
+                    <option value="applied">Approved</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="returned">Update Required</option>
+                    <option value="cancelled">Cancelled</option>
                   </select>
                 </div>
+                <!-- 与 Category 对调：Stage 上移第一行。原因：产品要求 Category / Stage 位置互换 -->
+                <div class="schedule-query-field">
+                  <label for="adjustment-teacher-makeup-stage">Stage</label>
+                  <select class="input input-sm" id="adjustment-teacher-makeup-stage">
+                    <option value="">全部</option>
+                    <option value="教务初审">教务初审</option>
+                    <option value="学院审核">学院审核</option>
+                    <option value="审批完成">审批完成</option>
+                    <option value="退回修改">退回修改</option>
+                    <option value="不通过">不通过</option>
+                    <option value="已撤销">已撤销</option>
+                  </select>
+                </div>
+                <!-- 弃用 Course Code / Group Name。原因：Pending 筛选不再提供课号、组名条件 -->
+                <!--
                 <div class="schedule-query-field">
                   <label for="adjustment-teacher-makeup-course-code">Course Code</label>
                   <input class="input input-sm" id="adjustment-teacher-makeup-course-code" type="text" placeholder="Course Code">
                 </div>
                 <div class="schedule-query-field">
-                  <label for="adjustment-teacher-makeup-course-name">Course Name</label>
-                  <input class="input input-sm" id="adjustment-teacher-makeup-course-name" type="text" placeholder="Course Name">
+                  <label for="adjustment-teacher-makeup-course-name">Group Name</label>
+                  <input class="input input-sm" id="adjustment-teacher-makeup-course-name" type="text" placeholder="Group Name">
+                </div>
+                -->
+                <div class="schedule-query-field">
+                  <!-- 弃用 Class Date。原因：与表头 Date 对齐 -->
+                  <label>Date</label>
+                  <div class="adj-apply-date-range-inputs">
+                    <input type="hidden" id="adjustment-teacher-makeup-date-from" value="">
+                    <button type="button" class="input input-sm adj-pick-btn is-empty" id="adjustment-teacher-makeup-date-from-btn" onclick="openAdjFilterDatePicker('adjustment-teacher-makeup-date-from', event)">选择日期</button>
+                    <span class="adj-apply-date-sep">~</span>
+                    <input type="hidden" id="adjustment-teacher-makeup-date-to" value="">
+                    <button type="button" class="input input-sm adj-pick-btn is-empty" id="adjustment-teacher-makeup-date-to-btn" onclick="openAdjFilterDatePicker('adjustment-teacher-makeup-date-to', event)">选择日期</button>
+                  </div>
                 </div>
               </div>
               <div class="schedule-query-actions">
@@ -5269,19 +5304,23 @@
                 </button>
               </div>
               <div class="schedule-query-more">
-                <div class="schedule-query-field">
-                  <label>Class Date</label>
-                  <div class="adj-apply-date-range-inputs">
-                    <input type="hidden" id="adjustment-teacher-makeup-date-from" value="">
-                    <button type="button" class="input input-sm adj-pick-btn is-empty" id="adjustment-teacher-makeup-date-from-btn" onclick="openAdjFilterDatePicker('adjustment-teacher-makeup-date-from', event)">选择日期</button>
-                    <span class="adj-apply-date-sep">~</span>
-                    <input type="hidden" id="adjustment-teacher-makeup-date-to" value="">
-                    <button type="button" class="input input-sm adj-pick-btn is-empty" id="adjustment-teacher-makeup-date-to-btn" onclick="openAdjFilterDatePicker('adjustment-teacher-makeup-date-to', event)">选择日期</button>
-                  </div>
-                </div>
+                <!-- 弃用 Week / Venue。原因：Pending 筛选不再提供周次、场地条件 -->
+                <!--
                 <div class="schedule-query-field">
                   <label for="adjustment-teacher-makeup-week">Week</label>
                   <input class="input input-sm" id="adjustment-teacher-makeup-week" type="number" min="1" placeholder="Week">
+                </div>
+                <div class="schedule-query-field">
+                  <label for="adjustment-teacher-makeup-venue">Venue</label>
+                  <input class="input input-sm" id="adjustment-teacher-makeup-venue" type="text" placeholder="Venue" onkeydown="if(event.key==='Enter'){event.preventDefault();renderAdjustmentTeacherMakeupCancelTable();}">
+                </div>
+                -->
+                <!-- 与 Stage 对调：Category 下移展开行 -->
+                <div class="schedule-query-field">
+                  <label for="adjustment-teacher-makeup-category">Category</label>
+                  <select class="input input-sm" id="adjustment-teacher-makeup-category">
+                    <option value="">全部</option>
+                  </select>
                 </div>
               </div>
             </div>
@@ -5305,20 +5344,20 @@
               </div>
             </div>
             <div class="table-scroll"><table class="data-table adjustment-makeup-cancel-table">
+              <!-- 表头由 syncAdjustmentTeacherMakeupCancelSortThead 重绘：按停课申请汇总，课节明细改详情查看 -->
               <thead><tr>
                 <th class="col-center srf-col-pick"><input type="checkbox" id="adjustment-teacher-makeup-cancel-check-all" aria-label="全选当前结果" onclick="event.stopPropagation();toggleAdjustmentTeacherMakeupCancelAll(this.checked)"></th>
                 <th class="col-center adj-makeup-status-col">Status</th>
-                <th>Ref. ID</th>
+                <th class="col-center">Stage</th>
+                <th class="col-center">Ref. ID</th>
+                <th class="col-center">Adjustment Type</th>
                 <th class="col-center">Applicant</th>
                 <th class="col-center">Lecturer</th>
+                <th class="col-center">Staff ID</th>
                 <th class="col-center">Category</th>
-                <th class="col-center">Course Code</th>
-                <th class="adj-makeup-group-col">Group Name</th>
-                <th class="col-center">Week</th>
-                <th class="col-center">Date</th>
-                <th class="col-center">Day</th>
-                <th class="col-center">Time</th>
-                <th class="col-center">Venue</th>
+                <th class="col-center">申请时间</th>
+                <!-- 弃用 Course Code / Group Name / Week / Date / Day / Time / Venue 列。原因：一单可含多课号，明细改详情查看 -->
+                <th class="col-center">操作</th>
               </tr></thead>
               <tbody id="adjustment-teacher-makeup-cancel-body"></tbody>
             </table></div>
@@ -5333,11 +5372,42 @@
                   <select class="input input-sm" id="adjustment-teacher-term"></select>
                 </div>
                 <div class="schedule-query-field">
-                  <label for="adjustment-teacher-category">Category</label>
-                  <select class="input input-sm" id="adjustment-teacher-category">
+                  <label for="adjustment-teacher-status">Status</label>
+                  <select class="input input-sm" id="adjustment-teacher-status">
                     <option value="">全部</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="returned">Update Required</option>
+                    <option value="cancelled">Cancelled</option>
                   </select>
                 </div>
+                <div class="schedule-query-field">
+                  <label for="adjustment-teacher-stage">Stage</label>
+                  <select class="input input-sm" id="adjustment-teacher-stage">
+                    <option value="">全部</option>
+                    <option value="教务初审">教务初审</option>
+                    <option value="学院审核">学院审核</option>
+                    <option value="审批完成">审批完成</option>
+                    <option value="退回修改">退回修改</option>
+                    <option value="不通过">不通过</option>
+                    <option value="已撤销">已撤销</option>
+                  </select>
+                </div>
+                <div class="schedule-query-field">
+                  <!-- New Replacement 仅调课/停课；补课 Reschedule 在 Pending -->
+                  <label for="adjustment-teacher-type">Adjustment Type</label>
+                  <select class="input input-sm" id="adjustment-teacher-type">
+                    <option value="">全部</option>
+                    <option value="reschedule">Replace Class</option>
+                    <option value="cancel">Cancel Class</option>
+                    <!-- 弃用 makeup 选项。原因：New Replacement 不含补课 -->
+                    <!-- <option value="makeup">Reschedule Class</option> -->
+                  </select>
+                </div>
+                <!-- 弃用 Course Code / Course Name / Class Date / Week / 第一行 Category。
+                     原因：与列表列对齐，并与 Pending 筛选结构一致 -->
+                <!--
                 <div class="schedule-query-field">
                   <label for="adjustment-teacher-course-code">Course Code</label>
                   <input class="input input-sm" id="adjustment-teacher-course-code" type="text" placeholder="Course Code">
@@ -5346,6 +5416,7 @@
                   <label for="adjustment-teacher-course-name">Course Name</label>
                   <input class="input input-sm" id="adjustment-teacher-course-name" type="text" placeholder="Course Name">
                 </div>
+                -->
               </div>
               <div class="schedule-query-actions">
                 <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentTeacherReplacementPage()">查询</button>
@@ -5355,6 +5426,7 @@
                 </button>
               </div>
               <div class="schedule-query-more">
+                <!--
                 <div class="schedule-query-field">
                   <label>Class Date</label>
                   <div class="adj-apply-date-range-inputs">
@@ -5369,24 +5441,11 @@
                   <label for="adjustment-teacher-week">Week</label>
                   <input class="input input-sm" id="adjustment-teacher-week" type="number" min="1" placeholder="Week">
                 </div>
+                -->
                 <div class="schedule-query-field">
-                  <label for="adjustment-teacher-type">Adjustment Type</label>
-                  <select class="input input-sm" id="adjustment-teacher-type">
+                  <label for="adjustment-teacher-category">Category</label>
+                  <select class="input input-sm" id="adjustment-teacher-category">
                     <option value="">全部</option>
-                    <option value="reschedule">Replace Class</option>
-                    <option value="cancel">Cancel Class</option>
-                    <option value="makeup">Reschedule Class</option>
-                  </select>
-                </div>
-                <div class="schedule-query-field">
-                  <label for="adjustment-teacher-status">Status</label>
-                  <select class="input input-sm" id="adjustment-teacher-status">
-                    <option value="">全部</option>
-                    <option value="in-progress">In Progress</option>
-                    <option value="approved">Approved</option>
-                    <option value="rejected">Rejected</option>
-                    <option value="returned">Update Required</option>
-                    <option value="cancelled">Cancelled</option>
                   </select>
                 </div>
               </div>
@@ -5421,8 +5480,18 @@
             <div class="table-scroll"><table class="data-table adjustment-table adjustment-teacher-table adj-freeze-left-status adj-freeze-1">
             <thead><tr>
               <th class="col-check"><input type="checkbox" id="adjustment-teacher-check-all" aria-label="全选" onchange="toggleListExportCheckAll('adjustment-teacher-body', this.checked)"></th>
-              <th class="col-index col-center">No.</th><th class="col-center">Status</th><th class="col-center">Stage</th><th>Ref. ID</th><th class="col-center">Adjustment Type</th><th class="col-center">Applicant</th><th class="col-center">Lecturer</th>
-              <th class="col-center">Category</th><th class="adj-reason-cell">Reason</th><th class="col-center">Class Date</th><th class="col-center">Total Days</th><th class="col-center">Affected Classes</th><th class="col-center">Application Time</th><th class="col-center">Action</th>
+              <th class="col-index col-center">No.</th>
+              <th class="col-center">Status</th>
+              <th class="col-center">Stage</th>
+              <th>Ref. ID</th>
+              <th class="col-center">Adjustment Type</th>
+              <th class="col-center">Applicant</th>
+              <th class="col-center">Lecturer</th>
+              <th class="col-center">Category</th>
+              <th class="adj-reason-cell">Reason</th>
+              <th class="col-center">Application Time</th>
+              <th class="col-center">Action</th>
+              <!-- 弃用 Class Date / Total Days / Affected Classes。原因：New Replacement 列表不展示这三列；注释勿插在 th 之间 -->
             </tr></thead>
             <tbody id="adjustment-teacher-body"></tbody>
           </table></div></div>
@@ -5431,16 +5500,47 @@
           <div class="card schedule-query-card">
             <div class="schedule-query-row">
               <div class="schedule-query-fields">
+                <!-- 与 New / Pending 对齐：Academic Session → Status → Stage → Type；Category 在展开行 -->
                 <div class="schedule-query-field">
                   <label for="adjustment-teacher-makeup-hist-term">Academic Session</label>
                   <select class="input input-sm" id="adjustment-teacher-makeup-hist-term"></select>
                 </div>
                 <div class="schedule-query-field">
-                  <label for="adjustment-teacher-makeup-category-hist">Category</label>
-                  <select class="input input-sm" id="adjustment-teacher-makeup-category-hist">
+                  <label for="adjustment-teacher-makeup-status-hist">Status</label>
+                  <select class="input input-sm" id="adjustment-teacher-makeup-status-hist">
                     <option value="">全部</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="returned">Update Required</option>
+                    <option value="cancelled">Cancelled</option>
                   </select>
                 </div>
+                <div class="schedule-query-field">
+                  <label for="adjustment-teacher-makeup-stage-hist">Stage</label>
+                  <select class="input input-sm" id="adjustment-teacher-makeup-stage-hist">
+                    <option value="">全部</option>
+                    <option value="教务初审">教务初审</option>
+                    <option value="学院审核">学院审核</option>
+                    <option value="审批完成">审批完成</option>
+                    <option value="退回修改">退回修改</option>
+                    <option value="不通过">不通过</option>
+                    <option value="已撤销">已撤销</option>
+                  </select>
+                </div>
+                <div class="schedule-query-field">
+                  <!-- History 含调/停/补；文案与 New / Pending 类型徽章一致 -->
+                  <label for="adjustment-teacher-makeup-type-hist">Adjustment Type</label>
+                  <select class="input input-sm" id="adjustment-teacher-makeup-type-hist">
+                    <option value="">全部</option>
+                    <option value="reschedule">Replace Class</option>
+                    <option value="cancel">Cancel Class</option>
+                    <option value="makeup">Reschedule Class</option>
+                  </select>
+                </div>
+                <!-- 弃用 Course Code / Course Name / Class Date / Week / 第一行 Category。
+                     原因：与 New Replacement / Pending 筛选结构保持一致 -->
+                <!--
                 <div class="schedule-query-field">
                   <label for="adjustment-teacher-makeup-course-code-hist">Course Code</label>
                   <input class="input input-sm" id="adjustment-teacher-makeup-course-code-hist" type="text" placeholder="Course Code">
@@ -5449,6 +5549,7 @@
                   <label for="adjustment-teacher-makeup-course-name-hist">Course Name</label>
                   <input class="input input-sm" id="adjustment-teacher-makeup-course-name-hist" type="text" placeholder="Course Name">
                 </div>
+                -->
               </div>
               <div class="schedule-query-actions">
                 <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentTeacherMakeupRequestTable()">查询</button>
@@ -5458,6 +5559,7 @@
                 </button>
               </div>
               <div class="schedule-query-more">
+                <!--
                 <div class="schedule-query-field">
                   <label>Class Date</label>
                   <div class="adj-apply-date-range-inputs">
@@ -5472,24 +5574,11 @@
                   <label for="adjustment-teacher-makeup-week-hist">Week</label>
                   <input class="input input-sm" id="adjustment-teacher-makeup-week-hist" type="number" min="1" placeholder="Week">
                 </div>
+                -->
                 <div class="schedule-query-field">
-                  <label for="adjustment-teacher-makeup-type-hist">Adjustment Type</label>
-                  <select class="input input-sm" id="adjustment-teacher-makeup-type-hist">
+                  <label for="adjustment-teacher-makeup-category-hist">Category</label>
+                  <select class="input input-sm" id="adjustment-teacher-makeup-category-hist">
                     <option value="">全部</option>
-                    <option value="reschedule">调课</option>
-                    <option value="cancel">停课</option>
-                    <option value="makeup">补课</option>
-                  </select>
-                </div>
-                <div class="schedule-query-field">
-                  <label for="adjustment-teacher-makeup-status-hist">Status</label>
-                  <select class="input input-sm" id="adjustment-teacher-makeup-status-hist">
-                    <option value="">全部</option>
-                    <option value="in-progress">In Progress</option>
-                    <option value="approved">Approved</option>
-                    <option value="rejected">Rejected</option>
-                    <option value="returned">Update Required</option>
-                    <option value="cancelled">Cancelled</option>
                   </select>
                 </div>
               </div>
@@ -5508,8 +5597,18 @@
             <div class="table-scroll"><table class="data-table adjustment-table adjustment-teacher-table adj-freeze-left-status adj-freeze-1">
             <thead><tr>
               <th class="col-check"><input type="checkbox" id="adjustment-teacher-makeup-check-all" aria-label="全选" onchange="toggleListExportCheckAll('adjustment-teacher-makeup-body', this.checked)"></th>
-              <th class="col-index col-center">No.</th><th class="col-center">Status</th><th class="col-center">Stage</th><th>Ref. ID</th><th class="col-center">Adjustment Type</th><th class="col-center">Applicant</th><th class="col-center">Lecturer</th>
-              <th class="col-center">Category</th><th class="adj-reason-cell">Reason</th><th class="col-center">Class Date</th><th class="col-center">Total Days</th><th class="col-center">Affected Classes</th><th class="col-center">Application Time</th><th class="col-center">Action</th>
+              <th class="col-index col-center">No.</th>
+              <th class="col-center">Status</th>
+              <th class="col-center">Stage</th>
+              <th>Ref. ID</th>
+              <th class="col-center">Adjustment Type</th>
+              <th class="col-center">Applicant</th>
+              <th class="col-center">Lecturer</th>
+              <th class="col-center">Category</th>
+              <th class="adj-reason-cell">Reason</th>
+              <th class="col-center">Application Time</th>
+              <th class="col-center">Action</th>
+              <!-- 弃用 Class Date / Total Days / Affected Classes。原因：与 New Replacement 列表列保持一致；注释勿插在 th 之间以免表头错位 -->
             </tr></thead>
             <tbody id="adjustment-teacher-makeup-body"></tbody>
           </table></div></div>
@@ -5523,6 +5622,8 @@
         </div>
         <div class="card schedule-query-card">
           <div class="schedule-query-row">
+            <!-- 与 Class Replacement（New）对齐：Session → Status → Stage；Category 在展开行。
+                 不加 Course Code/Name/Class Date/Week：一条加课可含多门课，列表不展明细列 -->
             <div class="schedule-query-fields">
               <div class="schedule-query-field">
                 <label for="adjustment-teacher-addition-term">Academic Session</label>
@@ -5540,15 +5641,24 @@
                 </select>
               </div>
               <div class="schedule-query-field">
-                <label for="adjustment-teacher-addition-category">Category</label>
-                <select class="input input-sm" id="adjustment-teacher-addition-category">
+                <label for="adjustment-teacher-addition-stage">Stage</label>
+                <select class="input input-sm" id="adjustment-teacher-addition-stage">
                   <option value="">全部</option>
+                  <option value="教务初审">教务初审</option>
+                  <option value="学院审核">学院审核</option>
+                  <option value="审批完成">审批完成</option>
+                  <option value="退回修改">退回修改</option>
+                  <option value="不通过">不通过</option>
+                  <option value="已撤销">已撤销</option>
                 </select>
               </div>
+              <!-- 弃用 Course Code。原因：加课申请可含多门课，筛选项与列表列一并精简 -->
+              <!--
               <div class="schedule-query-field">
                 <label for="adjustment-teacher-addition-course-code">Course Code</label>
                 <input class="input input-sm" id="adjustment-teacher-addition-course-code" type="text" placeholder="Course Code">
               </div>
+              -->
             </div>
             <div class="schedule-query-actions">
               <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentTeacherAdditionPage()">查询</button>
@@ -5558,6 +5668,8 @@
               </button>
             </div>
             <div class="schedule-query-more">
+              <!-- 弃用 Course Name / Class Date / Week。原因：同上，与 Replacement 筛选结构对齐 -->
+              <!--
               <div class="schedule-query-field">
                 <label for="adjustment-teacher-addition-course-name">Course Name</label>
                 <input class="input input-sm" id="adjustment-teacher-addition-course-name" type="text" placeholder="Course Name">
@@ -5575,6 +5687,13 @@
               <div class="schedule-query-field">
                 <label for="adjustment-teacher-addition-week">Week</label>
                 <input class="input input-sm" id="adjustment-teacher-addition-week" type="number" min="1" placeholder="Week">
+              </div>
+              -->
+              <div class="schedule-query-field">
+                <label for="adjustment-teacher-addition-category">Category</label>
+                <select class="input input-sm" id="adjustment-teacher-addition-category">
+                  <option value="">全部</option>
+                </select>
               </div>
             </div>
           </div>
@@ -5604,11 +5723,9 @@
             <th class="col-center">Lecturer</th>
             <th class="col-center">Category</th>
             <th class="adj-reason-cell">Reason</th>
-            <th class="col-center">Class Date</th>
-            <th class="col-center">Total Days</th>
-            <th class="col-center">Affected Classes</th>
             <th class="col-center">Application Time</th>
             <th class="col-center">Action</th>
+            <!-- 弃用 Class Date / Total Days / Affected Classes。原因：一条加课可含多门课，列表不展明细列 -->
           </tr></thead>
           <tbody id="adjustment-teacher-addition-body"></tbody>
         </table></div></div>
@@ -5636,23 +5753,39 @@
                 <option value="">全部</option>
               </select>
             </div>
-            <div class="schedule-query-field">
-              <label for="adjustment-room-open-name">Venue Name</label>
-              <input class="input input-sm" id="adjustment-room-open-name" placeholder="教室名称关键字">
-            </div>
+            <!-- Venue Name 与楼栋对调：楼栋在前 -->
             <div class="schedule-query-field">
               <label for="adjustment-room-open-building">楼栋</label>
               <select class="input input-sm" id="adjustment-room-open-building" onchange="onAdjustmentRoomOpenBuildingChange()">
                 <option value="">全部</option>
               </select>
             </div>
-            <div class="schedule-query-more">
             <div class="schedule-query-field">
-              <label for="adjustment-room-open-floor">楼层</label>
-              <select class="input input-sm" id="adjustment-room-open-floor">
-                <option value="">全部</option>
-              </select>
+              <label for="adjustment-room-open-name">Venue Name</label>
+              <input class="input input-sm" id="adjustment-room-open-name" placeholder="教室名称关键字">
             </div>
+            <div class="schedule-query-more">
+              <div class="schedule-query-field">
+                <label for="adjustment-room-open-floor">楼层</label>
+                <select class="input input-sm" id="adjustment-room-open-floor">
+                  <option value="">全部</option>
+                </select>
+              </div>
+              <!-- 开放日期：一组起止控件算 1 个条件；与弹窗 date-from/to id 区分 -->
+              <div class="schedule-query-field">
+                <label>开放日期</label>
+                <div class="adj-apply-date-range-inputs">
+                  <input type="hidden" id="adjustment-room-open-filter-date-from" value="">
+                  <button type="button" class="input input-sm adj-pick-btn is-empty" id="adjustment-room-open-filter-date-from-btn" onclick="openAdjFilterDatePicker('adjustment-room-open-filter-date-from', event)">选择日期</button>
+                  <span class="adj-apply-date-sep">~</span>
+                  <input type="hidden" id="adjustment-room-open-filter-date-to" value="">
+                  <button type="button" class="input input-sm adj-pick-btn is-empty" id="adjustment-room-open-filter-date-to-btn" onclick="openAdjFilterDatePicker('adjustment-room-open-filter-date-to', event)">选择日期</button>
+                </div>
+              </div>
+              <div class="schedule-query-field">
+                <label for="adjustment-room-open-filter-week">开放周次</label>
+                <input class="input input-sm" id="adjustment-room-open-filter-week" type="number" min="1" placeholder="如 1" onkeydown="if(event.key==='Enter'){event.preventDefault();renderAdjustmentRoomOpenPage();}">
+              </div>
             </div>
           </div>
           <div class="schedule-query-actions">
@@ -5669,16 +5802,25 @@
           <button class="btn btn-outline btn-sm" type="button" id="adjustment-room-open-batch-btn" onclick="openAdjustmentRoomOpenBatchModal();event.stopPropagation();">批量修改</button>
         </div>
         <div class="table-scroll"><table class="data-table adj-room-open-table">
+        <!-- 表头由 renderAdjustmentRoomOpenListThead 重绘：开放时间合并四子列 -->
         <thead><tr>
-          <th class="col-check"><input type="checkbox" id="adjustment-room-open-check-all" aria-label="全选" onchange="toggleAdjustmentRoomOpenListAll(this.checked)"></th>
-          <th class="col-index">序号</th>
-          <th>场地类型</th>
-          <th>Venue Name</th>
-          <th>楼栋</th>
-          <th class="col-center">楼层</th>
-          <th>Venue Type</th>
-          <th>开放时间</th>
-          <th class="col-center">操作</th>
+          <th class="col-check" rowspan="2"><input type="checkbox" id="adjustment-room-open-check-all" aria-label="全选" onchange="toggleAdjustmentRoomOpenListAll(this.checked)"></th>
+          <th class="col-index" rowspan="2">序号</th>
+          <th class="col-center" rowspan="2">Venue Name</th>
+          <th class="col-center" rowspan="2">楼栋</th>
+          <th class="col-center" rowspan="2">楼层</th>
+          <th class="col-center" rowspan="2">场地类型</th>
+          <th class="col-center" rowspan="2">Venue Type</th>
+          <!-- 弃用单列「开放时间」。原因：拆为日期范围 / 周次 / 星期 / 节次，上挂统一合并表头 -->
+          <!-- <th>开放时间</th> -->
+          <th class="col-center adj-room-open-group" colspan="4">开放时间</th>
+          <th class="col-center" rowspan="2">操作</th>
+        </tr>
+        <tr>
+          <th class="col-center">开放日期范围</th>
+          <th class="col-center">开放周次</th>
+          <th class="col-center">开放星期</th>
+          <th class="col-center">开放时段</th>
         </tr></thead>
         <tbody id="adjustment-room-open-body"></tbody>
       </table></div></div>
@@ -5736,8 +5878,8 @@
           <th>附件说明</th>
           <th class="col-center">是否需填写申请事由</th>
           <th class="col-center">是否需上传附件</th>
-          <th>适用调课类型</th>
-          <th>适用教师</th>
+          <th class="col-center">适用调课类型</th>
+          <th class="col-center">适用教师</th>
           <th class="col-center">是否启用</th>
           <th class="col-center">操作</th>
         </tr></thead>
@@ -5894,6 +6036,7 @@
               <label for="adjustment-approval-type">Adjustment Type</label>
               <select class="input input-sm" id="adjustment-approval-type">
                 <option value="">全部</option>
+                <!-- 调课 Replace / 停课 Cancel / 补课 Reschedule / 加课 Additional -->
                 <option value="reschedule">Replace Class</option>
                 <option value="cancel">Cancel Class</option>
                 <option value="makeup">Reschedule Class</option>
@@ -10360,10 +10503,16 @@
         <div class="adj-apply-left-head">
           <div class="adj-apply-left-title" id="adjustment-apply-left-title">选择上课节次</div>
         </div>
+        <!-- 首行固定 3 条件 + 按钮：课号 / 课程组 / Week（加课第三格改为 Course Name） -->
         <div class="schedule-room-filter-grid adj-apply-left-filters">
           <div class="srf-item"><label>Course Code</label><input class="input input-sm" id="asf-course" type="text" placeholder="请输入 Course Code"></div>
           <div class="srf-item"><label>课程组</label><input class="input input-sm" id="asf-group" type="text" placeholder="请输入课程组"></div>
-          <div class="srf-item"><label>Week</label><select class="input input-sm" id="asf-week"></select></div>
+          <div class="srf-item" data-asf-slot-only><label>Week</label><select class="input input-sm" id="asf-week"></select></div>
+          <!-- 加课无 Week：第三格用 Course Name，保证仍是一行 3 条件 -->
+          <div class="srf-item" data-asf-addclass-only hidden>
+            <label for="asf-course-name">Course Name</label>
+            <input class="input input-sm" id="asf-course-name" type="text" placeholder="请输入 Course Name">
+          </div>
           <div class="srf-actions">
             <button class="btn btn-primary btn-sm" type="button" onclick="queryAdjustmentSlotPicker()">查询</button>
             <button class="btn btn-ghost btn-sm" type="button" onclick="resetAdjustmentSlotPicker()">重置</button>
@@ -10710,29 +10859,46 @@
         <div class="adj-room-open-picker-query">
           <div class="schedule-query-row">
             <div class="schedule-query-fields schedule-query-fields-wide">
+              <!-- 场地类型 / 楼栋：多选；顺序：场地类型 → 楼栋 → Venue Name（原 Venue Name 与楼栋对调） -->
               <div class="schedule-query-field">
-                <label for="adjustment-room-open-pick-venue">场地类型</label>
-                <select class="input input-sm" id="adjustment-room-open-pick-venue">
-                  <option value="">全部</option>
-                </select>
+                <label>场地类型</label>
+                <!-- 弃用单选 select#adjustment-room-open-pick-venue。原因：产品要求场地类型多选 -->
+                <!-- <select class="input input-sm" id="adjustment-room-open-pick-venue">...</select> -->
+                <div class="clo-multiselect schedule-list-ms" id="adjustment-room-open-pick-venue-ms">
+                  <button type="button" class="clo-multiselect-trigger input input-sm" id="adjustment-room-open-pick-venue-btn" onclick="toggleScheduleListMs('adjustment-room-open-pick-venue', event)">
+                    <span class="clo-multiselect-display placeholder" id="adjustment-room-open-pick-venue-display">全部</span>
+                    <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+                  </button>
+                  <div class="clo-multiselect-dropdown" id="adjustment-room-open-pick-venue-dropdown" hidden>
+                    <div class="clo-multiselect-options" id="adjustment-room-open-pick-venue-options"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="schedule-query-field">
+                <label>楼栋</label>
+                <!-- 弃用单选 select#adjustment-room-open-pick-building。原因：产品要求楼栋多选，并与 Venue Name 对调位置 -->
+                <!-- <select class="input input-sm" id="adjustment-room-open-pick-building" onchange="onAdjustmentRoomOpenPickBuildingChange()">...</select> -->
+                <div class="clo-multiselect schedule-list-ms" id="adjustment-room-open-pick-building-ms">
+                  <button type="button" class="clo-multiselect-trigger input input-sm" id="adjustment-room-open-pick-building-btn" onclick="toggleScheduleListMs('adjustment-room-open-pick-building', event)">
+                    <span class="clo-multiselect-display placeholder" id="adjustment-room-open-pick-building-display">全部</span>
+                    <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+                  </button>
+                  <div class="clo-multiselect-dropdown" id="adjustment-room-open-pick-building-dropdown" hidden>
+                    <div class="clo-multiselect-options" id="adjustment-room-open-pick-building-options"></div>
+                  </div>
+                </div>
               </div>
               <div class="schedule-query-field">
                 <label for="adjustment-room-open-pick-name">Venue Name</label>
                 <input class="input input-sm" id="adjustment-room-open-pick-name" placeholder="教室名称关键字" onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentRoomOpenPicker();}">
               </div>
-              <div class="schedule-query-field">
-                <label for="adjustment-room-open-pick-building">楼栋</label>
-                <select class="input input-sm" id="adjustment-room-open-pick-building" onchange="onAdjustmentRoomOpenPickBuildingChange()">
-                  <option value="">全部</option>
-                </select>
-              </div>
-                <div class="schedule-query-more">
-            <div class="schedule-query-field">
-                <label for="adjustment-room-open-pick-floor">楼层</label>
-                <select class="input input-sm" id="adjustment-room-open-pick-floor">
-                  <option value="">全部</option>
-                </select>
-              </div>
+              <div class="schedule-query-more">
+                <div class="schedule-query-field">
+                  <label for="adjustment-room-open-pick-floor">楼层</label>
+                  <select class="input input-sm" id="adjustment-room-open-pick-floor">
+                    <option value="">全部</option>
+                  </select>
+                </div>
               </div>
             </div>
             <div class="schedule-query-actions">
@@ -10762,9 +10928,31 @@
         </div>
         <p class="form-hint">已维护日期的教室不再列出；未维护教室默认不限制开放。每间教室仅一条开放时间。</p>
       </div>
-      <div class="form-item full" id="adjustment-room-open-rooms-readonly-wrap" hidden>
-        <label>Venue</label>
-        <div class="adj-room-open-rooms-label" id="adjustment-room-open-rooms-label">—</div>
+      <!-- 修改态：教室信息栏（Venue Name 居左，后接场地类型 / 楼栋 / 楼层 / Venue Type） -->
+      <div class="adj-room-open-info-bar" id="adjustment-room-open-rooms-readonly-wrap" hidden>
+        <!-- 弃用单行 Venue 文案。原因：产品要求信息栏完整呈现列表同维度字段 -->
+        <!-- <label>Venue</label><div class="adj-room-open-rooms-label" id="adjustment-room-open-rooms-label">—</div> -->
+        <!-- Venue Name 放在场地类型左侧 -->
+        <div class="adj-room-open-info-item">
+          <span class="adj-room-open-info-k">Venue Name</span>
+          <span class="adj-room-open-info-v" id="adjustment-room-open-info-room">—</span>
+        </div>
+        <div class="adj-room-open-info-item">
+          <span class="adj-room-open-info-k">场地类型</span>
+          <span class="adj-room-open-info-v" id="adjustment-room-open-info-venue">—</span>
+        </div>
+        <div class="adj-room-open-info-item">
+          <span class="adj-room-open-info-k">楼栋</span>
+          <span class="adj-room-open-info-v" id="adjustment-room-open-info-building">—</span>
+        </div>
+        <div class="adj-room-open-info-item">
+          <span class="adj-room-open-info-k">楼层</span>
+          <span class="adj-room-open-info-v" id="adjustment-room-open-info-floor">—</span>
+        </div>
+        <div class="adj-room-open-info-item">
+          <span class="adj-room-open-info-k">Venue Type</span>
+          <span class="adj-room-open-info-v" id="adjustment-room-open-info-room-type">—</span>
+        </div>
       </div>
       <div class="form-grid adj-room-open-form">
         <div class="form-item">
@@ -10777,8 +10965,9 @@
           <input type="hidden" id="adjustment-room-open-date-to">
           <button type="button" class="input adj-pick-btn" id="adjustment-room-open-date-to-btn" onclick="openAdjustmentRoomOpenDatePicker('to', event)">请选择截止日期</button>
         </div>
-        <div class="form-item full">
-          <label for="adjustment-room-open-weeks">涉及周次</label>
+        <!-- 弃用表单项展示周次。原因：产品要求弹窗不显示；仍保留隐藏 input 供起止日期自动带出与保存。文案由「涉及周次」改为「周次」 -->
+        <div class="form-item full" hidden aria-hidden="true">
+          <label for="adjustment-room-open-weeks">周次</label>
           <input class="input" type="text" id="adjustment-room-open-weeks" readonly placeholder="根据起止日期自动带出">
         </div>
         <div class="form-item full">
@@ -10787,10 +10976,14 @@
           <p class="form-hint">默认不选。不选或全选，均表示起止日期内的全部星期</p>
         </div>
         <div class="form-item">
-          <label class="req" for="adjustment-room-open-period-from">起始节次</label>
-          <select class="input" id="adjustment-room-open-period-from"></select>
+          <!-- 弃用「开始时间」。原因：产品改回节次文案；下拉仍展示钟点时段，早于开始的结束节次禁选 -->
+          <!-- <label class="req" for="adjustment-room-open-period-from">开始时间</label> -->
+          <label class="req" for="adjustment-room-open-period-from">开始节次</label>
+          <select class="input" id="adjustment-room-open-period-from" onchange="onAdjustmentRoomOpenPeriodFromChange()"></select>
         </div>
         <div class="form-item">
+          <!-- 弃用「结束时间」。原因：与开始节次成对 -->
+          <!-- <label class="req" for="adjustment-room-open-period-to">结束时间</label> -->
           <label class="req" for="adjustment-room-open-period-to">结束节次</label>
           <select class="input" id="adjustment-room-open-period-to"></select>
         </div>

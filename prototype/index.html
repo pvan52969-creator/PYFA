@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
-  <meta name="portal-build" content="257aeca">
+  <meta name="portal-build" content="3f618e6">
 </head>
 <body>
 <div id="sch-detail-boot-loading" class="sch-detail-boot-loading" aria-live="polite" aria-busy="true">
@@ -185,7 +185,7 @@
       <div class="nav-group">调课管理</div>
       <a href="#" class="nav-item" data-page="adjustment-room-open">教室开放时间设置</a>
       <a href="#" class="nav-item" data-page="adjustment-reason-type">调课原因类型</a>
-      <a href="#" class="nav-item" data-page="adjustment-teacher">Class Adjustment</a>
+      <a href="#" class="nav-item" data-page="adjustment-teacher">Class Adjustment（教师端）</a>
       <a href="#" class="nav-item" data-page="adjustment-approval">调课申请审批</a>
       <a href="#" class="nav-item" data-page="adjustment-admin">调课申请管理</a>
       <a href="#" class="nav-item" data-page="adjustment-record">调课申请记录</a>
@@ -253,7 +253,7 @@
               <div class="portal-app-grid" id="portal-app-grid"></div>
             </div> --> <!-- 原单区块展示全部应用，改 Basic Service / 教学运行 分组 -->
           </div>
-          <div class="portal-build-version" aria-label="原型版本" title="git 257aeca">1130排课</div>
+          <div class="portal-build-version" aria-label="原型版本" title="git 3f618e6">1201排课</div>
         </div>
       </div>
     </section>
@@ -5315,12 +5315,20 @@
                   <input class="input input-sm" id="adjustment-teacher-makeup-venue" type="text" placeholder="Venue" onkeydown="if(event.key==='Enter'){event.preventDefault();renderAdjustmentTeacherMakeupCancelTable();}">
                 </div>
                 -->
-                <!-- 与 Stage 对调：Category 下移展开行 -->
+                <!-- 与 Stage 对调：Category 下移展开行；Lecturer / Staff ID 文本检索 -->
                 <div class="schedule-query-field">
                   <label for="adjustment-teacher-makeup-category">Category</label>
                   <select class="input input-sm" id="adjustment-teacher-makeup-category">
                     <option value="">全部</option>
                   </select>
+                </div>
+                <div class="schedule-query-field">
+                  <label for="adjustment-teacher-makeup-lecturer">Lecturer</label>
+                  <input class="input input-sm" id="adjustment-teacher-makeup-lecturer" type="text" placeholder="Lecturer">
+                </div>
+                <div class="schedule-query-field">
+                  <label for="adjustment-teacher-makeup-staff-id">Staff ID</label>
+                  <input class="input input-sm" id="adjustment-teacher-makeup-staff-id" type="text" placeholder="Staff ID">
                 </div>
               </div>
             </div>
@@ -5355,9 +5363,10 @@
                 <th class="col-center">Lecturer</th>
                 <th class="col-center">Staff ID</th>
                 <th class="col-center">Category</th>
-                <th class="col-center">申请时间</th>
+                <th class="adj-reason-cell">Reason</th>
+                <th class="col-center">Application Time</th>
                 <!-- 弃用 Course Code / Group Name / Week / Date / Day / Time / Venue 列。原因：一单可含多课号，明细改详情查看 -->
-                <th class="col-center">操作</th>
+                <th class="col-center">Action</th>
               </tr></thead>
               <tbody id="adjustment-teacher-makeup-cancel-body"></tbody>
             </table></div>
@@ -5448,6 +5457,15 @@
                     <option value="">全部</option>
                   </select>
                 </div>
+                <!-- Lecturer / Staff ID：文本检索，对齐管理/审批/记录 -->
+                <div class="schedule-query-field">
+                  <label for="adjustment-teacher-lecturer">Lecturer</label>
+                  <input class="input input-sm" id="adjustment-teacher-lecturer" type="text" placeholder="Lecturer">
+                </div>
+                <div class="schedule-query-field">
+                  <label for="adjustment-teacher-staff-id">Staff ID</label>
+                  <input class="input input-sm" id="adjustment-teacher-staff-id" type="text" placeholder="Staff ID">
+                </div>
               </div>
             </div>
           </div>
@@ -5487,6 +5505,8 @@
               <th class="col-center">Adjustment Type</th>
               <th class="col-center">Applicant</th>
               <th class="col-center">Lecturer</th>
+              <!-- Lecturer 右侧独立 Staff ID；弃用姓名下叠工号 -->
+              <th class="col-center">Staff ID</th>
               <th class="col-center">Category</th>
               <th class="adj-reason-cell">Reason</th>
               <th class="col-center">Application Time</th>
@@ -5581,6 +5601,14 @@
                     <option value="">全部</option>
                   </select>
                 </div>
+                <div class="schedule-query-field">
+                  <label for="adjustment-teacher-makeup-lecturer-hist">Lecturer</label>
+                  <input class="input input-sm" id="adjustment-teacher-makeup-lecturer-hist" type="text" placeholder="Lecturer">
+                </div>
+                <div class="schedule-query-field">
+                  <label for="adjustment-teacher-makeup-staff-id-hist">Staff ID</label>
+                  <input class="input input-sm" id="adjustment-teacher-makeup-staff-id-hist" type="text" placeholder="Staff ID">
+                </div>
               </div>
             </div>
           </div>
@@ -5604,6 +5632,8 @@
               <th class="col-center">Adjustment Type</th>
               <th class="col-center">Applicant</th>
               <th class="col-center">Lecturer</th>
+              <!-- Lecturer 右侧独立 Staff ID；弃用姓名下叠工号 -->
+              <th class="col-center">Staff ID</th>
               <th class="col-center">Category</th>
               <th class="adj-reason-cell">Reason</th>
               <th class="col-center">Application Time</th>
@@ -5695,6 +5725,14 @@
                   <option value="">全部</option>
                 </select>
               </div>
+              <div class="schedule-query-field">
+                <label for="adjustment-teacher-addition-lecturer">Lecturer</label>
+                <input class="input input-sm" id="adjustment-teacher-addition-lecturer" type="text" placeholder="Lecturer">
+              </div>
+              <div class="schedule-query-field">
+                <label for="adjustment-teacher-addition-staff-id">Staff ID</label>
+                <input class="input input-sm" id="adjustment-teacher-addition-staff-id" type="text" placeholder="Staff ID">
+              </div>
             </div>
           </div>
         </div>
@@ -5721,6 +5759,8 @@
             <th class="col-center">Adjustment Type</th>
             <th class="col-center">Applicant</th>
             <th class="col-center">Lecturer</th>
+            <!-- Lecturer 右侧独立 Staff ID；弃用姓名下叠工号 -->
+            <th class="col-center">Staff ID</th>
             <th class="col-center">Category</th>
             <th class="adj-reason-cell">Reason</th>
             <th class="col-center">Application Time</th>
@@ -5895,26 +5935,29 @@
       <div class="card schedule-query-card">
         <div class="schedule-query-row">
           <div class="schedule-query-fields">
+            <!-- 第一行对齐列表/审批：Academic Session / Adjustment Type / Category / Status -->
             <div class="schedule-query-field">
-              <label for="adjustment-admin-term">学年学期</label>
+              <label for="adjustment-admin-term">Academic Session</label>
               <select class="input input-sm" id="adjustment-admin-term"></select>
             </div>
             <div class="schedule-query-field">
-              <label for="adjustment-admin-teacher">代申请教师</label>
-              <select class="input input-sm" id="adjustment-admin-teacher" onchange="onAdjustmentAdminTeacherChange()"></select>
-            </div>
-            <div class="schedule-query-field">
-              <label for="adjustment-admin-type">调课类型</label>
+              <label for="adjustment-admin-type">Adjustment Type</label>
               <select class="input input-sm" id="adjustment-admin-type">
                 <option value="">全部</option>
-                <option value="reschedule">调课</option>
-                <option value="cancel">停课</option>
-                <option value="makeup">补课</option>
-                <option value="addclass">加课</option>
+                <option value="reschedule">Replace Class</option>
+                <option value="cancel">Cancel Class</option>
+                <option value="makeup">Reschedule Class</option>
+                <option value="addclass">Additional Class</option>
               </select>
             </div>
             <div class="schedule-query-field">
-              <label for="adjustment-admin-status">审批状态</label>
+              <label for="adjustment-admin-category">Category</label>
+              <select class="input input-sm" id="adjustment-admin-category">
+                <option value="">全部</option>
+              </select>
+            </div>
+            <div class="schedule-query-field">
+              <label for="adjustment-admin-status">Status</label>
               <select class="input input-sm" id="adjustment-admin-status">
                 <option value="">全部</option>
                 <option value="in-progress">In Progress</option>
@@ -5924,8 +5967,15 @@
                 <option value="cancelled">Cancelled</option>
               </select>
             </div>
-            <div class="schedule-query-more">
-            <!-- 列表无独立课号列；保留申请人关键字与 Affected Classes 相关检索 -->
+          </div>
+          <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentAdminPage()">查询</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentAdminQuery()">重置</button>
+            <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)"><span class="schedule-query-fold-caret" aria-hidden="true"></span></button>
+          </div>
+          <div class="schedule-query-more">
+            <!-- 弃用 Affected Classes / 课号、合并 keyword、Lecturer 下拉。原因：Lecturer/Staff ID 改为文本检索，对齐审批/记录 -->
+            <!--
             <div class="schedule-query-field">
               <label for="adjustment-admin-course">Affected Classes / 课号</label>
               <input class="input input-sm" id="adjustment-admin-course" type="text" placeholder="Affected Classes / 课号">
@@ -5934,12 +5984,23 @@
               <label for="adjustment-admin-keyword">申请人 / 教师</label>
               <input class="input input-sm" id="adjustment-admin-keyword" type="text" placeholder="工号 / 姓名">
             </div>
+            <div class="schedule-query-field">
+              <label for="adjustment-admin-teacher">Lecturer</label>
+              <select class="input input-sm" id="adjustment-admin-teacher" onchange="onAdjustmentAdminTeacherChange()"></select>
             </div>
-          </div>
-          <div class="schedule-query-actions">
-            <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentAdminPage()">查询</button>
-            <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentAdminQuery()">重置</button>
-            <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)"><span class="schedule-query-fold-caret" aria-hidden="true"></span></button>
+            -->
+            <div class="schedule-query-field">
+              <label for="adjustment-admin-applicant">Applicant</label>
+              <input class="input input-sm" id="adjustment-admin-applicant" type="text" placeholder="Applicant">
+            </div>
+            <div class="schedule-query-field">
+              <label for="adjustment-admin-lecturer">Lecturer</label>
+              <input class="input input-sm" id="adjustment-admin-lecturer" type="text" placeholder="Lecturer">
+            </div>
+            <div class="schedule-query-field">
+              <label for="adjustment-admin-staff-id">Staff ID</label>
+              <input class="input input-sm" id="adjustment-admin-staff-id" type="text" placeholder="Staff ID">
+            </div>
           </div>
         </div>
       </div>
@@ -5969,9 +6030,12 @@
             <th>Ref. ID</th>
             <th class="col-center">Adjustment Type</th>
             <th class="col-center">Applicant</th>
-            <th class="col-center">Date</th>
+            <!-- Applicant 右侧加 Lecturer，再接独立 Staff ID -->
+            <th class="col-center">Lecturer</th>
+            <th class="col-center">Staff ID</th>
+            <!-- 弃用 Date。原因：与审批列表去掉 Class Date 同口径，提交时间用 Application Time -->
             <th class="col-center">Affected Classes</th>
-            <th>Category</th>
+            <th class="col-center">Category</th>
             <th class="adj-reason-cell">Reason</th>
             <th class="col-center">Application Time</th>
             <th class="col-center">Action</th>
@@ -5991,9 +6055,21 @@
       <div class="card schedule-query-card">
         <div class="schedule-query-row">
           <div class="schedule-query-fields">
+            <!-- 第一行对齐列表主筛：学期 / 类型 / 类别 / 状态 -->
             <div class="schedule-query-field">
               <label for="adjustment-approval-term">Academic Session</label>
               <select class="input input-sm" id="adjustment-approval-term"></select>
+            </div>
+            <div class="schedule-query-field">
+              <label for="adjustment-approval-type">Adjustment Type</label>
+              <select class="input input-sm" id="adjustment-approval-type">
+                <option value="">全部</option>
+                <!-- 调课 Replace / 停课 Cancel / 补课 Reschedule / 加课 Additional -->
+                <option value="reschedule">Replace Class</option>
+                <option value="cancel">Cancel Class</option>
+                <option value="makeup">Reschedule Class</option>
+                <option value="addclass">Additional Class</option>
+              </select>
             </div>
             <div class="schedule-query-field">
               <label for="adjustment-approval-category">Category</label>
@@ -6002,6 +6078,19 @@
               </select>
             </div>
             <div class="schedule-query-field">
+              <label for="adjustment-approval-status">Status</label>
+              <select class="input input-sm" id="adjustment-approval-status">
+                <option value="">全部</option>
+                <option value="in-progress">In Progress</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="returned">Update Required</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+            <!-- 弃用 Course Code / Course Name。原因：审批列表已无课号课名列，筛选项无对照价值 -->
+            <!--
+            <div class="schedule-query-field">
               <label for="adjustment-approval-course-code">Course Code</label>
               <input class="input input-sm" id="adjustment-approval-course-code" type="text" placeholder="Course Code">
             </div>
@@ -6009,6 +6098,7 @@
               <label for="adjustment-approval-course-name">Course Name</label>
               <input class="input input-sm" id="adjustment-approval-course-name" type="text" placeholder="Course Name">
             </div>
+            -->
           </div>
           <div class="schedule-query-actions">
             <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentApprovalPage()">查询</button>
@@ -6018,6 +6108,8 @@
             </button>
           </div>
           <div class="schedule-query-more">
+            <!-- 弃用 Date / Week。原因：列表已去掉 Class Date，课堂日/周次筛选不再使用 -->
+            <!--
             <div class="schedule-query-field">
               <label>Date</label>
               <div class="adj-apply-date-range-inputs">
@@ -6032,31 +6124,24 @@
               <label for="adjustment-approval-week">Week</label>
               <input class="input input-sm" id="adjustment-approval-week" type="number" min="1" placeholder="Week">
             </div>
+            -->
             <div class="schedule-query-field">
-              <label for="adjustment-approval-type">Adjustment Type</label>
-              <select class="input input-sm" id="adjustment-approval-type">
+              <label for="adjustment-approval-stage">Stage</label>
+              <select class="input input-sm" id="adjustment-approval-stage">
                 <option value="">全部</option>
-                <!-- 调课 Replace / 停课 Cancel / 补课 Reschedule / 加课 Additional -->
-                <option value="reschedule">Replace Class</option>
-                <option value="cancel">Cancel Class</option>
-                <option value="makeup">Reschedule Class</option>
-                <option value="addclass">Additional Class</option>
+                <option value="教务初审">教务初审</option>
+                <option value="学院审核">学院审核</option>
+                <option value="教务复核">教务复核</option>
+                <option value="审批完成">审批完成</option>
+                <option value="退回修改">退回修改</option>
+                <option value="不通过">不通过</option>
+                <option value="已撤销">已撤销</option>
               </select>
             </div>
             <div class="schedule-query-field">
-              <label for="adjustment-approval-status">Status</label>
-              <select class="input input-sm" id="adjustment-approval-status">
-                <option value="">全部</option>
-                <option value="in-progress">In Progress</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
-                <option value="returned">Update Required</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
-            </div>
-            <div class="schedule-query-field">
-              <label for="adjustment-approval-lecturer-name">Lecturer Name</label>
-              <input class="input input-sm" id="adjustment-approval-lecturer-name" type="text" placeholder="Lecturer Name">
+              <!-- 对齐列表 Lecturer 列名（原 Lecturer Name） -->
+              <label for="adjustment-approval-lecturer-name">Lecturer</label>
+              <input class="input input-sm" id="adjustment-approval-lecturer-name" type="text" placeholder="Lecturer">
             </div>
             <div class="schedule-query-field">
               <label for="adjustment-approval-staff-id">Staff ID</label>
@@ -6088,14 +6173,17 @@
           </div>
         </div>
         <!-- 弃用 adj-freeze-2。原因：会连带冻结 Application Time；只需冻结 Action -->
+        <!-- 弃用 Class Date / Total Days / Affected Classes。原因：审批列表与教师端 History 对齐，不展示明细列 -->
         <div class="table-scroll"><table class="data-table adjustment-table adj-freeze-1">
         <thead><tr>
           <th class="col-check"><input type="checkbox" id="adjustment-approval-check-all" aria-label="全选" onchange="toggleListExportCheckAll('adjustment-approval-body', this.checked)"></th>
           <th class="col-index">No.</th><th class="col-center">Status</th><th class="col-center">Stage</th><th>Ref. ID</th><th class="col-center">Adjustment Type</th><th class="col-center">Applicant</th>
           <th class="col-center">Lecturer</th>
+          <!-- Lecturer 右侧独立 Staff ID；弃用姓名下叠工号 -->
+          <th class="col-center">Staff ID</th>
           <th class="col-center">Department</th><th class="col-center">Lecturer Type</th>
-          <th class="col-center">Category</th><th class="adj-reason-cell">Reason</th><th class="col-center">Class Date</th>
-          <th class="col-center">Total Days</th><th class="col-center">Affected Classes</th><th class="col-center">Application Time</th><th class="col-center">Action</th>
+          <th class="col-center">Category</th><th class="adj-reason-cell">Reason</th>
+          <th class="col-center">Application Time</th><th class="col-center">Action</th>
         </tr></thead>
         <tbody id="adjustment-approval-body"></tbody>
       </table></div></div>
@@ -6120,27 +6208,62 @@
         <div class="card schedule-query-card">
           <div class="schedule-query-row">
             <div class="schedule-query-fields">
+              <!-- 第一行：学年学期 / Ref. ID / 假日名称 / Category（校历按学期读入，无同步） -->
               <div class="schedule-query-field">
-                <label for="adjustment-holiday-keyword">假日名称</label>
-                <input class="input input-sm" id="adjustment-holiday-keyword" placeholder="名称 / 事由关键字">
+                <label for="adjustment-holiday-term">学年学期</label>
+                <select class="input input-sm" id="adjustment-holiday-term" onchange="renderAdjustmentHolidayManagePage()"></select>
               </div>
               <div class="schedule-query-field">
-                <label for="adjustment-holiday-weekday">Day</label>
-                <select class="input input-sm" id="adjustment-holiday-weekday">
+                <label for="adjustment-holiday-ref">Ref. ID</label>
+                <input class="input input-sm" id="adjustment-holiday-ref" type="text" placeholder="Ref. ID">
+              </div>
+              <div class="schedule-query-field">
+                <!-- 弃用 keyword 兼筛事由。原因：Reason 单独成筛，名称只对假日名称 -->
+                <label for="adjustment-holiday-keyword">假日名称</label>
+                <input class="input input-sm" id="adjustment-holiday-keyword" placeholder="假日名称">
+              </div>
+              <div class="schedule-query-field">
+                <label for="adjustment-holiday-category">Category</label>
+                <select class="input input-sm" id="adjustment-holiday-category">
                   <option value="">全部</option>
-                  <option value="1">周一</option><option value="2">周二</option><option value="3">周三</option>
-                  <option value="4">周四</option><option value="5">周五</option><option value="6">周六</option><option value="7">周日</option>
                 </select>
               </div>
+              <!-- 弃用第一行 Date。原因：凑满学期+主列后 Date 下沉第二行 -->
+              <!--
               <div class="schedule-query-field">
                 <label for="adjustment-holiday-date">Date</label>
                 <input type="hidden" id="adjustment-holiday-date" value="">
                 <button type="button" class="input input-sm adj-pick-btn is-empty" id="adjustment-holiday-date-btn" onclick="openAdjFilterDatePicker('adjustment-holiday-date', event)">选择日期</button>
               </div>
+              -->
             </div>
             <div class="schedule-query-actions">
               <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentHolidayManagePage()">查询</button>
               <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentHolidayQuery()">重置</button>
+              <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
+                <span class="schedule-query-fold-caret" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="schedule-query-more">
+              <!-- 弃用 Day 筛选。原因：列表已去掉 Day 列（Date 为起止范围） -->
+              <div class="schedule-query-field">
+                <label for="adjustment-holiday-date">Date</label>
+                <input type="hidden" id="adjustment-holiday-date" value="">
+                <button type="button" class="input input-sm adj-pick-btn is-empty" id="adjustment-holiday-date-btn" onclick="openAdjFilterDatePicker('adjustment-holiday-date', event)">选择日期</button>
+              </div>
+              <div class="schedule-query-field">
+                <!-- 筛选用 reason-q，避免与新增弹窗 #adjustment-holiday-reason 冲突 -->
+                <label for="adjustment-holiday-reason-q">Reason</label>
+                <input class="input input-sm" id="adjustment-holiday-reason-q" type="text" placeholder="Reason">
+              </div>
+              <div class="schedule-query-field">
+                <label for="adjustment-holiday-enabled">启用状态</label>
+                <select class="input input-sm" id="adjustment-holiday-enabled">
+                  <option value="">全部</option>
+                  <option value="1">已启用</option>
+                  <option value="0">未启用</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
@@ -6148,8 +6271,11 @@
         <div class="card schedule-card">
           <div class="schedule-tt-export-actions schedule-tt-export-bar adjustment-apply-actions">
             <div class="adj-teacher-list-actions-left">
-              <button class="btn btn-primary btn-sm" type="button" onclick="openAdjustmentHolidayConfirmModal()">公假日停课确认</button>
-              <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentHolidayModal()">新增公假日停课</button>
+              <!-- 弃用「公假日停课确认」主入口。原因：校历假日启用后自动停课，不再勾选课节确认 -->
+              <!-- <button class="btn btn-primary btn-sm" type="button" onclick="openAdjustmentHolidayConfirmModal()">公假日停课确认</button> -->
+              <button class="btn btn-primary btn-sm" type="button" onclick="openAdjustmentHolidayModal()">新增公假日停课</button>
+              <button class="btn btn-outline btn-sm" type="button" id="adjustment-holiday-enable-all-btn"
+                onclick="enableAllAdjustmentHolidaysForCurrentTerm()" title="仅当前学期可一键启用未启用的公假日">一键启用</button>
             </div>
             <div class="list-export-dropdown">
               <button class="btn btn-outline btn-sm" type="button" onclick="toggleListExportMenu(event, 'adjustment-holiday-manage')">导出</button>
@@ -6162,8 +6288,13 @@
           <div class="table-scroll"><table class="data-table adjustment-table adj-freeze-1">
           <thead><tr>
             <th class="col-check"><input type="checkbox" id="adjustment-holiday-check-all" aria-label="全选" onchange="toggleListExportCheckAll('adjustment-holiday-body', this.checked)"></th>
-            <th class="col-index">No.</th><th>Ref. ID</th><th>假日名称</th><th class="col-center">Date</th><th class="col-center">Day</th>
-            <th>Category</th><th>Reason</th><th class="col-center">Affected Classes</th><th class="col-center">创建时间</th><th class="col-center">Action</th>
+            <th class="col-index">No.</th><th>Ref. ID</th><th class="col-center">假日名称</th><th>Date</th>
+            <!-- 弃用 Day 列。原因：Date 为起止范围，不再对应单一星期 -->
+            <!-- <th class="col-center">Day</th> -->
+            <th>Category</th><th class="adj-reason-cell">Reason</th>
+            <!-- 弃用 Affected Classes 列。原因：管理列表不展示影响课节，明细见停课记录 -->
+            <!-- <th class="col-center">Affected Classes</th> -->
+            <th class="col-center">启用</th><th class="col-center">来源</th><th class="col-center">Action</th>
           </tr></thead>
           <tbody id="adjustment-holiday-body"></tbody>
         </table></div></div>
@@ -6172,6 +6303,7 @@
         <div class="card schedule-query-card">
           <div class="schedule-query-row">
             <div class="schedule-query-fields">
+              <!-- 第一行：学年学期 / 假日名称 / 补课状态 / 补课申请状态 -->
               <div class="schedule-query-field">
                 <label for="adjustment-holiday-record-term">学年学期</label>
                 <select class="input input-sm" id="adjustment-holiday-record-term"></select>
@@ -6180,6 +6312,14 @@
                 <label for="adjustment-holiday-record-name">假日名称</label>
                 <select class="input input-sm" id="adjustment-holiday-record-name">
                   <option value="">全部</option>
+                </select>
+              </div>
+              <div class="schedule-query-field">
+                <label for="adjustment-holiday-record-done">补课状态</label>
+                <select class="input input-sm" id="adjustment-holiday-record-done">
+                  <option value="">全部</option>
+                  <option value="done">已补</option>
+                  <option value="pending">未补</option>
                 </select>
               </div>
               <div class="schedule-query-field">
@@ -6197,6 +6337,42 @@
             <div class="schedule-query-actions">
               <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentHolidayRecordPage()">查询</button>
               <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentHolidayRecordQuery()">重置</button>
+              <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
+                <span class="schedule-query-fold-caret" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="schedule-query-more">
+              <!-- 第二行：Date / Day / 课号 / 课程班名称；任课教师 / Venue 顺延 -->
+              <div class="schedule-query-field">
+                <label for="adjustment-holiday-record-date">Date</label>
+                <input type="hidden" id="adjustment-holiday-record-date" value="">
+                <button type="button" class="input input-sm adj-pick-btn is-empty" id="adjustment-holiday-record-date-btn" onclick="openAdjFilterDatePicker('adjustment-holiday-record-date', event)">选择日期</button>
+              </div>
+              <div class="schedule-query-field">
+                <label for="adjustment-holiday-record-weekday">Day</label>
+                <select class="input input-sm" id="adjustment-holiday-record-weekday">
+                  <option value="">全部</option>
+                  <option value="1">周一</option><option value="2">周二</option><option value="3">周三</option>
+                  <option value="4">周四</option><option value="5">周五</option><option value="6">周六</option><option value="7">周日</option>
+                </select>
+              </div>
+              <div class="schedule-query-field">
+                <label for="adjustment-holiday-record-course-code">课号</label>
+                <input class="input input-sm" id="adjustment-holiday-record-course-code" type="text" placeholder="课号">
+              </div>
+              <div class="schedule-query-field">
+                <!-- 弃用合并「课号 / 课程班」。原因：列表课号与课程班名称分列 -->
+                <label for="adjustment-holiday-record-course">课程班名称</label>
+                <input class="input input-sm" id="adjustment-holiday-record-course" type="text" placeholder="课程班名称">
+              </div>
+              <div class="schedule-query-field">
+                <label for="adjustment-holiday-record-teacher">任课教师</label>
+                <input class="input input-sm" id="adjustment-holiday-record-teacher" type="text" placeholder="姓名 / 工号">
+              </div>
+              <div class="schedule-query-field">
+                <label for="adjustment-holiday-record-venue">Venue</label>
+                <input class="input input-sm" id="adjustment-holiday-record-venue" type="text" placeholder="Venue">
+              </div>
             </div>
           </div>
         </div>
@@ -6216,14 +6392,21 @@
             <th class="col-check"><input type="checkbox" id="adjustment-holiday-record-check-all" aria-label="全选" onchange="toggleListExportCheckAll('adjustment-holiday-record-body', this.checked)"></th>
             <th class="col-index">序号</th>
             <th>学年学期</th>
-            <th>假日名称</th>
-            <th class="col-center">补课申请状态</th>
+            <!-- 假日名称居中；Date/Day/节次改到任课教师后方；去掉课程班名称与补课申请状态列 -->
+            <th class="col-center">假日名称</th>
+            <th class="col-center">补课状态</th>
+            <!-- 弃用列表「补课申请状态/Status」列。原因：产品仅保留补课状态（已补/未补） -->
+            <!-- <th class="col-center">Status</th> -->
+            <!-- 原顺序：补课申请状态 / Date / Day / 节次 / 课号 / 课程班名称 / 课程组 / 任课教师 / Venue -->
+            <th class="col-center">课号</th>
+            <!-- <th>课程班名称</th> -->
+            <th>课程组</th>
+            <th>任课教师</th>
+            <!-- Staff ID：独立列，放在任课教师右方（不再叠在姓名后） -->
+            <th class="col-center">Staff ID</th>
             <th class="col-center">Date</th>
             <th class="col-center">Day</th>
             <th class="col-center">节次</th>
-            <th>课程班名称</th>
-            <th>课程组</th>
-            <th>任课教师</th>
             <th>Venue</th>
             <th class="col-center">操作</th>
           </tr></thead>
@@ -6280,7 +6463,8 @@
             <button type="button" class="btn btn-primary btn-sm" onclick="openAdjustmentBatchDrawer('time')">批量调时间</button>
           </div>
           <div class="adjustment-batch-toolbar-right">
-            <div class="legend-bar" id="adjustment-batch-record-hint"></div>
+            <!-- 弃用右侧条数汇总 legend。原因：产品不需要「共 N 条（调课程·调教室·调时间）」提示 -->
+            <!-- <div class="legend-bar" id="adjustment-batch-record-hint"></div> -->
             <div class="list-export-dropdown">
               <button class="btn btn-outline btn-sm" type="button" onclick="toggleListExportMenu(event, 'adjustment-batch')">导出</button>
               <div class="list-export-menu" id="list-export-menu-adjustment-batch" hidden>
@@ -6324,18 +6508,29 @@
       <div class="card schedule-query-card">
         <div class="schedule-query-row">
           <div class="schedule-query-fields">
+            <!-- 第一行对齐审批/管理/教师端：Academic Session / Adjustment Type / Category / Status -->
             <div class="schedule-query-field">
-              <label for="adjustment-record-type">类型</label>
+              <label for="adjustment-record-term">Academic Session</label>
+              <select class="input input-sm" id="adjustment-record-term"></select>
+            </div>
+            <div class="schedule-query-field">
+              <label for="adjustment-record-type">Adjustment Type</label>
               <select class="input input-sm" id="adjustment-record-type">
                 <option value="">全部</option>
-                <option value="reschedule">调课</option>
-                <option value="cancel">停课</option>
-                <option value="makeup">补课</option>
-                <option value="addclass">加课</option>
+                <option value="reschedule">Replace Class</option>
+                <option value="cancel">Cancel Class</option>
+                <option value="makeup">Reschedule Class</option>
+                <option value="addclass">Additional Class</option>
               </select>
             </div>
             <div class="schedule-query-field">
-              <label for="adjustment-record-status">状态</label>
+              <label for="adjustment-record-category">Category</label>
+              <select class="input input-sm" id="adjustment-record-category">
+                <option value="">全部</option>
+              </select>
+            </div>
+            <div class="schedule-query-field">
+              <label for="adjustment-record-status">Status</label>
               <select class="input input-sm" id="adjustment-record-status">
                 <option value="">全部</option>
                 <option value="in-progress">In Progress</option>
@@ -6345,22 +6540,42 @@
                 <option value="cancelled">Cancelled</option>
               </select>
             </div>
-            <div class="schedule-query-field">
-              <label for="adjustment-record-source">来源</label>
-              <select class="input input-sm" id="adjustment-record-source">
-                <option value="">全部</option>
-                <option value="teacher">调课申请（教师端）</option>
-                <option value="admin">调课申请管理</option>
-              </select>
-            </div>
-            <div class="schedule-query-field">
-              <label for="adjustment-record-keyword">教师 / 课程</label>
-              <input class="input input-sm" id="adjustment-record-keyword" placeholder="工号 / 姓名 / 课程">
-            </div>
           </div>
           <div class="schedule-query-actions">
             <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentRecordPage()">查询</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentRecordQuery()">重置</button>
+            <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
+              <span class="schedule-query-fold-caret" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="schedule-query-more">
+            <!-- 第二行：Source + Applicant / Lecturer / Staff ID；弃用合并「教师 / 课程」 -->
+            <!--
+            <div class="schedule-query-field">
+              <label for="adjustment-record-keyword">教师 / 课程</label>
+              <input class="input input-sm" id="adjustment-record-keyword" placeholder="工号 / 姓名 / 课程">
+            </div>
+            -->
+            <div class="schedule-query-field">
+              <label for="adjustment-record-source">Source</label>
+              <select class="input input-sm" id="adjustment-record-source">
+                <option value="">全部</option>
+                <option value="teacher">Class Adjustment（教师端）</option>
+                <option value="admin">调课申请管理</option>
+              </select>
+            </div>
+            <div class="schedule-query-field">
+              <label for="adjustment-record-applicant">Applicant</label>
+              <input class="input input-sm" id="adjustment-record-applicant" type="text" placeholder="Applicant">
+            </div>
+            <div class="schedule-query-field">
+              <label for="adjustment-record-lecturer">Lecturer</label>
+              <input class="input input-sm" id="adjustment-record-lecturer" type="text" placeholder="Lecturer">
+            </div>
+            <div class="schedule-query-field">
+              <label for="adjustment-record-staff-id">Staff ID</label>
+              <input class="input input-sm" id="adjustment-record-staff-id" type="text" placeholder="Staff ID">
+            </div>
           </div>
         </div>
       </div>
@@ -6378,8 +6593,11 @@
         <div class="table-scroll"><table class="data-table adjustment-table adj-freeze-left-status adj-freeze-1">
         <thead><tr>
           <th class="col-check"><input type="checkbox" id="adjustment-record-check-all" aria-label="全选" onchange="toggleListExportCheckAll('adjustment-record-body', this.checked)"></th>
-          <th class="col-index">No.</th><th class="col-center">Status</th><th class="col-center">Stage</th><th>Ref. ID</th><th class="col-center">Adjustment Type</th><th>Applicant</th>
-          <th class="col-center">调课时间</th><th class="col-center">申请节数</th><th>Category</th><th>Reason</th><th class="col-center">Application Time</th><th class="col-center">Action</th>
+          <th class="col-index">No.</th><th class="col-center">Status</th><th class="col-center">Stage</th><th>Ref. ID</th><th class="col-center">Adjustment Type</th><th class="col-center">Applicant</th>
+          <!-- Applicant 右 Lecturer + Staff ID；弃用 Date（调课时间），Reason 用省略悬停 -->
+          <th class="col-center">Lecturer</th>
+          <th class="col-center">Staff ID</th>
+          <th class="col-center">Affected Classes</th><th class="col-center">Category</th><th class="adj-reason-cell">Reason</th><th class="col-center">Application Time</th><th class="col-center">Action</th>
         </tr></thead>
         <tbody id="adjustment-record-body"></tbody>
       </table></div></div>
@@ -10006,9 +10224,9 @@
           -->
           <!-- 顺序：教师调课开放 → 教师查看课表（与原先对调） -->
           <div class="form-item">
-            <label>教师调课开放时间</label>
+            <label>教师调课开放时间（节假日自动停课生效日期）</label>
             <button type="button" class="input course-datetime-input schedule-term-range-input is-empty"
-              id="schedule-modal-term-teacher-adj-range" aria-label="教师调课开放时间" data-picker-title="教师调课开放"
+              id="schedule-modal-term-teacher-adj-range" aria-label="教师调课开放时间（节假日自动停课生效日期）" data-picker-title="教师调课开放"
               data-range-start="schedule-modal-term-teacher-adj-start" data-range-end="schedule-modal-term-teacher-adj-end"
               onclick="openScheduleTermRangePicker(this, event)">
               <span class="schedule-term-range-start">开始</span>
@@ -10784,8 +11002,9 @@
     <div class="modal-foot">
       <span id="adjustment-teacher-picker-count" class="text-muted">已选 0 人</span>
       <button class="btn btn-ghost" type="button" onclick="closeModal('modal-adjustment-teacher-picker')">取消</button>
-      <button class="btn btn-outline" type="button" onclick="confirmAdjustmentTeacherPicker('append')">追加安排</button>
-      <button class="btn btn-primary" type="button" onclick="confirmAdjustmentTeacherPicker('replace')">覆盖安排</button>
+      <!-- 弃用「追加安排 / 覆盖安排」双按钮。原因：统一为确定（覆盖所选） -->
+      <!-- <button class="btn btn-outline" type="button" onclick="confirmAdjustmentTeacherPicker('append')">追加安排</button> -->
+      <button class="btn btn-primary" type="button" onclick="confirmAdjustmentTeacherPicker('replace')">确定</button>
     </div>
   </div>
 </div>
@@ -11083,10 +11302,26 @@
 
 <!-- 抽屉：新增公假日停课 -->
 <div class="modal-overlay modal-drawer" id="modal-adjustment-holiday">
-  <div class="modal modal-lg">
-    <div class="modal-head"><h3>新增公假日停课</h3><button class="modal-close" type="button" onclick="closeModal('modal-adjustment-holiday')">×</button></div>
+  <!-- 弃用 modal-lg。原因：新增/编辑表单不必过宽，与 CSS 520px 抽屉一致 -->
+  <div class="modal modal-md">
+    <div class="modal-head"><h3 id="adjustment-holiday-modal-title">新增公假日停课</h3><button class="modal-close" type="button" onclick="closeModal('modal-adjustment-holiday')">×</button></div>
     <div class="modal-body">
       <div class="form-grid">
+        <div class="form-item">
+          <label class="req" for="adjustment-holiday-form-term">学年学期</label>
+          <select class="input" id="adjustment-holiday-form-term" onchange="syncAdjustmentHolidayFormEnableByTerm()"></select>
+        </div>
+        <div class="form-item">
+          <label>启用</label>
+          <label class="table-bool-switch" id="adjustment-holiday-form-enabled-wrap" title="启用后定期自动停掉该日期下的课堂">
+            <input type="checkbox" id="adjustment-holiday-form-enabled" onchange="syncAdjustmentHolidayFormEnabledSwitchUI()">
+            <span class="table-bool-track is-off">
+              <span class="table-bool-thumb"></span>
+              <span class="table-bool-text">否</span>
+            </span>
+          </label>
+          <p class="form-hint" id="adjustment-holiday-form-enabled-hint">启用后系统将定期自动停掉该日期下的课堂</p>
+        </div>
         <div class="form-item"><label class="req">假日名称</label><input type="text" class="input" id="adjustment-holiday-name" placeholder="如 国庆节"></div>
         <div class="form-item"><label>原因类型</label>
           <select class="input" id="adjustment-holiday-reason-type"></select>
@@ -11097,11 +11332,12 @@
         </div>
         <div class="form-item full"><label>停课事由</label><textarea class="input" id="adjustment-holiday-reason" rows="2" placeholder="如 法定节假日放假"></textarea></div>
       </div>
-      <p class="form-hint">在月历中先点击起始日期、再点击结束日期，即可选定停课的起止范围（左侧显示对应教学周）；系统将按范围内每一天对应的星期，为当日已排课的课程组自动生成停课记录。</p>
+      <!-- 弃用「仅保存后去列表启用」。原因：抽屉内已提供启用开关 -->
+      <p class="form-hint">在月历中先点击起始日期、再点击结束日期，即可选定停课的起止范围（左侧显示对应教学周）。</p>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" type="button" onclick="closeModal('modal-adjustment-holiday')">取消</button>
-      <button class="btn btn-primary" type="button" onclick="submitAdjustmentHoliday()">确认停课</button>
+      <button class="btn btn-primary" type="button" id="adjustment-holiday-modal-submit" onclick="submitAdjustmentHoliday()">保存</button>
     </div>
   </div>
 </div>
@@ -11129,7 +11365,10 @@
             <tr>
               <th class="col-center srf-col-pick"><input type="checkbox" id="adjustment-holiday-confirm-checkall" onchange="toggleAdjustmentHolidayConfirmAll(this.checked)"></th>
               <th class="col-center">Date</th><th class="col-center">Day</th><th class="col-center">节次</th><th class="col-center">Week</th>
-              <th>Course Code</th><th>课程班名称</th><th>教师</th><th>课程组</th><th>Venue</th>
+              <th class="col-center">Course Code</th><th class="col-left">课程班名称</th>
+              <!-- 教师仅姓名；Staff ID 独立列放右方 -->
+              <th class="col-center">教师</th><th class="col-center">Staff ID</th>
+              <th class="col-left">课程组</th><th class="col-center">Venue</th>
             </tr>
           </thead>
           <tbody id="adjustment-holiday-confirm-body"></tbody>
@@ -11230,6 +11469,7 @@
       <div class="tab-panel" id="adjustment-batch-tab-course">
         <div class="card schedule-card adjustment-batch-card">
           <div class="adjustment-batch-course-sticky">
+            <h4 class="adj-batch-course-section-title">课程信息</h4>
             <div class="form-grid adjustment-batch-course-sticky-fields">
               <div class="form-item">
                 <label class="req" for="adjustment-batch-course-term">学年学期</label>
@@ -11244,87 +11484,73 @@
                   onclick="openAdjustmentBatchCoursePicker()" title="">请选择课程</button>
               </div>
             </div>
-          </div>
-          <div class="form-grid adjustment-batch-form">
-            <div class="form-item full adj-batch-course-mode-row">
-              <div class="adj-batch-course-mode-block">
-                <label>日期选择方式</label>
-                <div class="adj-batch-date-mode" role="group" aria-label="日期选择方式">
-                  <button type="button" class="adj-batch-date-mode-btn is-active" data-scope="course" data-mode="date" onclick="onAdjustmentBatchCourseDateModeChange('date')">按日期</button>
-                  <button type="button" class="adj-batch-date-mode-btn" data-scope="course" data-mode="weekday" onclick="onAdjustmentBatchCourseDateModeChange('weekday')">按星期</button>
-                </div>
+            <!-- 已选课堂摘要：紧挨学期/课程板块下方（勾选在选课抽屉完成） -->
+            <div id="adjustment-batch-course-schedule-wrap" class="adj-batch-course-schedule-wrap is-disabled-until-course">
+              <!-- 弃用：课表工具栏「忽略开关 / 在选课中勾选 / 摘要」。原因：忽略在目标日期行；选课入口即课程按钮 -->
+              <span id="adjustment-batch-course-schedule-summary" hidden>未选课程</span>
+              <div class="table-scroll adj-batch-course-schedule-scroll">
+                <table class="data-table adj-batch-course-schedule-table">
+                  <thead>
+                    <tr>
+                      <th class="col-left">课程组</th>
+                      <th class="col-center">学时类型</th>
+                      <th class="col-center">周次</th>
+                      <th class="col-center">星期</th>
+                      <th class="col-center">时段</th>
+                      <th class="col-left">教师</th>
+                      <th class="col-left">教室</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adjustment-batch-course-schedule-tbody">
+                    <tr><td colspan="7" class="text-muted col-center">请先在「选择课程」中勾选要调整的课堂</td></tr>
+                  </tbody>
+                </table>
               </div>
-              <div class="adj-batch-course-mode-block">
-                <label for="adjustment-batch-course-ignore-slots">忽略调课节次数据</label>
-                <div class="adj-batch-course-ignore-switch">
-                  <label class="toggle-switch" title="开启后排除调课/补课等二次写回的零散节次，仅保留排时间原排数据">
-                    <input type="checkbox" id="adjustment-batch-course-ignore-slots" onchange="onAdjustmentBatchCourseIgnoreSlotsChange(this.checked)">
-                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
-                  </label>
-                  <span class="form-hint adj-batch-course-ignore-hint" id="adjustment-batch-course-ignore-hint">关：含调课写回的零散节次</span>
-                </div>
-              </div>
-            </div>
-            <div class="form-item full" id="adjustment-batch-course-source-date-wrap">
-              <label class="req">Original Date</label>
-              <div class="adj-batch-date-pane" id="adjustment-batch-course-date-pane">
-                <button type="button" class="input adj-pick-btn adjustment-batch-date-btn" id="adjustment-batch-course-date-btn" onclick="openAdjustmentBatchDatePicker('course', event)">选择起止日期</button>
-              </div>
-              <div class="adj-batch-weekday-pane" id="adjustment-batch-course-weekday-pane" hidden>
-                <div class="adj-batch-weekday-fields">
-                  <div class="adj-batch-weekday-field">
-                    <label for="adjustment-batch-course-week-from">起始周</label>
-                    <select class="input input-sm" id="adjustment-batch-course-week-from" onchange="onAdjustmentBatchWeekdayFieldChange('course')"></select>
-                  </div>
-                  <div class="adj-batch-weekday-field">
-                    <label for="adjustment-batch-course-week-to">截止周</label>
-                    <select class="input input-sm" id="adjustment-batch-course-week-to" onchange="onAdjustmentBatchWeekdayFieldChange('course')"></select>
-                  </div>
-                  <div class="adj-batch-weekday-field adj-batch-weekday-field-wide">
-                    <label>Day</label>
-                    <select id="adjustment-batch-course-weekdays" multiple hidden></select>
-                    <div id="adjustment-batch-course-weekdays-mount"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="adjustment-batch-date-summary" id="adjustment-batch-course-dates">请先选择课程</div>
-              <p class="form-hint" id="adjustment-batch-course-source-date-hint">可选项仅含已选课程的已排课日期</p>
-            </div>
-            <div class="form-item full" id="adjustment-batch-course-source-period-wrap">
-              <label class="req">原节次（可多选）</label>
-              <div class="schedule-multi-check-grid" id="adjustment-batch-course-source-periods"></div>
-              <p class="form-hint" id="adjustment-batch-course-source-period-hint">可选项仅含已选课程在已选原日期上出现过的节次</p>
-            </div>
-            <div class="form-item full">
-              <label class="req">Target Date</label>
-              <div class="adj-batch-date-pane" id="adjustment-batch-courseTarget-date-pane">
-                <button type="button" class="input adj-pick-btn adjustment-batch-date-btn" id="adjustment-batch-courseTarget-date-btn" onclick="openAdjustmentBatchDatePicker('courseTarget', event)">选择起止日期</button>
-              </div>
-              <div class="adj-batch-weekday-pane" id="adjustment-batch-courseTarget-weekday-pane" hidden>
-                <div class="adj-batch-weekday-fields">
-                  <div class="adj-batch-weekday-field">
-                    <label for="adjustment-batch-courseTarget-week-from">起始周</label>
-                    <select class="input input-sm" id="adjustment-batch-courseTarget-week-from" onchange="onAdjustmentBatchWeekdayFieldChange('courseTarget')"></select>
-                  </div>
-                  <div class="adj-batch-weekday-field">
-                    <label for="adjustment-batch-courseTarget-week-to">截止周</label>
-                    <select class="input input-sm" id="adjustment-batch-courseTarget-week-to" onchange="onAdjustmentBatchWeekdayFieldChange('courseTarget')"></select>
-                  </div>
-                  <div class="adj-batch-weekday-field adj-batch-weekday-field-wide">
-                    <label>Day</label>
-                    <select id="adjustment-batch-courseTarget-weekdays" multiple hidden></select>
-                    <div id="adjustment-batch-courseTarget-weekdays-mount"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="adjustment-batch-date-summary" id="adjustment-batch-courseTarget-dates">尚未选择日期</div>
-            </div>
-            <div class="form-item full">
-              <label class="req">目标节次（可多选）</label>
-              <div class="schedule-multi-check-grid" id="adjustment-batch-course-target-periods"></div>
+              <!-- 去掉说明文案。原因：界面已自解释，减少噪音 -->
+              <!-- <p class="form-hint">课堂在选课抽屉中单选；此处仅展示已选摘要</p> -->
             </div>
           </div>
-          <div class="adjustment-batch-table-head">
+          <!-- 未选课程前锁定；目标改为对当前卡片直接选周次/调后星期时段教师地点（对齐调课申请明细） -->
+          <div class="form-grid adjustment-batch-form" id="adjustment-batch-course-form">
+            <!-- 弃用：主表单「忽略调课节次」。原因：改放到选课抽屉课表安排表上方，便于对照哪些是调课写回 -->
+            <!-- <div class="form-item full adj-batch-course-mode-row">...</div> -->
+            <!-- 隐藏桩：兼容旧源/目标日期逻辑调用 -->
+            <select id="adjustment-batch-course-source-periods" multiple hidden></select>
+            <div id="adjustment-batch-course-source-periods-mount" hidden></div>
+            <div id="adjustment-batch-course-dates" class="adjustment-batch-date-summary" hidden></div>
+            <span id="adjustment-batch-course-source-date-hint" hidden></span>
+            <span id="adjustment-batch-course-source-period-hint" hidden></span>
+            <div id="adjustment-batch-course-source-date-wrap" hidden></div>
+            <div id="adjustment-batch-course-source-period-wrap" hidden></div>
+            <select id="adjustment-batch-course-weekdays" multiple hidden></select>
+            <div id="adjustment-batch-course-weekdays-mount" hidden></div>
+            <select id="adjustment-batch-course-week-from" hidden></select>
+            <select id="adjustment-batch-course-week-to" hidden></select>
+            <div id="adjustment-batch-course-date-pane" hidden></div>
+            <div id="adjustment-batch-course-weekday-pane" hidden></div>
+            <button type="button" id="adjustment-batch-course-date-btn" hidden></button>
+            <select id="adjustment-batch-course-target-periods" multiple hidden></select>
+            <div id="adjustment-batch-course-target-periods-mount" hidden></div>
+            <div id="adjustment-batch-courseTarget-date-pane" hidden></div>
+            <div id="adjustment-batch-courseTarget-weekday-pane" hidden></div>
+            <select id="adjustment-batch-courseTarget-week-from" hidden></select>
+            <select id="adjustment-batch-courseTarget-week-to" hidden></select>
+            <select id="adjustment-batch-courseTarget-weekdays" multiple hidden></select>
+            <div id="adjustment-batch-courseTarget-weekdays-mount" hidden></div>
+            <div id="adjustment-batch-courseTarget-dates" class="adjustment-batch-date-summary" hidden></div>
+            <button type="button" id="adjustment-batch-courseTarget-date-btn" hidden></button>
+            <!-- 弃用：Target Date 起止周/Day/目标节次块。原因：参考调课申请，对当前卡片直接选目标 -->
+            <div class="form-item full" id="adjustment-batch-course-card-target-wrap">
+              <!-- 栏目名：调课信息（原「调课目标（当前卡片）」） -->
+              <h4 class="adj-batch-course-section-title">调课信息</h4>
+              <div id="adjustment-batch-course-card-target" class="adj-batch-course-card-target"></div>
+              <!-- 去掉说明文案。原因：级联控件已体现顺序，减少噪音 -->
+              <!-- <p class="form-hint">先选要调起止周，再选调后起止周…</p> -->
+            </div>
+          </div>
+          <!-- 暂隐藏：生成/清空/冲突明细操作区 + 预览表。原因：先调卡片目标交互，明细区后续再接 -->
+          <!--
+          <div class="adjustment-batch-table-head" id="adjustment-batch-course-ops">
             <div class="adjustment-batch-table-actions">
               <button class="btn btn-outline btn-sm" type="button" onclick="generateAdjustmentBatchCoursePreview()">确定生成调课明细</button>
               <button class="btn btn-outline btn-sm" type="button" onclick="clearAdjustmentBatchCoursePreview()">清空调课明细</button>
@@ -11333,7 +11559,7 @@
               <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentBatchCourseRowsTeacherPicker()">调教师</button>
               <button class="btn btn-outline btn-sm" type="button" onclick="exportAdjustmentBatchCourseConflicts()">导出冲突信息</button>
             </div>
-            <div class="adj-batch-order-hint">多选日期和节次时，按顺位对应调课（第 N 个原日期 → 第 N 个目标日期，第 N 个原节次 → 第 N 个目标节次）</div>
+            <div class="adj-batch-order-hint">按「要调周次」顺位对应调后起始周起的连续周次；时段/教师/地点用于整批调后目标</div>
             <label class="adj-batch-conflict-only">
               <input type="checkbox" id="adjustment-batch-course-conflict-only" onchange="onAdjustmentBatchCourseConflictOnlyChange()">
               仅查询冲突数据
@@ -11364,7 +11590,16 @@
               <tbody id="adjustment-batch-course-preview-body"></tbody>
             </table>
           </div>
-          <div class="form-grid adjustment-batch-meta-form">
+          -->
+          <!-- 占位：保留 id，避免锁表单/渲染空引用报错；后续恢复明细区时删掉 -->
+          <div id="adjustment-batch-course-ops" hidden></div>
+          <div id="adjustment-batch-course-preview-body" hidden></div>
+          <div id="adjustment-batch-course-tip" hidden></div>
+          <input type="checkbox" id="adjustment-batch-course-conflict-only" hidden>
+          <input type="checkbox" id="adjustment-batch-course-check-all" hidden>
+          <!-- 未选课程前锁定原因 / 附件 -->
+          <div class="form-grid adjustment-batch-meta-form" id="adjustment-batch-course-meta">
+            <h4 class="adj-batch-course-section-title full">调课原因</h4>
             <div class="form-item">
               <label for="adjustment-batch-course-reason-type">原因类型</label>
               <select class="input" id="adjustment-batch-course-reason-type" onchange="onAdjustmentBatchReasonTypeChange('course')"></select>
@@ -11640,53 +11875,103 @@
 <div class="modal-overlay modal-drawer" id="modal-adjustment-batch-course-picker">
   <div class="modal modal-lg adj-picker-drawer-modal">
     <div class="modal-head">
-      <h3>选择课程</h3>
+      <h3>选择课程与课表安排</h3>
       <button class="modal-close" type="button" onclick="closeAdjustmentBatchCoursePicker()">×</button>
     </div>
     <div class="modal-body">
-      <div class="schedule-room-filter-grid">
+      <!-- 两步顺序：①选课程班 → ②选课表安排（步骤条体现先后） -->
+      <nav class="abcp-picker-steps" aria-label="选择步骤">
+        <button type="button" class="abcp-picker-step is-current" id="abcp-tab-course" role="tab" aria-selected="true"
+          onclick="switchAdjustmentBatchCoursePickerTab('course')">
+          <span class="abcp-picker-step-index" aria-hidden="true">1</span>
+          <span class="abcp-picker-step-meta">
+            <span class="abcp-picker-step-title">选择课程班</span>
+            <span class="abcp-picker-step-desc">先选一门课</span>
+          </span>
+        </button>
+        <span class="abcp-picker-step-connector" aria-hidden="true"></span>
+        <button type="button" class="abcp-picker-step is-pending" id="abcp-tab-slot" role="tab" aria-selected="false"
+          aria-disabled="true"
+          onclick="switchAdjustmentBatchCoursePickerTab('slot')">
+          <span class="abcp-picker-step-index" aria-hidden="true">2</span>
+          <span class="abcp-picker-step-meta">
+            <span class="abcp-picker-step-title">选择课表安排</span>
+            <span class="abcp-picker-step-desc">再选一条安排</span>
+          </span>
+        </button>
+      </nav>
+      <p class="form-hint" id="abcp-picker-step-hint">先选择一门课程班，再进入课表安排</p>
+      <!-- Tab1 筛选项：仅课程班列表使用 -->
+      <div class="schedule-room-filter-grid" id="abcp-filter-wrap">
         <div class="srf-item">
           <label for="abcp-filter-code">Course Code</label>
           <input class="input input-sm" id="abcp-filter-code" placeholder="课号"
             onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentBatchCoursePicker();}">
         </div>
         <div class="srf-item">
-          <label for="abcp-filter-name">课程名称</label>
-          <input class="input input-sm" id="abcp-filter-name" placeholder="课程名称"
+          <label for="abcp-filter-name">课程班</label>
+          <input class="input input-sm" id="abcp-filter-name" placeholder="课程班"
             onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentBatchCoursePicker();}">
         </div>
         <div class="srf-item">
-          <label for="abcp-filter-teacher">教师</label>
-          <input class="input input-sm" id="abcp-filter-teacher" placeholder="工号 / 姓名"
+          <label for="abcp-filter-course-type">课程类型</label>
+          <input class="input input-sm" id="abcp-filter-course-type" placeholder="课程类型"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentBatchCoursePicker();}">
+        </div>
+        <div class="srf-item">
+          <label for="abcp-filter-class-batch">上课批次</label>
+          <input class="input input-sm" id="abcp-filter-class-batch" placeholder="上课批次"
             onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentBatchCoursePicker();}">
         </div>
         <div class="srf-actions">
           <button class="btn btn-primary btn-sm" type="button" onclick="queryAdjustmentBatchCoursePicker()">查询</button>
-          <button class="btn btn-ghost btn-sm" type="button" onclick="resetAdjustmentBatchCoursePickerFilters()">重置</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentBatchCoursePickerFilters()">重置</button>
+          <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
+            <span class="schedule-query-fold-caret" aria-hidden="true"></span>
+          </button>
         </div>
+        <div class="srf-item" data-query-more="1">
+          <label for="abcp-filter-teacher">教师</label>
+          <input class="input input-sm" id="abcp-filter-teacher" placeholder="工号 / 姓名"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentBatchCoursePicker();}">
+        </div>
+        <div class="srf-item" data-query-more="1">
+          <label for="abcp-filter-programme">所属专业</label>
+          <input class="input input-sm" id="abcp-filter-programme" placeholder="所属专业"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentBatchCoursePicker();}">
+        </div>
+      </div>
+      <!-- Tab2：忽略调课写回开关（对照安排表「调课写回」标记） -->
+      <div class="abcp-slot-toolbar" id="abcp-slot-toolbar" hidden>
+        <div class="adj-batch-course-mode-block">
+          <label for="adjustment-batch-course-ignore-slots">忽略调课节次数据</label>
+          <div class="adj-batch-course-ignore-switch">
+            <label class="toggle-switch" title="开启后不列出调课/补课等二次写回的零散节次，仅保留原排课安排">
+              <input type="checkbox" id="adjustment-batch-course-ignore-slots" onchange="onAdjustmentBatchCourseIgnoreSlotsChange(this.checked)">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+            <span class="form-hint adj-batch-course-ignore-hint" id="adjustment-batch-course-ignore-hint">关：含调课写回的零散节次</span>
+          </div>
+        </div>
+        <!-- 去掉来源说明。原因：表头「来源」已自解释 -->
+        <!-- <span class="form-hint abcp-slot-toolbar-tip">「来源」列：排课=原排；调课=…</span> -->
       </div>
       <div class="table-scroll" id="adjustment-batch-course-picker-scroll">
         <table class="data-table compact">
-          <thead>
-            <tr>
-              <th class="col-check" style="width:44px"></th>
-              <th class="col-index">序号</th>
-              <th>Course Code</th>
-              <th>课程名称</th>
-              <th>教师</th>
-              <th>开课单位</th>
-            </tr>
-          </thead>
+          <thead id="abcp-picker-thead"></thead>
           <tbody id="abcp-picker-tbody"></tbody>
         </table>
       </div>
-      <div class="picker-table-footer">
+      <div class="picker-table-footer student-picker-table-footer">
         <span id="abcp-picker-count">共 0 条</span>
+        <div class="pagination" id="abcp-picker-pagination"></div>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" type="button" onclick="closeAdjustmentBatchCoursePicker()">取消</button>
-      <button class="btn btn-primary" type="button" onclick="confirmAdjustmentBatchCoursePicker()">确定</button>
+      <button class="btn btn-outline" type="button" id="abcp-btn-prev" hidden onclick="switchAdjustmentBatchCoursePickerTab('course')">上一步</button>
+      <button class="btn btn-primary" type="button" id="abcp-btn-next" onclick="goAdjustmentBatchCoursePickerNextStep()">下一步</button>
+      <button class="btn btn-primary" type="button" id="abcp-btn-confirm" hidden onclick="confirmAdjustmentBatchCoursePicker()">确定</button>
     </div>
   </div>
 </div>

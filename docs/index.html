@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
-  <meta name="portal-build" content="3f618e6">
+  <meta name="portal-build" content="f4d35de">
 </head>
 <body>
 <div id="sch-detail-boot-loading" class="sch-detail-boot-loading" aria-live="polite" aria-busy="true">
@@ -253,7 +253,7 @@
               <div class="portal-app-grid" id="portal-app-grid"></div>
             </div> --> <!-- 原单区块展示全部应用，改 Basic Service / 教学运行 分组 -->
           </div>
-          <div class="portal-build-version" aria-label="原型版本" title="git 3f618e6">1201排课</div>
+          <div class="portal-build-version" aria-label="原型版本" title="git f4d35de">1203排课</div>
         </div>
       </div>
     </section>
@@ -3366,6 +3366,18 @@
                 </div>
                 <div class="srf-item" data-query-more="1"><label for="srtf-seats-min">有效座位数</label><div class="range-input-pair"><input class="input input-sm" id="srtf-seats-min" type="number" min="0" placeholder="最小"><span class="range-sep">-</span><input class="input input-sm" id="srtf-seats-max" type="number" min="0" placeholder="最大"></div></div>
                 <div class="srf-item" data-query-more="1">
+                  <label>桌椅类型</label>
+                  <div class="clo-multiselect" id="srtf-desk-chair-multiselect">
+                    <button type="button" class="clo-multiselect-trigger input input-sm" id="srtf-desk-chair-btn" onclick="toggleScheduleRoomTimetableMsDropdown('deskChairType', event)">
+                      <span class="clo-multiselect-display placeholder" id="srtf-desk-chair-display">全部</span>
+                      <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+                    </button>
+                    <div class="clo-multiselect-dropdown" id="srtf-desk-chair-dropdown" hidden>
+                      <div class="clo-multiselect-options" id="srtf-desk-chair-options"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="srf-item" data-query-more="1">
                   <label>教室设备</label>
                   <div class="clo-multiselect" id="srtf-equipment-multiselect">
                     <button type="button" class="clo-multiselect-trigger input input-sm" id="srtf-equipment-btn" onclick="toggleScheduleRoomTimetableMsDropdown('equipment', event)">
@@ -5896,7 +5908,8 @@
                 <option value="addclass">加课</option>
                 <option value="batch-course">批量调课程</option>
                 <option value="batch-room">批量调教室</option>
-                <option value="batch-time">批量调时间</option>
+                <!-- 暂隐「批量调时间」。原因：批量调时间入口已隐藏 -->
+                <!-- <option value="batch-time">批量调时间</option> -->
               </select>
             </div>
           </div>
@@ -6417,11 +6430,19 @@
 
     <!-- ═══ 调课管理 · 批量调课管理 ═══ -->
     <section class="page-list page adjustment-page" id="page-adjustment-batch">
+      <!-- 弃用 page-header。原因：产品去掉页头，顶部改步骤条切换调课程/调教室 -->
+      <!--
       <div class="page-header">
         <div>
           <h1>批量调课管理</h1>
-          <p class="subtitle">按课程、教室或时间批量调整已排课节</p>
+          <p class="subtitle">按课程或教室批量调整已排课节</p>
         </div>
+      </div>
+      -->
+      <!-- 与公假日停课等页同一套 tab-bar；无序号（非流程步骤） -->
+      <div class="tab-bar" id="adjustment-batch-page-tabs">
+        <button type="button" class="tab active" data-batch-list-tab="course" onclick="setAdjustmentBatchListTab('course')">调课程</button>
+        <button type="button" class="tab" data-batch-list-tab="room" onclick="setAdjustmentBatchListTab('room')">调教室</button>
       </div>
       <div class="card schedule-query-card">
         <div class="schedule-query-row">
@@ -6430,15 +6451,13 @@
               <label for="adjustment-batch-filter-term">学年学期</label>
               <select class="input input-sm" id="adjustment-batch-filter-term"></select>
             </div>
+            <!-- 弃用「调课类型」筛选。原因：已用页面 Tab 区分调课程/调教室 -->
+            <!--
             <div class="schedule-query-field">
               <label for="adjustment-batch-filter-kind">调课类型</label>
-              <select class="input input-sm" id="adjustment-batch-filter-kind">
-                <option value="">全部</option>
-                <option value="course">调课程</option>
-                <option value="room">调教室</option>
-                <option value="time">调时间</option>
-              </select>
+              <select class="input input-sm" id="adjustment-batch-filter-kind">...</select>
             </div>
+            -->
             <div class="schedule-query-field">
               <label for="adjustment-batch-filter-course">Affected Classes / 课号</label>
               <input class="input input-sm" id="adjustment-batch-filter-course" type="text" placeholder="课号 / 课程名">
@@ -6458,9 +6477,10 @@
       <div class="card schedule-card">
         <div class="adjustment-batch-table-toolbar">
           <div class="adjustment-batch-record-btns">
-            <button type="button" class="btn btn-primary btn-sm" onclick="openAdjustmentBatchDrawer('course')">批量调课程</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openAdjustmentBatchDrawer('room')">批量调教室</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openAdjustmentBatchDrawer('time')">批量调时间</button>
+            <button type="button" class="btn btn-primary btn-sm" id="adjustment-batch-open-course-btn" onclick="openAdjustmentBatchDrawer('course')">批量调课程</button>
+            <button type="button" class="btn btn-primary btn-sm" id="adjustment-batch-open-room-btn" onclick="openAdjustmentBatchDrawer('room')" hidden>批量调教室</button>
+            <!-- 暂隐「批量调时间」入口。原因：产品要求先隐藏，保留代码便于恢复 -->
+            <!-- <button type="button" class="btn btn-primary btn-sm" onclick="openAdjustmentBatchDrawer('time')">批量调时间</button> -->
           </div>
           <div class="adjustment-batch-toolbar-right">
             <!-- 弃用右侧条数汇总 legend。原因：产品不需要「共 N 条（调课程·调教室·调时间）」提示 -->
@@ -6475,22 +6495,19 @@
           </div>
         </div>
         <div class="table-scroll">
-          <table class="data-table adjustment-table adj-freeze-left-2 adj-freeze-right-1">
+          <table class="data-table adjustment-table adj-freeze-left-2 adj-freeze-right-1" id="adjustment-batch-record-table">
             <thead>
               <tr>
+                <!-- 调课程列表默认列；渲染时按 Tab 重写（调课程精简 / 调教室另套） -->
                 <th class="col-check"><input type="checkbox" id="adjustment-batch-check-all" aria-label="全选" onchange="toggleListExportCheckAll('adjustment-batch-record-body', this.checked)"></th>
                 <th class="col-index">No.</th>
                 <th class="col-center">Ref. ID</th>
-                <th class="col-center">Adjustment Type</th>
-                <th class="col-center">原日期</th>
-                <th class="col-center">原节次</th>
-                <th class="col-center">目标日期</th>
-                <th class="col-center">目标节次</th>
-                <th class="col-center">Affected Classes</th>
-                <th class="col-center">Category</th>
-                <th>Reason</th>
-                <th class="col-center">操作时间</th>
-                <th class="col-center">操作人</th>
+                <th class="col-center">学期</th>
+                <th class="col-center">课号</th>
+                <th class="col-left">课程组</th>
+                <th class="col-center">受影响课堂</th>
+                <th class="col-center">原因类型</th>
+                <th>原因</th>
                 <th class="col-center col-ops">Action</th>
               </tr>
             </thead>
@@ -11484,30 +11501,12 @@
                   onclick="openAdjustmentBatchCoursePicker()" title="">请选择课程</button>
               </div>
             </div>
-            <!-- 已选课堂摘要：紧挨学期/课程板块下方（勾选在选课抽屉完成） -->
+            <!-- 已选调课信息（只读原/新表）；要改请点「选择课程」进抽屉第三步 -->
             <div id="adjustment-batch-course-schedule-wrap" class="adj-batch-course-schedule-wrap is-disabled-until-course">
-              <!-- 弃用：课表工具栏「忽略开关 / 在选课中勾选 / 摘要」。原因：忽略在目标日期行；选课入口即课程按钮 -->
               <span id="adjustment-batch-course-schedule-summary" hidden>未选课程</span>
-              <div class="table-scroll adj-batch-course-schedule-scroll">
-                <table class="data-table adj-batch-course-schedule-table">
-                  <thead>
-                    <tr>
-                      <th class="col-left">课程组</th>
-                      <th class="col-center">学时类型</th>
-                      <th class="col-center">周次</th>
-                      <th class="col-center">星期</th>
-                      <th class="col-center">时段</th>
-                      <th class="col-left">教师</th>
-                      <th class="col-left">教室</th>
-                    </tr>
-                  </thead>
-                  <tbody id="adjustment-batch-course-schedule-tbody">
-                    <tr><td colspan="7" class="text-muted col-center">请先在「选择课程」中勾选要调整的课堂</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <!-- 去掉说明文案。原因：界面已自解释，减少噪音 -->
-              <!-- <p class="form-hint">课堂在选课抽屉中单选；此处仅展示已选摘要</p> -->
+              <!-- 弃用单行课堂摘要表。原因：改为展示与选课第三步同构的原/新调课信息（只读） -->
+              <!-- <table class="adj-batch-course-schedule-table">...</table> -->
+              <div id="adjustment-batch-course-schedule-card" class="adj-batch-course-schedule-card"></div>
             </div>
           </div>
           <!-- 未选课程前锁定；目标改为对当前卡片直接选周次/调后星期时段教师地点（对齐调课申请明细） -->
@@ -11539,64 +11538,58 @@
             <div id="adjustment-batch-courseTarget-weekdays-mount" hidden></div>
             <div id="adjustment-batch-courseTarget-dates" class="adjustment-batch-date-summary" hidden></div>
             <button type="button" id="adjustment-batch-courseTarget-date-btn" hidden></button>
-            <!-- 弃用：Target Date 起止周/Day/目标节次块。原因：参考调课申请，对当前卡片直接选目标 -->
-            <div class="form-item full" id="adjustment-batch-course-card-target-wrap">
-              <!-- 栏目名：调课信息（原「调课目标（当前卡片）」） -->
-              <h4 class="adj-batch-course-section-title">调课信息</h4>
-              <div id="adjustment-batch-course-card-target" class="adj-batch-course-card-target"></div>
-              <!-- 去掉说明文案。原因：级联控件已体现顺序，减少噪音 -->
-              <!-- <p class="form-hint">先选要调起止周，再选调后起止周…</p> -->
-            </div>
+            <!-- 弃用主表单内「调课信息」原/新卡片。原因：迁入选课抽屉第三步；此处改为调课明细看冲突 -->
+            <!-- <div class="form-item full" id="adjustment-batch-course-card-target-wrap">...</div> -->
           </div>
-          <!-- 暂隐藏：生成/清空/冲突明细操作区 + 预览表。原因：先调卡片目标交互，明细区后续再接 -->
-          <!--
-          <div class="adjustment-batch-table-head" id="adjustment-batch-course-ops">
-            <div class="adjustment-batch-table-actions">
-              <button class="btn btn-outline btn-sm" type="button" onclick="generateAdjustmentBatchCoursePreview()">确定生成调课明细</button>
-              <button class="btn btn-outline btn-sm" type="button" onclick="clearAdjustmentBatchCoursePreview()">清空调课明细</button>
-              <button class="btn btn-outline btn-sm" type="button" onclick="deleteAdjustmentBatchCoursePreview()">删除调课明细</button>
-              <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentBatchCourseRowsPicker()">调教室</button>
-              <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentBatchCourseRowsTeacherPicker()">调教师</button>
-              <button class="btn btn-outline btn-sm" type="button" onclick="exportAdjustmentBatchCourseConflicts()">导出冲突信息</button>
+          <!-- 调课明细：由选课抽屉第三步确定后生成，可查看每条冲突 -->
+          <div class="form-item full" id="adjustment-batch-course-preview-wrap">
+            <h4 class="adj-batch-course-section-title">调课明细</h4>
+            <!-- 弃用调课明细工具条（仅查询冲突数据）。原因：产品去掉该筛选，冲突看表内高亮即可 -->
+            <!--
+            <div class="adjustment-batch-table-head" id="adjustment-batch-course-ops">
+              <label class="adj-batch-conflict-only">
+                <input type="checkbox" id="adjustment-batch-course-conflict-only" onchange="onAdjustmentBatchCourseConflictOnlyChange()">
+                仅查询冲突数据
+              </label>
             </div>
-            <div class="adj-batch-order-hint">按「要调周次」顺位对应调后起始周起的连续周次；时段/教师/地点用于整批调后目标</div>
-            <label class="adj-batch-conflict-only">
-              <input type="checkbox" id="adjustment-batch-course-conflict-only" onchange="onAdjustmentBatchCourseConflictOnlyChange()">
-              仅查询冲突数据
-            </label>
+            -->
+            <!-- 兼容 setAdjustmentBatchCourseTip，不再展示 -->
             <div class="adjustment-batch-preview-tip" id="adjustment-batch-course-tip" hidden></div>
+            <!-- 明细只读：表头对齐审批详情 Previous / New；改目标请打开「选择课程」 -->
+            <div class="table-scroll">
+              <table class="data-table compact adj-detail-info-table adj-batch-course-preview is-readonly">
+                <thead>
+                  <tr>
+                    <th class="col-index col-center" rowspan="2">No.</th>
+                    <th class="col-center" rowspan="2">Course Code</th>
+                    <th rowspan="2">Group Name</th>
+                    <th class="col-center adj-detail-group adj-detail-group-prev" colspan="6">Previous</th>
+                    <th class="col-center adj-detail-group adj-detail-group-new adj-detail-to-split" colspan="6">New</th>
+                    <th rowspan="2" class="col-center adj-detail-conflict-col">是否冲突</th>
+                  </tr>
+                  <tr>
+                    <!-- 列序：Week 在 Date 左（产品要求） -->
+                    <th class="col-center adj-detail-sub-prev">Week</th>
+                    <th class="col-center adj-detail-sub-prev">Date</th>
+                    <th class="col-center adj-detail-sub-prev">Day</th>
+                    <th class="col-center adj-detail-sub-prev">Time</th>
+                    <th class="col-center adj-detail-sub-prev">Lecturer</th>
+                    <th class="col-center adj-detail-sub-prev">Venue</th>
+                    <th class="col-center adj-detail-to-split adj-detail-sub-new">Week</th>
+                    <th class="col-center adj-detail-sub-new">Date</th>
+                    <th class="col-center adj-detail-sub-new">Day</th>
+                    <th class="col-center adj-detail-sub-new">Time</th>
+                    <th class="col-center adj-detail-sub-new">Lecturer</th>
+                    <th class="col-center adj-detail-sub-new">Venue</th>
+                    <!-- 弃用 New「教室偏好」。原因：调课程明细不需要该列 -->
+                  </tr>
+                </thead>
+                <tbody id="adjustment-batch-course-preview-body"></tbody>
+              </table>
+            </div>
+            <!-- 兼容旧勾选逻辑的隐藏桩，避免空引用 -->
+            <input type="checkbox" id="adjustment-batch-course-check-all" hidden>
           </div>
-          <div class="table-scroll">
-            <table class="data-table adjustment-table adj-freeze-left-3 adj-batch-preview-table adj-batch-time-preview adj-batch-course-preview">
-              <thead>
-                <tr>
-                  <th class="col-check"><input type="checkbox" id="adjustment-batch-course-check-all" onclick="onAdjustmentBatchCourseSelectAll(this.checked)" aria-label="全选调课明细"></th>
-                  <th class="col-index">序号</th>
-                  <th>Course Code</th>
-                  <th>课程班名称</th>
-                  <th>课程组</th>
-                  <th>教师</th>
-                  <th class="col-center">Source Date</th>
-                  <th class="col-center">原节次</th>
-                  <th>Venue</th>
-                  <th>调整后教师</th>
-                  <th class="col-center">New Date</th>
-                  <th class="col-center">调整后节次</th>
-                  <th>New Venue</th>
-                  <th class="adj-batch-conflict-col">冲突情况</th>
-                  <th class="col-center col-ops">操作</th>
-                </tr>
-              </thead>
-              <tbody id="adjustment-batch-course-preview-body"></tbody>
-            </table>
-          </div>
-          -->
-          <!-- 占位：保留 id，避免锁表单/渲染空引用报错；后续恢复明细区时删掉 -->
-          <div id="adjustment-batch-course-ops" hidden></div>
-          <div id="adjustment-batch-course-preview-body" hidden></div>
-          <div id="adjustment-batch-course-tip" hidden></div>
-          <input type="checkbox" id="adjustment-batch-course-conflict-only" hidden>
-          <input type="checkbox" id="adjustment-batch-course-check-all" hidden>
           <!-- 未选课程前锁定原因 / 附件 -->
           <div class="form-grid adjustment-batch-meta-form" id="adjustment-batch-course-meta">
             <h4 class="adj-batch-course-section-title full">调课原因</h4>
@@ -11759,90 +11752,115 @@
       </div>
       <div class="tab-panel" id="adjustment-batch-tab-room">
         <div class="card schedule-card adjustment-batch-card">
-          <div class="panel-toolbar">
-            <span class="hint">选择源日期、源节次与源教室后，将命中课节统一更换到目标教室</span>
-          </div>
-          <div class="form-grid adjustment-batch-form">
-            <div class="form-item full">
-              <label class="req">Source Date</label>
-              <div class="adj-batch-date-mode" role="group" aria-label="源日期选择方式">
-                <button type="button" class="adj-batch-date-mode-btn is-active" data-kind="room" data-mode="date" onclick="onAdjustmentBatchDateModeChange('room','date')">按日期</button>
-                <button type="button" class="adj-batch-date-mode-btn" data-kind="room" data-mode="weekday" onclick="onAdjustmentBatchDateModeChange('room','weekday')">按星期</button>
-              </div>
-              <div class="adj-batch-date-pane" id="adjustment-batch-room-date-pane">
-                <button type="button" class="input adj-pick-btn adjustment-batch-date-btn" id="adjustment-batch-room-date-btn" onclick="openAdjustmentBatchDatePicker('room', event)">选择起止日期</button>
-              </div>
-              <div class="adj-batch-weekday-pane" id="adjustment-batch-room-weekday-pane" hidden>
-                <div class="adj-batch-weekday-fields">
-                  <div class="adj-batch-weekday-field">
-                    <label for="adjustment-batch-room-week-from">起始周</label>
-                    <select class="input input-sm" id="adjustment-batch-room-week-from" onchange="onAdjustmentBatchWeekdayFieldChange('room')"></select>
+          <!-- 教室优先：源教室 → 目标教室 → 时间范围 → 命中表 → 原因 -->
+          <div class="form-grid adjustment-batch-form adj-batch-room-form">
+            <h4 class="adj-batch-section-title full">教室信息</h4>
+            <!-- 第 1 行：源教室 | 目标教室；第 2 行：时间范围通栏 -->
+            <!-- 弃用：源教室 | 时间范围 同行。原因：产品改为先选源/目标，时间范围在下方 -->
+            <div class="form-item adj-batch-room-source-item">
+              <label class="req" for="adjustment-batch-room-source-btn">源教室</label>
+              <button type="button" class="input adj-pick-btn is-empty" id="adjustment-batch-room-source-btn" onclick="openAdjustmentBatchSourceRoomPicker()">选择教室</button>
+              <input type="hidden" id="adjustment-batch-room-source" value="">
+            </div>
+            <div class="form-item adj-batch-room-target-item adj-batch-room-needs-source is-cascade-locked" id="adjustment-batch-room-target-wrap">
+              <label class="req" for="adjustment-batch-room-target-btn">目标教室</label>
+              <button type="button" class="input adj-pick-btn is-empty" id="adjustment-batch-room-target-btn"
+                onclick="openAdjustmentBatchRoomPicker()" disabled>选择教室</button>
+              <input type="hidden" id="adjustment-batch-room-target" value="">
+            </div>
+            <div class="form-item full adj-batch-room-needs-rooms is-cascade-locked" id="adjustment-batch-room-range-wrap">
+              <!-- 弃用通栏「时间范围」label。原因：按星期时与起始周形成双层标签 -->
+              <!-- <label class="req">时间范围</label> -->
+              <div class="adj-batch-room-range-controls">
+                <div class="adj-batch-room-range-mode-col">
+                  <label class="req">时间范围</label>
+                  <div class="adj-batch-date-mode" role="group" aria-label="时间范围选择方式">
+                    <button type="button" class="adj-batch-date-mode-btn is-active" data-kind="room" data-mode="date" onclick="onAdjustmentBatchDateModeChange('room','date')">按日期</button>
+                    <button type="button" class="adj-batch-date-mode-btn" data-kind="room" data-mode="weekday" onclick="onAdjustmentBatchDateModeChange('room','weekday')">按星期</button>
                   </div>
-                  <div class="adj-batch-weekday-field">
-                    <label for="adjustment-batch-room-week-to">截止周</label>
-                    <select class="input input-sm" id="adjustment-batch-room-week-to" onchange="onAdjustmentBatchWeekdayFieldChange('room')"></select>
+                </div>
+                <div class="adj-batch-date-pane" id="adjustment-batch-room-date-pane">
+                  <button type="button" class="input adj-pick-btn adjustment-batch-date-btn" id="adjustment-batch-room-date-btn" onclick="openAdjustmentBatchDatePicker('room', event)" disabled>选择起止日期</button>
+                </div>
+                <div class="adj-batch-weekday-pane" id="adjustment-batch-room-weekday-pane" hidden>
+                  <div class="adj-batch-weekday-fields">
+                    <div class="adj-batch-weekday-field">
+                      <label for="adjustment-batch-room-week-from">起始周</label>
+                      <select class="input input-sm" id="adjustment-batch-room-week-from" onchange="onAdjustmentBatchWeekdayFieldChange('room')"></select>
+                    </div>
+                    <div class="adj-batch-weekday-field">
+                      <label for="adjustment-batch-room-week-to">截止周</label>
+                      <select class="input input-sm" id="adjustment-batch-room-week-to" onchange="onAdjustmentBatchWeekdayFieldChange('room')"></select>
+                    </div>
+                    <div class="adj-batch-weekday-field adj-batch-weekday-field-wide">
+                      <label for="adjustment-batch-room-weekdays-mount">星期</label>
+                      <select id="adjustment-batch-room-weekdays" multiple hidden></select>
+                      <div id="adjustment-batch-room-weekdays-mount"></div>
+                    </div>
                   </div>
-                  <div class="adj-batch-weekday-field adj-batch-weekday-field-wide">
-                    <label>Day</label>
-                    <select id="adjustment-batch-room-weekdays" multiple hidden></select>
-                    <div id="adjustment-batch-room-weekdays-mount"></div>
+                </div>
+                <!-- 时间范围右侧：查询后才生成下方命中表；重置清空范围与列表 -->
+                <div class="adj-batch-room-range-actions">
+                  <span class="adj-batch-room-range-actions-spacer" aria-hidden="true">&nbsp;</span>
+                  <div class="adj-batch-room-range-actions-btns">
+                    <button class="btn btn-primary btn-sm" type="button" id="adjustment-batch-room-query-btn"
+                      onclick="queryAdjustmentBatchRoomHits()" disabled>查询</button>
+                    <button class="btn btn-outline btn-sm" type="button" id="adjustment-batch-room-reset-btn"
+                      onclick="resetAdjustmentBatchRoomQuery()" disabled>重置</button>
                   </div>
                 </div>
               </div>
-              <div class="adjustment-batch-date-summary" id="adjustment-batch-room-dates">尚未选择日期</div>
-            </div>
-            <div class="form-item full">
-              <label class="req">源节次（可多选）</label>
-              <div class="schedule-multi-check-grid" id="adjustment-batch-room-periods"></div>
-            </div>
-            <div class="form-item full">
-              <label class="req">Source Venue</label>
-              <button type="button" class="input adj-pick-btn" id="adjustment-batch-room-source-btn" onclick="openAdjustmentBatchSourceRoomPicker()">选择教室</button>
-              <input type="hidden" id="adjustment-batch-room-source" value="">
-            </div>
-            <div class="form-item full">
-              <label class="req">Target Venue</label>
-              <button type="button" class="input adj-pick-btn" id="adjustment-batch-room-target-btn" onclick="openAdjustmentBatchRoomPicker()">选择教室</button>
-              <input type="hidden" id="adjustment-batch-room-target" value="">
+              <!-- 弃用日期摘要「已选择 N 天」。原因：产品要求去掉；起止已在按钮上回显 -->
+              <div class="adjustment-batch-date-summary" id="adjustment-batch-room-dates" hidden aria-hidden="true"></div>
             </div>
           </div>
-          <div class="adjustment-batch-table-head">
-            <div class="adjustment-batch-table-actions">
-              <button class="btn btn-outline btn-sm" type="button" onclick="generateAdjustmentBatchRoomPreview()">确定生成调课明细</button>
-              <button class="btn btn-outline btn-sm" type="button" onclick="clearAdjustmentBatchRoomPreview()">清空调课明细</button>
-              <button class="btn btn-outline btn-sm" type="button" onclick="deleteAdjustmentBatchRoomPreview()">删除调课明细</button>
-              <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentBatchRoomRowsPicker()">调教室</button>
-              <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentBatchRowsTeacherPicker('room')">调教师</button>
-              <button class="btn btn-outline btn-sm" type="button" onclick="exportAdjustmentBatchConflicts('room')">导出冲突信息</button>
+
+          <h4 class="adj-batch-section-title adj-batch-room-needs-target is-cascade-locked">课堂信息</h4>
+          <div class="adjustment-batch-table-head adj-batch-room-hits-head adj-batch-room-needs-target is-cascade-locked" id="adjustment-batch-room-hits-head">
+            <!-- 左侧：勾选说明；右侧：仅看冲突 / 刷新 -->
+            <div class="adj-batch-room-hits-left">
+              <span class="adj-batch-room-check-hint"><span class="adj-batch-room-check-star" aria-hidden="true">*</span>未勾选的课堂不参与本次调整</span>
+              <!-- 弃用课堂信息顶栏冲突汇总 tip。原因：产品要求去掉该提示条 -->
+              <!-- <div class="adjustment-batch-preview-tip" id="adjustment-batch-room-tip" hidden></div> -->
             </div>
-            <label class="adj-batch-conflict-only">
-              <input type="checkbox" id="adjustment-batch-room-conflict-only" onchange="onAdjustmentBatchRoomConflictOnlyChange()">
-              仅查询冲突项
-            </label>
+            <!-- 保留 tip 节点供校验失败写文案（默认隐藏，顶栏不再展示） -->
             <div class="adjustment-batch-preview-tip" id="adjustment-batch-room-tip" hidden></div>
+            <!-- 弃用：工具栏在左侧。原因：产品要求「仅看冲突」「刷新」靠右 -->
+            <div class="adjustment-batch-table-actions adj-batch-room-hits-toolbar">
+              <label class="adj-batch-conflict-only">
+                <input type="checkbox" id="adjustment-batch-room-conflict-only" onchange="onAdjustmentBatchRoomConflictOnlyChange()">
+                仅看冲突
+              </label>
+              <button class="btn btn-outline btn-sm" type="button" id="adjustment-batch-room-refresh-btn"
+                onclick="refreshAdjustmentBatchRoomHits()" disabled>刷新</button>
+            </div>
           </div>
-          <div class="table-scroll">
+          <div class="table-scroll adj-batch-room-needs-target is-cascade-locked" id="adjustment-batch-room-hits-scroll">
             <table class="data-table adjustment-table adj-freeze-left-3 adj-batch-preview-table adj-batch-room-preview">
               <thead>
                 <tr>
-                  <th class="col-check"><input type="checkbox" id="adjustment-batch-room-check-all" onclick="onAdjustmentBatchRoomSelectVisible(this.checked)" aria-label="全选可见明细"></th>
+                  <th class="col-check"><input type="checkbox" id="adjustment-batch-room-check-all" onclick="onAdjustmentBatchRoomSelectVisible(this.checked)" aria-label="全选可见命中（未勾选不参与调整）" title="未勾选的课堂不参与本次调整"></th>
                   <th class="col-index">序号</th>
-                  <th>Course Code</th>
-                  <th>课程班名称</th>
+                  <th>课号</th>
+                  <th>课程班</th>
+                  <th>课程组</th>
                   <th>教师</th>
-                  <th class="col-center">Date</th>
+                  <th class="col-center">日期</th>
+                  <th class="col-center">星期</th>
                   <th class="col-center">节次</th>
-                  <th>Original Venue</th>
-                  <th>调整后教师</th>
-                  <th>Target Venue</th>
-                  <th class="adj-batch-conflict-col">冲突情况</th>
-                  <th class="col-center col-ops">操作</th>
+                  <th class="col-center">原教室</th>
+                  <th>目标教室</th>
+                  <th class="adj-batch-conflict-col">冲突</th>
                 </tr>
               </thead>
               <tbody id="adjustment-batch-room-preview-body"></tbody>
             </table>
           </div>
-          <div class="form-grid adjustment-batch-meta-form">
+          <!-- 课堂信息列表分页：对齐排课列表标准分页条 -->
+          <div class="pagination adj-batch-room-needs-target is-cascade-locked" id="adjustment-batch-room-hits-pagination"></div>
+
+          <div class="form-grid adjustment-batch-meta-form" id="adjustment-batch-room-meta">
+            <h4 class="adj-batch-section-title full">调课原因</h4>
             <div class="form-item">
               <label for="adjustment-batch-room-reason-type">原因类型</label>
               <select class="input" id="adjustment-batch-room-reason-type" onchange="onAdjustmentBatchReasonTypeChange('room')"></select>
@@ -11879,7 +11897,7 @@
       <button class="modal-close" type="button" onclick="closeAdjustmentBatchCoursePicker()">×</button>
     </div>
     <div class="modal-body">
-      <!-- 两步顺序：①选课程班 → ②选课表安排（步骤条体现先后） -->
+      <!-- 三步顺序：①选课程班 → ②选课表安排 → ③填调课信息（原/新） -->
       <nav class="abcp-picker-steps" aria-label="选择步骤">
         <button type="button" class="abcp-picker-step is-current" id="abcp-tab-course" role="tab" aria-selected="true"
           onclick="switchAdjustmentBatchCoursePickerTab('course')">
@@ -11889,7 +11907,7 @@
             <span class="abcp-picker-step-desc">先选一门课</span>
           </span>
         </button>
-        <span class="abcp-picker-step-connector" aria-hidden="true"></span>
+        <span class="abcp-picker-step-connector" id="abcp-connector-1" aria-hidden="true"></span>
         <button type="button" class="abcp-picker-step is-pending" id="abcp-tab-slot" role="tab" aria-selected="false"
           aria-disabled="true"
           onclick="switchAdjustmentBatchCoursePickerTab('slot')">
@@ -11897,6 +11915,16 @@
           <span class="abcp-picker-step-meta">
             <span class="abcp-picker-step-title">选择课表安排</span>
             <span class="abcp-picker-step-desc">再选一条安排</span>
+          </span>
+        </button>
+        <span class="abcp-picker-step-connector" id="abcp-connector-2" aria-hidden="true"></span>
+        <button type="button" class="abcp-picker-step is-pending" id="abcp-tab-target" role="tab" aria-selected="false"
+          aria-disabled="true"
+          onclick="switchAdjustmentBatchCoursePickerTab('target')">
+          <span class="abcp-picker-step-index" aria-hidden="true">3</span>
+          <span class="abcp-picker-step-meta">
+            <span class="abcp-picker-step-title">调课信息</span>
+            <span class="abcp-picker-step-desc">填写原/新目标</span>
           </span>
         </button>
       </nav>
@@ -11962,14 +11990,38 @@
           <tbody id="abcp-picker-tbody"></tbody>
         </table>
       </div>
-      <div class="picker-table-footer student-picker-table-footer">
+      <!-- 第三步：调课信息原/新卡片（从主表单迁入） -->
+      <div id="abcp-target-panel" class="abcp-target-panel" hidden>
+        <div class="abcp-target-panel-head">
+          <h4 class="adj-batch-course-section-title">调课信息</h4>
+          <!-- 节次类型：大节次=整段同跨度挪；小节次=可只挪联排中的某一小时 -->
+          <div class="abcp-period-grain-switcher" id="abcp-period-grain-switcher" role="radiogroup" aria-label="节次类型">
+            <span class="schedule-room-period-grain-label">节次类型</span>
+            <div class="schedule-room-period-grain-options">
+              <label class="schedule-room-period-grain-option">
+                <input type="radio" name="abcp-period-grain" id="abcp-period-grain-large" value="large" checked
+                  onchange="setAdjustmentBatchCoursePeriodGrainMode('large')">
+                <span>大节次</span>
+              </label>
+              <label class="schedule-room-period-grain-option">
+                <input type="radio" name="abcp-period-grain" id="abcp-period-grain-small" value="small"
+                  onchange="setAdjustmentBatchCoursePeriodGrainMode('small')">
+                <span>小节次</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div id="adjustment-batch-course-card-target" class="adj-batch-course-card-target"></div>
+      </div>
+      <div class="picker-table-footer student-picker-table-footer" id="abcp-picker-footer">
         <span id="abcp-picker-count">共 0 条</span>
-        <div class="pagination" id="abcp-picker-pagination"></div>
+        <!-- 弃用分页。原因：选课抽屉课程班列表全量展示，不需要分页 -->
+        <div class="pagination" id="abcp-picker-pagination" hidden></div>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" type="button" onclick="closeAdjustmentBatchCoursePicker()">取消</button>
-      <button class="btn btn-outline" type="button" id="abcp-btn-prev" hidden onclick="switchAdjustmentBatchCoursePickerTab('course')">上一步</button>
+      <button class="btn btn-outline" type="button" id="abcp-btn-prev" hidden onclick="goAdjustmentBatchCoursePickerPrevStep()">上一步</button>
       <button class="btn btn-primary" type="button" id="abcp-btn-next" onclick="goAdjustmentBatchCoursePickerNextStep()">下一步</button>
       <button class="btn btn-primary" type="button" id="abcp-btn-confirm" hidden onclick="confirmAdjustmentBatchCoursePicker()">确定</button>
     </div>
@@ -12089,6 +12141,18 @@
           </div>
           <div class="srf-item" data-query-more="1"><label for="srpv-seats-min">有效座位数</label><div class="range-input-pair"><input class="input input-sm" id="srpv-seats-min" type="number" min="0" placeholder="最小"><span class="range-sep">-</span><input class="input input-sm" id="srpv-seats-max" type="number" min="0" placeholder="最大"></div></div>
           <div class="srf-item" data-query-more="1">
+            <label>桌椅类型</label>
+            <div class="clo-multiselect" id="srpv-desk-chair-multiselect">
+              <button type="button" class="clo-multiselect-trigger input input-sm" id="srpv-desk-chair-btn" onclick="toggleScheduleTimeRoomPreviewMsDropdown('deskChairType', event)">
+                <span class="clo-multiselect-display placeholder" id="srpv-desk-chair-display">全部</span>
+                <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+              </button>
+              <div class="clo-multiselect-dropdown" id="srpv-desk-chair-dropdown" hidden>
+                <div class="clo-multiselect-options" id="srpv-desk-chair-options"></div>
+              </div>
+            </div>
+          </div>
+          <div class="srf-item" data-query-more="1">
             <label>教室设备</label>
             <div class="clo-multiselect" id="srpv-equipment-multiselect">
               <button type="button" class="clo-multiselect-trigger input input-sm" id="srpv-equipment-btn" onclick="toggleScheduleTimeRoomPreviewMsDropdown('equipment', event)">
@@ -12145,16 +12209,39 @@
   <div class="modal modal-lg adj-picker-drawer-modal">
     <div class="modal-head">
       <h3 id="modal-schedule-room-picker-title">选择教室</h3>
-      <button class="modal-close" type="button" onclick="closeModal('modal-schedule-room-picker')">×</button>
+      <button class="modal-close" type="button" onclick="closeScheduleRoomPickerModal()">×</button>
     </div>
     <div class="modal-body">
+      <!-- 批量调教室两步：①源教室 → ②目标教室（仅 dual-step 模式显示；视觉复用 abcp 步骤条） -->
+      <nav class="abcp-picker-steps abrp-dual-only" id="abrp-picker-steps" hidden aria-label="选择步骤">
+        <button type="button" class="abcp-picker-step is-current" id="abrp-tab-source" role="tab" aria-selected="true"
+          onclick="switchAdjustmentBatchRoomPickerStep('source')">
+          <span class="abcp-picker-step-index" aria-hidden="true">1</span>
+          <span class="abcp-picker-step-meta">
+            <span class="abcp-picker-step-title">选择源教室</span>
+            <span class="abcp-picker-step-desc">先选原教室</span>
+          </span>
+        </button>
+        <span class="abcp-picker-step-connector" aria-hidden="true"></span>
+        <button type="button" class="abcp-picker-step is-pending" id="abrp-tab-target" role="tab" aria-selected="false"
+          aria-disabled="true"
+          onclick="switchAdjustmentBatchRoomPickerStep('target')">
+          <span class="abcp-picker-step-index" aria-hidden="true">2</span>
+          <span class="abcp-picker-step-meta">
+            <span class="abcp-picker-step-title">选择目标教室</span>
+            <span class="abcp-picker-step-desc">再选目标教室</span>
+          </span>
+        </button>
+      </nav>
+      <p class="form-hint abrp-dual-only" id="abrp-picker-step-hint" hidden>先选择源教室，再进入目标教室</p>
       <div class="schedule-room-picker-hint" id="schedule-room-picker-hint" hidden></div>
       <div class="schedule-room-picker-occ-bar" id="schedule-room-picker-occ-bar" hidden></div>
       <div id="schedule-approve-room-occ-toast" class="schedule-approve-room-occ-toast" hidden role="status" aria-live="polite"></div>
       <!-- 一行最多 4 条件；按钮组第 5 列；第 5 条件起默认收起 + 半三角 -->
       <div class="schedule-room-filter-grid">
-        <div class="srf-item srf-item-room-select"><label>Venue</label><select class="input input-sm" id="srf-room"></select></div>
-        <div class="srf-item srf-item-room-input"><label>Venue</label><input class="input input-sm" id="srf-room-text" type="text" placeholder="请输入教室名称"></div>
+        <!-- 原 label「Venue」。原因：场地列表/审批筛选统一中文「教室」 -->
+        <div class="srf-item srf-item-room-select"><label>教室</label><select class="input input-sm" id="srf-room"></select></div>
+        <div class="srf-item srf-item-room-input"><label>教室</label><input class="input input-sm" id="srf-room-text" type="text" placeholder="请输入教室名称"></div>
         <div class="srf-item">
           <label>楼栋</label>
           <select class="input input-sm srf-native-select" id="srf-building"></select>
@@ -12201,54 +12288,63 @@
           <button class="btn btn-outline btn-sm" type="button" onclick="resetScheduleRoomModal()">重置</button>
           <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)"><span class="schedule-query-fold-caret" aria-hidden="true"></span></button>
         </div>
-        <!-- 教室软件放在有效座位数左侧（展开行第 1 格） -->
-        <div class="srf-item" data-query-more="1">
-          <label>教室软件</label>
-          <select class="input input-sm srf-native-select" id="srf-software"></select>
-          <div class="clo-multiselect srf-approve-ms" id="srf-software-ms">
-            <button type="button" class="clo-multiselect-trigger input input-sm" onclick="toggleScheduleApproveRoomMs('software', event)">
-              <span class="clo-multiselect-display placeholder" id="srf-software-ms-display">全部</span>
-              <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
-            </button>
-            <div class="clo-multiselect-dropdown" id="srf-software-ms-dropdown" hidden>
-              <div class="srf-approve-ms-search"><input class="input input-sm" id="srf-software-ms-search" type="text" placeholder="搜索" autocomplete="off" onclick="event.stopPropagation()" oninput="onScheduleApproveRoomMsSearch('software', this.value)"></div>
-              <div class="clo-multiselect-options" id="srf-software-ms-options"></div>
+        <!-- 展开行用 schedule-query-more 四列子网格，避免双教室/双座位节点打乱 nth-child 列位 -->
+        <!-- 弃用：data-query-more 散落在 grid 根下。原因：隐藏节点仍参与兄弟序号，展开行列错乱 -->
+        <div class="schedule-query-more">
+          <div class="srf-item srf-item-seats-select"><label>有效座位数</label><select class="input input-sm" id="srf-seats"></select></div>
+          <div class="srf-item srf-item-seats-range">
+            <label>有效座位数</label>
+            <div class="srf-seats-range-inputs">
+              <input class="input input-sm" id="srf-seats-min" type="number" min="0" placeholder="起">
+              <span class="srf-seats-range-sep">至</span>
+              <input class="input input-sm" id="srf-seats-max" type="number" min="0" placeholder="止">
             </div>
           </div>
-        </div>
-        <div class="srf-item srf-item-seats-select" data-query-more="1"><label>有效座位数</label><select class="input input-sm" id="srf-seats"></select></div>
-        <div class="srf-item srf-item-seats-range" data-query-more="1">
-          <label>有效座位数</label>
-          <div class="srf-seats-range-inputs">
-            <input class="input input-sm" id="srf-seats-min" type="number" min="0" placeholder="起">
-            <span class="srf-seats-range-sep">至</span>
-            <input class="input input-sm" id="srf-seats-max" type="number" min="0" placeholder="止">
-          </div>
-        </div>
-        <div class="srf-item" data-query-more="1">
-          <label>Venue Type</label>
-          <div class="clo-multiselect" id="srf-classroom-type-multiselect">
-            <button type="button" class="clo-multiselect-trigger input input-sm" id="srf-classroom-type-btn" onclick="toggleScheduleRoomClassroomTypeFilterDropdown(event)">
-              <span class="clo-multiselect-display placeholder" id="srf-classroom-type-display">全部</span>
-              <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
-            </button>
-            <div class="clo-multiselect-dropdown" id="srf-classroom-type-dropdown" hidden>
-              <div class="srf-approve-ms-search"><input class="input input-sm" id="srf-classroom-type-ms-search" type="text" placeholder="搜索" autocomplete="off" onclick="event.stopPropagation()" oninput="onScheduleApproveRoomMsSearch('classroomType', this.value)"></div>
-              <div class="clo-multiselect-options" id="srf-classroom-type-options"></div>
+          <div class="srf-item srf-item-classroom-type">
+            <!-- 原 label「Venue Type」。原因：与表头「教室类型」统一 -->
+            <label>教室类型</label>
+            <div class="clo-multiselect" id="srf-classroom-type-multiselect">
+              <button type="button" class="clo-multiselect-trigger input input-sm" id="srf-classroom-type-btn" onclick="toggleScheduleRoomClassroomTypeFilterDropdown(event)">
+                <span class="clo-multiselect-display placeholder" id="srf-classroom-type-display">全部</span>
+                <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+              </button>
+              <div class="clo-multiselect-dropdown" id="srf-classroom-type-dropdown" hidden>
+                <div class="srf-approve-ms-search"><input class="input input-sm" id="srf-classroom-type-ms-search" type="text" placeholder="搜索" autocomplete="off" onclick="event.stopPropagation()" oninput="onScheduleApproveRoomMsSearch('classroomType', this.value)"></div>
+                <div class="clo-multiselect-options" id="srf-classroom-type-options"></div>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="srf-item" data-query-more="1">
-          <label>教室设备</label>
-          <select class="input input-sm srf-native-select" id="srf-equip"></select>
-          <div class="clo-multiselect srf-approve-ms" id="srf-equipment-ms">
-            <button type="button" class="clo-multiselect-trigger input input-sm" onclick="toggleScheduleApproveRoomMs('equipment', event)">
-              <span class="clo-multiselect-display placeholder" id="srf-equipment-ms-display">全部</span>
-              <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
-            </button>
-            <div class="clo-multiselect-dropdown" id="srf-equipment-ms-dropdown" hidden>
-              <div class="srf-approve-ms-search"><input class="input input-sm" id="srf-equipment-ms-search" type="text" placeholder="搜索" autocomplete="off" onclick="event.stopPropagation()" oninput="onScheduleApproveRoomMsSearch('equipment', this.value)"></div>
-              <div class="clo-multiselect-options" id="srf-equipment-ms-options"></div>
+          <!-- 桌椅类型：固定桌椅 / 活动桌椅 / 阶梯座席（与教室类型成对） -->
+          <div class="srf-item srf-item-desk-chair">
+            <label>桌椅类型</label>
+            <select class="input input-sm" id="srf-desk-chair"></select>
+          </div>
+          <div class="srf-item srf-item-equip">
+            <label>教室设备</label>
+            <select class="input input-sm srf-native-select" id="srf-equip"></select>
+            <div class="clo-multiselect srf-approve-ms" id="srf-equipment-ms">
+              <button type="button" class="clo-multiselect-trigger input input-sm" onclick="toggleScheduleApproveRoomMs('equipment', event)">
+                <span class="clo-multiselect-display placeholder" id="srf-equipment-ms-display">全部</span>
+                <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+              </button>
+              <div class="clo-multiselect-dropdown" id="srf-equipment-ms-dropdown" hidden>
+                <div class="srf-approve-ms-search"><input class="input input-sm" id="srf-equipment-ms-search" type="text" placeholder="搜索" autocomplete="off" onclick="event.stopPropagation()" oninput="onScheduleApproveRoomMsSearch('equipment', this.value)"></div>
+                <div class="clo-multiselect-options" id="srf-equipment-ms-options"></div>
+              </div>
+            </div>
+          </div>
+          <div class="srf-item srf-item-software">
+            <label>教室软件</label>
+            <select class="input input-sm srf-native-select" id="srf-software"></select>
+            <div class="clo-multiselect srf-approve-ms" id="srf-software-ms">
+              <button type="button" class="clo-multiselect-trigger input input-sm" onclick="toggleScheduleApproveRoomMs('software', event)">
+                <span class="clo-multiselect-display placeholder" id="srf-software-ms-display">全部</span>
+                <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+              </button>
+              <div class="clo-multiselect-dropdown" id="srf-software-ms-dropdown" hidden>
+                <div class="srf-approve-ms-search"><input class="input input-sm" id="srf-software-ms-search" type="text" placeholder="搜索" autocomplete="off" onclick="event.stopPropagation()" oninput="onScheduleApproveRoomMsSearch('software', this.value)"></div>
+                <div class="clo-multiselect-options" id="srf-software-ms-options"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -12258,19 +12354,22 @@
           <thead>
             <tr>
               <th class="col-center srf-col-pick" aria-label="选择"></th>
-              <th class="srf-col-room">Venue</th>
-              <th>楼栋</th>
+              <th class="col-center srf-col-room">教室</th>
+              <th class="col-center">楼栋</th>
               <th class="col-center">楼层</th>
               <th class="col-center">有效座位数</th>
-              <th>场地类型</th>
-              <th>Venue Type</th>
-              <th>教室设备</th>
-              <th>教室软件</th>
+              <th class="col-center">场地类型</th>
+              <th class="col-center">教室类型</th>
+              <th class="col-center">桌椅类型</th>
+              <th class="col-center">教室设备</th>
+              <th class="col-center">教室软件</th>
             </tr>
           </thead>
           <tbody id="schedule-room-modal-body"></tbody>
         </table>
       </div>
+      <!-- 无时间场地列表分页：占用宽表不展示 -->
+      <div class="pagination" id="schedule-room-picker-pagination" hidden></div>
     </div>
     <div class="modal-foot">
       <!-- 默认关闭：过滤座位不足/类型不匹配；打开后列出全部教室（开关样式） -->
@@ -12281,8 +12380,11 @@
       </label>
       <!-- 不设定 = 场地为空（原 TBC / 不指定教室） -->
       <button class="btn btn-ghost adj-unspec-btn" type="button" id="schedule-room-picker-unspecified-btn" hidden onclick="clearAdjustmentApproveRoomSelection()">不设定</button>
-      <button class="btn btn-ghost adj-unspec-btn" type="button" onclick="closeModal('modal-schedule-room-picker')">取消</button>
-      <button class="btn btn-primary" type="button" onclick="confirmScheduleRoomSelection()">保存</button>
+      <button class="btn btn-ghost adj-unspec-btn" type="button" onclick="closeScheduleRoomPickerModal()">取消</button>
+      <!-- 批量调教室两步：上一步 / 下一步（仅 dual-step 显示） -->
+      <button class="btn btn-outline abrp-dual-only" type="button" id="abrp-btn-prev" hidden onclick="switchAdjustmentBatchRoomPickerStep('source')">上一步</button>
+      <button class="btn btn-primary abrp-dual-only" type="button" id="abrp-btn-next" hidden onclick="goAdjustmentBatchRoomPickerNextStep()">下一步</button>
+      <button class="btn btn-primary" type="button" id="schedule-room-picker-confirm-btn" onclick="confirmScheduleRoomSelection()">保存</button>
     </div>
   </div>
 </div>

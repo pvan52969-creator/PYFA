@@ -314,7 +314,12 @@ const LIST_SORT_REFRESH = {
   adjustmentRecord: () => {
     if (typeof renderAdjustmentRecordPage === 'function') renderAdjustmentRecordPage();
   },
-  adjustmentBatchRecord: () => {
+  // 弃用混排 listKey。原因：调课程/调教室已拆 Tab，排序态分 key
+  // adjustmentBatchRecord: () => { ... renderAdjustmentBatchRecords(); },
+  adjustmentBatchRecordCourse: () => {
+    if (typeof renderAdjustmentBatchRecords === 'function') renderAdjustmentBatchRecords();
+  },
+  adjustmentBatchRecordRoom: () => {
     if (typeof renderAdjustmentBatchRecords === 'function') renderAdjustmentBatchRecords();
   },
   adjustmentHolidayManage: () => {
@@ -447,6 +452,8 @@ const LIST_PAGE_REFRESH = {
   adjustmentAdminProxyTeacher: () => renderAdjustmentAdminProxyTeacherPicker(),
   // 批量调课：按课程选择器分页
   adjustmentBatchCoursePicker: () => renderAdjustmentBatchCoursePicker(),
+  // 批量调教室：课堂信息命中列表分页
+  adjustmentBatchRoomHits: () => renderAdjustmentBatchPreview('room'),
   // 排课表时间列表分页
   scheduleTime: () => { if (typeof renderScheduleTimePage === 'function') renderScheduleTimePage(); },
   scheduleTeacher: () => { if (typeof renderScheduleTeacherPage === 'function') renderScheduleTeacherPage(); },
@@ -30509,6 +30516,8 @@ function clearScheduleRoomSlotPending(slot) {
 const SCHEDULE_ROOM_TIMETABLE_FILTER_FIELDS = [
   { id: 'srtf-building', key: 'building', draftKey: 'buildings', msId: 'building' },
   { id: 'srtf-room-type', key: 'roomType', draftKey: 'roomTypes', msId: 'roomType', get: r => r.roomType || r.classroomTypeZh || '' },
+  // 桌椅类型：固定桌椅 / 活动桌椅 / 阶梯座席（与列表列对齐）
+  { id: 'srtf-desk-chair', key: 'deskChairType', draftKey: 'deskChairTypes', msId: 'deskChairType', get: r => (typeof formatScheduleRoomListDeskChairTypeLabel === 'function' ? formatScheduleRoomListDeskChairTypeLabel(r) : (r.deskChairType || '')) },
   { id: 'srtf-equipment', key: 'equipment', draftKey: 'equipments', msId: 'equipment' },
   { id: 'srtf-software', key: 'software', draftKey: 'softwares', msId: 'software' },
   { id: 'srtf-remark', key: 'remark', draftKey: 'remarks', msId: 'remark', get: r => getScheduleRoomInfoRemark(r) }
@@ -39984,6 +39993,10 @@ function ensureScheduleLockPreviewRoomPool() {
       const i = list.length;
       const type = spec.types[i % spec.types.length];
       const seats = spec.seats[i % spec.seats.length] + (i % 5) * 2;
+      // 演示池桌椅类型：研讨室偏活动，阶梯偏阶梯座席，其余固定
+      const deskChair = /研讨/.test(type)
+        ? '活动桌椅'
+        : (/阶梯/.test(type) ? '阶梯座席' : '固定桌椅');
       list.push({
         room: roomName,
         building: spec.block,
@@ -39991,6 +40004,7 @@ function ensureScheduleLockPreviewRoomPool() {
         roomType: type,
         classroomTypeZh: type,
         classroomType: spec.classroomType,
+        deskChairType: deskChair,
         isPublic: key === 'computer',
         seats,
         availableSeats: seats,
@@ -40126,6 +40140,7 @@ function mergeScheduleTimeRoomPreviewOccupiedRooms(rows, occupancyTasks, weekFil
       building: '—',
       roomType: '普通教室',
       classroomTypeZh: '普通教室',
+      deskChairType: '固定桌椅',
       seats: 0,
       availableSeats: 0,
       equipment: '—',
@@ -42455,11 +42470,19 @@ function syncScheduleRoomPickerModalLayout() {
     && isScheduleApproveRoomPicker()
     && !isLock;
   const preferUi = scheduleRoomPickerMode === 'preferRooms';
+  // 无时间上下文：纯场地列表，抽屉收窄（不必审批占用全宽）
+  const venueListOnly = approveUi
+    && typeof shouldShowScheduleRoomPickerOccCols === 'function'
+    && !shouldShowScheduleRoomPickerOccCols();
   // 弃用：is-lock-room 依赖 !approveUi。原因：lock 被算进 approveUi 后永远挂不上 is-lock-room
   modal.classList.toggle('is-lock-room', isLock);
   modal.classList.toggle('is-approve-room', approveUi);
+  modal.classList.toggle('is-venue-list-only', !!venueListOnly);
   // 专业/计算机教室偏好：用文本框按教室号/软件模糊搜（与审批选教室同款输入格）
   modal.classList.toggle('is-prefer-rooms', preferUi);
+  // 批量调教室：源→目标两步步骤条
+  modal.classList.toggle('is-abrp-dual-step', typeof isAdjustmentBatchRoomDualStepPicker === 'function'
+    && isAdjustmentBatchRoomDualStepPicker());
   const roomText = document.getElementById('srf-room-text');
   if (roomText) {
     roomText.placeholder = preferUi ? '教室号 / 软件（模糊匹配）' : '请输入教室名称';
@@ -42473,6 +42496,9 @@ function syncScheduleRoomPickerModalLayout() {
   }
   bindScheduleRoomModalFreezeShadow();
   syncScheduleRoomPickerShowAllToggle();
+  if (typeof syncAdjustmentBatchRoomPickerDualStepUi === 'function') {
+    syncAdjustmentBatchRoomPickerDualStepUi();
+  }
 }
 
 /**
@@ -43465,6 +43491,7 @@ const SCHEDULE_ROOM_FILTER_FIELDS = [
   { id: 'srf-building', key: 'building' },
   { id: 'srf-floor', key: 'floor' },
   { id: 'srf-seats', key: 'seats' },
+  { id: 'srf-desk-chair', key: 'deskChairType' },
   { id: 'srf-equip', key: 'equipment' },
   { id: 'srf-software', key: 'software' }
 ];
@@ -43489,7 +43516,9 @@ function isAdjustmentBatchTimeRoomPicker() {
 }
 
 function isAdjustmentBatchCourseRoomPicker() {
-  return scheduleRoomPickerMode === 'batchCourseRow' || scheduleRoomPickerMode === 'batchCourseRows';
+  return scheduleRoomPickerMode === 'batchCourseRow'
+    || scheduleRoomPickerMode === 'batchCourseRows'
+    || scheduleRoomPickerMode === 'batchCourseCard';
 }
 
 function isAdjustmentBatchRoomPicker() {
@@ -43498,12 +43527,58 @@ function isAdjustmentBatchRoomPicker() {
     || scheduleRoomPickerMode === 'batchRoomRows';
 }
 
+/** 批量调教室主表单两步选教室（非行内批量改目标） */
+function isAdjustmentBatchRoomDualStepPicker() {
+  return scheduleRoomPickerMode === 'batch' && !!adjustmentBatchRoomPickerDualStep;
+}
+
+/**
+ * 两步模式下当前「源教室」草稿（目标步用来禁止同名、预筛场地类型）。
+ * @returns {string}
+ */
+function getAdjustmentBatchRoomPickerDraftSource() {
+  return String(adjustmentBatchRoomPickerDraftSource || '').trim();
+}
+
 function isScheduleApproveRoomPicker() {
   return scheduleRoomPickerMode === 'adjustmentApprove'
     || scheduleRoomPickerMode === 'lockRoom'
     || isAdjustmentBatchTimeRoomPicker()
     || isAdjustmentBatchCourseRoomPicker()
     || isAdjustmentBatchRoomPicker();
+}
+
+/**
+ * 选教室抽屉是否已有可用时间上下文（星期+节次或 targetSlots）。
+ * 示例：批量调教室刚选源教室时尚无日期 → false；命中行再选目标教室 → true。
+ * @returns {boolean}
+ */
+function scheduleRoomPickerHasTimeContext() {
+  const ctx = adjustmentApproveRoomContext;
+  if (!ctx) return false;
+  if (Number(ctx.weekday) > 0 && Number(ctx.period) > 0) return true;
+  if (Array.isArray(ctx.targetSlots)
+    && ctx.targetSlots.some(s => Number(s?.weekday) > 0 && Number(s?.period) > 0)) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * 是否展示节次占用列。无时间上下文时只给场地列表（教室/座位数/类型/设备）。
+ * @returns {boolean}
+ */
+function shouldShowScheduleRoomPickerOccCols() {
+  const isLock = scheduleRoomPickerMode === 'lockRoom';
+  const isApprove = isScheduleApproveRoomPicker() && !isLock;
+  if (!(isApprove || isLock)) return false;
+  // 锁定教室仍跟课表选中节次走占用列
+  if (isLock) return true;
+  // 批量按课程卡片选地点：一段时间（多周）调整，不铺单日占用格；冲突在点「保存」时由 applyAdjustmentBatchCourseCardRoom 探测
+  if (scheduleRoomPickerMode === 'batchCourseCard') return false;
+  // 批量/审批选教室但尚未落到具体时间：不铺 8.00AM… 占用列
+  if (!scheduleRoomPickerHasTimeContext()) return false;
+  return true;
 }
 
 function splitScheduleApproveRoomAttrTokens(raw) {
@@ -44035,6 +44110,15 @@ function formatScheduleRoomListClassroomTypeLabel(room) {
   return String(room?.classroomTypeZh || room?.roomType || '').trim() || '—';
 }
 
+/** 列表「桌椅类型」列：固定桌椅 / 活动桌椅 / 阶梯座席 */
+function formatScheduleRoomListDeskChairTypeLabel(room) {
+  const raw = room?.deskChairType;
+  if (typeof formatScheduleRoomDeskChairTypeLabel === 'function') {
+    return formatScheduleRoomDeskChairTypeLabel(raw);
+  }
+  return String(raw || '').trim() || '—';
+}
+
 /** @deprecated 兼容旧调用：现为场地类型文案 */
 function formatScheduleRoomListTypeLabel(room, preferredVenueTypes) {
   return formatScheduleRoomListVenueLabel(room, preferredVenueTypes);
@@ -44120,6 +44204,8 @@ function queryScheduleRoomModal() {
   closeScheduleRoomTypeFilterDropdown();
   closeScheduleRoomClassroomTypeFilterDropdown();
   closeScheduleApproveRoomMsDropdowns();
+  // 查询后回到第 1 页，避免筛空后仍停在越界页
+  resetListPage('scheduleRoomPicker');
   renderScheduleRoomModalRows();
 }
 
@@ -44133,6 +44219,7 @@ function resetScheduleRoomModal() {
   } else if (isScheduleApproveRoomPicker()) {
     setScheduleRoomTypeFilterSelected(getAdjustmentApproveRoomDefaultVenueTypes());
   }
+  resetListPage('scheduleRoomPicker');
   renderScheduleRoomModalRows();
 }
 
@@ -44205,6 +44292,66 @@ function compareScheduleRoomBySeats(a, b, dir = 'asc') {
 }
 
 /**
+ * 无时间场地列表多列排序。
+ * 处理效果：按表头 key（room/building/floor/seats/venueType/classroomType）比较；
+ * 示例：key=building dir=asc → B1 在 B2 前；同分再按教室号。
+ * @param {object} a
+ * @param {object} b
+ * @param {{ key?: string, dir?: string }} state
+ * @returns {number}
+ */
+function compareScheduleRoomVenueListSort(a, b, state = {}) {
+  const key = state.key || 'seats';
+  const dir = state.dir === 'desc' ? 'desc' : 'asc';
+  if (key === 'seats') return compareScheduleRoomBySeats(a, b, dir);
+  const mul = dir === 'desc' ? -1 : 1;
+  let diff = 0;
+  if (key === 'floor') {
+    diff = (Number(a.floor) || 0) - (Number(b.floor) || 0);
+  } else if (key === 'room') {
+    diff = String(a.room || '').localeCompare(String(b.room || ''), 'zh-CN');
+  } else if (key === 'building') {
+    diff = String(a.building || '').localeCompare(String(b.building || ''), 'zh-CN');
+  } else if (key === 'venueType') {
+    // 场地类型文案（专业教室/普通教室等）
+    const la = typeof formatScheduleRoomListVenueLabel === 'function'
+      ? formatScheduleRoomListVenueLabel(a) : '';
+    const lb = typeof formatScheduleRoomListVenueLabel === 'function'
+      ? formatScheduleRoomListVenueLabel(b) : '';
+    diff = String(la).localeCompare(String(lb), 'zh-CN');
+  } else if (key === 'classroomType') {
+    // 教室类型细类（实验室等）
+    const la = typeof formatScheduleRoomListClassroomTypeLabel === 'function'
+      ? formatScheduleRoomListClassroomTypeLabel(a) : String(a.roomType || '');
+    const lb = typeof formatScheduleRoomListClassroomTypeLabel === 'function'
+      ? formatScheduleRoomListClassroomTypeLabel(b) : String(b.roomType || '');
+    diff = String(la).localeCompare(String(lb), 'zh-CN');
+  } else if (key === 'deskChairType') {
+    // 桌椅类型（固定桌椅 / 活动桌椅 / 阶梯座席）
+    const la = typeof formatScheduleRoomListDeskChairTypeLabel === 'function'
+      ? formatScheduleRoomListDeskChairTypeLabel(a) : String(a.deskChairType || '');
+    const lb = typeof formatScheduleRoomListDeskChairTypeLabel === 'function'
+      ? formatScheduleRoomListDeskChairTypeLabel(b) : String(b.deskChairType || '');
+    diff = String(la).localeCompare(String(lb), 'zh-CN');
+  }
+  if (diff !== 0) return diff * mul;
+  return String(a.room || '').localeCompare(String(b.room || ''), 'zh-CN');
+}
+
+/**
+ * 选教室抽屉筛选折叠态：打开时默认收起第二行。
+ * 弃用：venueListOnly 默认展开。原因：产品要求默认不展开，展开后列位也曾错乱。
+ */
+function syncScheduleRoomPickerQueryFold() {
+  const grid = document.querySelector('#modal-schedule-room-picker .schedule-room-filter-grid');
+  const toggle = grid?.querySelector?.('.schedule-query-fold-toggle');
+  if (!grid || !toggle) return;
+  grid.classList.remove('is-query-more-open');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-label', '展开筛选');
+}
+
+/**
  * 锁定/审批选教室优先级档位。
  * 处理效果：偏好且够座(0) → 够座(1) → 偏好但不够(2) → 不够(3)，保证偏好与满足人数的教室优先呈现。
  * @param {object} roomMeta 教室元数据
@@ -44249,7 +44396,11 @@ function syncScheduleRoomModalTableHead() {
   const isLock = scheduleRoomPickerMode === 'lockRoom';
   // 弃用：isApprove = isScheduleApproveRoomPicker()。原因：lockRoom 被算进审批后表头误走开放时间列、丢掉锁定列
   const isApprove = isScheduleApproveRoomPicker() && !isLock;
-  const showOcc = isApprove || isLock;
+  // 有时间才铺占用列；无时间（如批量调教室先选源教室）只保留场地列表
+  const showOcc = typeof shouldShowScheduleRoomPickerOccCols === 'function'
+    ? shouldShowScheduleRoomPickerOccCols()
+    : (isApprove || isLock);
+  const venueListOnly = isApprove && !showOcc;
   // 表头用排教室同款钟点（如 2.00PM-3.00PM），不用 1–13 节号
   const periodHeads = showOcc
     ? getAdjustmentApproveRoomPeriods().map(p => {
@@ -44261,39 +44412,63 @@ function syncScheduleRoomModalTableHead() {
       return `<th class="col-center srf-occ-col${target ? ' is-target-period' : ' is-off-period'}">${escapeHtml(label)}</th>`;
     }).join('')
     : '';
-  // 锁定/审批占用表：隐藏楼栋、楼层（完整信息见设备「查看」；普通选教室仍保留）
+  // 占用表：隐藏楼栋、楼层以省宽；无时间场地列表反而要展示楼栋/楼层/教室类型
   // 弃用占用表头楼栋/楼层。原因：产品要求隐藏以省宽
+  // 场地列表：楼栋/楼层可点排序（居中）
   const buildingFloorHeads = showOcc
     ? ''
-    : `<th class="col-center">楼栋</th><th class="col-center">楼层</th>`;
+    : (venueListOnly
+      ? `${renderListSortTh('scheduleRoomPicker', '楼栋', 'building', { center: true })}`
+        + `${renderListSortTh('scheduleRoomPicker', '楼层', 'floor', { center: true })}`
+      : `<th class="col-center">楼栋</th><th class="col-center">楼层</th>`);
   // 锁定：座位/场地类型加冻结 class，与选择/教室左侧顶接
   const seatsTh = renderScheduleRoomSeatsSortTh(
     'scheduleRoomPicker',
     isLock ? 'srf-col-seats' : ''
   );
+  // 弃用：静态「场地类型」。原因：场地列表需表头排序
+  // const venueTh = isLock
+  //   ? '<th class="col-center srf-col-venue">场地类型</th>'
+  //   : '<th>场地类型</th>';
   const venueTh = isLock
     ? '<th class="col-center srf-col-venue">场地类型</th>'
-    : '<th>场地类型</th>';
-  theadRow.innerHTML = `
-    <th class="col-center srf-col-pick" aria-label="选择"></th>
-    <th class="col-center srf-col-room">教室</th>
-    ${buildingFloorHeads}
-    ${seatsTh}
-    ${venueTh}
-    ${isApprove ? `<th>教室设备</th>${periodHeads}<th class="srf-col-open-time">开放时间</th>` : `<th>Venue Type</th>
-    <th>教室设备</th>
+    : (venueListOnly
+      ? renderListSortTh('scheduleRoomPicker', '场地类型', 'venueType', { center: true })
+      : '<th>场地类型</th>');
+  // 审批族：无时间列表加「教室类型」「桌椅类型」可排序；有时间再追加占用/开放时间
+  const approveTail = isApprove
+    ? (`${venueListOnly
+      ? (renderListSortTh('scheduleRoomPicker', '教室类型', 'classroomType', { center: true })
+        + renderListSortTh('scheduleRoomPicker', '桌椅类型', 'deskChairType', { center: true }))
+      : ''}<th class="col-center">教室设备</th>${showOcc ? `${periodHeads}<th class="srf-col-open-time">开放时间</th>` : ''}`)
+    : `<th class="col-center">Venue Type</th>
+    <th class="col-center">桌椅类型</th>
+    <th class="col-center">教室设备</th>
     ${isLock || (!isApprove && scheduleDetailPhase === 'room') ? '' : '<th>教室软件</th>'}
     ${isLock
       // 弃用：「锁定状态」「锁定对象」两列。原因：产品确认选教室抽屉不再需要，只保留占用时段列
       // ? '<th class="srf-col-lock-status">锁定状态</th><th class="srf-col-lock-owner">锁定对象</th>' + periodHeads
       ? periodHeads
-      : ''}`}`;
+      : ''}`;
+  // 场地列表：教室列也可排序
+  const roomTh = venueListOnly
+    ? renderListSortTh('scheduleRoomPicker', '教室', 'room', { center: true, extraClass: 'srf-col-room' })
+    : '<th class="col-center srf-col-room">教室</th>';
+  theadRow.innerHTML = `
+    <th class="col-center srf-col-pick" aria-label="选择"></th>
+    ${roomTh}
+    ${buildingFloorHeads}
+    ${seatsTh}
+    ${venueTh}
+    ${approveTail}`;
   // 弃用：has-lock-cols 右侧冻结锁定状态/对象。原因：两列已去掉
   // table.classList.toggle('has-lock-cols', isLock && !isApprove);
   table.classList.toggle('has-lock-cols', false);
   table.classList.toggle('has-occ-cols', showOcc);
-  table.classList.toggle('has-open-time-col', isApprove);
+  table.classList.toggle('has-open-time-col', isApprove && showOcc);
+  // 仅占用宽表隐藏楼栋楼层；场地列表要展示，故去掉 hide
   table.classList.toggle('is-hide-building-floor', showOcc);
+  table.classList.toggle('is-venue-list-only', venueListOnly);
 }
 
 function getAdjustmentApproveRoomPeriods() {
@@ -45269,6 +45444,8 @@ function getAdjustmentApproveRoomOccupancyLabels(room) {
 function renderScheduleRoomModalRows() {
   const body = document.getElementById('schedule-room-modal-body');
   if (!body) return;
+  // 先同步抽屉宽窄（无时间场地列表 vs 占用全宽），再刷表头
+  syncScheduleRoomPickerModalLayout();
   syncScheduleRoomModalTableHead();
   syncScheduleRoomPickerHint();
   bindScheduleRoomModalFreezeShadow();
@@ -45301,7 +45478,11 @@ function renderScheduleRoomModalRows() {
     : [];
   // 弃用：锁定列表再算 owner 索引。原因：锁定状态/对象列已去掉，占用列不依赖 lockIndex
   // const lockIndex = isLock ? buildScheduleLockedRoomOwnerIndex() : null;
-  const showOcc = isApprove || isLock;
+  // 无时间上下文（如批量调教室先选源教室）不铺占用列，只出场地列表
+  const showOcc = typeof shouldShowScheduleRoomPickerOccCols === 'function'
+    ? shouldShowScheduleRoomPickerOccCols()
+    : (isApprove || isLock);
+  const venueListOnly = isApprove && !showOcc;
   const periods = showOcc ? getAdjustmentApproveRoomPeriods() : [];
   const occWeekday = showOcc ? getAdjustmentApproveQueryWeekday() : 0;
   const occWeek = showOcc ? getAdjustmentApproveQueryWeekFilter() : '';
@@ -45398,18 +45579,29 @@ function renderScheduleRoomModalRows() {
   }
   // 弃用：仅按座位列排序。原因：产品要求优先呈现偏好教室与满足人数的教室
   // rooms.sort((a, b) => compareScheduleRoomBySeats(a, b, seatsSort.dir));
-  rooms.sort((a, b) => (isLock || isApprove)
-    ? compareScheduleRoomPickerPriority(a, b, { preferSet, seatNeed, seatsDir: seatsSort.dir })
-    : compareScheduleRoomBySeats(a, b, seatsSort.dir));
+  // 无时间场地列表：按表头多列排序；占用/锁定仍走偏好+座位档位
+  if (venueListOnly) {
+    rooms.sort((a, b) => compareScheduleRoomVenueListSort(a, b, seatsSort));
+  } else {
+    rooms.sort((a, b) => (isLock || isApprove)
+      ? compareScheduleRoomPickerPriority(a, b, { preferSet, seatNeed, seatsDir: seatsSort.dir })
+      : compareScheduleRoomBySeats(a, b, seatsSort.dir));
+  }
   const hideSoftwareCol = isLock || (!isApprove && scheduleDetailPhase === 'room');
-  // 锁定/审批隐藏楼栋+楼层两列；锁定另去掉「锁定状态/对象」两列 → 6+时段
+  // 无时间场地列表：选/教室/楼栋/楼层/座位/场地类型/教室类型/桌椅类型/设备 = 9
   // 弃用：isLock ? (8 + periods.length)。原因：不再渲染锁定状态/对象
-  const colSpan = isApprove ? (6 + periods.length) : (isLock ? (6 + periods.length) : (hideSoftwareCol ? 8 : 9));
+  // 弃用：venueListOnly=8。原因：产品要求补「桌椅类型」列
+  // 锁定：选/教室/座位/场地/教室类型/桌椅/设备 + 占用 = 7+periods
+  // 弃用：isLock ? (6 + periods.length)。原因：补桌椅类型列
+  const colSpan = venueListOnly
+    ? 9
+    : (isApprove ? (6 + periods.length) : (isLock ? (7 + periods.length) : (hideSoftwareCol ? 9 : 10)));
   if (shouldEnforceAdjustmentRoomOpenLimit() && scheduleRoomPickerSelected
     && !getAdjustmentApproveRoomOpenInfo(scheduleRoomPickerSelected).selectable) {
     scheduleRoomPickerSelected = '';
   }
   syncScheduleRoomPickerShowAllToggle();
+  const pagerEl = document.getElementById('schedule-room-picker-pagination');
   if (!rooms.length) {
     hideAdjustmentApproveRoomOccToast();
     // 默认过滤下无结果：提示打开「显示全部」（含类型被滤空、座位不足）
@@ -45421,9 +45613,28 @@ function renderScheduleRoomModalRows() {
         ? '没有满足人数与场地类型的教室，可打开「显示全部教室」查看'
         : '未找到匹配的教室');
     body.innerHTML = `<tr><td colspan="${colSpan}" class="empty-cell">${emptyText}</td></tr>`;
+    // 空列表仍刷新分页条（场地列表模式）
+    if (pagerEl) {
+      pagerEl.hidden = !venueListOnly;
+      if (venueListOnly) renderListPagination('schedule-room-picker-pagination', 'scheduleRoomPicker', 0);
+      else pagerEl.innerHTML = '';
+    }
     return;
   }
-  body.innerHTML = rooms.map(r => {
+  // 场地列表分页：只渲染当前页；占用宽表不分页
+  let roomsForRender = rooms;
+  if (venueListOnly) {
+    const paged = paginateListItems(rooms, 'scheduleRoomPicker');
+    roomsForRender = paged.items;
+    if (pagerEl) {
+      pagerEl.hidden = false;
+      renderListPagination('schedule-room-picker-pagination', 'scheduleRoomPicker', paged.total);
+    }
+  } else if (pagerEl) {
+    pagerEl.hidden = true;
+    pagerEl.innerHTML = '';
+  }
+  body.innerHTML = roomsForRender.map(r => {
     const active = r.room === current;
     const picked = isPrefer
       ? scheduleRoomPickerSelectedList.includes(r.room)
@@ -45444,7 +45655,18 @@ function renderScheduleRoomModalRows() {
       ? '<span class="srf-prefer-mark">偏好</span>'
       : '';
     const openInfo = isApprove ? getAdjustmentApproveRoomOpenInfo(r.room) : null;
-    const closed = !!(openInfo && !openInfo.selectable);
+    // 批量选目标教室：源教室行置灰不可选，避免保存后「没反应」
+    // 两步模式目标步优先用草稿源；否则用已落库源
+    const batchBlockSource = (typeof isAdjustmentBatchRoomDualStepPicker === 'function'
+      && isAdjustmentBatchRoomDualStepPicker()
+      && adjustmentBatchRoomPickerStep === 'target')
+      ? getAdjustmentBatchRoomPickerDraftSource()
+      : ((scheduleRoomPickerMode === 'batch' && scheduleRoomPickerBatchField === 'target')
+        ? String(ADJUSTMENT_BATCH_STATE.room.sourceRoom || '').trim()
+        : '');
+    const batchSourceBlocked = !!batchBlockSource
+      && String(r.room || '').trim() === batchBlockSource;
+    const closed = !!(openInfo && !openInfo.selectable) || batchSourceBlocked;
     // 人数不足 / 场地类型不符（显示全部后露出）→ 整行浅红，对齐排教室课表
     const seatShort = (isLock || isApprove) && seatNeed > 0
       && getScheduleRoomAvailableSeats(r) < seatNeed;
@@ -45478,11 +45700,20 @@ function renderScheduleRoomModalRows() {
       + `<div class="sch-room-equip-cell">`
       + `<button type="button" class="sch-room-equip-view" data-room="${roomNameAttr}" onclick="openScheduleRoomEquipDetail(this.getAttribute('data-room'), event)">查看</button>`
       + `</div></td>`;
+    const deskChairLabel = typeof formatScheduleRoomListDeskChairTypeLabel === 'function'
+      ? formatScheduleRoomListDeskChairTypeLabel(r)
+      : (r.deskChairType || '—');
+    // 审批族有时间：设备 + 占用列 + 开放时间；无时间场地列表：教室类型 + 桌椅类型 + 设备
+    // 锁定/普通选教室：Venue Type + 桌椅类型 + 设备（+软件）+ 占用
     const occCols = isApprove
-      ? `${equipViewCell}`
-        + renderScheduleRoomOccPeriodCells(r.room, occWeekday, occWeek, occTasks, periods)
-        + `<td class="srf-col-open-time${closed ? ' is-closed' : ''}" title="${escapeHtml(closed ? '当前调后时间不在教室开放时间内，无法选择' : openInfo.label)}">${escapeHtml(openInfo.label)}</td>`
-      : `<td>${escapeHtml(classroomLabel)}</td>
+      ? (venueListOnly
+        ? `<td class="col-center">${escapeHtml(classroomLabel || '—')}</td>`
+          + `<td class="col-center">${escapeHtml(deskChairLabel || '—')}</td>${equipViewCell}`
+        : (`${equipViewCell}`
+          + renderScheduleRoomOccPeriodCells(r.room, occWeekday, occWeek, occTasks, periods)
+          + `<td class="srf-col-open-time${closed ? ' is-closed' : ''}" title="${escapeHtml(closed ? '当前调后时间不在教室开放时间内，无法选择' : openInfo.label)}">${escapeHtml(openInfo.label)}</td>`))
+      : `<td class="col-center">${escapeHtml(classroomLabel)}</td>
+      <td class="col-center">${escapeHtml(deskChairLabel || '—')}</td>
       ${equipViewCell}
       ${hideSoftwareCol ? '' : `<td>${escapeHtml(r.software || '—')}</td>`}
       ${lockCols}`;
@@ -45494,20 +45725,29 @@ function renderScheduleRoomModalRows() {
       ? `<input type="checkbox" name="schedule-room-prefer" value="${escapeHtml(r.room)}" ${picked ? 'checked' : ''}${preferBaselineLocked ? ' disabled' : ''} onclick="event.stopPropagation();onScheduleRoomModalPick('${escapeHtml(r.room)}')">`
       : `<input type="radio" name="schedule-room-pick" value="${escapeHtml(r.room)}" ${picked ? 'checked' : ''} ${closed ? 'disabled' : ''} onclick="event.stopPropagation();onScheduleRoomModalPick('${escapeHtml(r.room)}')">`;
     const preferLockTitle = preferBaselineLocked ? ' title="开课/排时间已设定，不可取消"' : '';
-    // 锁定/审批：不渲染楼栋/楼层单元格（与表头一致；详情仍可在设备「查看」看到）
+    const rowTitle = batchSourceBlocked
+      ? ' title="源教室，不能选为目标教室"'
+      : (closed ? ` title="${escapeHtml('当前调后时间不在教室开放时间内，无法选择')}"` : preferLockTitle);
+    // 占用宽表隐藏楼栋/楼层；场地列表与普通选教室展示楼栋/楼层（场地列表居中）
     const buildingFloorCells = showOcc
       ? ''
-      : `<td>${escapeHtml(r.building)}</td><td class="col-center">${escapeHtml(String(r.floor))}</td>`;
+      : (venueListOnly
+        ? `<td class="col-center">${escapeHtml(r.building || '—')}</td><td class="col-center">${escapeHtml(String(r.floor ?? '—'))}</td>`
+        : `<td>${escapeHtml(r.building || '—')}</td><td class="col-center">${escapeHtml(String(r.floor ?? '—'))}</td>`);
     // 锁定：座位/场地类型带冻结 class
     const seatsTd = isLock
       ? `<td class="col-center srf-col-seats">${escapeHtml(String(r.seats ?? '—'))}</td>`
       : `<td class="col-center">${escapeHtml(String(r.seats ?? '—'))}</td>`;
     const venueTd = isLock
       ? `<td class="col-center srf-col-venue" title="${escapeHtml(venueLabel)}">${escapeHtml(venueLabel)}</td>`
-      : `<td>${escapeHtml(venueLabel)}</td>`;
-    return `<tr class="${trCls}" ${closed ? `title="${escapeHtml('当前调后时间不在教室开放时间内，无法选择')}"` : preferLockTitle} onclick="onScheduleRoomModalPick('${escapeHtml(r.room)}')">
+      : (venueListOnly
+        ? `<td class="col-center" title="${escapeHtml(venueLabel)}">${escapeHtml(venueLabel)}</td>`
+        : `<td title="${escapeHtml(venueLabel)}">${escapeHtml(venueLabel)}</td>`);
+    // 目标选择时：源教室标「源」，已选目标标「当前」
+    const sourceMark = batchSourceBlocked ? '<span class="srf-current-mark">源</span>' : '';
+    return `<tr class="${trCls}"${rowTitle} onclick="onScheduleRoomModalPick('${escapeHtml(r.room)}')">
       <td class="col-center srf-col-pick">${pickInput}</td>
-      <td class="col-center srf-col-room"><span class="srf-room-cell-inner"><span class="srf-room-name">${escapeHtml(r.room)}</span>${preferMark}${active ? '<span class="srf-current-mark">当前</span>' : ''}${tagHtml}</span></td>
+      <td class="col-center srf-col-room"><span class="srf-room-cell-inner"><span class="srf-room-name">${escapeHtml(r.room)}</span>${preferMark}${active ? '<span class="srf-current-mark">当前</span>' : ''}${sourceMark}${tagHtml}</span></td>
       ${buildingFloorCells}
       ${seatsTd}
       ${venueTd}
@@ -45600,6 +45840,20 @@ function onScheduleRoomModalPick(room) {
     && !getAdjustmentApproveRoomOpenInfo(room).selectable) {
     return;
   }
+  // 批量调教室·选目标：禁止点选源教室（与确定校验一致）
+  {
+    const blockSrc = (typeof isAdjustmentBatchRoomDualStepPicker === 'function'
+      && isAdjustmentBatchRoomDualStepPicker()
+      && adjustmentBatchRoomPickerStep === 'target')
+      ? getAdjustmentBatchRoomPickerDraftSource()
+      : ((scheduleRoomPickerMode === 'batch' && scheduleRoomPickerBatchField === 'target')
+        ? String(ADJUSTMENT_BATCH_STATE.room.sourceRoom || '').trim()
+        : '');
+    if (blockSrc && String(room || '').trim() === blockSrc) {
+      alert('目标教室不能与源教室相同，请另选一间教室');
+      return;
+    }
+  }
   // 教室偏好：多选切换（排教室上游基线不可取消）
   if (scheduleRoomPickerMode === 'preferRooms') {
     const name = String(room || '').trim();
@@ -45629,6 +45883,14 @@ function onScheduleRoomModalPick(room) {
     scheduleRoomPickerSelected = '';
   } else {
     scheduleRoomPickerSelected = room;
+  }
+  // 批量调教室两步·源教室：点选后自动进入目标教室步（对齐批量调课程选班后进安排）
+  if (typeof isAdjustmentBatchRoomDualStepPicker === 'function'
+    && isAdjustmentBatchRoomDualStepPicker()
+    && adjustmentBatchRoomPickerStep === 'source'
+    && String(scheduleRoomPickerSelected || '').trim()) {
+    goAdjustmentBatchRoomPickerNextStep();
+    return;
   }
   // 锁定模式重绘：目标节次列随选中教室叠本课占用卡片（仅改 class 不会刷新 occ 格）
   if (scheduleRoomPickerMode === 'lockRoom' && typeof renderScheduleRoomModalRows === 'function') {
@@ -45724,6 +45986,11 @@ function confirmScheduleRoomSelection() {
     const room = String(scheduleRoomPickerSelected || '').trim();
     if (scheduleRoomPickerMode === 'batchCourseRows') {
       applyAdjustmentBatchCourseRowsRoom(room);
+    } else if (scheduleRoomPickerMode === 'batchCourseCard') {
+      // 卡片调课后地点：选完后走冲突探测（与原输入失焦逻辑一致）
+      closeAdjustmentBatchTimeRoomPicker();
+      applyAdjustmentBatchCourseCardRoom(room);
+      return;
     } else {
       applyAdjustmentBatchCourseRowRoom(room);
     }
@@ -45731,8 +45998,42 @@ function confirmScheduleRoomSelection() {
     return;
   }
   if (isAdjustmentBatchRoomPicker()) {
+    // 两步模式：源步点「保存」等同「下一步」；目标步才落库关闭
+    if (typeof isAdjustmentBatchRoomDualStepPicker === 'function'
+      && isAdjustmentBatchRoomDualStepPicker()) {
+      if (adjustmentBatchRoomPickerStep !== 'target') {
+        goAdjustmentBatchRoomPickerNextStep();
+        return;
+      }
+      const sourceRoom = getAdjustmentBatchRoomPickerDraftSource();
+      const targetRoom = String(scheduleRoomPickerSelected || '').trim();
+      if (!sourceRoom) {
+        alert('请先选择源教室');
+        switchAdjustmentBatchRoomPickerStep('source');
+        return;
+      }
+      if (!targetRoom) {
+        alert('请选择目标教室');
+        return;
+      }
+      if (targetRoom === sourceRoom) {
+        alert('目标教室不能与源教室相同，请另选一间教室');
+        return;
+      }
+      const roomState = ADJUSTMENT_BATCH_STATE.room;
+      // 一次保存写回源+目标；时间范围仍在主表单选，齐备后 maybeRefresh 生成命中
+      roomState.sourceRoom = sourceRoom;
+      roomState.targetRoom = targetRoom;
+      syncAdjustmentBatchSourceRoomButton();
+      syncAdjustmentBatchRoomButton();
+      syncAdjustmentBatchRoomCascade();
+      maybeRefreshAdjustmentBatchRoomHits();
+      closeAdjustmentBatchRoomPicker();
+      return;
+    }
     if (!String(scheduleRoomPickerSelected || '').trim()) {
       alert('请选择教室');
+      // 校验失败保留抽屉，避免「点了保存没反应」
       return;
     }
     const room = String(scheduleRoomPickerSelected || '').trim();
@@ -45745,15 +46046,27 @@ function confirmScheduleRoomSelection() {
       if (scheduleRoomPickerBatchField === 'source') {
         roomState.sourceRoom = room;
         syncAdjustmentBatchSourceRoomButton();
+        // 换源教室：清空目标，按新教室+已有范围自动刷命中
+        roomState.targetRoom = '';
+        syncAdjustmentBatchRoomButton();
+        syncAdjustmentBatchRoomCascade();
+        maybeRefreshAdjustmentBatchRoomHits();
       } else {
+        // 目标教室：选完源教室即可写入；时间范围齐备后再生成命中表
+        if (!String(roomState.sourceRoom || '').trim()) {
+          alert('请先选择源教室，再选目标教室');
+          return;
+        }
+        if (roomState.sourceRoom && room === roomState.sourceRoom) {
+          alert('目标教室不能与源教室相同，请另选一间教室');
+          return;
+        }
         roomState.targetRoom = room;
         syncAdjustmentBatchRoomButton();
+        syncAdjustmentBatchRoomCascade();
+        // 若已选时间范围则立刻刷命中；否则等选完时间范围后再生成
+        maybeRefreshAdjustmentBatchRoomHits();
       }
-      roomState.preview = [];
-      roomState.generatedKey = '';
-      roomState.selectedIdx = new Set();
-      setAdjustmentBatchRoomTip('');
-      renderAdjustmentBatchPreview('room');
     }
     closeAdjustmentBatchRoomPicker();
     return;
@@ -47822,13 +48135,16 @@ function renderScheduleRoomPickerHintEllipsisValue(text) {
  * 字段顺序：目标时间（日期·周次·星期·时间）｜课程号｜课程组｜联动组｜人数｜场地类型｜教室偏好
  * 场地类型跟调前教室；未选择教室 / 无类型 →「无」。
  * 课程组等过长省略，鼠标移入显示全文。
+ * 批量按课程卡片选地点：不展示「目标时间」（一段时间调整，冲突在保存时判）。
  * @param {object} ctx adjustmentApproveRoomContext
  * @returns {string}
  */
 function buildScheduleApproveRoomPickerHintHtml(ctx) {
   if (!ctx) return '';
-  const timeHtml = renderAdjustmentApproveTargetTimeHintHtml();
-  if (!timeHtml) return '';
+  // 卡片调地点：弃用提示条「目标时间」。原因：多周一段时间调整，单格时间易误导；冲突点保存再判
+  const hideTargetTime = scheduleRoomPickerMode === 'batchCourseCard';
+  const timeHtml = hideTargetTime ? '' : renderAdjustmentApproveTargetTimeHintHtml();
+  if (!timeHtml && !hideTargetTime) return '';
   // 弃用「课号课名」拼 code+name。原因：产品改称「课程号」，只展示课号
   const code = String(ctx.courseCode || ctx.code || '').trim();
   const name = String(ctx.courseName || ctx.name || '').trim();
@@ -47852,9 +48168,11 @@ function buildScheduleApproveRoomPickerHintHtml(ctx) {
   }
   if (!venueType || venueType === '未设置' || venueType === '未设置场地类型') venueType = '无';
   // 多时段列表时标题占满一行，避免挤进第三列
-  const timeBlock = timeHtml.includes('srph-times')
-    ? timeHtml.replace('class="srph-row"', 'class="srph-row srph-span-3"')
-    : timeHtml;
+  const timeBlock = timeHtml
+    ? (timeHtml.includes('srph-times')
+      ? timeHtml.replace('class="srph-row"', 'class="srph-row srph-span-3"')
+      : timeHtml)
+    : '';
   // 课程组 / 联动组 / 教室偏好：过长省略，悬停全文
   const groupHtml = renderScheduleRoomPickerHintEllipsisValue(group);
   const linkHtml = renderScheduleRoomPickerHintEllipsisValue(linkGroup);
@@ -47927,13 +48245,17 @@ function syncScheduleRoomPickerHint() {
   const hint = document.getElementById('schedule-room-picker-hint');
   if (!hint) return;
   if (isAdjustmentBatchRoomPicker()) {
-    const src = getAdjustmentBatchRoomPickerOriginRoom();
-    const ctx = adjustmentApproveRoomContext;
+    // 两步·源教室步：不展示 Original Venue（尚未确认源）；目标步再展示
+    const dualSourceStep = typeof isAdjustmentBatchRoomDualStepPicker === 'function'
+      && isAdjustmentBatchRoomDualStepPicker()
+      && adjustmentBatchRoomPickerStep === 'source';
+    const src = dualSourceStep ? '' : getAdjustmentBatchRoomPickerOriginRoom();
+    const ctx = dualSourceStep ? null : adjustmentApproveRoomContext;
     const parts = [];
     if (ctx) {
       const courseHtml = buildScheduleApproveRoomPickerHintHtml(ctx);
       if (courseHtml) parts.push(courseHtml);
-    } else {
+    } else if (!dualSourceStep) {
       const timeHtml = renderAdjustmentApproveTargetTimeHintHtml();
       if (timeHtml) parts.push(timeHtml);
     }
@@ -47941,7 +48263,15 @@ function syncScheduleRoomPickerHint() {
       const seats = typeof getScheduleRoomAvailableSeats === 'function'
         ? getScheduleRoomAvailableSeats(src)
         : 0;
+      // 原教室场地类型：与列表「场地类型」列同一套格式化（例：普通教室 / 实验室）
+      const srcMeta = typeof getScheduleRoomMetaByName === 'function'
+        ? getScheduleRoomMetaByName(src)
+        : null;
+      const srcVenueType = (typeof formatScheduleRoomListVenueLabel === 'function' && srcMeta)
+        ? formatScheduleRoomListVenueLabel(srcMeta)
+        : (srcMeta?.classroomTypeZh || srcMeta?.classroomType || srcMeta?.roomType || '—');
       parts.push(`<p class="srph-row"><span class="srph-k">Original Venue: </span>${escapeHtml(src)}</p>`);
+      parts.push(`<p class="srph-row"><span class="srph-k">Original Venue type: </span>${escapeHtml(srcVenueType || '—')}</p>`);
       parts.push(`<p class="srph-row"><span class="srph-k">Original Venue seats: </span>${seats > 0 ? seats : '—'}</p>`);
     }
     if (!parts.length) {
@@ -49160,6 +49490,7 @@ function renderScheduleTimeRoomPreviewGrid() {
 const SCHEDULE_TIME_ROOM_PREVIEW_MS_FIELDS = [
   { msId: 'building', draftKey: 'buildings', legacyKey: 'building' },
   { msId: 'roomType', draftKey: 'roomTypes', legacyKey: 'roomType' },
+  { msId: 'deskChairType', draftKey: 'deskChairTypes', legacyKey: 'deskChairType' },
   { msId: 'equipment', draftKey: 'equipments', legacyKey: 'equipment' },
   { msId: 'software', draftKey: 'softwares', legacyKey: 'software' },
   { msId: 'remark', draftKey: 'remarks', legacyKey: 'remark' }
@@ -49169,6 +49500,7 @@ function getScheduleTimeRoomPreviewMsDomIds(msId) {
   const map = {
     building: { wrap: 'srpv-building-multiselect', options: 'srpv-building-options', display: 'srpv-building-display', dropdown: 'srpv-building-dropdown', btn: 'srpv-building-btn', checkClass: 'srpv-building-check' },
     roomType: { wrap: 'srpv-room-type-multiselect', options: 'srpv-room-type-options', display: 'srpv-room-type-display', dropdown: 'srpv-room-type-dropdown', btn: 'srpv-room-type-btn', checkClass: 'srpv-room-type-check' },
+    deskChairType: { wrap: 'srpv-desk-chair-multiselect', options: 'srpv-desk-chair-options', display: 'srpv-desk-chair-display', dropdown: 'srpv-desk-chair-dropdown', btn: 'srpv-desk-chair-btn', checkClass: 'srpv-desk-chair-check' },
     equipment: { wrap: 'srpv-equipment-multiselect', options: 'srpv-equipment-options', display: 'srpv-equipment-display', dropdown: 'srpv-equipment-dropdown', btn: 'srpv-equipment-btn', checkClass: 'srpv-equipment-check' },
     software: { wrap: 'srpv-software-multiselect', options: 'srpv-software-options', display: 'srpv-software-display', dropdown: 'srpv-software-dropdown', btn: 'srpv-software-btn', checkClass: 'srpv-software-check' },
     remark: { wrap: 'srpv-remark-multiselect', options: 'srpv-remark-options', display: 'srpv-remark-display', dropdown: 'srpv-remark-dropdown', btn: 'srpv-remark-btn', checkClass: 'srpv-remark-check' }
@@ -49285,6 +49617,10 @@ function ensureScheduleTimeRoomPreviewFilterOptions() {
   };
   fillMs('building', pool.map(r => r.building), 'buildings', 'building');
   fillMs('roomType', pool.map(r => r.roomType || r.classroomTypeZh || ''), 'roomTypes', 'roomType');
+  // 桌椅类型选项：统一中文文案后去重
+  fillMs('deskChairType', pool.map(r => (typeof formatScheduleRoomListDeskChairTypeLabel === 'function'
+    ? formatScheduleRoomListDeskChairTypeLabel(r) : (r.deskChairType || ''))).filter(v => v && v !== '—'),
+    'deskChairTypes', 'deskChairType');
   fillMs('equipment', pool.map(r => r.equipment), 'equipments', 'equipment');
   fillMs('software', pool.map(r => r.software), 'softwares', 'software');
   fillMs('remark', pool.map(r => getScheduleRoomInfoRemark(r)).filter(Boolean), 'remarks', 'remark');
@@ -58540,6 +58876,28 @@ const SCHEDULE_COURSE_DEPT = {};
  * 排课教室元数据：教室号对齐校区教室表 MOCK_CLASSROOM_POOL.classroomNo（例 A1-L021）。
  * 弃用「教学楼A-101」等旧名。原因：与基础资源场地表拟真编号不一致。
  */
+/**
+ * 桌椅类型英文 → 中文（对齐基础资源教室信息：固定桌椅 / 活动桌椅 / 阶梯座席）
+ * 示例：Desk set → 固定桌椅；Round Table Set → 活动桌椅；Lecture Hall → 阶梯座席
+ * @param {string} raw
+ * @returns {string}
+ */
+function formatScheduleRoomDeskChairTypeLabel(raw) {
+  const s = String(raw || '').trim();
+  if (!s || s === '—' || s === '--') return '—';
+  const map = {
+    'Desk set': '固定桌椅',
+    'Lecture Hall': '阶梯座席',
+    'Flip chair': '活动桌椅',
+    'Round Table Set': '活动桌椅',
+    Other: '固定桌椅'
+  };
+  if (map[s]) return map[s];
+  // 已是中文文案则原样返回
+  if (/桌椅|座席|座椅/.test(s)) return s;
+  return s;
+}
+
 const SCHEDULE_ROOM_META = (typeof MOCK_CLASSROOM_POOL !== 'undefined' ? MOCK_CLASSROOM_POOL : []).map(c => {
   const floorRaw = String(c.floor || '').replace(/^[LM]/i, '');
   const floorNum = Number(floorRaw);
@@ -58548,6 +58906,8 @@ const SCHEDULE_ROOM_META = (typeof MOCK_CLASSROOM_POOL !== 'undefined' ? MOCK_CL
     building: c.block || '',
     floor: Number.isFinite(floorNum) ? floorNum : 0,
     roomType: c.classroomTypeZh || c.classroomType || '',
+    // 列表/筛选用中文桌椅类型（固定桌椅、活动桌椅、阶梯座席）
+    deskChairType: formatScheduleRoomDeskChairTypeLabel(c.deskChairType),
     isPublic: !/Lab|实验室/i.test(String(c.classroomType || c.classroomTypeZh || '')),
     seats: Number(c.availableSeats || c.capacity) || 0,
     equipment: c.equipment || '—',
@@ -66051,8 +66411,9 @@ function renderScheduleTimetableGrid(term, tasks, activeTaskId, weekFilter, grid
       .filter(t => t && t !== SCHEDULE_VENUE_TYPE_NONE);
     // 教室列表始终展示全部节次列；选中课程节次仅用于匹配排序与待定占用
     const gridPeriods = periods;
-    // 8→7：隐藏「楼栋」列（筛条件仍可按楼栋查；详情弹窗仍展示楼栋）
-    const metaColCount = 7;
+    // 7→8：补「桌椅类型」列（筛条件同步；隐藏楼栋仍不占列）
+    // 弃用：metaColCount = 7。原因：产品要求列表展示桌椅类型
+    const metaColCount = 8;
     // 弃用：按选中节次/待定教室给行打 is-room-row-active（淡蓝）。
     // 原因：排教室无「选中教室」产品概念，整行蓝底易误解为教室被选中。
     // const selectedRooms = new Set();
@@ -66111,6 +66472,7 @@ function renderScheduleTimetableGrid(term, tasks, activeTaskId, weekFilter, grid
     html += renderScheduleRoomSeatsSortTh(preview ? 'scheduleTimeRoomPreview' : 'scheduleRoomTimetable', 'sch-room-meta sch-room-meta-freeze sch-room-meta-seats');
     html += '<th class="sch-room-meta sch-room-meta-freeze sch-room-meta-vtype">场地类型</th>';
     html += '<th class="sch-room-meta sch-room-meta-scroll sch-room-meta-rtype">Venue Type</th>';
+    html += '<th class="sch-room-meta sch-room-meta-scroll sch-room-meta-desk">桌椅类型</th>';
     // 弃用课表「楼栋」列。原因：产品要求隐藏以省宽；筛选仍可用楼栋，完整信息见设备「查看」弹窗
     // html += '<th class="sch-room-meta sch-room-meta-scroll sch-room-meta-building">楼栋</th>';
     html += '<th class="sch-room-meta sch-room-meta-scroll sch-room-meta-equip">教室设备</th>';
@@ -66177,6 +66539,10 @@ function renderScheduleTimetableGrid(term, tasks, activeTaskId, weekFilter, grid
         // 场地类型紧接有效座位数，同属左侧冻结
         html += `<td class="sch-room-meta sch-room-meta-freeze sch-room-meta-vtype">${escapeHtml(venueLabel)}</td>`;
         html += `<td class="sch-room-meta sch-room-meta-scroll sch-room-meta-rtype">${escapeHtml(roomType)}</td>`;
+        const deskChairLabel = typeof formatScheduleRoomListDeskChairTypeLabel === 'function'
+          ? formatScheduleRoomListDeskChairTypeLabel(r)
+          : (r.deskChairType || '—');
+        html += `<td class="sch-room-meta sch-room-meta-scroll sch-room-meta-desk col-center">${escapeHtml(deskChairLabel || '—')}</td>`;
         // 弃用课表「楼栋」单元格。原因：同表头，产品要求隐藏
         // html += `<td class="sch-room-meta sch-room-meta-scroll sch-room-meta-building">${escapeHtml(r.building || '—')}</td>`;
         // 设备列：不展示截断摘要文案，仅「查看」打开弹窗看全量（含楼栋/设备/软件/备注）
@@ -66951,11 +67317,15 @@ function openScheduleRoomEquipDetail(room, ev) {
     const row = (label, value) =>
       `<div class="sch-room-equip-detail-row"><span class="sch-room-equip-detail-k">${escapeHtml(label)}</span>`
       + `<span class="sch-room-equip-detail-v">${escapeHtml(String(value ?? '—') || '—')}</span></div>`;
+    const deskChair = typeof formatScheduleRoomListDeskChairTypeLabel === 'function'
+      ? formatScheduleRoomListDeskChairTypeLabel(meta || { deskChairType: '' })
+      : (meta?.deskChairType || '—');
     body.innerHTML = [
       row('教室', roomKey || '—'),
       row('楼栋', meta?.building || '—'),
       row('楼层', meta?.floor ?? '—'),
-      row('Venue Type', roomType),
+      row('教室类型', roomType),
+      row('桌椅类型', deskChair),
       row('场地类型', venueLabel),
       row('有效座位数', seats),
       row('教室设备', meta?.equipment || '—'),
@@ -72361,6 +72731,14 @@ function applyScheduleRoomTimetableUserFilters(rows, filterOverride) {
       const rt = r.roomType || r.classroomTypeZh || '';
       if (!roomTypes.includes(rt)) return false;
     }
+    // 桌椅类型多选 OR：与表头「桌椅类型」中文文案一致
+    const deskChairTypes = f.deskChairTypes || (f.deskChairType ? [f.deskChairType] : []);
+    if (deskChairTypes.length) {
+      const desk = typeof formatScheduleRoomListDeskChairTypeLabel === 'function'
+        ? formatScheduleRoomListDeskChairTypeLabel(r)
+        : String(r.deskChairType || '');
+      if (!deskChairTypes.includes(desk)) return false;
+    }
     const venueTypes = f.venueTypes || (f.venueType ? [f.venueType] : []);
     if (venueTypes.length && !scheduleRoomMatchesVenueTypeFilters(r, venueTypes)) return false;
     if (f.seatsMin != null || f.seatsMax != null) {
@@ -72402,6 +72780,7 @@ function mergeScheduleRoomTimetablePinnedRooms(rows, roomNames) {
       building: '—',
       roomType: '普通教室',
       classroomTypeZh: '普通教室',
+      deskChairType: '固定桌椅',
       seats: 0,
       availableSeats: 0,
       equipment: '—',
@@ -72498,6 +72877,7 @@ function getScheduleRoomTimetableMsDomIds(msId) {
   const map = {
     building: { wrap: 'srtf-building-multiselect', options: 'srtf-building-options', display: 'srtf-building-display', dropdown: 'srtf-building-dropdown', btn: 'srtf-building-btn', checkClass: 'srtf-building-check' },
     roomType: { wrap: 'srtf-room-type-multiselect', options: 'srtf-room-type-options', display: 'srtf-room-type-display', dropdown: 'srtf-room-type-dropdown', btn: 'srtf-room-type-btn', checkClass: 'srtf-room-type-check' },
+    deskChairType: { wrap: 'srtf-desk-chair-multiselect', options: 'srtf-desk-chair-options', display: 'srtf-desk-chair-display', dropdown: 'srtf-desk-chair-dropdown', btn: 'srtf-desk-chair-btn', checkClass: 'srtf-desk-chair-check' },
     equipment: { wrap: 'srtf-equipment-multiselect', options: 'srtf-equipment-options', display: 'srtf-equipment-display', dropdown: 'srtf-equipment-dropdown', btn: 'srtf-equipment-btn', checkClass: 'srtf-equipment-check' },
     software: { wrap: 'srtf-software-multiselect', options: 'srtf-software-options', display: 'srtf-software-display', dropdown: 'srtf-software-dropdown', btn: 'srtf-software-btn', checkClass: 'srtf-software-check' },
     remark: { wrap: 'srtf-remark-multiselect', options: 'srtf-remark-options', display: 'srtf-remark-display', dropdown: 'srtf-remark-dropdown', btn: 'srtf-remark-btn', checkClass: 'srtf-remark-check' }
@@ -72616,6 +72996,9 @@ function ensureScheduleRoomTimetableFilterOptions() {
   };
   fillMs('building', pool.map(r => r.building), 'buildings', 'building');
   fillMs('roomType', pool.map(r => r.roomType || r.classroomTypeZh || ''), 'roomTypes', 'roomType');
+  fillMs('deskChairType', pool.map(r => (typeof formatScheduleRoomListDeskChairTypeLabel === 'function'
+    ? formatScheduleRoomListDeskChairTypeLabel(r) : (r.deskChairType || ''))).filter(v => v && v !== '—'),
+    'deskChairTypes', 'deskChairType');
   fillMs('equipment', pool.map(r => r.equipment), 'equipments', 'equipment');
   fillMs('software', pool.map(r => r.software), 'softwares', 'software');
   fillMs('remark', pool.map(r => getScheduleRoomInfoRemark(r)).filter(Boolean), 'remarks', 'remark');
@@ -89355,8 +89738,9 @@ const ADJUSTMENT_REASON_APPLY_TYPE_ITEMS = [
   { value: 'makeup', label: '补课' },
   { value: 'addclass', label: '加课' },
   { value: 'batch-course', label: '批量调课程' },
-  { value: 'batch-room', label: '批量调教室' },
-  { value: 'batch-time', label: '批量调时间' }
+  { value: 'batch-room', label: '批量调教室' }
+  // 暂隐「批量调时间」。原因：批量调时间入口已隐藏
+  // , { value: 'batch-time', label: '批量调时间' }
 ];
 
 const ADJUSTMENT_ACADEMIC_RELATED_CODE = 'academic-related';
@@ -96308,50 +96692,169 @@ function refreshAdjustmentListPages(opts = {}) {
 }
 
 function seedAdjustmentBatchRecords() {
+  // 入口隐藏期间：清掉已写入的调时间演示，避免列表残留
+  ADJUSTMENT_STORE.batchRecords = (ADJUSTMENT_STORE.batchRecords || []).filter(r => r.kind !== 'time');
+  // 纠正旧演示：调课程一次一张卡片 → 不能混多课号/多组；补齐 dateMode 摘要字段
+  (ADJUSTMENT_STORE.batchRecords || []).forEach(r => {
+    if (r.kind === 'course') {
+      const codes = [...new Set((r.details || []).map(d => String(d.code || '').trim()).filter(Boolean))];
+      const groups = [...new Set((r.details || []).map(d => String(d.group || '').trim()).filter(Boolean))];
+      if (codes.length > 1 || groups.length > 1 || !r.details?.length) {
+        r.details = buildAdjustmentBatchDemoDetails({
+          ...r,
+          courseCode: r.courseCode || codes[0] || 'ACC101',
+          group: groups[0] || 'Group1',
+          slotCount: r.slotCount || r.details?.length || 6
+        });
+      }
+      // 调课程默认按星期；旧演示无 dateMode 时补齐
+      if (!r.dateMode || r.dateMode === 'date') {
+        // 演示课记录统一按星期展示（产品默认）
+        r.dateMode = 'weekday';
+        r.weekFrom = r.weekFrom || 3;
+        r.weekTo = r.weekTo || 10;
+        r.weekdays = (r.weekdays && r.weekdays.length) ? r.weekdays : [1];
+        r.targetDateMode = 'weekday';
+        r.targetWeekFrom = r.targetWeekFrom || 4;
+        r.targetWeekTo = r.targetWeekTo || 11;
+        r.targetWeekdays = (r.targetWeekdays && r.targetWeekdays.length) ? r.targetWeekdays : [1];
+      }
+      // 旧演示无学时类型时补「理论」，供详情「调课信息」原/新表展示
+      if (!r.hourLabel) r.hourLabel = '理论';
+      // 列表精简列：补课号/课程组，便于「课号」「课程组」列展示
+      if (!r.courseCode) {
+        r.courseCode = String(r.courseCodes?.[0] || r.details?.[0]?.code || 'ACC101').trim();
+      }
+      if (!r.cardSummary?.groupLabel) {
+        const name = r.courseName || r.details?.[0]?.name || 'Financial Accounting';
+        const group = r.group || r.details?.[0]?.group || 'Group1';
+        r.cardSummary = {
+          ...(r.cardSummary || {}),
+          groupLabel: `${name}（${group}）`
+        };
+      }
+      // 旧演示 cardSummary 缺地点时补齐，与演示「调课信息」A3-L001→A3-L002 一致
+      if (!String(r.cardSummary?.sourceRoom || '').trim()) {
+        r.cardSummary = { ...(r.cardSummary || {}), sourceRoom: 'A3-L001' };
+      }
+      if (!String(r.cardSummary?.targetRoom || '').trim()) {
+        r.cardSummary = { ...(r.cardSummary || {}), targetRoom: 'A3-L002' };
+      }
+      // 明细与「调课信息」对齐：周次（旧按日期常为 1）或地点（旧 A6-L103）不一致时重算 details
+      const expectSrcWeek = Number(r.cardSummary?.sourceWeekFrom || r.weekFrom) || 0;
+      const firstSrcWeek = Number(r.details?.[0]?.weekNo) || 0;
+      const expectSrcRoom = String(r.cardSummary?.sourceRoom || '').trim();
+      const expectTgtRoom = String(r.cardSummary?.targetRoom || '').trim();
+      const firstSrcRoom = String(r.details?.[0]?.room || '').trim();
+      const firstTgtRoom = String(r.details?.[0]?.targetRoom || '').trim();
+      const weekMismatch = !!(expectSrcWeek && firstSrcWeek && firstSrcWeek !== expectSrcWeek);
+      const roomMismatch = !!(
+        (expectSrcRoom && firstSrcRoom && firstSrcRoom !== expectSrcRoom)
+        || (expectTgtRoom && firstTgtRoom && firstTgtRoom !== expectTgtRoom)
+        || (expectTgtRoom && !firstTgtRoom && firstSrcRoom && firstSrcRoom !== expectTgtRoom)
+      );
+      if (weekMismatch || roomMismatch) {
+        r.details = buildAdjustmentBatchDemoDetails({
+          ...r,
+          courseCode: r.courseCode || r.details?.[0]?.code || 'ACC101',
+          group: r.group || r.details?.[0]?.group || 'Group1',
+          slotCount: r.slotCount || r.details?.length || 6
+        });
+      }
+    } else if (r.kind === 'room') {
+      // B1-L002 演示：按星期；其余默认按日期
+      if (r.targetRoom === 'B1-L002' || r.termCode === '202509') {
+        r.dateMode = 'weekday';
+        r.weekFrom = r.weekFrom || 8;
+        r.weekTo = r.weekTo || 10;
+        r.weekdays = (r.weekdays && r.weekdays.length) ? r.weekdays : [2, 4];
+        // 列表「目标」列源→目标：补演示源教室
+        if (!r.sourceRoom) r.sourceRoom = 'A1-L101';
+      } else if (!r.dateMode) {
+        r.dateMode = 'date';
+      }
+      if (!r.sourceRoom && r.targetRoom === 'A4-L015') r.sourceRoom = 'A3-L008';
+    }
+  });
   if (ADJUSTMENT_STORE.batchRecords.length) return;
   const currentTerm = getDefaultOfferingTermCode() || '202604';
   const demos = [
     {
       kind: 'course',
       termCode: currentTerm,
-      sourceRange: { start: '2026-03-16', end: '2026-03-16' },
+      // 调课程：详情「调课信息」用 cardSummary 对齐表单原/新卡片
+      courseCode: 'ACC101',
+      courseName: 'Financial Accounting',
+      group: 'Group1',
+      hourLabel: '理论',
+      dateMode: 'weekday',
+      weekFrom: 3,
+      weekTo: 10,
+      weekdays: [1],
+      targetDateMode: 'weekday',
+      targetWeekFrom: 4,
+      targetWeekTo: 11,
+      targetWeekdays: [1],
+      sourceRange: { start: '2026-03-16', end: '2026-05-04' },
       sourcePeriods: [1, 2],
-      targetRange: { start: '2026-03-23', end: '2026-03-23' },
+      targetRange: { start: '2026-03-23', end: '2026-05-11' },
       targetPeriods: [3, 4],
+      cardSummary: {
+        courseCode: 'ACC101',
+        groupLabel: 'Financial Accounting（Group1）',
+        hourLabel: '理论',
+        sourceWeekFrom: 3,
+        sourceWeekTo: 10,
+        sourceWeekdayLabel: '周一',
+        sourcePeriodLabel: '8:00 AM-10:00 AM',
+        sourceTeachers: 'Wang Lei',
+        sourceRoom: 'A3-L001',
+        targetWeekFrom: 4,
+        targetWeekTo: 11,
+        targetWeekday: 1,
+        targetPeriodKey: '3-4',
+        targetTeachers: 'Wang Lei',
+        targetRoom: 'A3-L002'
+      },
       slotCount: 8,
       reason: '按课程统一调整上课时间',
       reasonType: 'Other',
       operator: '教务管理员'
     },
-    {
-      kind: 'time',
-      termCode: currentTerm,
-      sourceRange: { start: '2026-03-10', end: '2026-03-12' },
-      sourcePeriods: [1, 2],
-      targetRange: { start: '2026-03-17', end: '2026-03-19' },
-      targetPeriods: [3, 4],
-      slotCount: 18,
-      reason: '全校性活动占用，统一顺延一周',
-      reasonType: 'Other',
-      operator: '教务管理员'
-    },
-    {
-      kind: 'time',
-      termCode: currentTerm,
-      sourceRange: { start: '2026-04-07', end: '2026-04-07' },
-      sourcePeriods: [5],
-      targetRange: { start: '2026-04-09', end: '2026-04-09' },
-      targetPeriods: [6],
-      slotCount: 6,
-      reason: '清明节调休，单日批量调时间',
-      reasonType: 'Public Holiday',
-      operator: '教务管理员'
-    },
+    // 暂隐「调时间」演示数据。原因：批量调时间入口已隐藏，列表不应再出现调时间记录
+    // {
+    //   kind: 'time',
+    //   termCode: currentTerm,
+    //   sourceRange: { start: '2026-03-10', end: '2026-03-12' },
+    //   sourcePeriods: [1, 2],
+    //   targetRange: { start: '2026-03-17', end: '2026-03-19' },
+    //   targetPeriods: [3, 4],
+    //   slotCount: 18,
+    //   reason: '全校性活动占用，统一顺延一周',
+    //   reasonType: 'Other',
+    //   operator: '教务管理员'
+    // },
+    // {
+    //   kind: 'time',
+    //   termCode: currentTerm,
+    //   sourceRange: { start: '2026-04-07', end: '2026-04-07' },
+    //   sourcePeriods: [5],
+    //   targetRange: { start: '2026-04-09', end: '2026-04-09' },
+    //   targetPeriods: [6],
+    //   slotCount: 6,
+    //   reason: '清明节调休，单日批量调时间',
+    //   reasonType: 'Public Holiday',
+    //   operator: '教务管理员'
+    // },
     {
       kind: 'room',
       termCode: currentTerm,
+      // 按日期：详情摘要展示起止日期
+      dateMode: 'date',
       sourceRange: { start: '2026-03-24', end: '2026-03-26' },
       sourcePeriods: [3, 4],
+      // 列表「目标」列用源→目标教室摘要
+      sourceRoom: 'A3-L008',
       targetRoom: 'A4-L015',
       slotCount: 12,
       reason: '原教室设备检修，统一更换备用教室',
@@ -96361,8 +96864,14 @@ function seedAdjustmentBatchRecords() {
     {
       kind: 'room',
       termCode: '202509',
+      // 按星期：详情摘要展示周次/星期（与按日期字段不同）
+      dateMode: 'weekday',
+      weekFrom: 8,
+      weekTo: 10,
+      weekdays: [2, 4],
       sourceRange: { start: '2025-05-12', end: '2025-05-14' },
       sourcePeriods: [1, 2, 3],
+      sourceRoom: 'A1-L101',
       targetRoom: 'B1-L002',
       slotCount: 24,
       reason: '期中考试占用理论课教室，批量调整至实验楼',
@@ -96397,17 +96906,57 @@ function buildAdjustmentBatchDemoDetails(spec) {
   ];
   const srcStart = spec.sourceRange?.start || '';
   const tgtStart = spec.targetRange?.start || srcStart;
-  const srcWeekNo = srcStart
+  // 弃用：仅按日期推教学周。原因：调课程 cardSummary 周次（如 3–10）与日期推算（常为 1）对不上，详情 Week 列会与上方「调课信息」不一致
+  // const srcWeekNo = srcStart
+  //   ? adjustmentTeachingWeekOf(new Date(`${srcStart}T00:00:00`))
+  //   : '';
+  // const tgtWeekNo = tgtStart
+  //   ? adjustmentTeachingWeekOf(new Date(`${tgtStart}T00:00:00`))
+  //   : srcWeekNo;
+  const dateSrcWeekNo = srcStart
     ? adjustmentTeachingWeekOf(new Date(`${srcStart}T00:00:00`))
     : '';
-  const tgtWeekNo = tgtStart
+  const dateTgtWeekNo = tgtStart
     ? adjustmentTeachingWeekOf(new Date(`${tgtStart}T00:00:00`))
-    : srcWeekNo;
+    : dateSrcWeekNo;
+  // 调课程：周次基准优先 cardSummary / weekFrom，与「调课信息」第3–10周 / 第4–11周对齐
+  const card = spec.cardSummary || {};
+  const srcWeekBase = Number(card.sourceWeekFrom || spec.weekFrom || dateSrcWeekNo) || 1;
+  const tgtWeekBase = Number(card.targetWeekFrom || spec.targetWeekFrom || dateTgtWeekNo) || srcWeekBase;
   const srcPeriods = spec.sourcePeriods || [1];
+  const tgtPeriods = spec.targetPeriods || srcPeriods;
+  // 调课程：一次只选一张课表卡片 → 同一门课 + 同一组；多行=该卡片下多周次命中
+  // 调教室：一间源教室可命中多门课，仍可轮换课号
+  const courseOnly = spec.kind === 'course'
+    ? (courses.find(c => c.code === String(spec.courseCode || '').trim()) || courses[0])
+    : null;
+  const courseGroup = String(spec.group || courseOnly?.group || 'Group1').trim() || 'Group1';
+  // 地点与卡片一致（详情 Venue 对「调课信息」地点）
+  const courseSrcRoom = String(card.sourceRoom || '').trim() || 'A6-L103';
+  const courseTgtRoom = String(card.targetRoom || '').trim() || courseSrcRoom;
+  const courseTeachers = String(card.sourceTeachers || '').trim();
+  // 日期按周顺延：YYYY-MM-DD + n*7 天（例 2026-03-16 + 7 → 2026-03-23）
+  const shiftIsoDateByWeeks = (iso, weeks) => {
+    const raw = String(iso || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || !weeks) return raw;
+    const d = new Date(`${raw}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return raw;
+    d.setDate(d.getDate() + weeks * 7);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
   const rows = [];
   for (let i = 0; i < count; i++) {
-    const c = courses[i % courses.length];
+    const c = courseOnly || courses[i % courses.length];
     const period = srcPeriods[i % srcPeriods.length];
+    // 同卡片多周：源/目标日期按周顺延，组名固定；周次落在卡片区间内（3,4… / 4,5…）
+    const weekOffset = courseOnly ? i : 0;
+    const rowSrcWeek = srcWeekBase + weekOffset;
+    const rowTgtWeek = tgtWeekBase + weekOffset;
+    const rowSrcDate = courseOnly && srcStart ? shiftIsoDateByWeeks(srcStart, weekOffset) : srcStart;
+    const rowTgtDate = courseOnly && tgtStart ? shiftIsoDateByWeeks(tgtStart, weekOffset) : tgtStart;
     if (spec.kind === 'room') {
       rows.push({
         code: c.code,
@@ -96415,7 +96964,8 @@ function buildAdjustmentBatchDemoDetails(spec) {
         group: c.group,
         teachers: c.teacher,
         dateStr: srcStart,
-        weekNo: srcWeekNo,
+        // 调教室仍按日期教学周（无卡片周次区间）
+        weekNo: dateSrcWeekNo,
         period,
         room: 'A2-L005',
         targetRoom: spec.targetRoom || '—'
@@ -96424,16 +96974,23 @@ function buildAdjustmentBatchDemoDetails(spec) {
       rows.push({
         code: c.code,
         name: c.name,
-        group: c.group,
-        teachers: c.teacher,
-        dateStr: srcStart,
-        weekNo: srcWeekNo,
+        group: courseGroup,
+        teachers: courseTeachers || c.teacher,
+        dateStr: rowSrcDate || srcStart,
+        weekNo: rowSrcWeek,
         period,
+        periodFrom: period,
+        periodTo: period,
         // room: 'A4-L102', // 弃用：教室库已改为 A6-L103
-        room: 'A6-L103',
-        targetDateStr: tgtStart,
-        targetWeekNo: tgtWeekNo,
-        targetPeriod: (spec.targetPeriods || [period])[i % (spec.targetPeriods?.length || 1)]
+        // room: 'A6-L103', // 弃用：与 cardSummary 地点不一致时详情 Venue 对不上「调课信息」
+        room: courseSrcRoom,
+        targetRoom: courseTgtRoom,
+        targetTeachers: String(card.targetTeachers || courseTeachers || c.teacher).trim(),
+        targetDateStr: rowTgtDate || tgtStart,
+        targetWeekNo: rowTgtWeek,
+        targetPeriod: tgtPeriods[i % tgtPeriods.length],
+        targetPeriodFrom: tgtPeriods[i % tgtPeriods.length],
+        targetPeriodTo: tgtPeriods[i % tgtPeriods.length]
       });
     }
   }
@@ -99609,11 +100166,18 @@ function renderAdjustmentDetailInfoTable(r, items, opts = {}) {
       : escapeHtml(formatAdjustmentGroupWithCount(
         groupField, groupCount, it.courseName || taskForGroup?.name, taskForGroup));
     const isAddclass = r.type === 'addclass';
+    // Previous：Date / Day / Time / Week / Lecturer / Venue（Lecturer 放 Week 右方）
+    const prevLecturer = it.teacherName || r.teacherName || '—';
     const fromCells = isAddclass
       ? ''
       : (f
-        ? `<td class="col-center">${escapeHtml(f.date ? formatAdjustmentDateDisplay(f.date) : '—')}</td><td class="col-center">${escapeHtml(f.weekdayLabel || '—')}</td><td class="col-center">${escapeHtml(f.periodLabel || '—')}</td><td class="col-center">${escapeHtml(f.weeks || '—')}</td><td class="col-center">${escapeHtml(f.room || '—')}</td>`
-        : `<td class="col-center" colspan="5">${dash}</td>`);
+        ? `<td class="col-center">${escapeHtml(f.date ? formatAdjustmentDateDisplay(f.date) : '—')}</td>`
+          + `<td class="col-center">${escapeHtml(f.weekdayLabel || '—')}</td>`
+          + `<td class="col-center">${escapeHtml(f.periodLabel || '—')}</td>`
+          + `<td class="col-center">${escapeHtml(f.weeks || '—')}</td>`
+          + `<td class="col-center">${escapeHtml(prevLecturer)}</td>`
+          + `<td class="col-center">${escapeHtml(f.room || '—')}</td>`
+        : `<td class="col-center" colspan="6">${dash}</td>`);
     // 弃用 adj-detail-changed 标黄。原因：产品要求调后字段不再高亮变更
     let periodCell = dash;
     if (t) {
@@ -99648,7 +100212,6 @@ function renderAdjustmentDetailInfoTable(r, items, opts = {}) {
       <td class="col-index col-center adj-detail-freeze-col adj-detail-freeze-1">${gi + 1}</td>
       <td class="col-center adj-detail-freeze-col adj-detail-freeze-2">${escapeHtml(courseCodeLabel)}</td>
       <td class="adj-detail-freeze-col adj-detail-freeze-3">${groupHtml}</td>
-      <td class="col-center">${escapeHtml(it.teacherName || r.teacherName || '')}</td>
       ${fromCells}${toCells}
     </tr>`;
   }).join('');
@@ -99656,19 +100219,19 @@ function renderAdjustmentDetailInfoTable(r, items, opts = {}) {
   const changedNote = editable
     ? `<div class="adj-detail-changed-note">教务可修改调后节次与教室；通过前须已选教室或明确「不设定」</div>`
     : '';
+  // Previous 含 Lecturer（Week 右侧），共 6 列；左侧不再单独放 Lecturer
   const fromHead = r.type === 'addclass'
     ? ''
-    : `<th class="col-center adj-detail-group adj-detail-group-prev" colspan="5">Previous</th>`;
+    : `<th class="col-center adj-detail-group adj-detail-group-prev" colspan="6">Previous</th>`;
   const fromSub = r.type === 'addclass'
     ? ''
-    : `<th class="col-center adj-detail-sub-prev">Date</th><th class="col-center adj-detail-sub-prev">Day</th><th class="col-center adj-detail-sub-prev">Time</th><th class="col-center adj-detail-sub-prev">Week</th><th class="col-center adj-detail-sub-prev">Venue</th>`;
+    : `<th class="col-center adj-detail-sub-prev">Date</th><th class="col-center adj-detail-sub-prev">Day</th><th class="col-center adj-detail-sub-prev">Time</th><th class="col-center adj-detail-sub-prev">Week</th><th class="col-center adj-detail-sub-prev">Lecturer</th><th class="col-center adj-detail-sub-prev">Venue</th>`;
   return `${changedNote}<div class="table-scroll adj-detail-info-scroll"><table class="data-table compact adj-detail-info-table">
     <thead>
       <tr>
         <th class="col-index col-center adj-detail-freeze-col adj-detail-freeze-1" rowspan="2">No.</th>
         <th class="col-center adj-detail-freeze-col adj-detail-freeze-2" rowspan="2">Course Code</th>
         <th class="adj-detail-freeze-col adj-detail-freeze-3" rowspan="2">Group Name</th>
-        <th class="col-center" rowspan="2">Lecturer</th>
         ${fromHead}
         <th class="col-center adj-detail-group adj-detail-group-new adj-detail-to-split" colspan="${r.type === 'addclass' ? 8 : 7}">New</th>
         <th rowspan="2" class="col-center adj-detail-conflict-col">是否冲突</th>
@@ -99925,6 +100488,9 @@ function openAdjustmentApproveRoomPicker(reqId, itemIdx) {
   setScheduleRoomTypeFilterSelected(getAdjustmentApproveRoomDefaultVenueTypes(r, itemIdx));
   syncScheduleRoomPickerHint();
   syncScheduleRoomPickerShowAllToggle();
+  resetListPage('scheduleRoomPicker');
+  // 打开时默认收起第二行筛选
+  if (typeof syncScheduleRoomPickerQueryFold === 'function') syncScheduleRoomPickerQueryFold();
   renderScheduleRoomModalRows();
   openModal('modal-schedule-room-picker');
 }
@@ -105936,6 +106502,12 @@ let adjustmentBatchCalMonth = 0;
 let adjustmentBatchDateDraft = { start: '', end: '' };
 let scheduleRoomPickerMode = 'schedule';
 let scheduleRoomPickerBatchField = 'target';
+/** 批量调教室主表单：两步选教室（源→目标），对齐批量调课程步骤条 */
+let adjustmentBatchRoomPickerDualStep = false;
+/** @type {'source'|'target'} */
+let adjustmentBatchRoomPickerStep = 'source';
+/** 两步草稿：源教室（未点保存前不写 STATE） */
+let adjustmentBatchRoomPickerDraftSource = '';
 const ADJUSTMENT_BATCH_STATE = {
   time: {
     dates: [], range: { start: '', end: '' },
@@ -105975,7 +106547,9 @@ const ADJUSTMENT_BATCH_STATE = {
     dates: [], range: { start: '', end: '' },
     dateMode: 'date', weekFrom: 0, weekTo: 0, weekdays: [],
     preview: [], files: [], sourceRoom: '', targetRoom: '', generatedKey: '',
-    conflictOnly: false, selectedIdx: new Set()
+    conflictOnly: false, selectedIdx: new Set(),
+    // 用户是否改过节次筛选；未改动时命中按「全部节次」
+    periodFilterTouched: false
   }
 };
 
@@ -106064,7 +106638,255 @@ function clearAdjustmentBatchRoomGenerated() {
   state.preview = [];
   state.generatedKey = '';
   state.selectedIdx = new Set();
+  // 清空命中后分页回到第 1 页
+  resetListPage('adjustmentBatchRoomHits');
   setAdjustmentBatchRoomTip('');
+  if (typeof syncAdjustmentBatchRoomCascade === 'function') syncAdjustmentBatchRoomCascade();
+}
+
+/**
+ * 批量调教室：节次筛选取值。
+ * 未改筛选时返回学期全部节次；改过后取勾选项（若全不勾则仍回退全部，避免空命中误伤）。
+ * @returns {number[]}
+ */
+function getAdjustmentBatchRoomPeriodsForHit() {
+  const term = getActiveOfferingTermSetting()?.termCode
+    || (typeof getSelectedScheduleTimeSettingTerm === 'function' ? getSelectedScheduleTimeSettingTerm() : '')
+    || getAdjustmentBatchFormTermCode();
+  const all = (typeof ensureSchedulePeriods === 'function' ? ensureSchedulePeriods(term) : [])
+    .map(p => Number(p.periodNo) || 0)
+    .filter(n => n > 0);
+  if (!ADJUSTMENT_BATCH_STATE.room.periodFilterTouched) return all.slice();
+  const checked = getAdjustmentBatchCheckedValues('#adjustment-batch-room-periods');
+  return checked.length ? checked : all.slice();
+}
+
+/** 展开/收起节次筛选面板；收起时恢复「默认全部节次」 */
+function toggleAdjustmentBatchRoomPeriodFilter(btn) {
+  const panel = document.getElementById('adjustment-batch-room-period-filter');
+  if (!panel) return;
+  const willOpen = !!panel.hidden;
+  panel.hidden = !willOpen;
+  if (btn) {
+    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    btn.textContent = willOpen ? '收起节次筛选' : '筛选节次（默认全部）';
+  }
+  // 收起 = 清空自定义筛选，命中恢复全节次（D2）
+  if (!willOpen) {
+    ADJUSTMENT_BATCH_STATE.room.periodFilterTouched = false;
+    panel.querySelectorAll('input[type="checkbox"]').forEach(el => { el.checked = false; });
+    maybeRefreshAdjustmentBatchRoomHits();
+  }
+}
+
+/**
+ * 教室优先级联：源教室 → 目标教室 → 时间范围 → 命中表。
+ */
+/** 是否已选批量调教室目标教室 */
+function hasAdjustmentBatchRoomTarget() {
+  return !!String(ADJUSTMENT_BATCH_STATE.room.targetRoom || '').trim();
+}
+
+/**
+ * 同步冲突列 /「仅看冲突」显隐。
+ * 效果：未生成命中（缺目标或时间）时隐藏冲突相关 UI。
+ */
+function syncAdjustmentBatchRoomConflictUi() {
+  const state = ADJUSTMENT_BATCH_STATE.room;
+  const showConflictUi = hasAdjustmentBatchRoomTarget() && !!(state.dates || []).length;
+  document.querySelectorAll('#adjustment-batch-tab-room .adj-batch-room-preview').forEach(table => {
+    table.classList.toggle('has-target-room', showConflictUi);
+  });
+  const conflictOnlyLabel = document.querySelector('#adjustment-batch-tab-room .adj-batch-conflict-only');
+  if (conflictOnlyLabel) {
+    conflictOnlyLabel.hidden = !showConflictUi;
+    if (!showConflictUi) {
+      const cb = document.getElementById('adjustment-batch-room-conflict-only');
+      if (cb) cb.checked = false;
+      ADJUSTMENT_BATCH_STATE.room.conflictOnly = false;
+    }
+  }
+}
+
+function syncAdjustmentBatchRoomCascade() {
+  const state = ADJUSTMENT_BATCH_STATE.room;
+  const hasSource = !!String(state.sourceRoom || '').trim();
+  const hasRange = !!(state.dates || []).length;
+  const hasTarget = hasAdjustmentBatchRoomTarget();
+  const roomsReady = hasSource && hasTarget;
+  const hitsReady = roomsReady && hasRange;
+  // 目标教室：仅依赖源教室
+  document.querySelectorAll('#adjustment-batch-tab-room .adj-batch-room-needs-source').forEach(el => {
+    el.classList.toggle('is-cascade-locked', !hasSource);
+  });
+  // 时间范围：依赖源教室 + 目标教室
+  document.querySelectorAll('#adjustment-batch-tab-room .adj-batch-room-needs-rooms').forEach(el => {
+    el.classList.toggle('is-cascade-locked', !roomsReady);
+  });
+  // 兼容旧 needs-range（若残留）
+  document.querySelectorAll('#adjustment-batch-tab-room .adj-batch-room-needs-range').forEach(el => {
+    el.classList.toggle('is-cascade-locked', !roomsReady);
+  });
+  // 课堂信息表：源+目标+时间齐全后解锁
+  document.querySelectorAll('#adjustment-batch-tab-room .adj-batch-room-needs-target').forEach(el => {
+    el.classList.toggle('is-cascade-locked', !hitsReady);
+  });
+  document.querySelectorAll('#adjustment-batch-tab-room .adj-batch-room-needs-hits').forEach(el => {
+    el.classList.toggle('is-cascade-locked', !hitsReady);
+  });
+  const dateBtn = document.getElementById('adjustment-batch-room-date-btn');
+  if (dateBtn) dateBtn.disabled = !roomsReady;
+  const refreshBtn = document.getElementById('adjustment-batch-room-refresh-btn');
+  if (refreshBtn) refreshBtn.disabled = !hitsReady;
+  // 查询：源+目标+时间齐备才可点；重置：选齐教室即可清空范围/列表
+  const queryBtn = document.getElementById('adjustment-batch-room-query-btn');
+  if (queryBtn) queryBtn.disabled = !hitsReady;
+  const resetBtn = document.getElementById('adjustment-batch-room-reset-btn');
+  if (resetBtn) resetBtn.disabled = !roomsReady;
+  const targetBtn = document.getElementById('adjustment-batch-room-target-btn');
+  if (targetBtn) targetBtn.disabled = !hasSource;
+  const weekFrom = document.getElementById('adjustment-batch-room-week-from');
+  const weekTo = document.getElementById('adjustment-batch-room-week-to');
+  if (weekFrom) weekFrom.disabled = !roomsReady;
+  if (weekTo) weekTo.disabled = !roomsReady;
+  const datesEl = document.getElementById('adjustment-batch-room-dates');
+  // 时间范围提示文案随级联：未选源 → 未选目标 → （已选则可进入日期选择）
+  if (datesEl && !(state.dates || []).length) {
+    if (!hasSource) datesEl.textContent = '请先选择源教室';
+    else if (!hasTarget) datesEl.textContent = '请先选择目标教室';
+  }
+  syncAdjustmentBatchRoomConflictUi();
+}
+
+/**
+ * 命中就绪校验：源教室 → 目标教室 → 时间范围。
+ * @returns {boolean}
+ */
+function validateAdjustmentBatchRoomHitReady() {
+  setAdjustmentBatchRoomTip('');
+  // 级联顺序：源教室 → 目标教室 → 时间范围
+  if (!String(ADJUSTMENT_BATCH_STATE.room.sourceRoom || '').trim()) {
+    return failAdjustmentBatchRoom('请先选择源教室');
+  }
+  if (!hasAdjustmentBatchRoomTarget()) {
+    return failAdjustmentBatchRoom('请先选择目标教室');
+  }
+  const srcErr = validateAdjustmentBatchWeekdaySide('room', '时间范围');
+  if (srcErr) return failAdjustmentBatchRoom(srcErr);
+  if (!(ADJUSTMENT_BATCH_STATE.room.dates || []).length) {
+    return failAdjustmentBatchRoom('请先选择时间范围');
+  }
+  if (!getAdjustmentBatchRoomPeriodsForHit().length) {
+    return failAdjustmentBatchRoom('当前学期暂无节次设置');
+  }
+  return true;
+}
+
+/**
+ * 刷新命中课堂：源教室 + 时间范围 + 目标教室齐备后列出课节，默认全选并写入目标。
+ * 兼容旧名 generateAdjustmentBatchRoomPreview。
+ */
+function refreshAdjustmentBatchRoomHits() {
+  if (!validateAdjustmentBatchRoomHitReady()) {
+    if (typeof syncAdjustmentBatchRoomCascade === 'function') syncAdjustmentBatchRoomCascade();
+    return;
+  }
+  const state = ADJUSTMENT_BATCH_STATE.room;
+  const key = getAdjustmentBatchRoomSelectionKey();
+  // 重新命中后重置分页，避免停在空页
+  resetListPage('adjustmentBatchRoomHits');
+  previewAdjustmentBatch('room', true);
+  const rows = state.preview || [];
+  if (rows.length) {
+    state.generatedKey = key;
+    // 默认勾选全部命中
+    state.selectedIdx = new Set(rows.map((_, i) => i));
+    // 写入目标教室并检测冲突
+    applyAdjustmentBatchRoomTargetToSelected(state.targetRoom, { silent: true });
+    refreshAdjustmentBatchRoomConflictTip(rows, 'generated');
+  } else {
+    state.generatedKey = '';
+    state.selectedIdx = new Set();
+    setAdjustmentBatchRoomTip('未命中课节，请调整时间范围、源教室或目标教室后重试', true);
+  }
+  syncAdjustmentBatchRoomCascade();
+}
+
+/** @deprecated 兼容旧按钮 onclick；改走 refreshAdjustmentBatchRoomHits */
+function generateAdjustmentBatchRoomPreview() {
+  refreshAdjustmentBatchRoomHits();
+}
+
+/**
+ * 将目标教室写入勾选行（无勾选时写全部行）。
+ * @param {string} room
+ * @param {{ silent?: boolean }} [opts]
+ */
+function applyAdjustmentBatchRoomTargetToSelected(room, opts = {}) {
+  const next = String(room || '').trim();
+  const rows = ADJUSTMENT_BATCH_STATE.room.preview || [];
+  if (!rows.length) return;
+  const selected = ensureAdjustmentBatchRoomSelectedSet();
+  const idxs = selected.size ? [...selected] : rows.map((_, i) => i);
+  idxs.forEach(idx => {
+    if (rows[idx]) rows[idx].targetRoom = next;
+  });
+  annotateAdjustmentBatchRoomConflicts(rows);
+  renderAdjustmentBatchPreview('room');
+  if (!opts.silent) refreshAdjustmentBatchRoomConflictTip(rows, 'updated');
+}
+
+/**
+ * 条件变化时同步命中区：只清空/重绘，不自动生成。
+ * 弃用自动 refresh。原因：产品要求点「查询」后才出现下方列表数据。
+ */
+let adjustmentBatchRoomHitTimer = null;
+function maybeRefreshAdjustmentBatchRoomHits() {
+  if (adjustmentBatchRoomHitTimer) {
+    clearTimeout(adjustmentBatchRoomHitTimer);
+    adjustmentBatchRoomHitTimer = null;
+  }
+  // 条件变更后清空旧命中，等待用户点「查询」
+  clearAdjustmentBatchRoomGenerated();
+  renderAdjustmentBatchPreview('room');
+  syncAdjustmentBatchRoomCascade();
+}
+
+/**
+ * 时间范围旁「查询」：校验源/目标/范围后生成命中表。
+ */
+function queryAdjustmentBatchRoomHits() {
+  refreshAdjustmentBatchRoomHits();
+}
+
+/**
+ * 时间范围旁「重置」：清空时间范围与命中列表（保留源/目标教室）。
+ */
+function resetAdjustmentBatchRoomQuery() {
+  const state = ADJUSTMENT_BATCH_STATE.room;
+  if (!state) return;
+  state.dates = [];
+  state.range = { start: '', end: '' };
+  if (typeof emptyAdjustmentBatchWeekdayFields === 'function') {
+    emptyAdjustmentBatchWeekdayFields(state);
+  } else {
+    state.weekFrom = 0;
+    state.weekTo = 0;
+    state.weekdays = [];
+  }
+  if (state.dateMode === 'weekday') {
+    fillAdjustmentBatchWeekSelects('room');
+    initAdjustmentBatchWeekdaySelect('room');
+  }
+  const dateBtn = document.getElementById('adjustment-batch-room-date-btn');
+  if (dateBtn) {
+    dateBtn.textContent = '选择起止日期';
+    dateBtn.classList.add('is-empty');
+  }
+  renderAdjustmentBatchDateSummary('room');
+  clearAdjustmentBatchRoomGenerated();
+  renderAdjustmentBatchPreview('room');
+  syncAdjustmentBatchRoomCascade();
 }
 
 function resolveAdjustmentBatchPreviewKind(kind) {
@@ -106657,20 +107479,41 @@ function collectAdjustmentBatchCourseScheduleCards(courseCodes) {
   const cards = [];
   getAdjustmentBatchTermTasks().forEach(task => {
     if (!codes.has(String(task.code || '').toUpperCase())) return;
-    // 课程组一行一个：不用顿号拼接。示例：A组\nB组
+    // 课程组一行一个：组后括号带人数。示例：General Biology（A组）（40）
     const groupNames = typeof getScheduleTaskGroupNames === 'function'
       ? getScheduleTaskGroupNames(task)
       : [];
     const courseName = typeof getScheduleTaskCourseName === 'function'
       ? getScheduleTaskCourseName(task)
       : (task.name || '');
+    // 按组名取人数：优先实际名册 studentCount，其次容量上限 capacityLimit
+    const sec = typeof getScheduleOfferingSection === 'function'
+      ? getScheduleOfferingSection(task)
+      : null;
+    const countByName = new Map();
+    (sec?.groups || []).forEach(g => {
+      const name = String(g?.name || '').trim();
+      if (!name) return;
+      const roster = Number(g?.studentCount);
+      const cap = Number(g?.capacityLimit);
+      const n = Number.isFinite(roster) && roster > 0
+        ? Math.floor(roster)
+        : (Number.isFinite(cap) && cap > 0 ? Math.floor(cap) : null);
+      if (n != null) countByName.set(name, n);
+    });
     const groupLabel = groupNames.length
-      ? groupNames.map(n => (typeof formatScheduleCourseGroupLabel === 'function'
-        ? formatScheduleCourseGroupLabel(courseName, n)
-        : n)).filter(Boolean).join('\n')
-      : ((typeof formatScheduleGroupNames === 'function'
-        ? formatScheduleGroupNames(task)
-        : '') || String(task.groupLabel || '').trim() || '—');
+      ? groupNames.map(n => {
+          const countText = countByName.has(n) ? String(countByName.get(n)) : '';
+          // formatScheduleCourseGroupLabel：课程名（组名）（人数）
+          return typeof formatScheduleCourseGroupLabel === 'function'
+            ? formatScheduleCourseGroupLabel(courseName, n, countText)
+            : (countText ? `${n}（${countText}）` : n);
+        }).filter(Boolean).join('\n')
+      : ((typeof formatScheduleGroupNamesWithCount === 'function'
+        ? formatScheduleGroupNamesWithCount(task)
+        : (typeof formatScheduleGroupNames === 'function'
+          ? formatScheduleGroupNames(task)
+          : '')) || String(task.groupLabel || '').trim() || '—');
     const teachers = (typeof formatScheduleTeacherNames === 'function'
       ? formatScheduleTeacherNames(task)
       : '') || task.teachers || '—';
@@ -106824,21 +107667,51 @@ function hasAdjustmentBatchCourseCardRoom(ct) {
 function getAdjustmentBatchCourseCardCascade(ct) {
   const sourceOk = !!(ct && (ct.sourceWeeks || []).length
     && Number(ct.sourceWeekFrom) && Number(ct.sourceWeekTo));
+  // 小节次须先选定要挪的原小时，再填调后时段
+  const sourcePeriodOk = getAdjustmentBatchCoursePeriodGrainMode(ct) !== 'small'
+    || !!String(ct?.sourcePeriodKey || '').trim();
   const targetWeekOk = !!(sourceOk && Number(ct.targetWeekFrom) && Number(ct.targetWeekTo));
   const weekdayOk = !!(targetWeekOk && Number(ct.targetWeekday));
-  // 先选时段，再选教师/地点（冲突依赖星期+时段）
-  const periodOk = !!(weekdayOk && String(ct?.targetPeriodKey || '').trim());
+  // 先选时段，再选教师/地点（冲突依赖星期+时段）；小节次还依赖源时段
+  const periodOk = !!(weekdayOk && sourcePeriodOk && String(ct?.targetPeriodKey || '').trim());
   const teacherOk = !!(periodOk && hasAdjustmentBatchCourseCardTeacher(ct));
   const roomOk = !!(periodOk && hasAdjustmentBatchCourseCardRoom(ct));
   const staffOk = !!(teacherOk && roomOk);
-  return { sourceOk, targetWeekOk, weekdayOk, periodOk, teacherOk, roomOk, staffOk, detailOk: staffOk };
+  return {
+    sourceOk,
+    sourcePeriodOk,
+    targetWeekOk,
+    weekdayOk,
+    periodOk,
+    teacherOk,
+    roomOk,
+    staffOk,
+    detailOk: staffOk
+  };
+}
+
+/**
+ * 由起止周合成周次数组。示例：3,5 → [3,4,5]
+ * @param {number} from
+ * @param {number} to
+ * @returns {number[]}
+ */
+function buildAdjustmentBatchCourseWeekRangeList(from, to) {
+  let a = Number(from) || 0;
+  let b = Number(to) || 0;
+  if (!a || !b) return [];
+  if (a > b) { const t = a; a = b; b = t; }
+  const out = [];
+  for (let w = a; w <= b; w++) out.push(w);
+  return out;
 }
 
 function ensureAdjustmentBatchCourseCardTarget(card) {
   const state = ADJUSTMENT_BATCH_STATE.course;
   const c = card || getAdjustmentBatchCourseSelectedCard();
   if (!c) {
-    state.cardTarget = null;
+    // 弃用：state.cardTarget = null。
+    // 原因：选课抽屉短暂无选中卡片（重绘/过滤）时清空会丢掉第三步已填周次/教师/地点，点确定后被迫重填
     return null;
   }
   const allWeeks = typeof parseWeeksString === 'function'
@@ -106852,9 +107725,12 @@ function ensureAdjustmentBatchCourseCardTarget(card) {
     : 0) || 14;
   let ct = state.cardTarget;
   if (!ct || ct.cardKey !== c.key) {
-    // 新建：要调周默认整段；调后周/星期/时段/教师/地点均不预填（教师地点须在选时段后选，便于判冲突）
+    // 新建：要调周默认整段；节次粒度默认大节次；调后周/星期/时段/教师/地点均不预填
     ct = {
       cardKey: c.key,
+      // large=整段同跨度；small=可只挪联排某一小时
+      periodGrainMode: 'large',
+      sourcePeriodKey: '',
       sourceWeekFrom: weekMin,
       sourceWeekTo: weekMax,
       sourceWeeks: allWeeks.slice(),
@@ -106868,56 +107744,45 @@ function ensureAdjustmentBatchCourseCardTarget(card) {
     };
     state.cardTarget = ct;
   } else {
+    // 同卡片仅重算 sourceWeeks；级联清空改由 onChange 负责。
+    // 弃用：ensure 内清空调后星期/时段/教师/地点。
+    // 原因：确定回写主表时 ensure 若解析不到卡片周次会把 sourceWeeks 置空并误清已填「新」行，用户被迫再输一遍
     const allow = new Set(allWeeks);
     const hasFrom = Number(ct.sourceWeekFrom) > 0;
     const hasTo = Number(ct.sourceWeekTo) > 0;
     if (hasFrom && hasTo) {
       let from = Number(ct.sourceWeekFrom);
       let to = Number(ct.sourceWeekTo);
-      if (!allow.has(from)) from = weekMin;
-      if (!allow.has(to)) to = weekMax;
-      if (from > to) { const t = from; from = to; to = t; }
-      ct.sourceWeekFrom = from;
-      ct.sourceWeekTo = to;
-      ct.sourceWeeks = expandAdjustmentBatchCourseCardSourceWeeks(allWeeks, from, to);
+      if (allWeeks.length) {
+        if (!allow.has(from)) from = weekMin;
+        if (!allow.has(to)) to = weekMax;
+        if (from > to) { const t = from; from = to; to = t; }
+        ct.sourceWeekFrom = from;
+        ct.sourceWeekTo = to;
+        ct.sourceWeeks = expandAdjustmentBatchCourseCardSourceWeeks(allWeeks, from, to);
+        // 解析结果为空时，用起止周合成，避免下游日期/校验失败
+        if (!(ct.sourceWeeks || []).length) {
+          ct.sourceWeeks = buildAdjustmentBatchCourseWeekRangeList(from, to);
+        }
+      } else {
+        // 卡片周次串为空：用已选起止周合成（例 13～13 → [13]）
+        if (from > to) { const t = from; from = to; to = t; }
+        ct.sourceWeekFrom = from;
+        ct.sourceWeekTo = to;
+        ct.sourceWeeks = buildAdjustmentBatchCourseWeekRangeList(from, to);
+      }
     } else {
       ct.sourceWeeks = [];
     }
-    // 要调周变化后，收缩调后周数；若要调周清空则下游一并清空
-    if (!(ct.sourceWeeks || []).length) {
-      ct.targetWeekFrom = '';
-      ct.targetWeekTo = '';
-      ct.targetWeekday = '';
-      ct.targetPeriodKey = '';
-      ct.teacherIds = [];
-      ct.teachersLabel = '';
-      ct.room = '';
-    } else {
-      // 兼容旧草稿仅有 targetWeekFrom：按要调周数补止周
-      if (Number(ct.targetWeekFrom) && !Number(ct.targetWeekTo) && (ct.sourceWeeks || []).length) {
+    // 仅补全调后止周；不在此处清空已填目标
+    if ((ct.sourceWeeks || []).length && Number(ct.targetWeekFrom)) {
+      if (!Number(ct.targetWeekTo)) {
         ct.targetWeekTo = Math.min(
           maxWeeks,
           Number(ct.targetWeekFrom) + (ct.sourceWeeks.length - 1)
         );
       }
       clampAdjustmentBatchCourseCardTargetWeekRange(ct, maxWeeks);
-      if (!Number(ct.targetWeekFrom) || !Number(ct.targetWeekTo)) {
-        ct.targetWeekday = '';
-        ct.targetPeriodKey = '';
-        ct.teacherIds = [];
-        ct.teachersLabel = '';
-        ct.room = '';
-      } else if (!Number(ct.targetWeekday)) {
-        ct.targetPeriodKey = '';
-        ct.teacherIds = [];
-        ct.teachersLabel = '';
-        ct.room = '';
-      } else if (!String(ct.targetPeriodKey || '').trim()) {
-        // 未选时段时教师/地点保持空（旧草稿若预填则清掉）
-        ct.teacherIds = [];
-        ct.teachersLabel = '';
-        ct.room = '';
-      }
     }
   }
   return ct;
@@ -107015,39 +107880,299 @@ function syncAdjustmentBatchCourseSourceFromScheduleSelection() {
 /**
  * 主表单：仅展示已在选课抽屉勾选的课堂摘要（只读）。
  */
+/**
+ * 周次起止文案。示例：3,10 →「第3–10周」；同周 →「第3周」；空 →「—」
+ * @param {number|string} from
+ * @param {number|string} to
+ * @returns {string}
+ */
+function formatAdjustmentBatchCourseWeekRangeText(from, to) {
+  const a = Number(from) || 0;
+  const b = Number(to) || a;
+  if (!a) return '—';
+  return a === b ? `第${a}周` : `第${a}–${b}周`;
+}
+
+/**
+ * 由当前选中卡片 + cardTarget 拼只读原/新摘要（与选课第三步列对齐）。
+ * @param {object} card
+ * @param {object|null} ct
+ * @returns {object}
+ */
+function buildAdjustmentBatchCourseLiveCardSummary(card, ct) {
+  const term = getAdjustmentBatchFormTermCode();
+  let targetPeriod = '—';
+  const periodKey = String(ct?.targetPeriodKey || '').trim();
+  if (periodKey && typeof parseAdjustmentBatchPeriodKey === 'function') {
+    const p = parseAdjustmentBatchPeriodKey(periodKey);
+    targetPeriod = (typeof formatAdjustmentPeriodLabel === 'function'
+      ? formatAdjustmentPeriodLabel(p.periodFrom, p.periodTo || p.periodFrom, term)
+      : '') || periodKey;
+  }
+  const tgtWd = Number(ct?.targetWeekday) || 0;
+  // 课号：与选课第三步「课号」列同口径（例 ACC101）
+  const courseCode = (typeof formatScheduleCourseCode === 'function'
+    ? formatScheduleCourseCode(card?.task?.code || card?.code)
+    : (card?.task?.code || card?.code)) || '—';
+  // 原时段：大节次整段 / 小节次已选小时（与第三步表格同口径）
+  const sourcePeriodResolved = resolveAdjustmentBatchCourseCardSourcePeriod(card, ct);
+  return {
+    courseCode,
+    groupLabel: card?.groupLabel || '—',
+    hourLabel: card?.hourLabel || '—',
+    sourceWeeks: formatAdjustmentBatchCourseWeekRangeText(ct?.sourceWeekFrom, ct?.sourceWeekTo),
+    sourceWeekday: card?.weekdayLabel || '—',
+    sourcePeriod: sourcePeriodResolved.label || card?.periodLabel || '—',
+    sourceTeachers: card?.teachers || '—',
+    sourceRoom: card?.room || '—',
+    targetWeeks: formatAdjustmentBatchCourseWeekRangeText(ct?.targetWeekFrom, ct?.targetWeekTo),
+    targetWeekday: tgtWd
+      ? (getScheduleWeekdayLabel(tgtWd) || String(tgtWd))
+      : '—',
+    targetPeriod,
+    targetTeachers: hasAdjustmentBatchCourseCardTeacher(ct) ? (ct.teachersLabel || '—') : '—',
+    targetRoom: hasAdjustmentBatchCourseCardRoom(ct) ? String(ct.room || '').trim() : '—'
+  };
+}
+
+/**
+ * 渲染原/新调课信息表 HTML（只读，列同选课第三步）。
+ * @param {object} s buildAdjustmentBatchCourseLiveCardSummary / resolve… 摘要
+ * @param {{ showHint?: boolean }} [opts] showHint=true 时附「回选课修改」提示
+ * @returns {string}
+ */
+function renderAdjustmentBatchCourseCardInfoTableHtml(s, opts = {}) {
+  const groupHtml = typeof formatAdjustmentBatchCourseGroupCellHtml === 'function'
+    ? formatAdjustmentBatchCourseGroupCellHtml(s.groupLabel)
+    : escapeHtml(s.groupLabel || '—');
+  const codeHtml = escapeHtml(s.courseCode || '—');
+  const hint = opts.showHint
+    ? '<p class="form-hint adj-batch-course-card-readonly-hint">只读展示；修改请点击上方「选择课程」进入第三步</p>'
+    : '';
+  // 列序：类型 / 课号 / 课程组 / …；周次列加 abcp-week-col 便于收窄宽度
+  return `<div class="table-scroll adj-batch-course-card-target-scroll">
+    <table class="data-table compact adj-batch-course-card-target-table adj-batch-course-card-readonly-table">
+      <thead>
+        <tr>
+          <th class="col-center">类型</th>
+          <th class="col-center abcp-code-col">课号</th>
+          <th class="col-left">课程组</th>
+          <th class="col-center">学时类型</th>
+          <th class="col-center abcp-week-col">周次</th>
+          <th class="col-center">星期</th>
+          <th class="col-center">时段</th>
+          <th class="col-center">教师</th>
+          <th class="col-center">地点</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="adj-batch-card-prev">
+          <td class="col-center">原</td>
+          <td class="col-center abcp-code-col">${codeHtml}</td>
+          <td class="col-left abcp-group-cell">${groupHtml}</td>
+          <td class="col-center">${escapeHtml(s.hourLabel || '—')}</td>
+          <td class="col-center abcp-week-col">${escapeHtml(s.sourceWeeks || '—')}</td>
+          <td class="col-center">${escapeHtml(s.sourceWeekday || '—')}</td>
+          <td class="col-center">${escapeHtml(s.sourcePeriod || '—')}</td>
+          <td class="col-center">${escapeHtml(s.sourceTeachers || '—')}</td>
+          <td class="col-center">${escapeHtml(s.sourceRoom || '—')}</td>
+        </tr>
+        <tr class="adj-batch-card-new">
+          <td class="col-center">新</td>
+          <td class="col-center abcp-code-col">${codeHtml}</td>
+          <td class="col-left abcp-group-cell">${groupHtml}</td>
+          <td class="col-center">${escapeHtml(s.hourLabel || '—')}</td>
+          <td class="col-center abcp-week-col">${escapeHtml(s.targetWeeks || '—')}</td>
+          <td class="col-center">${escapeHtml(s.targetWeekday || '—')}</td>
+          <td class="col-center">${escapeHtml(s.targetPeriod || '—')}</td>
+          <td class="col-center">${escapeHtml(s.targetTeachers || '—')}</td>
+          <td class="col-center">${escapeHtml(s.targetRoom || '—')}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>${hint}`;
+}
+
+/**
+ * 主表单已选区：只读展示调课信息原/新表（与选课抽屉第三步同构）。
+ */
 function renderAdjustmentBatchCourseSchedule() {
-  const tbody = document.getElementById('adjustment-batch-course-schedule-tbody');
-  if (!tbody) return;
+  const host = document.getElementById('adjustment-batch-course-schedule-card');
+  if (!host) return;
   const codes = getAdjustmentBatchCourseCodes();
   if (!codes.length) {
     ADJUSTMENT_BATCH_STATE.course.selectedSlotKeys = [];
-    tbody.innerHTML = '<tr><td colspan="7" class="text-muted col-center">请先在「选择课程」中勾选要调整的课堂</td></tr>';
+    host.innerHTML = '<div class="text-muted" style="padding:8px 0">请先在「选择课程」中完成调课信息</div>';
     syncAdjustmentBatchCourseSourceFromScheduleSelection();
     return;
   }
   const allCards = collectAdjustmentBatchCourseScheduleCards();
   const allowed = new Set(allCards.map(c => c.key));
-  ADJUSTMENT_BATCH_STATE.course.selectedSlotKeys = getAdjustmentBatchCourseSelectedSlotKeys()
-    .filter(k => allowed.has(k));
-  const selected = new Set(ADJUSTMENT_BATCH_STATE.course.selectedSlotKeys);
-  const cards = allCards.filter(c => selected.has(c.key));
-  if (!allCards.length) {
-    tbody.innerHTML = '<tr><td colspan="7" class="text-muted col-center">所选课程暂无已排课堂</td></tr>';
-  } else if (!cards.length) {
-    tbody.innerHTML = '<tr><td colspan="7" class="text-muted col-center">尚未勾选课堂，请点「在选课中勾选课堂」</td></tr>';
-  } else {
-    tbody.innerHTML = cards.map(card => `<tr class="is-selected" data-card-key="${escapeHtml(card.key)}">
-        <td class="col-left abcp-group-cell">${formatAdjustmentBatchCourseGroupCellHtml(card.groupLabel)}</td>
-        <td class="col-center">${escapeHtml(card.hourLabel)}</td>
-        <td class="col-center">${escapeHtml(card.weeksText)}</td>
-        <td class="col-center">${escapeHtml(card.weekdayLabel)}</td>
-        <td class="col-center">${escapeHtml(card.periodLabel)}</td>
-        <td class="col-left">${escapeHtml(card.teachers)}</td>
-        <td class="col-left">${escapeHtml(card.room)}</td>
-      </tr>`).join('');
+  let selectedKeys = getAdjustmentBatchCourseSelectedSlotKeys().filter(k => allowed.has(k));
+  // 过滤后为空时，若 cardTarget 仍指向合法安排，收回选中，避免第三步已填目标因短暂失配被当成未选
+  const ctKey = String(ADJUSTMENT_BATCH_STATE.course.cardTarget?.cardKey || '').trim();
+  if (!selectedKeys.length && ctKey && allowed.has(ctKey)) {
+    selectedKeys = [ctKey];
   }
-  // 弃用：主表单内勾选/全选。原因：勾选改到选课抽屉课程班下任务安排
-  // onAdjustmentBatchCourseScheduleCardToggle / toggleAdjustmentBatchCourseScheduleAll
+  ADJUSTMENT_BATCH_STATE.course.selectedSlotKeys = selectedKeys;
+  const card = typeof getAdjustmentBatchCourseSelectedCard === 'function'
+    ? getAdjustmentBatchCourseSelectedCard()
+    : null;
+  if (!allCards.length) {
+    host.innerHTML = '<div class="text-muted" style="padding:8px 0">所选课程暂无已排课堂</div>';
+  } else if (!card) {
+    host.innerHTML = '<div class="text-muted" style="padding:8px 0">尚未选择课表安排，请点「选择课程」</div>';
+  } else {
+    const ct = ensureAdjustmentBatchCourseCardTarget(card);
+    const summary = buildAdjustmentBatchCourseLiveCardSummary(card, ct);
+    host.innerHTML = renderAdjustmentBatchCourseCardInfoTableHtml(summary, { showHint: true });
+  }
+  // 弃用：主表单内勾选/全选。原因：勾选改到选课抽屉
+  syncAdjustmentBatchCourseSourceFromScheduleSelection();
+}
+
+/**
+ * 选课第三步节次粒度：large=大节次（整段同跨度）；small=小节次（可只挪联排中某一小时）。
+ * @param {object|null} [ct]
+ * @returns {'large'|'small'}
+ */
+function getAdjustmentBatchCoursePeriodGrainMode(ct) {
+  const raw = ct || ADJUSTMENT_BATCH_STATE.course?.cardTarget;
+  return raw?.periodGrainMode === 'small' ? 'small' : 'large';
+}
+
+/**
+ * 同步「大节次 / 小节次」单选选中态（仅选课第三步 DOM）。
+ * @param {object|null} [ct]
+ */
+function syncAdjustmentBatchCoursePeriodGrainSwitcher(ct) {
+  const mode = getAdjustmentBatchCoursePeriodGrainMode(ct);
+  const large = document.getElementById('abcp-period-grain-large');
+  const small = document.getElementById('abcp-period-grain-small');
+  if (large) large.checked = mode === 'large';
+  if (small) small.checked = mode === 'small';
+}
+
+/**
+ * 卡片可拆的小节次选项（例原 3-4 → 第3节、第4节）。
+ * @param {object|null} card
+ * @param {string} [termCode]
+ * @returns {{ value: string, label: string }[]}
+ */
+function getAdjustmentBatchCourseCardHourPeriodOptions(card, termCode) {
+  const term = termCode || getAdjustmentBatchFormTermCode();
+  const from = Number(card?.periodFrom) || 0;
+  const to = Number(card?.periodTo || card?.periodFrom) || from;
+  if (!from) return [];
+  const a = Math.min(from, to);
+  const b = Math.max(from, to);
+  const options = [];
+  for (let p = a; p <= b; p++) {
+    const key = buildAdjustmentBatchPeriodKey(p, p);
+    const label = typeof formatAdjustmentPeriodLabel === 'function'
+      ? formatAdjustmentPeriodLabel(p, p, term)
+      : `第${p}节`;
+    options.push({ value: key, label: label || key });
+  }
+  return options;
+}
+
+/**
+ * 解析当前要挪的源时段：大节次=卡片整段；小节次=已选小时（缺省回退整段）。
+ * 示例：大节次 3-4 → {3,4,"3-4"}；小节次选第3节 → {3,3,"3-3"}
+ * @param {object|null} card
+ * @param {object|null} ct
+ * @returns {{ periodFrom: number, periodTo: number, periodKey: string, label: string }}
+ */
+function resolveAdjustmentBatchCourseCardSourcePeriod(card, ct) {
+  const term = getAdjustmentBatchFormTermCode();
+  const grain = getAdjustmentBatchCoursePeriodGrainMode(ct);
+  const cardFrom = Number(card?.periodFrom) || 0;
+  const cardTo = Number(card?.periodTo || card?.periodFrom) || cardFrom;
+  const fullKey = card?.periodKey || buildAdjustmentBatchPeriodKey(cardFrom, cardTo);
+  const fullLabel = card?.periodLabel
+    || (typeof formatAdjustmentPeriodLabel === 'function'
+      ? formatAdjustmentPeriodLabel(cardFrom, cardTo, term)
+      : fullKey)
+    || '—';
+  if (grain === 'small') {
+    const key = String(ct?.sourcePeriodKey || '').trim();
+    if (key) {
+      const parsed = parseAdjustmentBatchPeriodKey(key);
+      const pf = parsed.periodFrom;
+      const pt = parsed.periodTo || pf;
+      // 必须落在卡片联排范围内，避免脏键
+      if (pf >= Math.min(cardFrom, cardTo) && pt <= Math.max(cardFrom, cardTo) && pf > 0) {
+        const label = typeof formatAdjustmentPeriodLabel === 'function'
+          ? formatAdjustmentPeriodLabel(pf, pt, term)
+          : key;
+        return { periodFrom: pf, periodTo: pt, periodKey: key, label: label || key };
+      }
+    }
+  }
+  return {
+    periodFrom: cardFrom,
+    periodTo: cardTo,
+    periodKey: fullKey,
+    label: fullLabel
+  };
+}
+
+/**
+ * 切换大节次/小节次。小节次默认选中联排首小时；切换后清空调后时段与教师/地点。
+ * @param {'large'|'small'} mode
+ */
+function setAdjustmentBatchCoursePeriodGrainMode(mode) {
+  const card = getAdjustmentBatchCourseSelectedCard();
+  const ct = ensureAdjustmentBatchCourseCardTarget(card);
+  if (!ct) return;
+  const next = mode === 'small' ? 'small' : 'large';
+  if (ct.periodGrainMode === next) {
+    syncAdjustmentBatchCoursePeriodGrainSwitcher(ct);
+    return;
+  }
+  ct.periodGrainMode = next;
+  // 切换粒度后跨度变了，清空调后时段及依赖冲突的教师/地点
+  ct.targetPeriodKey = '';
+  ct.teacherIds = [];
+  ct.teachersLabel = '';
+  ct.room = '';
+  if (next === 'small' && card) {
+    // 小节次默认选联排第一小时，避免无源时段卡死级联
+    const hourOpts = getAdjustmentBatchCourseCardHourPeriodOptions(card);
+    ct.sourcePeriodKey = hourOpts[0]?.value
+      || buildAdjustmentBatchPeriodKey(card.periodFrom, card.periodFrom);
+  } else {
+    // 大节次：源时段回到整段，不存子键
+    ct.sourcePeriodKey = '';
+  }
+  clearAdjustmentBatchCourseGenerated();
+  syncAdjustmentBatchCoursePeriodGrainSwitcher(ct);
+  syncAdjustmentBatchCourseSourceFromScheduleSelection();
+}
+
+/**
+ * 小节次：选择要挪的原时段（联排中的某一小时）。
+ * @param {string} periodKey 例 "3-3"
+ */
+function onAdjustmentBatchCourseCardSourcePeriodChange(periodKey) {
+  const card = getAdjustmentBatchCourseSelectedCard();
+  const ct = ensureAdjustmentBatchCourseCardTarget(card);
+  if (!ct) return;
+  const key = String(periodKey || '').trim();
+  const allow = new Set(getAdjustmentBatchCourseCardHourPeriodOptions(card).map(o => o.value));
+  if (key && !allow.has(key)) {
+    alert('请选择原安排联排内的小节次');
+    syncAdjustmentBatchCourseSourceFromScheduleSelection();
+    return;
+  }
+  ct.sourcePeriodKey = key;
+  // 源跨度变了 → 清空调后时段与教师/地点
+  ct.targetPeriodKey = '';
+  ct.teacherIds = [];
+  ct.teachersLabel = '';
+  ct.room = '';
+  clearAdjustmentBatchCourseGenerated();
   syncAdjustmentBatchCourseSourceFromScheduleSelection();
 }
 
@@ -107298,8 +108423,13 @@ function selectAdjustmentBatchCourseCardPeriodOption(periodKey) {
   const key = String(periodKey || '').trim();
   const ct = ensureAdjustmentBatchCourseCardTarget();
   if (!ct) return;
-  if (!getAdjustmentBatchCourseCardCascade(ct).weekdayOk) {
+  const cascade = getAdjustmentBatchCourseCardCascade(ct);
+  if (!cascade.weekdayOk) {
     alert('请先选择调后星期');
+    return;
+  }
+  if (!cascade.sourcePeriodOk) {
+    alert('请先选择要挪的小节次');
     return;
   }
   if (!key) {
@@ -107327,44 +108457,11 @@ function selectAdjustmentBatchCourseCardPeriodOption(periodKey) {
 }
 
 /**
- * 批量按课程卡片：地点失焦时提交并判场地冲突。
- * 有占用则弹窗回滚输入；仅场地冲突可「确定选择」强行写入。
+ * 弃用：地点输入失焦写入。原因：地点改为选择教室按钮，统一走 applyAdjustmentBatchCourseCardRoom。
  * @param {HTMLInputElement|null} el
  */
 function onAdjustmentBatchCourseCardTargetRoomBlur(el) {
-  const ct = ensureAdjustmentBatchCourseCardTarget();
-  if (!ct) return;
-  if (!getAdjustmentBatchCourseCardCascade(ct).periodOk) {
-    if (el) el.value = ct.room || '';
-    return;
-  }
-  const next = String(el?.value || '').trim();
-  const prev = String(ct.room || '').trim();
-  // 未变化：不重复探测
-  if (next === prev) return;
-  if (!next) {
-    ct.room = '';
-    clearAdjustmentBatchCourseGenerated();
-    return;
-  }
-  // 用拟选地点探测占用（ct.room 仍为 prev，直至确认或无冲突写入）
-  const conf = probeAdjustmentBatchCourseCardConflict({ room: next });
-  const hasRoom = !!(conf.room && conf.room.length)
-    || !!(conf.roomCapacity && conf.roomCapacity.length);
-  if (!hasRoom) {
-    ct.room = next;
-    clearAdjustmentBatchCourseGenerated();
-    return;
-  }
-  if (el) el.value = prev;
-  adjustmentConflictPending = {
-    mode: 'batchCourseCard',
-    focus: 'room',
-    room: next,
-    prevRoom: prev,
-    conflict: conf
-  };
-  openAdjustmentBatchCourseCardConflictPopup(conf, 'room');
+  applyAdjustmentBatchCourseCardRoom(el?.value || '');
 }
 
 /**
@@ -107378,7 +108475,12 @@ function renderAdjustmentBatchCourseCardTargetEditor() {
   const ct = ensureAdjustmentBatchCourseCardTarget(card);
   if (!card || !ct) {
     host.innerHTML = '<div class="text-muted" style="padding:8px 0">请先在选课抽屉中选择一堂课表安排</div>';
+    syncAdjustmentBatchCoursePeriodGrainSwitcher(null);
     return;
+  }
+  // 旧草稿缺粒度字段时默认大节次
+  if (ct.periodGrainMode !== 'small' && ct.periodGrainMode !== 'large') {
+    ct.periodGrainMode = 'large';
   }
   const allWeeks = typeof parseWeeksString === 'function'
     ? parseWeeksString(card.slot?.weeks || card.task?.weeks || '')
@@ -107387,9 +108489,25 @@ function renderAdjustmentBatchCourseCardTargetEditor() {
   const maxWeeks = (typeof getOfferingTermTeachingWeeks === 'function'
     ? getOfferingTermTeachingWeeks(termCode)
     : 0) || 14;
-  const span = Math.max(1, Number(card.periodTo) - Number(card.periodFrom) + 1);
+  // 跨度跟「要挪源时段」走：大节次=卡片整段；小节次=已选小时（常为 1）
+  const sourcePeriod = resolveAdjustmentBatchCourseCardSourcePeriod(card, ct);
+  const span = Math.max(1, Number(sourcePeriod.periodTo) - Number(sourcePeriod.periodFrom) + 1);
   const periodOpts = getAdjustmentBatchCourseSameSpanPeriodOptions(span, termCode);
   const cascade = getAdjustmentBatchCourseCardCascade(ct);
+  const grainMode = getAdjustmentBatchCoursePeriodGrainMode(ct);
+  const hourOpts = getAdjustmentBatchCourseCardHourPeriodOptions(card, termCode);
+  // 小节次：原时段下拉（联排各小时）；大节次：只读整段文案
+  const sourcePeriodCellHtml = grainMode === 'small'
+    ? `<select class="input input-sm" id="adjustment-batch-course-card-source-period"
+        title="选择要挪的小节次（联排内某一小时）"
+        onchange="onAdjustmentBatchCourseCardSourcePeriodChange(this.value)">
+        <option value="">请选择</option>
+        ${hourOpts.map(o =>
+          `<option value="${escapeHtml(o.value)}"${String(ct.sourcePeriodKey || '') === o.value ? ' selected' : ''}>${escapeHtml(o.label)}</option>`
+        ).join('')}
+      </select>`
+    : escapeHtml(sourcePeriod.label || card.periodLabel || '—');
+  syncAdjustmentBatchCoursePeriodGrainSwitcher(ct);
   const srcWeekCount = (ct.sourceWeeks || []).length;
   // 要调起止周：选项仅限卡片已排周次
   const srcFrom = Number(ct.sourceWeekFrom) || 0;
@@ -107421,11 +108539,16 @@ function renderAdjustmentBatchCourseCardTargetEditor() {
   }`;
   // 弃用原生 select 时段。原因：需在选项旁展示学生冲突标记（自定义下拉）
   // const periodOptsHtml = `<option value="">请选择</option>${periodOpts.map(...).join('')}`;
+  // 调后时段：须星期就绪；小节次还须先选要挪的原小时
+  const periodUnlocked = !!(cascade.weekdayOk && cascade.sourcePeriodOk);
+  const periodLockHint = !cascade.weekdayOk
+    ? '请先选择调后星期'
+    : (!cascade.sourcePeriodOk ? '请先选择要挪的小节次' : '调后时段（含学生冲突提示）');
   const periodDdHtml = buildAdjustmentBatchCourseCardPeriodDropdownHtml(
     ct,
     periodOpts,
-    !!cascade.weekdayOk,
-    cascade.weekdayOk ? '调后时段（含学生冲突提示）' : '请先选择调后星期'
+    periodUnlocked,
+    periodLockHint
   );
   const teacherLabel = ct.teachersLabel || '请选择教师';
   const roomLabel = ct.room || '';
@@ -107440,21 +108563,24 @@ function renderAdjustmentBatchCourseCardTargetEditor() {
   const weekToTitle = cascade.sourceOk
     ? `止周不可选，由要调周数（${srcWeekCount} 周）自动形成`
     : '请先选择要调起止周';
-  const periodTitle = cascade.weekdayOk
-    ? '调后时段（含学生冲突提示）'
-    : '请先选择调后星期';
+  const periodTitle = periodLockHint;
   const staffTitle = cascade.periodOk
     ? '将按星期+时段判断教师/学生/场地冲突'
     : '请先选择调后时段';
+  // 课号：课程组左方只读展示（例 ACC101）
+  const codeText = (typeof formatScheduleCourseCode === 'function'
+    ? formatScheduleCourseCode(card.task?.code || card.code)
+    : (card.task?.code || card.code)) || '—';
   host.innerHTML = `
     <div class="table-scroll adj-batch-course-card-target-scroll">
       <table class="data-table compact adj-batch-course-card-target-table">
         <thead>
           <tr>
             <th class="col-center">类型</th>
+            <th class="col-center abcp-code-col">课号</th>
             <th class="col-left">课程组</th>
             <th class="col-center">学时类型</th>
-            <th class="col-center">周次</th>
+            <th class="col-center abcp-week-col">周次</th>
             <th class="col-center">星期</th>
             <th class="col-center">时段</th>
             <th class="col-center">教师</th>
@@ -107464,9 +108590,10 @@ function renderAdjustmentBatchCourseCardTargetEditor() {
         <tbody>
           <tr class="adj-batch-card-prev">
             <td class="col-center">原</td>
+            <td class="col-center abcp-code-col">${escapeHtml(codeText)}</td>
             <td class="col-left abcp-group-cell">${formatAdjustmentBatchCourseGroupCellHtml(card.groupLabel)}</td>
             <td class="col-center">${escapeHtml(card.hourLabel)}</td>
-            <td class="col-center">
+            <td class="col-center abcp-week-col">
               <div class="adj-batch-week-range">
                 <select class="input input-sm" id="adjustment-batch-course-card-source-week-from"
                   onchange="onAdjustmentBatchCourseCardSourceWeekRangeChange('from', this.value)"
@@ -107478,15 +108605,16 @@ function renderAdjustmentBatchCourseCardTargetEditor() {
               </div>
             </td>
             <td class="col-center">${escapeHtml(card.weekdayLabel)}</td>
-            <td class="col-center">${escapeHtml(card.periodLabel)}</td>
+            <td class="col-center">${sourcePeriodCellHtml}</td>
             <td class="col-center">${escapeHtml(card.teachers)}</td>
             <td class="col-center">${escapeHtml(card.room)}</td>
           </tr>
           <tr class="adj-batch-card-new">
             <td class="col-center">新</td>
+            <td class="col-center abcp-code-col">${escapeHtml(codeText)}</td>
             <td class="col-left abcp-group-cell">${formatAdjustmentBatchCourseGroupCellHtml(card.groupLabel)}</td>
             <td class="col-center">${escapeHtml(card.hourLabel)}</td>
-            <td class="col-center">
+            <td class="col-center abcp-week-col">
               <div class="adj-batch-week-range${cascade.sourceOk ? '' : ' is-cascade-locked'}">
                 <select class="input input-sm" id="adjustment-batch-course-card-target-week-from"
                   title="${escapeHtml(weekTitle)}"${lockWeek}
@@ -107513,12 +108641,12 @@ function renderAdjustmentBatchCourseCardTargetEditor() {
                 onclick="openAdjustmentBatchCourseCardTeacherPicker()">${escapeHtml(teacherLabel)}</button>
             </td>
             <td class="col-center">
-              <input class="input input-sm${cascade.periodOk ? '' : ' is-cascade-locked'}"
+              <!-- 地点改为选择教室（不可手输），与教师选择同级联 -->
+              <button type="button"
+                class="input input-sm adj-pick-btn${roomLabel ? '' : ' is-empty'}${cascade.periodOk ? '' : ' is-cascade-locked'}"
                 id="adjustment-batch-course-card-target-room"
-                placeholder="${cascade.periodOk ? '地点 / 教室' : '请先选择调后时段'}"
-                title="${escapeHtml(staffTitle)}"
-                value="${escapeHtml(roomLabel)}"${lockStaff}
-                onblur="onAdjustmentBatchCourseCardTargetRoomBlur(this)">
+                title="${escapeHtml(cascade.periodOk ? staffTitle : '请先选择调后时段')}"${lockStaff}
+                onclick="openAdjustmentBatchCourseCardRoomPicker()">${escapeHtml(roomLabel || (cascade.periodOk ? '选择地点' : '请先选择调后时段'))}</button>
             </td>
           </tr>
         </tbody>
@@ -107702,9 +108830,8 @@ function onAdjustmentBatchCourseCardTargetChange(field, value) {
   }
   if (field === 'room' && !cascade.periodOk) {
     alert('请先选择调后时段，再选地点（用于判断场地冲突）');
-    // 回显已锁定前的地点，避免输入框残留
-    const roomEl = document.getElementById('adjustment-batch-course-card-target-room');
-    if (roomEl) roomEl.value = ct.room || '';
+    // 回显：地点改为选择按钮后重绘编辑器
+    renderAdjustmentBatchCourseCardTargetEditor();
     return;
   }
   // 弃用单独改 targetWeekFrom。原因：改为起止周 onAdjustmentBatchCourseCardTargetWeekRangeChange
@@ -107730,13 +108857,12 @@ function onAdjustmentBatchCourseCardTargetChange(field, value) {
     ct.teachersLabel = '';
     ct.room = '';
   } else if (field === 'room') {
-    // 地点正式写入改走 onAdjustmentBatchCourseCardTargetRoomBlur（失焦判冲突）
-    // 此处仅兼容旧调用：直接赋值，不做冲突弹窗
-    ct.room = String(value || '').trim();
+    // 弃用直接赋值。原因：地点改为选择器，统一走 applyAdjustmentBatchCourseCardRoom 判冲突
+    // ct.room = String(value || '').trim();
+    applyAdjustmentBatchCourseCardRoom(value);
+    return;
   }
   clearAdjustmentBatchCourseGenerated();
-  // 地点：不整表重绘以免失焦
-  if (field === 'room') return;
   syncAdjustmentBatchCourseSourceFromScheduleSelection();
 }
 
@@ -107752,6 +108878,93 @@ function openAdjustmentBatchCourseCardTeacherPicker() {
     return;
   }
   openAdjustmentTeacherPicker('__batchCourseCard__', ct.teacherIds || []);
+}
+
+/**
+ * 打开当前卡片调后地点选择（教室列表，不可手输）。
+ * 须先选调后星期+时段，便于占用冲突探测。
+ */
+function openAdjustmentBatchCourseCardRoomPicker() {
+  const card = getAdjustmentBatchCourseSelectedCard();
+  const ct = ensureAdjustmentBatchCourseCardTarget(card);
+  if (!ct || !card) {
+    alert('请先选择课堂安排');
+    return;
+  }
+  if (!getAdjustmentBatchCourseCardCascade(ct).periodOk) {
+    alert('请先选择调后星期与时段，再选地点（用于判断场地冲突）');
+    return;
+  }
+  const parsed = typeof parseAdjustmentBatchPeriodKey === 'function'
+    ? parseAdjustmentBatchPeriodKey(ct.targetPeriodKey)
+    : { periodFrom: 0, periodTo: 0 };
+  const periodFrom = Number(parsed.periodFrom) || 0;
+  const periodTo = Number(parsed.periodTo) || periodFrom;
+  const weekNos = typeof getAdjustmentBatchCourseCardTargetWeeksSet === 'function'
+    ? getAdjustmentBatchCourseCardTargetWeeksSet(ct)
+    : [];
+  // 构造选教室上下文：调后星期 + 时段（多周时取首周作提示）
+  const row = {
+    task: card.task,
+    slot: card.slot,
+    groupLabel: card.groupLabel,
+    targetWeekday: Number(ct.targetWeekday) || 0,
+    targetPeriod: periodFrom,
+    targetPeriodFrom: periodFrom,
+    targetPeriodTo: periodTo,
+    targetWeekNo: weekNos[0] || 0,
+    weekNo: weekNos[0] || 0,
+    roomPrefer: card.slot?.roomPrefer || card.task?.roomPrefer || ''
+  };
+  openAdjustmentBatchTimeRoomPicker(
+    'batchCourseCard',
+    row,
+    ct.room || '',
+    '选择调后地点'
+  );
+}
+
+/**
+ * 写入卡片调后地点：先探测场地冲突；可强排时弹确认。
+ * 效果：无冲突直接写入；有占用则弹窗，确认后强行写入。
+ * @param {string} room
+ */
+function applyAdjustmentBatchCourseCardRoom(room) {
+  const ct = ensureAdjustmentBatchCourseCardTarget();
+  if (!ct) return;
+  if (!getAdjustmentBatchCourseCardCascade(ct).periodOk) {
+    alert('请先选择调后星期与时段，再选地点（用于判断场地冲突）');
+    return;
+  }
+  const next = String(room || '').trim();
+  const prev = String(ct.room || '').trim();
+  if (next === prev) {
+    renderAdjustmentBatchCourseCardTargetEditor();
+    return;
+  }
+  if (!next) {
+    ct.room = '';
+    clearAdjustmentBatchCourseGenerated();
+    renderAdjustmentBatchCourseCardTargetEditor();
+    return;
+  }
+  const conf = probeAdjustmentBatchCourseCardConflict({ room: next });
+  const hasRoom = !!(conf.room && conf.room.length)
+    || !!(conf.roomCapacity && conf.roomCapacity.length);
+  if (!hasRoom) {
+    ct.room = next;
+    clearAdjustmentBatchCourseGenerated();
+    renderAdjustmentBatchCourseCardTargetEditor();
+    return;
+  }
+  adjustmentConflictPending = {
+    mode: 'batchCourseCard',
+    focus: 'room',
+    room: next,
+    prevRoom: prev,
+    conflict: conf
+  };
+  openAdjustmentBatchCourseCardConflictPopup(conf, 'room');
 }
 
 /**
@@ -108313,43 +109526,81 @@ function getAdjustmentBatchCoursePickerRows() {
   );
 }
 
+/**
+ * 规范化选课抽屉步骤。
+ * @param {string} tab
+ * @returns {'course'|'slot'|'target'}
+ */
+function normalizeAdjustmentBatchCoursePickerTab(tab) {
+  if (tab === 'slot' || tab === 'target') return tab;
+  return 'course';
+}
+
 /** 同步选课抽屉步骤条 / 筛选 / 底栏按钮显隐 */
 function syncAdjustmentBatchCoursePickerChrome() {
-  const tab = adjustmentBatchCoursePickerTab === 'slot' ? 'slot' : 'course';
+  const tab = normalizeAdjustmentBatchCoursePickerTab(adjustmentBatchCoursePickerTab);
   const { code: draftCode } = parseAdjustmentBatchCoursePickerRowKey(adjustmentBatchCoursePickerDraft);
   const hasCourse = !!draftCode;
+  const hasSlot = !!(adjustmentBatchCoursePickerSlotDraft || []).length;
   const stepCourse = document.getElementById('abcp-tab-course');
   const stepSlot = document.getElementById('abcp-tab-slot');
-  // 步骤态：course=当前 / 已完成；slot=当前 / 待解锁 pending
+  const stepTarget = document.getElementById('abcp-tab-target');
+  // 步骤态：course / slot / target；未解锁为 pending
   if (stepCourse) {
     stepCourse.classList.toggle('is-current', tab === 'course');
-    stepCourse.classList.toggle('is-done', tab === 'slot');
+    stepCourse.classList.toggle('is-done', tab === 'slot' || tab === 'target');
     stepCourse.classList.remove('is-pending', 'is-active');
     stepCourse.setAttribute('aria-selected', tab === 'course' ? 'true' : 'false');
     stepCourse.removeAttribute('aria-disabled');
   }
   if (stepSlot) {
     stepSlot.classList.toggle('is-current', tab === 'slot');
-    stepSlot.classList.toggle('is-pending', tab === 'course' && !hasCourse);
-    stepSlot.classList.toggle('is-done', false);
+    stepSlot.classList.toggle('is-done', tab === 'target');
+    stepSlot.classList.toggle('is-pending', !hasCourse);
     stepSlot.classList.remove('is-active');
     stepSlot.setAttribute('aria-selected', tab === 'slot' ? 'true' : 'false');
-    // 未选课程班时第二步不可点；已选则可点进第二步
-    if (tab === 'course' && !hasCourse) stepSlot.setAttribute('aria-disabled', 'true');
+    if (!hasCourse) stepSlot.setAttribute('aria-disabled', 'true');
     else stepSlot.removeAttribute('aria-disabled');
+  }
+  if (stepTarget) {
+    stepTarget.classList.toggle('is-current', tab === 'target');
+    stepTarget.classList.toggle('is-done', false);
+    stepTarget.classList.toggle('is-pending', !hasSlot);
+    stepTarget.classList.remove('is-active');
+    stepTarget.setAttribute('aria-selected', tab === 'target' ? 'true' : 'false');
+    if (!hasSlot) stepTarget.setAttribute('aria-disabled', 'true');
+    else stepTarget.removeAttribute('aria-disabled');
+  }
+  // 连线：已进入后续步全亮；仅解锁未进入时半亮
+  const conn1 = document.getElementById('abcp-connector-1');
+  const conn2 = document.getElementById('abcp-connector-2');
+  if (conn1) {
+    conn1.classList.toggle('is-lit', tab === 'slot' || tab === 'target');
+    conn1.classList.toggle('is-soft', tab === 'course' && hasCourse);
+  }
+  if (conn2) {
+    conn2.classList.toggle('is-lit', tab === 'target');
+    conn2.classList.toggle('is-soft', tab === 'slot' && hasSlot);
   }
   const filterWrap = document.getElementById('abcp-filter-wrap');
   if (filterWrap) filterWrap.hidden = tab !== 'course';
   const slotToolbar = document.getElementById('abcp-slot-toolbar');
   if (slotToolbar) slotToolbar.hidden = tab !== 'slot';
   if (tab === 'slot') syncAdjustmentBatchCourseIgnoreSlotsUi();
+  const scroll = document.getElementById('adjustment-batch-course-picker-scroll');
+  if (scroll) scroll.hidden = tab === 'target';
+  const footer = document.getElementById('abcp-picker-footer');
+  if (footer) footer.hidden = tab === 'target';
+  // 选课抽屉不分页：始终隐藏分页条（列表全量展示）
   const pag = document.getElementById('abcp-picker-pagination');
-  if (pag) pag.hidden = tab !== 'course';
+  if (pag) pag.hidden = true;
+  const targetPanel = document.getElementById('abcp-target-panel');
+  if (targetPanel) targetPanel.hidden = tab !== 'target';
   const hint = document.getElementById('abcp-picker-step-hint');
   if (hint) {
     if (tab === 'course') {
       hint.textContent = '第一步：点「选择」一门课程班，将进入课表安排';
-    } else {
+    } else if (tab === 'slot') {
       const row = getAdjustmentBatchCoursePickerRows()
         .find(r => String(r.code).toUpperCase() === String(draftCode).toUpperCase())
         || collectAdjustmentBatchCoursePickerOptions()
@@ -108359,28 +109610,41 @@ function syncAdjustmentBatchCoursePickerChrome() {
         : (draftCode || '');
       const name = row?.className || row?.name || '';
       hint.textContent = draftCode
-        ? `第二步：选择 ${codeText}${name ? ` ${name}` : ''} 下的课表安排（单选）`
+        ? `第二步：选择 ${codeText}${name ? ` ${name}` : ''} 下的课表安排（单选后进入调课信息）`
         : '请先选择课程班';
+    } else {
+      hint.textContent = '第三步：填写要调 / 调后周次、星期、时段、教师、地点，确定后生成调课明细';
     }
   }
   const btnPrev = document.getElementById('abcp-btn-prev');
   const btnNext = document.getElementById('abcp-btn-next');
   const btnOk = document.getElementById('abcp-btn-confirm');
-  if (btnPrev) btnPrev.hidden = tab !== 'slot';
-  if (btnNext) btnNext.hidden = tab !== 'course';
-  if (btnOk) btnOk.hidden = tab !== 'slot';
+  if (btnPrev) btnPrev.hidden = tab === 'course';
+  if (btnNext) btnNext.hidden = tab === 'target';
+  if (btnOk) btnOk.hidden = tab !== 'target';
 }
 
 /**
  * 切换选课抽屉步骤。
- * @param {'course'|'slot'} tab
+ * @param {'course'|'slot'|'target'} tab
  */
 function switchAdjustmentBatchCoursePickerTab(tab) {
-  const next = tab === 'slot' ? 'slot' : 'course';
-  if (next === 'slot') {
+  const next = normalizeAdjustmentBatchCoursePickerTab(tab);
+  if (next === 'slot' || next === 'target') {
     const { code } = parseAdjustmentBatchCoursePickerRowKey(adjustmentBatchCoursePickerDraft);
     if (!code) {
       alert('请先选择一门课程班');
+      return;
+    }
+  }
+  if (next === 'target') {
+    if (!(adjustmentBatchCoursePickerSlotDraft || []).length) {
+      alert('请先选择课表安排');
+      return;
+    }
+    // 进入第三步前把草稿写入表单状态，便于原/新卡片级联与冲突探测
+    if (!applyAdjustmentBatchCoursePickerDraftToState()) {
+      alert('请先选择课表安排');
       return;
     }
   }
@@ -108388,14 +109652,32 @@ function switchAdjustmentBatchCoursePickerTab(tab) {
   renderAdjustmentBatchCoursePicker();
 }
 
-/** Tab1 点「下一步」 */
+/** 「下一步」：①→② 或 ②→③ */
 function goAdjustmentBatchCoursePickerNextStep() {
-  const { code } = parseAdjustmentBatchCoursePickerRowKey(adjustmentBatchCoursePickerDraft);
-  if (!code) {
-    alert('请先选择一门课程班');
+  const tab = normalizeAdjustmentBatchCoursePickerTab(adjustmentBatchCoursePickerTab);
+  if (tab === 'course') {
+    const { code } = parseAdjustmentBatchCoursePickerRowKey(adjustmentBatchCoursePickerDraft);
+    if (!code) {
+      alert('请先选择一门课程班');
+      return;
+    }
+    switchAdjustmentBatchCoursePickerTab('slot');
     return;
   }
-  switchAdjustmentBatchCoursePickerTab('slot');
+  if (tab === 'slot') {
+    if (!(adjustmentBatchCoursePickerSlotDraft || []).length) {
+      alert('请先选择课表安排');
+      return;
+    }
+    switchAdjustmentBatchCoursePickerTab('target');
+  }
+}
+
+/** 「上一步」：③→② 或 ②→① */
+function goAdjustmentBatchCoursePickerPrevStep() {
+  const tab = normalizeAdjustmentBatchCoursePickerTab(adjustmentBatchCoursePickerTab);
+  if (tab === 'target') switchAdjustmentBatchCoursePickerTab('slot');
+  else if (tab === 'slot') switchAdjustmentBatchCoursePickerTab('course');
 }
 
 /** 渲染表头：按当前 Tab 切换列 */
@@ -108506,19 +109788,27 @@ function formatAdjustmentBatchCourseGroupCellHtml(groupLabel) {
   return parts.map(p => escapeHtml(p)).join('<br>');
 }
 
-/** 渲染批量调课课程选择器（两 Tab） */
+/** 渲染批量调课课程选择器（三步） */
 function renderAdjustmentBatchCoursePicker() {
   const tbody = document.getElementById('abcp-picker-tbody');
   const countEl = document.getElementById('abcp-picker-count');
   if (!tbody) return;
   syncAdjustmentBatchCoursePickerChrome();
+  const tab = normalizeAdjustmentBatchCoursePickerTab(adjustmentBatchCoursePickerTab);
+  // —— Tab3：调课信息原/新 ——
+  if (tab === 'target') {
+    if (typeof renderAdjustmentBatchCourseCardTargetEditor === 'function') {
+      renderAdjustmentBatchCourseCardTargetEditor();
+    }
+    return;
+  }
   renderAdjustmentBatchCoursePickerThead();
   const draft = String(adjustmentBatchCoursePickerDraft || '').trim();
   const draftParsed = parseAdjustmentBatchCoursePickerRowKey(draft);
   const allRows = getAdjustmentBatchCoursePickerRows();
 
   // —— Tab2：课表安排 ——
-  if (adjustmentBatchCoursePickerTab === 'slot') {
+  if (tab === 'slot') {
     const courseRow = allRows.find(r => String(r.rowKey).toUpperCase() === draft.toUpperCase())
       || allRows.find(r => String(r.code).toUpperCase() === draftParsed.code.toUpperCase())
       || collectAdjustmentBatchCoursePickerOptions()
@@ -108541,12 +109831,12 @@ function renderAdjustmentBatchCoursePicker() {
     return;
   }
 
-  // —— Tab1：课程班列表（分页） ——
-  const paged = paginateListItems(allRows, 'adjustmentBatchCoursePicker');
-  if (!paged.items.length) {
+  // —— Tab1：课程班列表（全量，不分页） ——
+  // 弃用 paginateListItems + renderListPagination。原因：选课抽屉列表不需要分页
+  if (!allRows.length) {
     tbody.innerHTML = '<tr><td colspan="7" class="text-muted" style="padding:12px;text-align:center">暂无匹配的已排课课程</td></tr>';
   } else {
-    tbody.innerHTML = paged.items.map(row => {
+    tbody.innerHTML = allRows.map(row => {
       const firstCodeRow = !draft.includes('::')
         ? allRows.find(r => String(r.code).toUpperCase() === draftParsed.code.toUpperCase())
         : null;
@@ -108583,10 +109873,14 @@ function renderAdjustmentBatchCoursePicker() {
       ? `${typeof formatScheduleCourseCode === 'function' ? formatScheduleCourseCode(selected.code) : selected.code} ${selected.className || selected.name || ''}`.trim()
       : '';
     countEl.textContent = selectedText
-      ? `共 ${paged.total} 门 · 已选 ${selectedText}`
-      : `共 ${paged.total} 门 · 未选择`;
+      ? `共 ${allRows.length} 门 · 已选 ${selectedText}`
+      : `共 ${allRows.length} 门 · 未选择`;
   }
-  renderListPagination('abcp-picker-pagination', 'adjustmentBatchCoursePicker', paged.total);
+  const pagEl = document.getElementById('abcp-picker-pagination');
+  if (pagEl) {
+    pagEl.hidden = true;
+    pagEl.innerHTML = '';
+  }
 }
 
 /** 打开批量调课课程选择器 */
@@ -108608,10 +109902,18 @@ function openAdjustmentBatchCoursePicker() {
   adjustmentBatchCoursePickerSlotDraft = getAdjustmentBatchCourseSelectedSlotKeys()
     .filter(k => allowed.has(k))
     .slice(0, 1);
-  // 有已选安排则落在 Tab2，否则从 Tab1 开始
-  adjustmentBatchCoursePickerTab = (adjustmentBatchCoursePickerDraft && adjustmentBatchCoursePickerSlotDraft.length)
-    ? 'slot'
-    : 'course';
+  // 已有安排且已填调课信息 → 直接落第三步；仅有安排 → 第二步；否则第一步
+  if (adjustmentBatchCoursePickerDraft && adjustmentBatchCoursePickerSlotDraft.length
+    && ADJUSTMENT_BATCH_STATE.course?.cardTarget
+    && getAdjustmentBatchCourseCardCascade(ADJUSTMENT_BATCH_STATE.course.cardTarget).detailOk) {
+    // 回显第三步前先对齐草稿到状态
+    applyAdjustmentBatchCoursePickerDraftToState();
+    adjustmentBatchCoursePickerTab = 'target';
+  } else if (adjustmentBatchCoursePickerDraft && adjustmentBatchCoursePickerSlotDraft.length) {
+    adjustmentBatchCoursePickerTab = 'slot';
+  } else {
+    adjustmentBatchCoursePickerTab = 'course';
+  }
   [
     'abcp-filter-code',
     'abcp-filter-name',
@@ -108679,7 +109981,7 @@ function selectAdjustmentBatchCoursePickerRow(rowKey) {
 }
 
 /**
- * Tab2：单选一门任务安排。
+ * Tab2：单选一门任务安排后进入第三步调课信息。
  * @param {string} rowKey
  * @param {string} code
  * @param {string} slotKey
@@ -108691,41 +109993,157 @@ function onAdjustmentBatchCoursePickerSlotToggle(rowKey, code, slotKey, _checked
   const rk = String(rowKey || '').trim();
   if (rk) adjustmentBatchCoursePickerDraft = rk;
   adjustmentBatchCoursePickerSlotDraft = [key];
-  adjustmentBatchCoursePickerTab = 'slot';
-  renderAdjustmentBatchCoursePicker();
+  // 选完安排直接进入第三步填写原/新（与选完课程班进第二步一致）
+  switchAdjustmentBatchCoursePickerTab('target');
 }
 
-/** 确认：课程班 + 单选课堂安排回写表单 */
-function confirmAdjustmentBatchCoursePicker() {
-  if (adjustmentBatchCoursePickerTab !== 'slot') {
-    goAdjustmentBatchCoursePickerNextStep();
-    return;
+/**
+ * 快照第三步已填 cardTarget，避免 apply/重绘误清后无法还原。
+ * @param {object|null} ct
+ * @returns {object|null}
+ */
+function cloneAdjustmentBatchCourseCardTarget(ct) {
+  if (!ct) return null;
+  return {
+    ...ct,
+    sourceWeeks: Array.isArray(ct.sourceWeeks) ? ct.sourceWeeks.slice() : [],
+    teacherIds: Array.isArray(ct.teacherIds) ? ct.teacherIds.slice() : []
+  };
+}
+
+/**
+ * 确定失败时还原第三步草稿：写回 cardTarget + 选中安排，并重算上课日。
+ * @param {object|null} savedCt
+ */
+function restoreAdjustmentBatchCoursePickerTargetDraft(savedCt) {
+  const state = ADJUSTMENT_BATCH_STATE.course;
+  if (savedCt && (!state.cardTarget || state.cardTarget.cardKey === savedCt.cardKey)) {
+    state.cardTarget = cloneAdjustmentBatchCourseCardTarget(savedCt);
   }
+  const draftSlots = (adjustmentBatchCoursePickerSlotDraft || []).map(String).filter(Boolean);
+  if (draftSlots.length) state.selectedSlotKeys = draftSlots.slice(0, 1);
+  if (typeof syncAdjustmentBatchCourseSourceFromScheduleSelection === 'function') {
+    syncAdjustmentBatchCourseSourceFromScheduleSelection();
+  } else if (typeof renderAdjustmentBatchCourseCardTargetEditor === 'function') {
+    renderAdjustmentBatchCourseCardTargetEditor();
+  }
+}
+
+/**
+ * 将选课抽屉草稿写入表单状态（课程班 + 单选安排），并初始化卡片目标。
+ * @param {{ preserveCardTarget?: boolean }} [opts] preserveCardTarget=true 时同安排不重建目标（确定时用）
+ * @returns {boolean}
+ */
+function applyAdjustmentBatchCoursePickerDraftToState(opts = {}) {
+  const preserveCardTarget = !!opts.preserveCardTarget;
   const draft = String(adjustmentBatchCoursePickerDraft || '').trim();
   const { code } = parseAdjustmentBatchCoursePickerRowKey(draft);
-  if (!code) {
-    alert('请选择一门课程班');
-    switchAdjustmentBatchCoursePickerTab('course');
-    return;
-  }
+  if (!code) return false;
   const allowed = new Set(collectAdjustmentBatchCourseScheduleCards([code]).map(c => c.key));
   const slots = (adjustmentBatchCoursePickerSlotDraft || [])
     .map(String)
     .filter(k => allowed.has(k))
     .slice(0, 1);
-  if (!slots.length) {
-    alert('请选择该课程班下要调整的课表安排');
-    return;
-  }
+  if (!slots.length) return false;
   const prev = (ADJUSTMENT_BATCH_STATE.course.courseCodes || [])[0] || '';
+  const prevSlot = (ADJUSTMENT_BATCH_STATE.course.selectedSlotKeys || [])[0] || '';
+  // 确定前快照：同安排时即使后续重绘也要保住第三步已填值
+  const savedCt = preserveCardTarget
+    ? cloneAdjustmentBatchCourseCardTarget(ADJUSTMENT_BATCH_STATE.course.cardTarget)
+    : null;
   ADJUSTMENT_BATCH_STATE.course.courseCodes = [code];
   // 换课先清空目标等；勾选课堂在清空后再写入
   if (String(prev).toUpperCase() !== String(code).toUpperCase()) {
     resetAdjustmentBatchCourseDateAndPeriodFields();
   }
   ADJUSTMENT_BATCH_STATE.course.selectedSlotKeys = slots.slice(0, 1);
+  // 换安排时重置 cardTarget（ensure 按 cardKey 重建）；确定同安排则不重置
+  if (!preserveCardTarget && prevSlot && prevSlot !== slots[0]) {
+    ADJUSTMENT_BATCH_STATE.course.cardTarget = null;
+  }
   syncAdjustmentBatchCoursePickUi([code]);
-  clearAdjustmentBatchCourseGenerated();
+  if (typeof ensureAdjustmentBatchCourseCardTarget === 'function') {
+    ensureAdjustmentBatchCourseCardTarget();
+  }
+  // 同安排确定：若重绘误清了目标，用快照写回（示例：周次/星期/时段/教师/地点保持用户刚填的值）
+  if (savedCt && savedCt.cardKey === slots[0]) {
+    ADJUSTMENT_BATCH_STATE.course.cardTarget = savedCt;
+  } else if (
+    savedCt
+    && ADJUSTMENT_BATCH_STATE.course.cardTarget
+    && ADJUSTMENT_BATCH_STATE.course.cardTarget.cardKey === savedCt.cardKey
+  ) {
+    ADJUSTMENT_BATCH_STATE.course.cardTarget = savedCt;
+  }
+  if (typeof syncAdjustmentBatchCourseSourceFromScheduleSelection === 'function') {
+    syncAdjustmentBatchCourseSourceFromScheduleSelection();
+  }
+  return true;
+}
+
+/**
+ * 第三步确定：校验调课信息 → 生成调课明细（含冲突标注）→ 回写主表单。
+ */
+function confirmAdjustmentBatchCoursePicker() {
+  const tab = normalizeAdjustmentBatchCoursePickerTab(adjustmentBatchCoursePickerTab);
+  if (tab !== 'target') {
+    goAdjustmentBatchCoursePickerNextStep();
+    return;
+  }
+  // 确定时保留第三步已填目标，避免再次 apply 把周次/教师/地点清掉导致重填
+  const savedCt = cloneAdjustmentBatchCourseCardTarget(ADJUSTMENT_BATCH_STATE.course.cardTarget);
+  if (!applyAdjustmentBatchCoursePickerDraftToState({ preserveCardTarget: true })) {
+    if (savedCt) ADJUSTMENT_BATCH_STATE.course.cardTarget = savedCt;
+    alert('请先选择课程班与课表安排');
+    switchAdjustmentBatchCoursePickerTab('course');
+    return;
+  }
+  if (!validateAdjustmentBatchCourseForm()) {
+    // 校验失败也要保住已填项，用户改一处即可，不必整表重填
+    restoreAdjustmentBatchCoursePickerTargetDraft(savedCt);
+    return;
+  }
+  const state = ADJUSTMENT_BATCH_STATE.course;
+  // 第三步确定 = 用当前原/新目标重新生成明细（不追加旧草稿）
+  state.preview = [];
+  state.selectedIdx = new Set();
+  state.generatedKey = '';
+  const result = previewAdjustmentBatchCourse();
+  const rows = state.preview || [];
+  if (!result.incomingCount) {
+    restoreAdjustmentBatchCoursePickerTargetDraft(savedCt);
+    setAdjustmentBatchCourseTip('当前要调周次无有效上课日，未生成调课明细', true);
+    alert('当前要调周次无有效上课日，请调整周次后再确定');
+    return;
+  }
+  state.generatedKey = getAdjustmentBatchCourseSelectionKey();
+  // 弃用生成后 tip 文案。原因：明细表已有冲突列/高亮，工具栏提示去掉
+  // setAdjustmentBatchCourseTip(...)
+  if (typeof setAdjustmentBatchCourseTip === 'function') setAdjustmentBatchCourseTip('');
+  // 生成后再快照一次：回写主表只读区时避免 ensure/sync 误改已填「新」目标
+  const keepCt = cloneAdjustmentBatchCourseCardTarget(state.cardTarget) || savedCt;
+  if (typeof renderAdjustmentBatchCourseSchedule === 'function') {
+    renderAdjustmentBatchCourseSchedule();
+  }
+  if (keepCt) {
+    state.cardTarget = keepCt;
+    if (typeof syncAdjustmentBatchCourseSourceFromScheduleSelection === 'function') {
+      syncAdjustmentBatchCourseSourceFromScheduleSelection();
+    }
+    // sync 后仍强制写回，保证主表「新」行与第三步一致，不必再输一遍
+    state.cardTarget = keepCt;
+    const host = document.getElementById('adjustment-batch-course-schedule-card');
+    const card = typeof getAdjustmentBatchCourseSelectedCard === 'function'
+      ? getAdjustmentBatchCourseSelectedCard()
+      : null;
+    if (host && card && typeof buildAdjustmentBatchCourseLiveCardSummary === 'function'
+      && typeof renderAdjustmentBatchCourseCardInfoTableHtml === 'function') {
+      host.innerHTML = renderAdjustmentBatchCourseCardInfoTableHtml(
+        buildAdjustmentBatchCourseLiveCardSummary(card, keepCt),
+        { showHint: true }
+      );
+    }
+  }
   closeAdjustmentBatchCoursePicker();
 }
 
@@ -108817,7 +110235,9 @@ function collectAdjustmentBatchCourseHits() {
         ? parseWeeksString(slot?.weeks || task?.weeks || '')
         : [];
       const weekday = Number(card.weekday) || 0;
-      if (!weekday || !card.periodKey) return;
+      // 源时段：大节次用卡片整段；小节次用已选小时（例只挪 3-4 中的第 3 节）
+      const srcPeriod = resolveAdjustmentBatchCourseCardSourcePeriod(card, ct);
+      if (!weekday || !srcPeriod.periodKey) return;
       weeks.forEach(w => {
         // 仅展开「要调周次」
         if (pickWeekSet && !pickWeekSet.has(Number(w))) return;
@@ -108829,10 +110249,10 @@ function collectAdjustmentBatchCourseHits() {
           dateStr,
           weekday,
           weekNo: Number(w) || adjustmentTeachingWeekOf(new Date(`${dateStr}T00:00:00`)),
-          period: card.periodFrom,
-          periodFrom: card.periodFrom,
-          periodTo: card.periodTo,
-          periodKey: card.periodKey,
+          period: srcPeriod.periodFrom,
+          periodFrom: srcPeriod.periodFrom,
+          periodTo: srcPeriod.periodTo,
+          periodKey: srcPeriod.periodKey,
           task,
           slot,
           teachers: card.teachers,
@@ -108858,6 +110278,11 @@ function validateAdjustmentBatchCourseForm() {
   const ct = ADJUSTMENT_BATCH_STATE.course.cardTarget;
   if (!ct || !(ct.sourceWeeks || []).length) {
     return failAdjustmentBatchCourse('请选择要调的周次');
+  }
+  // 小节次须指定要挪的原小时（例联排 3-4 中只选第 3 节）
+  if (getAdjustmentBatchCoursePeriodGrainMode(ct) === 'small'
+    && !String(ct.sourcePeriodKey || '').trim()) {
+    return failAdjustmentBatchCourse('请选择要挪的小节次');
   }
   if (!Number(ct.targetWeekFrom) || !Number(ct.targetWeekTo)) {
     return failAdjustmentBatchCourse('请选择调后起止周');
@@ -108890,6 +110315,8 @@ function getAdjustmentBatchCourseSelectionKey() {
   return [
     getAdjustmentBatchCourseSelectedSlotKeys().slice().sort().join(','),
     [...(ct.sourceWeeks || [])].map(Number).sort((a, b) => a - b).join('.'),
+    ct.periodGrainMode || 'large',
+    ct.sourcePeriodKey || '',
     ct.targetWeekFrom || '',
     ct.targetWeekTo || '',
     ct.targetWeekday || '',
@@ -109380,52 +110807,106 @@ function exportAdjustmentBatchCourseConflicts() {
   setAdjustmentBatchCourseTip(`已导出 ${conflictRows.length} 条冲突信息`, false);
 }
 
+/**
+ * 调课程明细 Day：英文缩写 Mon..Sun（由日期或 weekday 号）。
+ * @param {string} [dateStr]
+ * @param {number} [weekday]
+ * @returns {string}
+ */
+function formatAdjustmentBatchCoursePreviewDay(dateStr, weekday) {
+  let wd = Number(weekday) || 0;
+  if (!wd && dateStr && typeof getAdjustmentDateWeekday === 'function') {
+    wd = getAdjustmentDateWeekday(dateStr) || 0;
+  }
+  if (!wd) return '—';
+  return (typeof getScheduleWeekdayEnShort === 'function'
+    ? getScheduleWeekdayEnShort(wd)
+    : '') || String(wd);
+}
+
+/**
+ * 调课程明细 Week：纯数字（例 1），不用「第N周」。
+ * @param {string} [dateStr]
+ * @param {number} [weekNo]
+ * @returns {string}
+ */
+function formatAdjustmentBatchCoursePreviewWeek(dateStr, weekNo) {
+  const n = Number(resolveAdjustmentBatchDetailWeekNo(dateStr, weekNo)) || 0;
+  return n > 0 ? String(n) : '—';
+}
+
+/**
+ * 调课程明细表体：列对齐审批详情 Previous / New（只读）。
+ * No. | Course Code | Group Name | Prev×6 | New×6 | 是否冲突
+ * Day=英文缩写；Week=数字；无教室偏好；有冲突时提交被拦截。
+ * @param {HTMLElement} tbody
+ */
 function renderAdjustmentBatchCoursePreviewBody(tbody) {
   const rows = ADJUSTMENT_BATCH_STATE.course.preview || [];
-  const emptyColspan = 15;
-  const emptyHint = '请设置条件后点击「确定生成调课明细」';
+  // No+Code+Group+Previous6+New6+冲突 = 16
+  const emptyColspan = 16;
+  const emptyHint = '请在「选择课程」第三步填写调课信息并确定，将在此展示明细与冲突';
+  const term = getAdjustmentBatchFormTermCode();
   if (!rows.length) {
     tbody.innerHTML = `<tr><td colspan="${emptyColspan}" class="empty-cell">${emptyHint}</td></tr>`;
-    syncAdjustmentBatchCourseCheckAll();
     return;
   }
-  const selected = ensureAdjustmentBatchCourseSelectedSet();
   const visibleIdx = getAdjustmentBatchCourseVisibleIndexes();
   if (!visibleIdx.length) {
     tbody.innerHTML = `<tr><td colspan="${emptyColspan}" class="empty-cell">${ADJUSTMENT_BATCH_STATE.course.conflictOnly ? '当前没有冲突明细' : emptyHint}</td></tr>`;
-    syncAdjustmentBatchCourseCheckAll();
     return;
   }
-  tbody.innerHTML = visibleIdx.map(idx => {
+  tbody.innerHTML = visibleIdx.map((idx, gi) => {
     const r = rows[idx];
     const groupLabel = r.groupLabel || r.task?.groupLabel || formatScheduleGroupNames(r.task) || '—';
     const courseName = r.task?.name || '—';
-    const code = r.task?.code || '';
+    const code = typeof formatScheduleCourseCode === 'function'
+      ? formatScheduleCourseCode(r.task?.code || '')
+      : (r.task?.code || '—');
     const hasConflict = !!r.conflict?.hasConflict;
-    const room = resolveAdjustmentBatchHitRoom(r.task, r.slot) || r.room;
+    const room = resolveAdjustmentBatchHitRoom(r.task, r.slot) || r.room || '—';
     const targetRoom = r.targetRoom || room;
-    const targetTeacher = r.targetTeachers || formatAdjustmentBatchTeacherLabel(r.targetTeacherIds, r.teachers);
+    const targetTeacher = r.targetTeachers
+      || formatAdjustmentBatchTeacherLabel(r.targetTeacherIds, r.teachers)
+      || r.teachers
+      || '—';
+    const groupHtml = typeof formatAdjustmentCourseGroupLabelHtml === 'function'
+      ? formatAdjustmentCourseGroupLabelHtml(courseName, groupLabel)
+      : escapeHtml(groupLabel);
+    // Previous：黄底字段；Day=Mon..；Week=数字
+    const prevDate = r.dateStr ? formatAdjustmentDateDisplay(r.dateStr) : '—';
+    const prevDay = formatAdjustmentBatchCoursePreviewDay(r.dateStr, r.weekday);
+    const prevTime = formatAdjustmentPeriodLabel(r.periodFrom || r.period, r.periodTo || r.period, term) || '—';
+    const prevWeek = formatAdjustmentBatchCoursePreviewWeek(r.dateStr, r.weekNo);
+    // New：绿底字段
+    const newDate = r.targetDateStr ? formatAdjustmentDateDisplay(r.targetDateStr) : '—';
+    const newDay = formatAdjustmentBatchCoursePreviewDay(r.targetDateStr, r.targetWeekday);
+    const newTime = formatAdjustmentPeriodLabel(
+      r.targetPeriodFrom || r.targetPeriod,
+      r.targetPeriodTo || r.targetPeriod,
+      term
+    ) || '—';
+    const newWeek = formatAdjustmentBatchCoursePreviewWeek(r.targetDateStr, r.targetWeekNo);
+    // 列序与表头一致：Week → Date → Day → Time → Lecturer → Venue
     return `<tr class="${hasConflict ? 'is-conflict' : ''}">
-      <td class="col-check"><input type="checkbox"${selected.has(idx) ? ' checked' : ''} onchange="onAdjustmentBatchCourseRowCheck(${idx}, this.checked)" aria-label="选择第${idx + 1}条"></td>
-      <td class="col-index">${idx + 1}</td>
-      <td><code>${escapeHtml(formatScheduleCourseCode(code))}</code></td>
-      <td>${escapeHtml(courseName)}</td>
-      <td>${typeof formatAdjustmentCourseGroupLabelHtml === 'function'
-        ? formatAdjustmentCourseGroupLabelHtml(courseName, groupLabel)
-        : escapeHtml(groupLabel)}</td>
-      <td>${escapeHtml(r.teachers || '—')}</td>
-      <td class="col-center">${escapeHtml(formatAdjustmentBatchDateParen(r.dateStr))}</td>
-      <td class="col-center">${escapeHtml(formatAdjustmentPeriodLabel(r.periodFrom || r.period, r.periodTo || r.period) || '—')}</td>
-      <td>${renderAdjustmentBatchRoomName(room)}</td>
-      <td>${renderAdjustmentBatchRoomPickerBtn(targetTeacher || '选择教师', `openAdjustmentBatchCourseRowTeacherPicker(${idx})`)}</td>
-      <td class="col-center">${escapeHtml(formatAdjustmentBatchDateParen(r.targetDateStr))}</td>
-      <td class="col-center">${escapeHtml(formatAdjustmentPeriodLabel(r.targetPeriodFrom || r.targetPeriod, r.targetPeriodTo || r.targetPeriod) || '—')}</td>
-      <td>${renderAdjustmentBatchRoomPickerBtn(targetRoom, `openAdjustmentBatchCourseRowRoomPicker(${idx})`)}</td>
-      ${renderAdjustmentBatchTimeConflictCell(r.conflict)}
-      <td class="col-center col-ops"><button class="btn btn-ghost btn-sm" type="button" onclick="deleteAdjustmentBatchPreviewRow('course', ${idx})">删除</button></td>
+      <td class="col-index col-center">${gi + 1}</td>
+      <td class="col-center">${escapeHtml(code || '—')}</td>
+      <td>${groupHtml}</td>
+      <td class="col-center adj-batch-prev-cell">${escapeHtml(prevWeek)}</td>
+      <td class="col-center adj-batch-prev-cell">${escapeHtml(prevDate)}</td>
+      <td class="col-center adj-batch-prev-cell">${escapeHtml(prevDay)}</td>
+      <td class="col-center adj-batch-prev-cell">${escapeHtml(prevTime)}</td>
+      <td class="col-center adj-batch-prev-cell">${escapeHtml(r.teachers || '—')}</td>
+      <td class="col-center adj-batch-prev-cell">${escapeHtml(room)}</td>
+      <td class="col-center adj-detail-to-split adj-batch-new-cell">${escapeHtml(newWeek)}</td>
+      <td class="col-center adj-batch-new-cell">${escapeHtml(newDate)}</td>
+      <td class="col-center adj-batch-new-cell">${escapeHtml(newDay)}</td>
+      <td class="col-center adj-batch-new-cell">${escapeHtml(newTime)}</td>
+      <td class="col-center adj-batch-new-cell">${escapeHtml(targetTeacher)}</td>
+      <td class="col-center adj-batch-new-cell">${escapeHtml(targetRoom || '—')}</td>
+      ${renderAdjustmentBatchCourseConflictCell(r.conflict)}
     </tr>`;
   }).join('');
-  syncAdjustmentBatchCourseCheckAll();
 }
 
 function resetAdjustmentBatchCourseForm() {
@@ -109470,7 +110951,7 @@ function confirmAdjustmentBatchCourse() {
   if (!reason) { alert('请填写调整原因'); return; }
   const rows = ADJUSTMENT_BATCH_STATE.course.preview || [];
   if (!rows.length) {
-    alert('请先点击「确定生成调课明细」');
+    alert('请先在选课抽屉第三步填写调课信息并确定，生成调课明细');
     return;
   }
   const conflictCount = countAdjustmentBatchTimeConflicts(rows);
@@ -109482,17 +110963,43 @@ function confirmAdjustmentBatchCourse() {
   if (!assertAdjustmentReasonAttachmentFiles(getAdjustmentBatchReasonTypeRow('course'), ADJUSTMENT_BATCH_STATE.course.files)) return;
   const fileCount = ADJUSTMENT_BATCH_STATE.course.files.length;
   if (!confirm(`确认对 ${rows.length} 个课节执行「批量调课程」？\n原因：${reason}${fileCount ? `\n附件：${fileCount} 个` : ''}`)) return;
+  // 小节次：同一联排 slot 只拆一次，后续行复用拆出的小段
+  const splitSlotMap = new Map();
   rows.forEach(r => {
     if (r.demo || !r.slot) return;
     const tw = getAdjustmentDateWeekday(r.targetDateStr);
-    // 大节次整段写回 periodFrom/periodTo（弃用单节收成同一值）
+    // 目标时段写回 periodFrom/periodTo（大节次同跨度；小节次常为单小时）
     const periodFrom = Number(r.targetPeriodFrom || r.targetPeriod || r.periodFrom || r.period) || 0;
     const periodTo = Number(r.targetPeriodTo || r.targetPeriodFrom || r.targetPeriod || r.periodTo || r.period) || periodFrom;
     if (!tw || !periodFrom) return;
-    r.slot.weekday = tw;
-    r.slot.periodFrom = periodFrom;
-    r.slot.periodTo = periodTo;
-    if (r.targetRoom) r.slot.room = r.targetRoom;
+    let slot = r.slot;
+    const slotId = String(slot.id || '');
+    const moveFrom = Number(r.periodFrom || r.period) || 0;
+    const moveTo = Number(r.periodTo || r.periodFrom || r.period) || moveFrom;
+    const slotFrom = Number(slot.periodFrom) || 0;
+    const slotTo = Number(slot.periodTo || slot.periodFrom) || slotFrom;
+    // 只挪联排中的部分小时：先拆出要挪的小段，未选小时留在原时段
+    if (moveFrom && (moveFrom > slotFrom || moveTo < slotTo)
+      && typeof splitScheduleSlotBySelectedPeriods === 'function' && r.task) {
+      if (slotId && splitSlotMap.has(slotId)) {
+        slot = splitSlotMap.get(slotId);
+      } else {
+        const hours = [];
+        for (let p = moveFrom; p <= moveTo; p++) hours.push(p);
+        const ids = splitScheduleSlotBySelectedPeriods(r.task, slot, hours) || [];
+        const pieces = normalizeTaskTimeSlots(r.task);
+        slot = pieces.find(s => ids.includes(s.id))
+          || pieces.find(s => Number(s.periodFrom) === moveFrom
+            && Number(s.periodTo || s.periodFrom) === moveTo)
+          || slot;
+        if (slotId) splitSlotMap.set(slotId, slot);
+      }
+      r.slot = slot;
+    }
+    slot.weekday = tw;
+    slot.periodFrom = periodFrom;
+    slot.periodTo = periodTo;
+    if (r.targetRoom) slot.room = r.targetRoom;
     const teacherIds = normalizeAdjustmentTeacherIds(r.targetTeacherIds);
     if (teacherIds.length && r.task) {
       const names = formatAdjustmentBatchTeacherLabel(teacherIds, r.targetTeachers || r.teachers);
@@ -109577,6 +111084,9 @@ function applyAdjustmentBatchDateMode(kind, mode, opts = {}) {
   if (!opts.skipClear) {
     clearAdjustmentBatchGeneratedByKind(kind);
   }
+  if (kind === 'room' && !opts.skipClear) {
+    syncAdjustmentBatchRoomCascade();
+  }
 }
 
 function onAdjustmentBatchTimeDateModeChange(mode) {
@@ -109621,6 +111131,10 @@ function onAdjustmentBatchWeekdayFieldChange(kind) {
   syncAdjustmentBatchWeekdayDates(kind);
   renderAdjustmentBatchDateSummary(kind);
   if (kind === 'course') refreshAdjustmentBatchCourseSourcePeriods();
+  if (kind === 'room') {
+    maybeRefreshAdjustmentBatchRoomHits();
+    return;
+  }
   if (kind !== 'course' && kind !== 'courseTarget') {
     clearAdjustmentBatchGeneratedByKind(kind);
   }
@@ -109856,6 +111370,14 @@ function activateAdjustmentBatchTab(tab) {
         : '批量调时间';
   }
   if (adjustmentBatchActiveTab === 'course') initAdjustmentBatchCourseTab();
+  if (adjustmentBatchActiveTab === 'room') {
+    initAdjustmentBatchMultiChecks('room');
+    syncAdjustmentBatchDateModeUi('room');
+    syncAdjustmentBatchSourceRoomButton();
+    syncAdjustmentBatchRoomButton();
+    syncAdjustmentBatchRoomCascade();
+    renderAdjustmentBatchPreview('room');
+  }
 }
 
 function getAdjustmentDateWeekday(dateStr) {
@@ -109880,6 +111402,28 @@ function formatAdjustmentBatchDateParen(dateStr) {
   const weekPart = weekNo ? `第${weekNo}周` : '';
   const wdPart = getScheduleWeekdayLabel(weekday) || '';
   return `${formatAdjustmentDateDisplay(dateStr)}（${weekPart}${wdPart}）`;
+}
+
+/**
+ * 批量调教室命中表：仅日期（不含括号星期）。
+ * 示例：2026-04-01 → 01 Apr 2026
+ * @param {string} dateStr
+ * @returns {string}
+ */
+function formatAdjustmentBatchRoomDateOnly(dateStr) {
+  if (!dateStr) return '—';
+  return formatAdjustmentDateDisplay(dateStr) || '—';
+}
+
+/**
+ * 批量调教室命中表：星期列（独立于日期）。
+ * 优先行上 weekday；否则由 dateStr 推算。示例：周三
+ * @param {{ weekday?: number, dateStr?: string }} row
+ * @returns {string}
+ */
+function formatAdjustmentBatchRoomWeekdayOnly(row) {
+  const wd = Number(row?.weekday) || (row?.dateStr ? getAdjustmentDateWeekday(row.dateStr) : 0);
+  return getScheduleWeekdayLabel(wd) || '—';
 }
 
 /** 按源日期在批次中的顺序，一对一映射目标日期 */
@@ -109967,6 +111511,17 @@ function openAdjustmentBatchDatePicker(kind, ev) {
   if (kind === 'course' && !getAdjustmentBatchCourseCodes().length) {
     alert('请先选择课程');
     return;
+  }
+  // 批量调教室：先选源教室 → 目标教室，再选时间范围
+  if (kind === 'room') {
+    if (!String(ADJUSTMENT_BATCH_STATE.room.sourceRoom || '').trim()) {
+      alert('请先选择源教室');
+      return;
+    }
+    if (!hasAdjustmentBatchRoomTarget()) {
+      alert('请先选择目标教室');
+      return;
+    }
   }
   if (kind === 'course') {
     const opts = getAdjustmentBatchCourseSourceOptions();
@@ -110188,12 +111743,18 @@ function confirmAdjustmentBatchDatePicker(ev) {
     ADJUSTMENT_BATCH_STATE.time.generatedKey = '';
     setAdjustmentBatchTimeTip('');
   }
-  if (kind === 'room') clearAdjustmentBatchRoomGenerated();
+  if (kind === 'room') {
+    // 选齐时间范围后自动刷新命中（教室优先）
+    renderAdjustmentBatchDateSummary(kind);
+    maybeRefreshAdjustmentBatchRoomHits();
+    closeAdjustmentBatchDatePicker();
+    return;
+  }
   if (kind === 'course' || kind === 'courseTarget') {
     if (kind === 'course') refreshAdjustmentBatchCourseSourcePeriods();
   }
   renderAdjustmentBatchDateSummary(kind);
-  if (kind === 'time' || kind === 'room') renderAdjustmentBatchPreview(kind);
+  if (kind === 'time') renderAdjustmentBatchPreview(kind);
   else if (kind === 'timeTarget') renderAdjustmentBatchPreview('time');
   else if (kind === 'course' || kind === 'courseTarget') renderAdjustmentBatchPreview('course');
   closeAdjustmentBatchDatePicker();
@@ -110254,8 +111815,9 @@ function initAdjustmentBatchMultiChecks(kind) {
     tpHost?.querySelectorAll('input[type="checkbox"]').forEach(el => el.addEventListener('change', onPeriodChange));
   } else if (kind === 'room') {
     periodHost?.querySelectorAll('input[type="checkbox"]').forEach(el => el.addEventListener('change', () => {
-      clearAdjustmentBatchRoomGenerated();
-      renderAdjustmentBatchPreview('room');
+      // 用户改过节次筛选 → 按勾选刷新命中
+      ADJUSTMENT_BATCH_STATE.room.periodFilterTouched = true;
+      maybeRefreshAdjustmentBatchRoomHits();
     }));
   }
 }
@@ -110263,7 +111825,10 @@ function initAdjustmentBatchMultiChecks(kind) {
 function collectAdjustmentBatchHits(kind) {
   if (kind === 'course') return collectAdjustmentBatchCourseHits();
   const state = ADJUSTMENT_BATCH_STATE[kind];
-  const periods = getAdjustmentBatchSelectedPeriods(kind);
+  // 教室：默认全节次；时间：仍要求勾选网格
+  const periods = kind === 'room'
+    ? getAdjustmentBatchRoomPeriodsForHit()
+    : getAdjustmentBatchSelectedPeriods(kind);
   if (!state.dates.length) return null;
   if (!periods.length) return null;
   const periodSet = new Set(periods);
@@ -110547,17 +112112,14 @@ function deleteAdjustmentBatchRoomPreview() {
   deleteAdjustmentBatchPreviewRows('room');
 }
 
+/**
+ * 提交前完整校验（含目标教室）。命中刷新请用 validateAdjustmentBatchRoomHitReady。
+ * @returns {boolean}
+ */
 function validateAdjustmentBatchRoomForm() {
-  setAdjustmentBatchRoomTip('');
-  const srcErr = validateAdjustmentBatchWeekdaySide('room', 'Source Date');
-  if (srcErr) return failAdjustmentBatchRoom(srcErr);
-  const srcDates = ADJUSTMENT_BATCH_STATE.room.dates || [];
-  const srcPeriods = getAdjustmentBatchSelectedPeriods('room');
+  if (!validateAdjustmentBatchRoomHitReady()) return false;
   const sourceRoom = ADJUSTMENT_BATCH_STATE.room.sourceRoom || '';
   const targetRoom = ADJUSTMENT_BATCH_STATE.room.targetRoom || document.getElementById('adjustment-batch-room-target')?.value || '';
-  if (!srcDates.length) return failAdjustmentBatchRoom('请先选择源日期');
-  if (!srcPeriods.length) return failAdjustmentBatchRoom('请至少选择一个源节次');
-  if (!sourceRoom) return failAdjustmentBatchRoom('请选择源教室');
   if (!targetRoom) return failAdjustmentBatchRoom('请选择目标教室');
   if (sourceRoom === targetRoom) return failAdjustmentBatchRoom('目标教室不能与源教室相同');
   return true;
@@ -110566,45 +112128,27 @@ function validateAdjustmentBatchRoomForm() {
 function getAdjustmentBatchRoomSelectionKey() {
   const src = ADJUSTMENT_BATCH_STATE.room;
   const srcDates = [...(src.dates || [])].sort().join(',');
-  const srcPeriods = getAdjustmentBatchSelectedPeriods('room').slice().sort((a, b) => a - b).join(',');
+  // 命中键：用实际筛选取值（默认全节次），不含目标教室（目标变更不强制重生）
+  const srcPeriods = getAdjustmentBatchRoomPeriodsForHit().slice().sort((a, b) => a - b).join(',');
   const sourceRoom = src.sourceRoom || '';
-  const targetRoom = src.targetRoom || '';
   return [
     src.dateMode || 'date',
     src.weekFrom || '', src.weekTo || '', [...(src.weekdays || [])].sort((a, b) => a - b).join('.'),
-    srcDates, srcPeriods, sourceRoom, targetRoom
+    srcDates, srcPeriods, sourceRoom,
+    src.periodFilterTouched ? '1' : '0'
   ].join('|');
 }
 
-function generateAdjustmentBatchRoomPreview() {
-  if (!validateAdjustmentBatchRoomForm()) return;
-  const key = getAdjustmentBatchRoomSelectionKey();
-  const state = ADJUSTMENT_BATCH_STATE.room;
-  if (state.preview?.length && state.generatedKey === key) {
-    return failAdjustmentBatchRoom('所选日期节次教室已生成调课明细，请先清空后再重新生成');
-  }
-  previewAdjustmentBatch('room', true);
-  const rows = state.preview || [];
-  if (rows.length) {
-    state.generatedKey = key;
-    state.selectedIdx = new Set();
-    refreshAdjustmentBatchRoomConflictTip(rows, 'generated');
-  } else {
-    state.generatedKey = '';
-    state.selectedIdx = new Set();
-    setAdjustmentBatchRoomTip('未命中课节，请调整日期、节次或源教室后重试', true);
-  }
-}
-
 function clearAdjustmentBatchRoomPreview() {
+  // 兼容旧入口：清空命中
   const state = ADJUSTMENT_BATCH_STATE.room;
   if (!state.preview?.length && !state.generatedKey) {
-    setAdjustmentBatchRoomTip('当前没有可清空的调课明细', false);
+    setAdjustmentBatchRoomTip('当前没有可清空的命中课堂', false);
     return;
   }
   clearAdjustmentBatchRoomGenerated();
   renderAdjustmentBatchPreview('room');
-  setAdjustmentBatchRoomTip('已清空调课明细，可修改日期节次教室后重新生成', false);
+  setAdjustmentBatchRoomTip('已清空命中，可调整条件后刷新', false);
 }
 
 function previewAdjustmentBatch(kind, skipValidate) {
@@ -110704,8 +112248,10 @@ function checkAdjustmentBatchTimeRowConflict(row, allRows, idx, occ) {
       ? row.room
       : (row.slot?.room || task.location || ''));
   const room = String(roomRaw || '').trim();
+  // 必须用数组：adjustmentWeeksOverlap 用 .length 判断；传 Set 时 .length 为 undefined，会被当成「空周次→全重叠」而误报冲突
+  // （选日期/教师/地点时的 probe 用的是周次数组，所以那边不提示、明细却提示）
   const weekNo = Number(row.targetWeekNo) || 0;
-  const weeksSet = weekNo ? new Set([weekNo]) : new Set();
+  const weeksArr = weekNo ? [weekNo] : [];
   // 冲突时段用钟点阐述，例：周一 12:00 PM-2:00 PM（大节次）
   const at = formatAdjustmentConflictAtLabel(weekday, periodFrom, periodTo);
   const pushUniq = (arr, msg) => { if (msg && !arr.includes(msg)) arr.push(msg); };
@@ -110716,16 +112262,18 @@ function checkAdjustmentBatchTimeRowConflict(row, allRows, idx, occ) {
 
   (occ || []).forEach(o => {
     if (Number(o.weekday) !== weekday || !coversPeriod(o.period)) return;
-    if (!adjustmentWeeksOverlap(o.weeks, weeksSet)) return;
-    const other = `${formatScheduleCourseCode(o.code)} ${o.name || ''}${o.group ? `(${o.group})` : ''}`;
+    // 无目标周次时不按占用判（避免 empty→true 误报）；有周次则与占用周次求交
+    if (!weeksArr.length || !adjustmentWeeksOverlap(o.weeks, weeksArr)) return;
+    // 简写：课号即可，避免课名+组名撑满冲突格
+    const otherCode = formatScheduleCourseCode(o.code) || o.code || '其它课';
     if (teacherId && o.teacherId && String(o.teacherId) === String(teacherId)) {
-      pushUniq(result.teacher, `${at} 与 ${other} 冲突`);
+      pushUniq(result.teacher, `${at} 教师撞 ${otherCode}`);
     }
     if (programmeKey && intake && o.programmeKey === programmeKey && String(o.intake) === String(intake)) {
-      pushUniq(result.student, `${at} 与 ${other} 冲突`);
+      pushUniq(result.student, `${at} 学生撞 ${otherCode}`);
     }
     if (room && o.room && o.room === room) {
-      pushUniq(result.room, `${at} · ${room} 与 ${other} 冲突`);
+      pushUniq(result.room, `${at} ${room} 占用`);
     }
   });
 
@@ -110737,8 +112285,10 @@ function checkAdjustmentBatchTimeRowConflict(row, allRows, idx, occ) {
     // 大节次区间重叠即冲突
     if (!(otherFrom && otherFrom <= periodTo && otherTo >= periodFrom)) return;
     const oWeek = Number(otherRow.targetWeekNo) || 0;
-    const oWeeks = oWeek ? new Set([oWeek]) : new Set();
-    if (!adjustmentWeeksOverlap(weeksSet, oWeeks)) return;
+    // 任一侧缺周次则不互判，避免 empty→true 把不同周的本批行全标成互撞
+    if (!weekNo || !oWeek) return;
+    const oWeeks = [oWeek];
+    if (!adjustmentWeeksOverlap(weeksArr, oWeeks)) return;
     const oTask = otherRow.task || {};
     const oTeacherId = typeof getScheduleTaskTeacherId === 'function'
       ? getScheduleTaskTeacherId(oTask)
@@ -110749,15 +112299,16 @@ function checkAdjustmentBatchTimeRowConflict(row, allRows, idx, occ) {
         ? otherRow.room
         : (otherRow.slot?.room || oTask.location || ''));
     const oRoom = String(oRoomRaw || '').trim();
-    const other = `${formatScheduleCourseCode(oTask.code)} ${oTask.name || ''}${otherRow.groupLabel ? `(${otherRow.groupLabel})` : ''}（本批其他明细）`;
+    // 简写：本批互撞只标「本批」+ 课号，避免重复长组名
+    const otherCode = formatScheduleCourseCode(oTask.code) || oTask.code || '本批';
     if (teacherId && oTeacherId && String(oTeacherId) === String(teacherId)) {
-      pushUniq(result.teacher, `${at} 与 ${other} 冲突`);
+      pushUniq(result.teacher, `${at} 教师撞本批 ${otherCode}`);
     }
     if (programmeKey && intake && oTask.programmeKey === programmeKey && String(oTask.intake) === String(intake)) {
-      pushUniq(result.student, `${at} 与 ${other} 冲突`);
+      pushUniq(result.student, `${at} 学生撞本批 ${otherCode}`);
     }
     if (room && oRoom && oRoom === room) {
-      pushUniq(result.room, `${at} · ${room} 与 ${other} 冲突`);
+      pushUniq(result.room, `${at} ${room} 本批占用`);
     }
   });
 
@@ -110793,6 +112344,25 @@ function renderAdjustmentBatchTimeConflictCell(conflict) {
   </td>`;
 }
 
+/**
+ * 调课程明细冲突格：类型 + 去重后的短文案（最多 2 条，其余折叠）。
+ * @param {object|null} conflict
+ * @returns {string}
+ */
+function renderAdjustmentBatchCourseConflictCell(conflict) {
+  if (!conflict?.hasConflict) {
+    return `<td class="adj-batch-conflict-col adj-batch-conflict-cell"><span class="adj-detail-conflict-ok">无冲突</span></td>`;
+  }
+  // 只展示冲突类型；明细文案暂不展示（产品要求先看存在什么冲突）
+  const types = [];
+  if (conflict.teacher?.length) types.push('教师冲突');
+  if (conflict.student?.length) types.push('学生冲突');
+  if (conflict.room?.length) types.push('场地冲突');
+  return `<td class="adj-batch-conflict-col adj-batch-conflict-cell">
+    <span class="adj-detail-conflict-types">${escapeHtml(types.join('、') || '冲突')}</span>
+  </td>`;
+}
+
 function countAdjustmentBatchTimeConflicts(rows) {
   return (rows || []).filter(r => r?.conflict?.hasConflict).length;
 }
@@ -110811,28 +112381,59 @@ function adjustmentBatchRoomWeeksOverlap(a, b) {
   return aa.some(w => setB.has(w));
 }
 
-/** 批量调教室明细：仅检测目标教室场地冲突（日期节次不变） */
+/**
+ * 批量调教室行冲突检测（日期节次不变，只换目标教室）。
+ * 分类：
+ * 1. occupied 场地占用冲突 → 不可强排（硬冲突）
+ * 2. capacity 容量不匹配 → 可强排（软提示）
+ * 3. venueType 场地类型不匹配 → 可强排（软提示）
+ */
 function checkAdjustmentBatchRoomRowConflict(row, allRows, idx, occ) {
-  const result = { teacher: [], student: [], room: [], hasConflict: false };
+  const result = {
+    occupied: [],
+    capacity: [],
+    venueType: [],
+    // 兼容旧字段：room 镜像硬冲突（占用/禁排）
+    room: [],
+    teacher: [],
+    student: [],
+    hasConflict: false,
+    hasHardConflict: false,
+    hasSoftConflict: false,
+    canContinue: true
+  };
   const weekday = Number(row?.weekday || row?.targetWeekday) || 0;
   const period = Number(row?.period || row?.targetPeriod) || 0;
   const room = String(row?.targetRoom || '').trim();
   if (!weekday || !period || !room || room === '—') return result;
   const weekNo = Number(row?.weekNo || row?.targetWeekNo) || 0;
   const weeksSet = weekNo ? new Set([weekNo]) : new Set();
+  const weeksStr = weekNo ? String(weekNo) : (row?.slot?.weeks || row?.task?.weeks || '');
   // 冲突时段用钟点阐述，例：周一 12:00 PM-1:00 PM
   const at = formatAdjustmentConflictAtLabel(weekday, period, period);
   const selfSlotId = row?.slot?.id;
   const pushUniq = (arr, msg) => { if (msg && !arr.includes(msg)) arr.push(msg); };
 
+  // —— 1. 场地占用冲突（他课/本批/禁排）：不可强排 ——
+  if (typeof isScheduleRoomPeriodBlockedByRoomSlot === 'function'
+    && isScheduleRoomPeriodBlockedByRoomSlot(room, weekday, period, weeksStr)) {
+    pushUniq(result.occupied, `${at} · ${room} 为禁排时段，不可强排`);
+  }
+  if (typeof detectScheduleRoomNonScheduleOccupancyConflicts === 'function') {
+    detectScheduleRoomNonScheduleOccupancyConflicts({
+      weekday,
+      periodFrom: period,
+      periodTo: period,
+      weeks: weeksStr
+    }, room).forEach(msg => pushUniq(result.occupied, msg));
+  }
   (occ || []).forEach(o => {
     if (Number(o.weekday) !== weekday || Number(o.period) !== period) return;
     if (!adjustmentBatchRoomWeeksOverlap(o.weeks, weeksSet)) return;
     if (!o.room || o.room !== room) return;
     const other = `${formatScheduleCourseCode(o.code)} ${o.name || ''}${o.group ? `(${o.group})` : ''}`;
-    pushUniq(result.room, `${at} · ${room} 与 ${other} 冲突`);
+    pushUniq(result.occupied, `${at} · ${room} 已被 ${other} 占用`);
   });
-
   (allRows || []).forEach((otherRow, j) => {
     if (j === idx) return;
     if (Number(otherRow.weekday || otherRow.targetWeekday) !== weekday) return;
@@ -110845,11 +112446,114 @@ function checkAdjustmentBatchRoomRowConflict(row, allRows, idx, occ) {
     if (selfSlotId && otherRow?.slot?.id && selfSlotId === otherRow.slot.id) return;
     const oTask = otherRow.task || {};
     const other = `${formatScheduleCourseCode(oTask.code)} ${oTask.name || ''}${otherRow.groupLabel ? `(${otherRow.groupLabel})` : ''}（本批其他明细）`;
-    pushUniq(result.room, `${at} · ${room} 与 ${other} 冲突`);
+    pushUniq(result.occupied, `${at} · ${room} 与 ${other} 同时占用`);
   });
 
-  result.hasConflict = result.room.length > 0;
+  // —— 2. 容量不匹配：目标有效座位 < 组人数 → 可强排 ——
+  const headcount = typeof getAdjustmentGroupStudentCount === 'function'
+    ? Number(getAdjustmentGroupStudentCount(row.task)) || 0
+    : Number(row.task?.plannedCount || row.task?.studentCount || 0) || 0;
+  const seats = typeof getScheduleRoomAvailableSeats === 'function'
+    ? Number(getScheduleRoomAvailableSeats(room)) || 0
+    : 0;
+  if (headcount > 0 && seats > 0 && headcount > seats) {
+    pushUniq(result.capacity, `${room} 有效座位 ${seats}，当前组人数 ${headcount}，容量不匹配`);
+  }
+
+  // —— 3. 场地类型不匹配：相对原教室场地类型无交集 → 可强排 ——
+  const originRoom = String(row?.room || ADJUSTMENT_BATCH_STATE.room.sourceRoom || '').trim();
+  const originTypes = typeof getAdjustmentBatchRoomOriginVenueTypes === 'function'
+    ? getAdjustmentBatchRoomOriginVenueTypes(originRoom)
+    : [];
+  const targetTypes = typeof getAdjustmentBatchRoomOriginVenueTypes === 'function'
+    ? getAdjustmentBatchRoomOriginVenueTypes(room)
+    : [];
+  if (originTypes.length && targetTypes.length
+    && !originTypes.some(t => targetTypes.includes(t))) {
+    const originLabel = typeof formatScheduleVenueTypesLabel === 'function'
+      ? formatScheduleVenueTypesLabel(originTypes)
+      : originTypes.join('、');
+    const targetLabel = typeof formatScheduleVenueTypesLabel === 'function'
+      ? formatScheduleVenueTypesLabel(targetTypes)
+      : targetTypes.join('、');
+    pushUniq(result.venueType, `原教室 ${originLabel} → 目标 ${targetLabel}，场地类型不匹配`);
+  }
+
+  result.room = result.occupied.slice();
+  result.hasHardConflict = result.occupied.length > 0;
+  result.hasSoftConflict = result.capacity.length > 0 || result.venueType.length > 0;
+  result.hasConflict = result.hasHardConflict || result.hasSoftConflict;
+  // 仅占用/禁排阻断（不可强排）；容量与类型不匹配可强排
+  result.canContinue = !result.hasHardConflict;
   return result;
+}
+
+/**
+ * 原型演示：真实检测无冲突时注入三类样例（占用 / 容量 / 类型），
+ * 便于查看冲突列分类文案与「仅看冲突」筛选。
+ * @param {object[]} list
+ */
+function ensureAdjustmentBatchRoomDemoConflict(list) {
+  if (!Array.isArray(list) || !list.length) return;
+  if (list.some(r => r?.conflict?.hasConflict)) return;
+  const candidates = list.filter(r => {
+    const room = String(r?.targetRoom || '').trim();
+    return room && room !== '—';
+  });
+  if (!candidates.length) return;
+  const demos = [
+    // 1. 场地占用冲突：不可强排
+    (row, room, at) => ({
+      occupied: [`${at} · ${room} 已被 MEC101 Calculus I（G1）占用（原型演示）`],
+      capacity: [],
+      venueType: [],
+      room: [`${at} · ${room} 已被 MEC101 Calculus I（G1）占用（原型演示）`],
+      teacher: [],
+      student: [],
+      hasHardConflict: true,
+      hasSoftConflict: false,
+      hasConflict: true,
+      canContinue: false,
+      demo: true
+    }),
+    // 2. 容量不匹配：可强排
+    (row, room) => ({
+      occupied: [],
+      capacity: [`${room} 有效座位 18，当前组人数 40，容量不匹配（原型演示）`],
+      venueType: [],
+      room: [],
+      teacher: [],
+      student: [],
+      hasHardConflict: false,
+      hasSoftConflict: true,
+      hasConflict: true,
+      canContinue: true,
+      demo: true
+    }),
+    // 3. 场地类型不匹配：可强排
+    (row, room) => ({
+      occupied: [],
+      capacity: [],
+      venueType: [`原教室 普通教室 → 目标 实验室，场地类型不匹配（原型演示）`],
+      room: [],
+      teacher: [],
+      student: [],
+      hasHardConflict: false,
+      hasSoftConflict: true,
+      hasConflict: true,
+      canContinue: true,
+      demo: true
+    })
+  ];
+  candidates.slice(0, demos.length).forEach((row, i) => {
+    const room = String(row.targetRoom || '').trim();
+    const weekday = Number(row?.weekday || row?.targetWeekday) || 1;
+    const period = Number(row?.period || row?.targetPeriod) || 1;
+    const at = typeof formatAdjustmentConflictAtLabel === 'function'
+      ? formatAdjustmentConflictAtLabel(weekday, period, period)
+      : `星期${weekday} 第${period}节`;
+    row.conflict = demos[i](row, room, at);
+  });
 }
 
 function annotateAdjustmentBatchRoomConflicts(rows) {
@@ -110861,6 +112565,8 @@ function annotateAdjustmentBatchRoomConflicts(rows) {
   list.forEach((row, idx) => {
     row.conflict = checkAdjustmentBatchRoomRowConflict(row, list, idx, occ);
   });
+  // 无真实冲突时补演示样例，方便评审冲突列视觉
+  ensureAdjustmentBatchRoomDemoConflict(list);
   return list;
 }
 
@@ -110868,25 +112574,68 @@ function countAdjustmentBatchRoomConflicts(rows) {
   return (rows || []).filter(r => r?.conflict?.hasConflict).length;
 }
 
+/** 仅统计不可强排的硬冲突（场地占用冲突） */
+function countAdjustmentBatchRoomHardConflicts(rows) {
+  return (rows || []).filter(r => r?.conflict?.hasHardConflict).length;
+}
+
 function refreshAdjustmentBatchRoomConflictTip(rows, source) {
   const list = rows || ADJUSTMENT_BATCH_STATE.room.preview || [];
-  const conflictCount = countAdjustmentBatchRoomConflicts(list);
-  if (source === 'generated') {
-    if (conflictCount) {
-      setAdjustmentBatchRoomTip(
-        `已生成 ${list.length} 条调课明细，其中 ${conflictCount} 条存在冲突（浅黄高亮），无法提交`,
-        true
-      );
-    } else {
-      setAdjustmentBatchRoomTip(`已生成 ${list.length} 条调课明细，未检测到冲突`, false);
-    }
+  // 未选目标教室：命中表尚未生成，不提示冲突结论
+  if (!hasAdjustmentBatchRoomTarget()) {
+    setAdjustmentBatchRoomTip('');
     return;
   }
-  if (conflictCount) {
-    setAdjustmentBatchRoomTip(`已更新目标教室，仍有 ${conflictCount} 条冲突，无法提交`, true);
-  } else {
-    setAdjustmentBatchRoomTip('已更新目标教室，未检测到冲突', false);
+  const hardCount = countAdjustmentBatchRoomHardConflicts(list);
+  const softCount = (list || []).filter(r => r?.conflict?.hasSoftConflict && !r?.conflict?.hasHardConflict).length;
+  const prefix = source === 'generated'
+    ? `已生成 ${list.length} 条调课明细`
+    : '已更新目标教室';
+  if (hardCount) {
+    setAdjustmentBatchRoomTip(
+      `${prefix}：${hardCount} 条场地占用冲突（不可强排）${softCount ? `，另有 ${softCount} 条容量或类型不匹配（可强排）` : ''}`,
+      true
+    );
+    return;
   }
+  if (softCount) {
+    setAdjustmentBatchRoomTip(
+      `${prefix}：${softCount} 条容量或场地类型不匹配（可强排）`,
+      false
+    );
+    return;
+  }
+  setAdjustmentBatchRoomTip(`${prefix}，未检测到冲突`, false);
+}
+
+/**
+ * 批量调教室冲突单元格。
+ * 不展示「有冲突」三字；按占用/容量/类型分类列出，并标注可否强排。
+ */
+function renderAdjustmentBatchRoomConflictCell(row) {
+  const target = String(row?.targetRoom || ADJUSTMENT_BATCH_STATE.room.targetRoom || '').trim();
+  if (!target || target === '—') {
+    return '<td class="adj-batch-conflict-col adj-batch-conflict-cell"></td>';
+  }
+  const conflict = row?.conflict;
+  if (!conflict?.hasConflict) {
+    return '<td class="adj-batch-conflict-col adj-batch-conflict-cell"><span class="adj-detail-conflict-ok">无冲突</span></td>';
+  }
+  const blocks = [];
+  const pushBlock = (kindClass, title, details) => {
+    if (!details?.length) return;
+    blocks.push(`<div class="adj-batch-room-conflict-kind ${kindClass}">
+      <div class="adj-detail-conflict-types">${escapeHtml(title)}</div>
+      <div class="adj-detail-conflict-detail">${details.map(escapeHtml).join('<br>')}</div>
+    </div>`);
+  };
+  // 1. 场地占用冲突：不可强排
+  pushBlock('is-blocking', '场地占用冲突（不可强排）', conflict.occupied || conflict.room || []);
+  // 2. 容量不匹配：可强排
+  pushBlock('is-soft', '容量不匹配（可强排）', conflict.capacity || []);
+  // 3. 场地类型不匹配：可强排
+  pushBlock('is-soft', '场地类型不匹配（可强排）', conflict.venueType || []);
+  return `<td class="adj-batch-conflict-col adj-batch-conflict-cell">${blocks.join('')}</td>`;
 }
 
 function getAdjustmentBatchRoomVisibleIndexes() {
@@ -110911,6 +112660,8 @@ function syncAdjustmentBatchRoomCheckAll() {
 function onAdjustmentBatchRoomConflictOnlyChange() {
   const el = document.getElementById('adjustment-batch-room-conflict-only');
   ADJUSTMENT_BATCH_STATE.room.conflictOnly = !!el?.checked;
+  // 筛选条件变化后回到第 1 页，避免页码超出可见条数
+  resetListPage('adjustmentBatchRoomHits');
   renderAdjustmentBatchPreview('room');
 }
 
@@ -110937,6 +112688,13 @@ function resolveAdjustmentBatchRoomOriginRoom(row) {
 }
 
 function getAdjustmentBatchRoomPickerOriginRoom() {
+  // 两步选教室·目标步：用草稿源教室做 Original Venue / 场地类型预筛
+  if (typeof isAdjustmentBatchRoomDualStepPicker === 'function'
+    && isAdjustmentBatchRoomDualStepPicker()
+    && adjustmentBatchRoomPickerStep === 'target') {
+    const draft = getAdjustmentBatchRoomPickerDraftSource();
+    if (draft) return draft;
+  }
   const fromCtx = String(adjustmentApproveRoomContext?.sourceRoom || '').trim();
   if (fromCtx && fromCtx !== '—') return fromCtx;
   return resolveAdjustmentBatchRoomOriginRoom(null);
@@ -110994,12 +112752,31 @@ function setAdjustmentBatchRoomPickerContext(rowOrRows) {
   };
 }
 
+/**
+ * 关闭选教室抽屉：清批量两步状态，避免步骤条残留到其它入口。
+ */
+function closeScheduleRoomPickerModal() {
+  if (typeof isAdjustmentBatchRoomPicker === 'function' && isAdjustmentBatchRoomPicker()) {
+    closeAdjustmentBatchRoomPicker();
+    return;
+  }
+  adjustmentBatchRoomPickerDualStep = false;
+  adjustmentBatchRoomPickerStep = 'source';
+  adjustmentBatchRoomPickerDraftSource = '';
+  closeModal('modal-schedule-room-picker');
+}
+
 function closeAdjustmentBatchRoomPicker() {
   adjustmentBatchRoomRowIndex = -1;
   adjustmentApproveRoomContext = null;
   scheduleRoomPickerMode = 'schedule';
+  // 退出两步模式，避免下次普通选教室仍显示步骤条
+  adjustmentBatchRoomPickerDualStep = false;
+  adjustmentBatchRoomPickerStep = 'source';
+  adjustmentBatchRoomPickerDraftSource = '';
   const unspecBtn = document.getElementById('schedule-room-picker-unspecified-btn');
   if (unspecBtn) unspecBtn.hidden = true;
+  if (typeof syncScheduleRoomPickerModalLayout === 'function') syncScheduleRoomPickerModalLayout();
   closeModal('modal-schedule-room-picker');
 }
 
@@ -111007,6 +112784,12 @@ function openAdjustmentBatchRoomPickerWithMode(mode, selected, title, row) {
   if (typeof ensureScheduleGlobalDemo === 'function') ensureScheduleGlobalDemo();
   if (typeof ensureScheduleTasksFromOffering === 'function') ensureScheduleTasksFromOffering();
   scheduleRoomPickerMode = mode;
+  // 行内改目标等非主表单入口：关闭两步
+  if (mode !== 'batch') {
+    adjustmentBatchRoomPickerDualStep = false;
+    adjustmentBatchRoomPickerStep = 'source';
+    adjustmentBatchRoomPickerDraftSource = '';
+  }
   scheduleRoomPickerSelected = String(selected || '').trim();
   setAdjustmentBatchRoomPickerContext(row || null);
   const titleEl = document.getElementById('modal-schedule-room-picker-title');
@@ -111019,8 +112802,159 @@ function openAdjustmentBatchRoomPickerWithMode(mode, selected, title, row) {
   resetScheduleRoomFilterSelects();
   applyAdjustmentBatchRoomOriginVenueFilter(getAdjustmentBatchRoomPickerOriginRoom());
   syncScheduleRoomPickerHint();
+  // 打开场地列表：回到第 1 页；第二行筛选默认收起
+  resetListPage('scheduleRoomPicker');
+  if (typeof syncScheduleRoomPickerQueryFold === 'function') syncScheduleRoomPickerQueryFold();
   renderScheduleRoomModalRows();
   openModal('modal-schedule-room-picker');
+}
+
+/**
+ * 同步两步步骤条 / 底栏按钮 / 标题提示。
+ * 效果：仅 dual-step 显示步骤；源步「下一步」、目标步「上一步+保存」。
+ */
+function syncAdjustmentBatchRoomPickerDualStepUi() {
+  const dual = isAdjustmentBatchRoomDualStepPicker();
+  const steps = document.getElementById('abrp-picker-steps');
+  const hint = document.getElementById('abrp-picker-step-hint');
+  const stepSource = document.getElementById('abrp-tab-source');
+  const stepTarget = document.getElementById('abrp-tab-target');
+  const btnPrev = document.getElementById('abrp-btn-prev');
+  const btnNext = document.getElementById('abrp-btn-next');
+  const btnOk = document.getElementById('schedule-room-picker-confirm-btn');
+  const titleEl = document.getElementById('modal-schedule-room-picker-title');
+  if (steps) steps.hidden = !dual;
+  if (hint) hint.hidden = !dual;
+  if (!dual) {
+    if (btnPrev) btnPrev.hidden = true;
+    if (btnNext) btnNext.hidden = true;
+    if (btnOk) btnOk.hidden = false;
+    return;
+  }
+  const step = adjustmentBatchRoomPickerStep === 'target' ? 'target' : 'source';
+  const hasSource = !!getAdjustmentBatchRoomPickerDraftSource();
+  if (stepSource) {
+    stepSource.classList.toggle('is-current', step === 'source');
+    stepSource.classList.toggle('is-done', step === 'target' && hasSource);
+    stepSource.classList.toggle('is-pending', false);
+    stepSource.setAttribute('aria-selected', step === 'source' ? 'true' : 'false');
+  }
+  if (stepTarget) {
+    stepTarget.classList.toggle('is-current', step === 'target');
+    stepTarget.classList.toggle('is-done', false);
+    stepTarget.classList.toggle('is-pending', !hasSource);
+    if (hasSource) stepTarget.removeAttribute('aria-disabled');
+    else stepTarget.setAttribute('aria-disabled', 'true');
+    stepTarget.setAttribute('aria-selected', step === 'target' ? 'true' : 'false');
+  }
+  if (hint) {
+    if (step === 'source') {
+      hint.textContent = '第一步：点选源教室后，将进入目标教室';
+    } else {
+      const src = getAdjustmentBatchRoomPickerDraftSource();
+      hint.textContent = src
+        ? `第二步：为源教室 ${src} 选择目标教室（不可与源相同）`
+        : '请先选择源教室';
+    }
+  }
+  if (titleEl) {
+    titleEl.textContent = step === 'source' ? '选择源教室与目标教室' : '选择目标教室';
+  }
+  if (btnPrev) btnPrev.hidden = step !== 'target';
+  if (btnNext) btnNext.hidden = step !== 'source';
+  if (btnOk) btnOk.hidden = step !== 'target';
+  scheduleRoomPickerBatchField = step;
+}
+
+/**
+ * 切换批量调教室选教室步骤。
+ * @param {'source'|'target'} step
+ */
+function switchAdjustmentBatchRoomPickerStep(step) {
+  if (!isAdjustmentBatchRoomDualStepPicker()) return;
+  const next = step === 'target' ? 'target' : 'source';
+  if (next === 'target' && !getAdjustmentBatchRoomPickerDraftSource()) {
+    alert('请先选择源教室');
+    return;
+  }
+  // 进入目标步：把当前选中写入源草稿；回到源步：回显草稿源
+  if (next === 'target') {
+    const picked = String(scheduleRoomPickerSelected || '').trim();
+    if (picked) adjustmentBatchRoomPickerDraftSource = picked;
+    scheduleRoomPickerSelected = String(ADJUSTMENT_BATCH_STATE.room.targetRoom || '').trim();
+    // 目标不能等于源：若曾等于源则清空选中
+    if (scheduleRoomPickerSelected
+      && scheduleRoomPickerSelected === getAdjustmentBatchRoomPickerDraftSource()) {
+      scheduleRoomPickerSelected = '';
+    }
+  } else {
+    scheduleRoomPickerSelected = getAdjustmentBatchRoomPickerDraftSource();
+  }
+  adjustmentBatchRoomPickerStep = next;
+  scheduleRoomPickerBatchField = next;
+  // 目标步按源教室场地类型预筛；源步清类型筛也可保留用户筛——目标步强制按源类型
+  resetListPage('scheduleRoomPicker');
+  resetScheduleRoomFilterSelects();
+  if (next === 'target') {
+    applyAdjustmentBatchRoomOriginVenueFilter(getAdjustmentBatchRoomPickerDraftSource());
+    setAdjustmentBatchRoomPickerContext(null);
+    if (adjustmentApproveRoomContext) {
+      adjustmentApproveRoomContext.sourceRoom = getAdjustmentBatchRoomPickerDraftSource();
+    } else {
+      adjustmentApproveRoomContext = { sourceRoom: getAdjustmentBatchRoomPickerDraftSource() };
+    }
+  } else {
+    adjustmentApproveRoomContext = null;
+  }
+  syncScheduleRoomPickerModalLayout();
+  syncScheduleRoomPickerHint();
+  renderScheduleRoomModalRows();
+}
+
+/** 源步「下一步」：校验已选源教室后进目标步 */
+function goAdjustmentBatchRoomPickerNextStep() {
+  if (!isAdjustmentBatchRoomDualStepPicker()) return;
+  const room = String(scheduleRoomPickerSelected || '').trim()
+    || getAdjustmentBatchRoomPickerDraftSource();
+  if (!room) {
+    alert('请先选择源教室');
+    return;
+  }
+  scheduleRoomPickerSelected = room;
+  adjustmentBatchRoomPickerDraftSource = room;
+  switchAdjustmentBatchRoomPickerStep('target');
+}
+
+/**
+ * 打开批量调教室两步选教室抽屉。
+ * @param {'source'|'target'} startStep 入口：点源按钮从第一步；点目标且已有源可进第二步
+ */
+function openAdjustmentBatchRoomDualStepPicker(startStep) {
+  const existingSource = String(ADJUSTMENT_BATCH_STATE.room.sourceRoom || '').trim();
+  const existingTarget = String(ADJUSTMENT_BATCH_STATE.room.targetRoom || '').trim();
+  let step = startStep === 'target' ? 'target' : 'source';
+  if (step === 'target' && !existingSource) {
+    alert('请先选择源教室');
+    step = 'source';
+  }
+  adjustmentBatchRoomPickerDualStep = true;
+  adjustmentBatchRoomPickerStep = step;
+  adjustmentBatchRoomPickerDraftSource = existingSource;
+  scheduleRoomPickerBatchField = step;
+  const selected = step === 'source' ? existingSource : existingTarget;
+  openAdjustmentBatchRoomPickerWithMode(
+    'batch',
+    selected,
+    step === 'source' ? '选择源教室与目标教室' : '选择目标教室',
+    null
+  );
+  // openWithMode 会 sync layout；再切一次步骤以确保筛选/提示与 step 一致
+  if (step === 'target' && existingSource) {
+    adjustmentBatchRoomPickerDraftSource = existingSource;
+    switchAdjustmentBatchRoomPickerStep('target');
+  } else {
+    syncAdjustmentBatchRoomPickerDualStepUi();
+  }
 }
 
 function openAdjustmentBatchRoomRowPicker(rowIndex) {
@@ -111093,12 +113027,26 @@ function renderAdjustmentBatchPreview(kind) {
   const tbody = document.getElementById(`adjustment-batch-${kind}-preview-body`);
   if (!tbody) return;
   const rows = ADJUSTMENT_BATCH_STATE[kind].preview || [];
-  const emptyColspan = kind === 'time' ? 15 : 12;
-  const emptyHint = kind === 'time' ? '请设置条件后点击「确定生成调课明细」' : '请设置条件后点击「确定生成调课明细」';
+  // 教室：日期旁独立「星期」列；未选目标时冲突列隐藏，空表 colspan 为 11；已选目标为 12
+  const emptyColspan = kind === 'time' ? 15 : (hasAdjustmentBatchRoomTarget() ? 12 : 11);
+  // 教室命中空表提示：级联 源 → 目标 → 时间范围 → 点查询
+  const emptyHint = kind === 'time'
+    ? '请设置条件后点击「确定生成调课明细」'
+    : (!ADJUSTMENT_BATCH_STATE.room.sourceRoom
+      ? '请先选择源教室'
+      : (!hasAdjustmentBatchRoomTarget()
+        ? '请先选择目标教室'
+        : (!(ADJUSTMENT_BATCH_STATE.room.dates || []).length
+          ? '请先选择时间范围'
+          : '请点击「查询」列出命中课堂')));
   if (!rows.length) {
     tbody.innerHTML = `<tr><td colspan="${emptyColspan}" class="empty-cell">${emptyHint}</td></tr>`;
     if (kind === 'time') syncAdjustmentBatchTimeCheckAll();
-    if (kind === 'room') syncAdjustmentBatchRoomCheckAll();
+    if (kind === 'room') {
+      syncAdjustmentBatchRoomConflictUi();
+      syncAdjustmentBatchRoomCheckAll();
+      renderListPagination('adjustment-batch-room-hits-pagination', 'adjustmentBatchRoomHits', 0);
+    }
     return;
   }
   if (kind === 'time') {
@@ -111141,33 +113089,50 @@ function renderAdjustmentBatchPreview(kind) {
     syncAdjustmentBatchTimeCheckAll();
     return;
   }
+  // 先同步冲突列显隐，并在无目标时清掉「仅看冲突」，再算可见行
+  syncAdjustmentBatchRoomConflictUi();
   const visibleIdx = getAdjustmentBatchRoomVisibleIndexes();
   const selected = ensureAdjustmentBatchRoomSelectedSet();
   if (!visibleIdx.length) {
     tbody.innerHTML = `<tr><td colspan="${emptyColspan}" class="empty-cell">${ADJUSTMENT_BATCH_STATE.room.conflictOnly ? '当前没有冲突明细' : emptyHint}</td></tr>`;
     syncAdjustmentBatchRoomCheckAll();
+    renderListPagination('adjustment-batch-room-hits-pagination', 'adjustmentBatchRoomHits', 0);
     return;
   }
-  tbody.innerHTML = visibleIdx.map(idx => {
+  // 分页：对「仅看冲突」过滤后的可见行切片；勾选状态仍按全量可见索引维护
+  const paged = paginateListItems(visibleIdx, 'adjustmentBatchRoomHits');
+  // 未选目标教室时不做冲突高亮；硬冲突加 is-conflict-hard 便于区分不可调整行
+  const canShowConflict = hasAdjustmentBatchRoomTarget();
+  tbody.innerHTML = paged.items.map(idx => {
     const r = rows[idx];
-    const hasConflict = !!r.conflict?.hasConflict;
-    const targetRoom = r.targetRoom || '';
-    const targetTeacher = r.targetTeachers || formatAdjustmentBatchTeacherLabel(r.targetTeacherIds, r.teachers);
-    return `<tr class="${hasConflict ? 'is-conflict' : ''}">
+    const hasConflict = canShowConflict && !!r.conflict?.hasConflict;
+    const isHard = canShowConflict && !!r.conflict?.hasHardConflict;
+    const rowCls = [
+      hasConflict ? 'is-conflict' : '',
+      isHard ? 'is-conflict-hard' : ''
+    ].filter(Boolean).join(' ');
+    const targetRoom = r.targetRoom || ADJUSTMENT_BATCH_STATE.room.targetRoom || '';
+    const groupLabel = r.groupLabel || r.task?.groupLabel || (typeof formatScheduleGroupNames === 'function' ? formatScheduleGroupNames(r.task) : '') || '—';
+    const courseName = r.task?.name || '—';
+    // 精简列：去掉调整后教师 / 行操作；目标教室只读展示（统一由上方选择）
+    return `<tr class="${rowCls}">
     <td class="col-check"><input type="checkbox"${selected.has(idx) ? ' checked' : ''} onchange="onAdjustmentBatchRoomRowCheck(${idx}, this.checked)" aria-label="选择第${idx + 1}条"></td>
     <td class="col-index">${idx + 1}</td>
     <td><code>${escapeHtml(formatScheduleCourseCode(r.task?.code))}</code></td>
-    <td>${escapeHtml(formatAdjustmentBatchCourseName(r.task, r.groupLabel))}</td>
+    <td>${escapeHtml(courseName)}</td>
+    <td>${typeof formatAdjustmentBatchCourseGroupCellHtml === 'function'
+      ? formatAdjustmentBatchCourseGroupCellHtml(groupLabel)
+      : escapeHtml(groupLabel)}</td>
     <td>${escapeHtml(r.teachers || '—')}</td>
-    <td class="col-center">${escapeHtml(formatAdjustmentBatchDateParen(r.dateStr))}</td>
+    <td class="col-center">${escapeHtml(formatAdjustmentBatchRoomDateOnly(r.dateStr))}</td>
+    <td class="col-center">${escapeHtml(formatAdjustmentBatchRoomWeekdayOnly(r))}</td>
     <td class="col-center">${escapeHtml(formatAdjustmentPeriodLabel(r.period, r.period) || '—')}</td>
     <td>${escapeHtml(r.room || '—')}</td>
-    <td>${renderAdjustmentBatchRoomPickerBtn(targetTeacher || '选择教师', `openAdjustmentBatchRowTeacherPicker('room', ${idx})`)}</td>
-    <td><button type="button" class="input adj-pick-btn${targetRoom ? '' : ' is-empty'}" onclick="openAdjustmentBatchRoomRowPicker(${idx})">${escapeHtml(targetRoom || '选择教室')}</button></td>
-    ${renderAdjustmentBatchTimeConflictCell(r.conflict)}
-    <td class="col-center col-ops"><button class="btn btn-ghost btn-sm" type="button" onclick="deleteAdjustmentBatchPreviewRow('room', ${idx})">删除</button></td>
+    <td>${escapeHtml(targetRoom || '—')}</td>
+    ${renderAdjustmentBatchRoomConflictCell(r)}
   </tr>`;
   }).join('');
+  renderListPagination('adjustment-batch-room-hits-pagination', 'adjustmentBatchRoomHits', paged.total);
   syncAdjustmentBatchRoomCheckAll();
 }
 
@@ -111203,13 +113168,17 @@ function renderAdjustmentBatchFileList(kind) {
 }
 
 function openAdjustmentBatchSourceRoomPicker() {
-  scheduleRoomPickerBatchField = 'source';
-  openAdjustmentBatchRoomPickerWithMode('batch', ADJUSTMENT_BATCH_STATE.room.sourceRoom, '选择教室', null);
+  // 主表单源教室入口：打开两步选教室（源→目标）
+  openAdjustmentBatchRoomDualStepPicker('source');
 }
 
 function openAdjustmentBatchRoomPicker() {
-  scheduleRoomPickerBatchField = 'target';
-  openAdjustmentBatchRoomPickerWithMode('batch', ADJUSTMENT_BATCH_STATE.room.targetRoom, '选择教室', null);
+  // 主表单目标教室入口：已有源则直接进第二步；否则先选源
+  if (!String(ADJUSTMENT_BATCH_STATE.room.sourceRoom || '').trim()) {
+    openAdjustmentBatchRoomDualStepPicker('source');
+    return;
+  }
+  openAdjustmentBatchRoomDualStepPicker('target');
 }
 
 function syncAdjustmentBatchSourceRoomButton() {
@@ -111281,6 +113250,7 @@ function resetAdjustmentBatchForm(kind) {
     state.dateMode = 'date';
     state.conflictOnly = false;
     state.selectedIdx = new Set();
+    state.periodFilterTouched = false;
     emptyAdjustmentBatchWeekdayFields(state);
     setAdjustmentBatchRoomTip('');
     const reasonEl = document.getElementById('adjustment-batch-room-reason');
@@ -111289,12 +113259,22 @@ function resetAdjustmentBatchForm(kind) {
     if (fileInput) fileInput.value = '';
     const conflictOnlyEl = document.getElementById('adjustment-batch-room-conflict-only');
     if (conflictOnlyEl) conflictOnlyEl.checked = false;
+    // 弃用：收起节次筛选面板。原因：筛选节次入口已去掉，命中始终默认全部节次
+    // const periodFilter = document.getElementById('adjustment-batch-room-period-filter');
+    // const periodToggle = document.getElementById('adjustment-batch-room-period-toggle');
+    // if (periodFilter) periodFilter.hidden = true;
+    // if (periodToggle) {
+    //   periodToggle.setAttribute('aria-expanded', 'false');
+    //   periodToggle.textContent = '筛选节次（默认全部）';
+    // }
     syncAdjustmentBatchDateModeUi('room');
     fillAdjustmentBatchWeekSelects('room');
     initAdjustmentBatchWeekdaySelect('room');
+    initAdjustmentBatchMultiChecks('room');
     renderAdjustmentBatchDateSummary('room');
     syncAdjustmentBatchSourceRoomButton();
     syncAdjustmentBatchRoomButton();
+    syncAdjustmentBatchRoomCascade();
   }
 }
 
@@ -111310,41 +113290,20 @@ function confirmAdjustmentBatch(kind) {
       alert('请先点击「确定生成调课明细」');
       return;
     }
-  } else if (!ADJUSTMENT_BATCH_STATE.room.preview?.length) {
-    alert('请先点击「确定生成调课明细」');
-    return;
-  }
-  const rows = ADJUSTMENT_BATCH_STATE[kind].preview || [];
-  if (!rows.length) {
-    alert('请先生成调课明细');
-    return;
-  }
-  if (kind === 'time') {
+    const rows = ADJUSTMENT_BATCH_STATE.time.preview || [];
+    if (!rows.length) {
+      alert('请先生成调课明细');
+      return;
+    }
     const conflictCount = countAdjustmentBatchTimeConflicts(rows);
     if (conflictCount) {
       alert(`存在 ${conflictCount} 条调课明细存在冲突，无法提交。请调整目标日期/节次后重新生成明细。`);
-      setAdjustmentBatchTimeTip(
-        `存在 ${conflictCount} 条冲突明细，无法提交`,
-        true
-      );
+      setAdjustmentBatchTimeTip(`存在 ${conflictCount} 条冲突明细，无法提交`, true);
       return;
     }
-  } else {
-    const conflictCount = countAdjustmentBatchRoomConflicts(rows);
-    if (conflictCount) {
-      alert(`存在 ${conflictCount} 条调课明细存在冲突，无法提交。请调整目标教室后重试。`);
-      setAdjustmentBatchRoomTip(
-        `存在 ${conflictCount} 条冲突明细，无法提交`,
-        true
-      );
-      return;
-    }
-  }
-  if (!assertAdjustmentReasonAttachmentFiles(getAdjustmentBatchReasonTypeRow(kind), ADJUSTMENT_BATCH_STATE[kind].files)) return;
-  const label = kind === 'time' ? '批量调时间' : '批量调教室';
-  const fileCount = ADJUSTMENT_BATCH_STATE[kind].files.length;
-  if (!confirm(`确认对 ${rows.length} 个课节执行「${label}」？\n原因：${reason}${fileCount ? `\n附件：${fileCount} 个` : ''}`)) return;
-  if (kind === 'time') {
+    if (!assertAdjustmentReasonAttachmentFiles(getAdjustmentBatchReasonTypeRow(kind), ADJUSTMENT_BATCH_STATE[kind].files)) return;
+    const fileCount = ADJUSTMENT_BATCH_STATE.time.files.length;
+    if (!confirm(`确认对 ${rows.length} 个课节执行「批量调时间」？\n原因：${reason}${fileCount ? `\n附件：${fileCount} 个` : ''}`)) return;
     rows.forEach(r => {
       if (r.demo || !r.slot) return;
       const tw = getAdjustmentDateWeekday(r.targetDateStr);
@@ -111353,33 +113312,64 @@ function confirmAdjustmentBatch(kind) {
       r.slot.weekday = tw;
       r.slot.periodFrom = tp;
       r.slot.periodTo = tp;
-      if (r.targetRoom) {
-        r.slot.room = r.targetRoom;
-      }
+      if (r.targetRoom) r.slot.room = r.targetRoom;
       applyAdjustmentBatchTeacherToTask(r);
       if (r.task?.id) {
         persistTaskSchedule(r.task);
         if (r.targetRoom && typeof syncScheduleTaskRoom === 'function') syncScheduleTaskRoom(r.task);
       }
     });
-  } else {
-    rows.forEach(r => {
-      if (r.demo || !r.slot) return;
-      const room = String(r.targetRoom || '').trim();
-      if (!room) return;
-      r.slot.room = room;
-      applyAdjustmentBatchTeacherToTask(r);
-      if (r.task?.id) {
-        persistTaskSchedule(r.task);
-        syncScheduleTaskRoom(r.task);
-      }
-    });
+    saveAdjustmentBatchRecord('time', rows, reason);
+    resetAdjustmentBatchForm('time');
+    closeModal('modal-adjustment-batch');
+    renderAdjustmentBatchRecords();
+    alert(`已生成「批量调时间」调课记录，共处理 ${rows.length} 个课节。`);
+    return;
   }
-  saveAdjustmentBatchRecord(kind, rows, reason);
-  resetAdjustmentBatchForm(kind);
+
+  // —— 批量调教室：仅提交勾选命中；目标教室必填且≠源教室 ——
+  if (!validateAdjustmentBatchRoomForm()) return;
+  const allRows = ADJUSTMENT_BATCH_STATE.room.preview || [];
+  if (!allRows.length) {
+    alert('请先选择源教室与时间范围，列出命中课堂');
+    return;
+  }
+  const selected = ensureAdjustmentBatchRoomSelectedSet();
+  let rows = allRows.filter((_, i) => selected.has(i));
+  if (!rows.length) {
+    alert('请至少勾选一条命中课堂');
+    return;
+  }
+  const targetRoom = String(ADJUSTMENT_BATCH_STATE.room.targetRoom || '').trim();
+  rows.forEach(r => {
+    if (!String(r.targetRoom || '').trim()) r.targetRoom = targetRoom;
+  });
+  // 仅场地占用冲突阻断提交（不可强排）；容量与场地类型不匹配可强排
+  const hardCount = countAdjustmentBatchRoomHardConflicts(rows);
+  if (hardCount) {
+    alert(`存在 ${hardCount} 条场地占用冲突（不可强排），无法提交。请更换目标教室或取消勾选后重试。`);
+    setAdjustmentBatchRoomTip(`存在 ${hardCount} 条场地占用冲突（不可强排），无法提交`, true);
+    return;
+  }
+  if (!assertAdjustmentReasonAttachmentFiles(getAdjustmentBatchReasonTypeRow('room'), ADJUSTMENT_BATCH_STATE.room.files)) return;
+  const fileCount = ADJUSTMENT_BATCH_STATE.room.files.length;
+  if (!confirm(`确认将 ${rows.length} 个课节换到「${targetRoom}」？\n原因：${reason}${fileCount ? `\n附件：${fileCount} 个` : ''}`)) return;
+  rows.forEach(r => {
+    if (r.demo || !r.slot) return;
+    const room = String(r.targetRoom || targetRoom || '').trim();
+    if (!room) return;
+    r.slot.room = room;
+    applyAdjustmentBatchTeacherToTask(r);
+    if (r.task?.id) {
+      persistTaskSchedule(r.task);
+      syncScheduleTaskRoom(r.task);
+    }
+  });
+  saveAdjustmentBatchRecord('room', rows, reason);
+  resetAdjustmentBatchForm('room');
   closeModal('modal-adjustment-batch');
   renderAdjustmentBatchRecords();
-  alert(`已生成「${label}」调课记录，共处理 ${rows.length} 个课节。`);
+  alert(`已生成「批量调教室」调课记录，共处理 ${rows.length} 个课节。`);
 }
 
 function resolveAdjustmentBatchDetailWeekNo(dateStr, weekNo) {
@@ -111389,7 +113379,9 @@ function resolveAdjustmentBatchDetailWeekNo(dateStr, weekNo) {
 }
 
 function formatAdjustmentBatchDetailWeek(weekNo) {
-  return weekNo ? `第${weekNo}周` : '—';
+  // 批量详情 Week 列只标数字（如 1）；原「第1周」与表头英文口径不一致
+  // return weekNo ? `第${weekNo}周` : '—';
+  return weekNo ? String(weekNo) : '—';
 }
 
 function serializeAdjustmentBatchDetailRows(kind, rows) {
@@ -111433,6 +113425,32 @@ function serializeAdjustmentBatchDetailRows(kind, rows) {
   });
 }
 
+/**
+ * 落库时间范围模式字段，供详情按「按日期/按星期」切换摘要样式。
+ * @param {'time'|'course'|'room'} kind
+ * @returns {object}
+ */
+function snapshotAdjustmentBatchDateModeFields(kind) {
+  const state = ADJUSTMENT_BATCH_STATE[kind];
+  if (!state) return { dateMode: 'date' };
+  const snap = {
+    dateMode: state.dateMode === 'weekday' ? 'weekday' : 'date',
+    weekFrom: Number(state.weekFrom) || 0,
+    weekTo: Number(state.weekTo) || 0,
+    weekdays: Array.isArray(state.weekdays) ? state.weekdays.slice() : []
+  };
+  if (kind === 'time' || kind === 'course') {
+    const target = ADJUSTMENT_BATCH_STATE[kind === 'time' ? 'timeTarget' : 'courseTarget'];
+    if (target) {
+      snap.targetDateMode = target.dateMode === 'weekday' ? 'weekday' : 'date';
+      snap.targetWeekFrom = Number(target.weekFrom) || 0;
+      snap.targetWeekTo = Number(target.weekTo) || 0;
+      snap.targetWeekdays = Array.isArray(target.weekdays) ? target.weekdays.slice() : [];
+    }
+  }
+  return snap;
+}
+
 function saveAdjustmentBatchRecord(kind, rows, reason) {
   ensureAdjustmentDemo();
   const seq = ADJUSTMENT_STORE.batchSeq++;
@@ -111456,7 +113474,8 @@ function saveAdjustmentBatchRecord(kind, rows, reason) {
     operator: '教务管理员',
     submittedAt: adjustmentNow(),
     attachments: (state.files || []).map(f => ({ name: f.name, size: f.size })),
-    details: serializeAdjustmentBatchDetailRows(kind, rows)
+    details: serializeAdjustmentBatchDetailRows(kind, rows),
+    ...snapshotAdjustmentBatchDateModeFields(kind)
   };
   if (kind === 'time') {
     const target = ADJUSTMENT_BATCH_STATE.timeTarget;
@@ -111467,6 +113486,11 @@ function saveAdjustmentBatchRecord(kind, rows, reason) {
     record.targetRange = { ...(target.range || {}) };
     record.targetPeriods = rows[0]?.targetPeriods || getAdjustmentBatchCourseTargetPeriods();
     record.courseCodes = (state.courseCodes || []).slice();
+    // 详情「调课信息」与表单原/新卡片对齐：落库时快照卡片摘要
+    const cardSummary = typeof snapshotAdjustmentBatchCourseCardSummary === 'function'
+      ? snapshotAdjustmentBatchCourseCardSummary()
+      : null;
+    if (cardSummary) record.cardSummary = cardSummary;
   } else {
     record.targetRoom = ADJUSTMENT_BATCH_STATE.room.targetRoom || '';
     record.sourceRoom = ADJUSTMENT_BATCH_STATE.room.sourceRoom || '';
@@ -111481,43 +113505,124 @@ function getAdjustmentBatchPeriodTerm(record) {
     || getScheduleQueryTerm();
 }
 
+/**
+ * 节次列表优先收成大节次块：连续单节合并为起止键。
+ * 示例：[1,2,5,6,7] → ["1-2","5-7"]；已有 "3-4" 键原样保留。
+ * @param {Array<string|number>} periods
+ * @returns {string[]} 大节次键或单节号字符串
+ */
+function collapseAdjustmentBatchPeriodsToBlocks(periods) {
+  const explicitKeys = [];
+  const nums = [];
+  (periods || []).forEach(p => {
+    const raw = String(p == null ? '' : p).trim();
+    if (!raw) return;
+    // 已是大节次键（调课程等）：直接保留
+    if (raw.includes('-')) {
+      explicitKeys.push(raw);
+      return;
+    }
+    const n = Number(raw);
+    if (n > 0) nums.push(n);
+  });
+  const uniq = [...new Set(nums)].sort((a, b) => a - b);
+  const runs = [];
+  let start = null;
+  let prev = null;
+  uniq.forEach(n => {
+    if (start == null) {
+      start = prev = n;
+      return;
+    }
+    if (n === prev + 1) {
+      prev = n;
+      return;
+    }
+    // 间断：先结算上一段。连续 ≥2 节写成 from-to，否则单节
+    runs.push(start === prev ? String(start) : `${start}-${prev}`);
+    start = prev = n;
+  });
+  if (start != null) {
+    runs.push(start === prev ? String(start) : `${start}-${prev}`);
+  }
+  return runs.concat(explicitKeys);
+}
+
+/** 大节次键 / 单节 → 钟点文案。示例："1-2" → 8:00 AM-10:00 AM */
+function formatAdjustmentBatchPeriodBlockLabel(block, termCode) {
+  const term = termCode || getAdjustmentBatchPeriodTerm();
+  const raw = String(block || '').trim();
+  if (!raw) return '';
+  if (raw.includes('-')) {
+    return (typeof formatAdjustmentBatchPeriodKeyLabel === 'function'
+      ? formatAdjustmentBatchPeriodKeyLabel(raw, term)
+      : '') || (typeof formatAdjustmentPeriodLabel === 'function'
+      ? (() => {
+          const parsed = parseAdjustmentBatchPeriodKey(raw);
+          return formatAdjustmentPeriodLabel(parsed.periodFrom, parsed.periodTo, term);
+        })()
+      : raw);
+  }
+  return formatAdjustmentPeriodLabel(raw, raw, term) || `第${raw}节`;
+}
+
 function formatAdjustmentBatchRecordPeriods(periods, termCode) {
   if (!periods?.length) return '—';
   const term = termCode || getAdjustmentBatchPeriodTerm();
-  return periods.map(p => {
-    // 大节次键（调课程）用起止钟点；单节号保持原逻辑
-    if (String(p).includes('-')) {
-      return formatAdjustmentBatchPeriodKeyLabel(p, term) || String(p);
-    }
-    return formatAdjustmentPeriodLabel(p, p, term) || `第${p}节`;
-  }).join('、');
+  // 弃用：逐节 map 拼接。原因：列表优先按大节次合并连续节次
+  const blocks = collapseAdjustmentBatchPeriodsToBlocks(periods);
+  if (!blocks.length) return '—';
+  return blocks.map(b => formatAdjustmentBatchPeriodBlockLabel(b, term) || b).join('、');
 }
 
-/** 列表展示：节次一行一条 */
+/** 列表展示：一大节次一行（连续单节已合并） */
 function formatAdjustmentBatchRecordPeriodsHtml(periods, termCode) {
   if (!periods?.length) return '—';
   const term = termCode || getAdjustmentBatchPeriodTerm();
-  return periods
-    .map(p => {
-      if (String(p).includes('-')) {
-        return escapeHtml(formatAdjustmentBatchPeriodKeyLabel(p, term) || String(p));
-      }
-      return escapeHtml(formatAdjustmentPeriodLabel(p, p, term) || `第${p}节`);
-    })
+  const blocks = collapseAdjustmentBatchPeriodsToBlocks(periods);
+  if (!blocks.length) return '—';
+  return blocks
+    .map(b => escapeHtml(formatAdjustmentBatchPeriodBlockLabel(b, term) || b))
     .map(t => `<div class="adj-batch-period-line">${t}</div>`)
     .join('');
 }
 
 function formatAdjustmentBatchRecordTargetDate(record) {
-  if (record.kind === 'room') return record.targetRoom || '—';
+  // 调教室不改日期：目标日期列显示 —（目标教室另列）
+  if (record.kind === 'room') return '—';
   const range = record.targetRange;
   return range?.start && range?.end ? `${range.start} ~ ${range.end}` : '—';
 }
 
+/**
+ * 列表「目标教室」列：调教室显示目标教室号；调课程无此项。
+ * 示例：A4-L015
+ * @param {object} record
+ * @returns {string}
+ */
+function formatAdjustmentBatchRecordTargetRoom(record) {
+  if (record?.kind === 'room') return String(record.targetRoom || '').trim() || '—';
+  return '—';
+}
+
+/**
+ * 列表共用「目标」摘要：调课程/调教室维度不同，混排时只展示各类型关键落点。
+ * 调课程示例：2026-03-23 ~ 2026-05-11 · 10:00 AM-12:00 PM
+ * 调教室示例：A3-L001 → A4-L015（无源教室时仅目标号）
+ * @param {object} record
+ * @returns {string}
+ */
 function formatAdjustmentBatchRecordTarget(record) {
-  if (record.kind === 'room') return record.targetRoom || '—';
+  if (record?.kind === 'room') {
+    const src = String(record.sourceRoom || '').trim();
+    const tgt = String(record.targetRoom || '').trim() || '—';
+    return src ? `${src} → ${tgt}` : tgt;
+  }
   const rangeText = formatAdjustmentBatchRecordTargetDate(record);
   const pdText = formatAdjustmentBatchRecordPeriods(record.targetPeriods, record?.termCode);
+  if ((!rangeText || rangeText === '—') && (!pdText || pdText === '—')) return '—';
+  if (!rangeText || rangeText === '—') return pdText;
+  if (!pdText || pdText === '—') return rangeText;
   return `${rangeText} · ${pdText}`;
 }
 
@@ -111533,9 +113638,72 @@ function getAdjustmentBatchKindLabel(kind) {
   return '调时间';
 }
 
+/** 批量调课管理列表当前 Tab：course=调课程，room=调教室（分列，不再混排） */
+let adjustmentBatchListTab = 'course';
+
+/**
+ * 列表「课号」：取自选课卡片 / 落库 courseCode。示例：BIO110
+ * @param {object} record
+ * @returns {string}
+ */
+function formatAdjustmentBatchRecordCourseCode(record) {
+  const raw = String(
+    record?.courseCode
+    || (Array.isArray(record?.courseCodes) ? record.courseCodes[0] : '')
+    || record?.details?.[0]?.code
+    || ''
+  ).trim();
+  if (!raw) return '—';
+  return typeof formatScheduleCourseCode === 'function'
+    ? (formatScheduleCourseCode(raw) || raw)
+    : raw;
+}
+
+/**
+ * 列表「课程组」：对齐选课第三步/主表摘要 groupLabel。示例：General Biology（A组）（78）
+ * @param {object} record
+ * @returns {string}
+ */
+function formatAdjustmentBatchRecordGroupLabel(record) {
+  const fromSummary = String(record?.cardSummary?.groupLabel || '').trim();
+  if (fromSummary) return fromSummary;
+  const d0 = record?.details?.[0];
+  if (d0) {
+    const name = String(d0.name || record.courseName || '').trim();
+    const group = String(d0.group || record.group || '').trim();
+    if (typeof formatAdjustmentBatchCourseGroupCellHtml === 'function' && (name || group)) {
+      // 仅取纯文本展示：去掉 HTML，用卡片同款拼接
+      const label = typeof formatScheduleCourseGroupLabel === 'function' && name && group
+        ? formatScheduleCourseGroupLabel(name, group, '')
+        : [name, group].filter(Boolean).join(' · ');
+      if (label) return label;
+    }
+    if (name || group) return [name, group].filter(Boolean).join(' · ');
+  }
+  const name = String(record?.courseName || '').trim();
+  const group = String(record?.group || '').trim();
+  return [name, group].filter(Boolean).join(' · ') || '—';
+}
+
+/**
+ * 列表「学期」展示。示例：2026/04
+ * @param {object} record
+ * @returns {string}
+ */
+function formatAdjustmentBatchRecordTermLabel(record) {
+  const code = String(record?.termCode || '').trim();
+  if (!code) return '—';
+  return typeof formatCourseTermDisplay === 'function'
+    ? (formatCourseTermDisplay(code) || code)
+    : code;
+}
+
 const ADJUSTMENT_BATCH_RECORD_SORT_COLUMNS = {
   no: { get: r => r.no || '' },
   kind: { get: r => getAdjustmentBatchKindLabel(r.kind) },
+  termCode: { get: r => formatAdjustmentBatchRecordTermLabel(r) },
+  courseCode: { get: r => formatAdjustmentBatchRecordCourseCode(r) },
+  groupLabel: { get: r => formatAdjustmentBatchRecordGroupLabel(r) },
   sourceRange: {
     get: r => (r.sourceRange?.start && r.sourceRange?.end
       ? `${r.sourceRange.start} ~ ${r.sourceRange.end}`
@@ -111550,6 +113718,10 @@ const ADJUSTMENT_BATCH_RECORD_SORT_COLUMNS = {
       ? ''
       : (formatAdjustmentBatchRecordPeriods(r.targetPeriods, r.termCode) || ''))
   },
+  sourceRoom: { get: r => String(r.sourceRoom || '').trim() },
+  targetRoom: { get: r => formatAdjustmentBatchRecordTargetRoom(r) || '' },
+  // 弃用混排「目标」摘要排序。原因：已拆 Tab，各用专用列
+  // target: { get: r => formatAdjustmentBatchRecordTarget(r) || '' },
   slotCount: { get: r => Number(r.slotCount) || 0, type: 'number' },
   reasonType: { get: r => r.reasonType || '' },
   reason: { get: r => r.reason || '' },
@@ -111561,26 +113733,69 @@ function defaultAdjustmentBatchRecordCompare(a, b) {
   return String(b.submittedAt || '').localeCompare(String(a.submittedAt || ''));
 }
 
+/**
+ * 切换批量调课管理列表 Tab（调课程 / 调教室）。
+ * @param {'course'|'room'} tab
+ */
+function setAdjustmentBatchListTab(tab) {
+  adjustmentBatchListTab = tab === 'room' ? 'room' : 'course';
+  document.querySelectorAll('#adjustment-batch-page-tabs .tab').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-batch-list-tab') === adjustmentBatchListTab);
+  });
+  const courseBtn = document.getElementById('adjustment-batch-open-course-btn');
+  const roomBtn = document.getElementById('adjustment-batch-open-room-btn');
+  if (courseBtn) courseBtn.hidden = adjustmentBatchListTab !== 'course';
+  if (roomBtn) roomBtn.hidden = adjustmentBatchListTab !== 'room';
+  renderAdjustmentBatchRecords();
+}
+
+function getAdjustmentBatchListTab() {
+  return adjustmentBatchListTab === 'room' ? 'room' : 'course';
+}
+
+function getAdjustmentBatchRecordListKey() {
+  return getAdjustmentBatchListTab() === 'room'
+    ? 'adjustmentBatchRecordRoom'
+    : 'adjustmentBatchRecordCourse';
+}
+
 function renderAdjustmentBatchRecordThead(tbody) {
   const tr = tbody?.closest('table')?.querySelector('thead tr');
   if (!tr) return;
-  const listKey = 'adjustmentBatchRecord';
+  const listKey = getAdjustmentBatchRecordListKey();
   const th = (label, key, center, extraClass) =>
     renderListSortTh(listKey, label, key, { center, extraClass });
+  const checkTh = '<th class="col-check"><input type="checkbox" id="adjustment-batch-check-all" aria-label="全选" onchange="toggleListExportCheckAll(\'adjustment-batch-record-body\', this.checked)"></th>';
+  if (getAdjustmentBatchListTab() === 'room') {
+    // 调教室：日期节次不变，展示源/目标教室
+    tr.innerHTML = [
+      checkTh,
+      '<th class="col-index">No.</th>',
+      th('Ref. ID', 'no', true),
+      th('原日期', 'sourceRange', true),
+      th('原节次', 'sourcePeriods', true),
+      th('源教室', 'sourceRoom', true),
+      th('目标教室', 'targetRoom', true),
+      th('受影响课堂', 'slotCount', true),
+      th('原因类型', 'reasonType', true),
+      th('原因', 'reason'),
+      th('操作时间', 'submittedAt', true),
+      th('操作人', 'operator', true),
+      '<th class="col-center col-ops">Action</th>'
+    ].join('');
+    return;
+  }
+  // 调课程：列表只留学期/课号/课程组/受影响课堂/原因；原新日期节次等进详情
   tr.innerHTML = [
-    '<th class="col-check"><input type="checkbox" id="adjustment-batch-check-all" aria-label="全选" onchange="toggleListExportCheckAll(\'adjustment-batch-record-body\', this.checked)"></th>',
+    checkTh,
     '<th class="col-index">No.</th>',
     th('Ref. ID', 'no', true),
-    th('Adjustment Type', 'kind', true),
-    th('原日期', 'sourceRange', true),
-    th('原节次', 'sourcePeriods', true),
-    th('目标日期', 'targetDate', true),
-    th('目标节次', 'targetPeriods', true),
-    th('Affected Classes', 'slotCount', true),
-    th('Category', 'reasonType', true),
-    th('Reason', 'reason'),
-    th('操作时间', 'submittedAt', true),
-    th('操作人', 'operator', true),
+    th('学期', 'termCode', true),
+    th('课号', 'courseCode', true),
+    th('课程组', 'groupLabel'),
+    th('受影响课堂', 'slotCount', true),
+    th('原因类型', 'reasonType', true),
+    th('原因', 'reason'),
     '<th class="col-center col-ops">Action</th>'
   ].join('');
 }
@@ -111617,8 +113832,9 @@ function ensureAdjustmentBatchTermSelect(preserveValue = true) {
 
 function resetAdjustmentBatchQuery() {
   ensureAdjustmentBatchTermSelect(false);
-  const kindSel = document.getElementById('adjustment-batch-filter-kind');
-  if (kindSel) kindSel.value = '';
+  // 弃用清空 adjustment-batch-filter-kind。原因：类型已由页面 Tab 决定
+  // const kindSel = document.getElementById('adjustment-batch-filter-kind');
+  // if (kindSel) kindSel.value = '';
   const courseEl = document.getElementById('adjustment-batch-filter-course');
   if (courseEl) courseEl.value = '';
   const dateEl = document.getElementById('adjustment-batch-filter-date');
@@ -111629,15 +113845,24 @@ function resetAdjustmentBatchQuery() {
 
 function getAdjustmentBatchRecordFilteredRows() {
   const termCode = document.getElementById('adjustment-batch-filter-term')?.value || '';
-  const kind = document.getElementById('adjustment-batch-filter-kind')?.value || '';
+  // 类型由 Tab 决定，不再读筛选下拉
+  const kind = getAdjustmentBatchListTab();
   const courseQ = (document.getElementById('adjustment-batch-filter-course')?.value || '').trim().toLowerCase();
   const dateQ = document.getElementById('adjustment-batch-filter-date')?.value || '';
   let rows = ADJUSTMENT_STORE.batchRecords || [];
+  // 暂隐调时间记录。原因：批量调时间入口已隐藏，列表/导出同步不展示
+  rows = rows.filter(r => r.kind !== 'time');
   if (termCode) rows = rows.filter(r => (r.termCode || getDefaultOfferingTermCode()) === termCode);
-  if (kind) rows = rows.filter(r => r.kind === kind);
+  rows = rows.filter(r => r.kind === kind);
   if (courseQ) {
     rows = rows.filter(r => {
-      const hay = `${r.courseCodes || ''} ${r.courseNames || ''} ${r.affectedClasses || ''} ${r.summary || ''}`.toLowerCase();
+      const hay = [
+        r.courseCodes, r.courseCode, r.courseNames, r.courseName,
+        r.group, r.cardSummary?.groupLabel, r.affectedClasses, r.summary,
+        r.sourceRoom, r.targetRoom,
+        formatAdjustmentBatchRecordCourseCode(r),
+        formatAdjustmentBatchRecordGroupLabel(r)
+      ].join(' ').toLowerCase();
       return hay.includes(courseQ);
     });
   }
@@ -111651,7 +113876,7 @@ function getAdjustmentBatchRecordFilteredRows() {
   }
   return sortListWithState(
     rows,
-    'adjustmentBatchRecord',
+    getAdjustmentBatchRecordListKey(),
     ADJUSTMENT_BATCH_RECORD_SORT_COLUMNS,
     defaultAdjustmentBatchRecordCompare
   );
@@ -111666,77 +113891,109 @@ function exportAdjustmentBatchRecordRows(mode) {
     alert('暂无符合条件的数据可导出');
     return;
   }
-  const headers = [
-    'Ref. ID', 'Adjustment Type', '原日期', '原节次', '目标日期', '目标节次',
-    'Affected Classes', 'Category', 'Reason', '操作时间', '操作人'
-  ];
+  const isRoom = getAdjustmentBatchListTab() === 'room';
+  // 导出列与当前 Tab 列表对齐
+  const headers = isRoom
+    ? ['Ref. ID', '原日期', '原节次', '源教室', '目标教室', '受影响课堂', '原因类型', '原因', '操作时间', '操作人']
+    : ['Ref. ID', '学期', '课号', '课程组', '受影响课堂', '原因类型', '原因'];
   const data = rows.map(r => {
-    const srcRange = r.sourceRange?.start && r.sourceRange?.end
-      ? `${r.sourceRange.start} ~ ${r.sourceRange.end}` : '';
-    const targetPeriodsText = r.kind === 'room'
-      ? ''
-      : (formatAdjustmentBatchRecordPeriods(r.targetPeriods, r.termCode) || '');
+    if (isRoom) {
+      const srcRange = r.sourceRange?.start && r.sourceRange?.end
+        ? `${r.sourceRange.start} ~ ${r.sourceRange.end}` : '';
+      const srcPeriod = formatAdjustmentBatchRecordPeriods(r.sourcePeriods, r.termCode) || '';
+      const srcRoom = String(r.sourceRoom || '').trim();
+      const tgtRoom = formatAdjustmentBatchRecordTargetRoom(r);
+      return [
+        r.no || '',
+        srcRange,
+        srcPeriod === '—' ? '' : srcPeriod,
+        srcRoom,
+        tgtRoom === '—' ? '' : tgtRoom,
+        r.slotCount || 0,
+        r.reasonType || '',
+        r.reason || '',
+        formatAdjustmentDateDisplay(r.submittedAt) || r.submittedAt || '',
+        r.operator || ''
+      ];
+    }
+    const codeText = formatAdjustmentBatchRecordCourseCode(r);
+    const groupText = formatAdjustmentBatchRecordGroupLabel(r);
     return [
       r.no || '',
-      getAdjustmentBatchKindLabel(r.kind) || '',
-      srcRange,
-      formatAdjustmentBatchRecordPeriods(r.sourcePeriods, r.termCode) || '',
-      formatAdjustmentBatchRecordTargetDate(r) || '',
-      targetPeriodsText === '—' ? '' : targetPeriodsText,
+      formatAdjustmentBatchRecordTermLabel(r) === '—' ? '' : formatAdjustmentBatchRecordTermLabel(r),
+      codeText === '—' ? '' : codeText,
+      groupText === '—' ? '' : groupText,
       r.slotCount || 0,
       r.reasonType || '',
-      r.reason || '',
-      formatAdjustmentDateDisplay(r.submittedAt) || r.submittedAt || '',
-      r.operator || ''
+      r.reason || ''
     ];
   });
   const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  downloadCsvFile(`批量调课管理_${stamp}.csv`, headers, data);
+  const fileLabel = isRoom ? '批量调教室' : '批量调课程';
+  downloadCsvFile(`${fileLabel}_${stamp}.csv`, headers, data);
 }
 
 function renderAdjustmentBatchRecords() {
   ensureAdjustmentDemo();
   ensureAdjustmentBatchTermSelect(true);
+  // 同步 Tab 与工具栏入口显隐（初次进入 / 排序回刷）
+  const tab = getAdjustmentBatchListTab();
+  document.querySelectorAll('#adjustment-batch-page-tabs .tab').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-batch-list-tab') === tab);
+  });
+  const courseBtn = document.getElementById('adjustment-batch-open-course-btn');
+  const roomBtn = document.getElementById('adjustment-batch-open-room-btn');
+  if (courseBtn) courseBtn.hidden = tab !== 'course';
+  if (roomBtn) roomBtn.hidden = tab !== 'room';
   const tbody = document.getElementById('adjustment-batch-record-body');
   const rows = getAdjustmentBatchRecordFilteredRows();
   // 弃用右侧条数汇总。原因：产品去掉「共 N 条（调课程·调教室·调时间）」提示
   // const hint = document.getElementById('adjustment-batch-record-hint');
-  // const timeCount = rows.filter(r => r.kind === 'time').length;
-  // const roomCount = rows.filter(r => r.kind === 'room').length;
-  // const courseCount = rows.filter(r => r.kind === 'course').length;
-  // if (hint) {
-  //   hint.innerHTML = `<span class="legend-item">共 <strong>${rows.length}</strong> 条（调课程 ${courseCount} · 调教室 ${roomCount} · 调时间 ${timeCount}）</span>`;
-  // }
   if (!tbody) return;
   renderAdjustmentBatchRecordThead(tbody);
   resetListExportCheckAll('adjustment-batch-check-all');
+  const isRoom = tab === 'room';
+  const emptyCols = isRoom ? 13 : 10;
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="14" class="empty-cell">暂无匹配的调课申请记录</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="${emptyCols}" class="empty-cell">暂无匹配的${isRoom ? '调教室' : '调课程'}记录</td></tr>`;
     return;
   }
   tbody.innerHTML = rows.map((r, i) => {
-    const srcRange = r.sourceRange?.start && r.sourceRange?.end
-      ? `${r.sourceRange.start} ~ ${r.sourceRange.end}` : '—';
-    const typeBadge = getAdjustmentBatchKindBadge(r.kind);
-    const targetDate = formatAdjustmentBatchRecordTargetDate(r);
-    const targetPeriodsHtml = r.kind === 'room'
-      ? '—'
-      : formatAdjustmentBatchRecordPeriodsHtml(r.targetPeriods, r.termCode);
+    const actionTd = `<td class="col-center col-ops"><a href="#" onclick="openAdjustmentBatchDetail('${escapeHtml(r.id)}');return false">详情</a></td>`;
+    if (isRoom) {
+      const srcRange = r.sourceRange?.start && r.sourceRange?.end
+        ? `${r.sourceRange.start} ~ ${r.sourceRange.end}` : '—';
+      const srcPeriodHtml = formatAdjustmentBatchRecordPeriodsHtml(r.sourcePeriods, r.termCode);
+      const srcRoom = String(r.sourceRoom || '').trim() || '—';
+      const tgtRoom = formatAdjustmentBatchRecordTargetRoom(r);
+      return `<tr>
+        <td class="col-check"><input type="checkbox" class="list-export-check" value="${i}" aria-label="选择第${i + 1}行"></td>
+        <td class="col-index">${i + 1}</td>
+        <td class="col-center"><code>${escapeHtml(r.no)}</code></td>
+        <td class="col-center">${escapeHtml(srcRange)}</td>
+        <td class="col-center adj-batch-period-cell">${srcPeriodHtml}</td>
+        <td class="col-center">${escapeHtml(srcRoom)}</td>
+        <td class="col-center">${escapeHtml(tgtRoom)}</td>
+        <td class="col-center">${r.slotCount || 0}</td>
+        <td class="col-center">${escapeHtml(r.reasonType || '—')}</td>
+        <td>${escapeHtml(r.reason || '—')}</td>
+        <td class="col-center">${escapeHtml(formatAdjustmentDateDisplay(r.submittedAt) || '—')}</td>
+        <td class="col-center">${escapeHtml(r.operator || '—')}</td>
+        ${actionTd}
+      </tr>`;
+    }
+    // 调课程：学期/课号/课程组取自选课卡片摘要；日期节次等进详情
     return `<tr>
       <td class="col-check"><input type="checkbox" class="list-export-check" value="${i}" aria-label="选择第${i + 1}行"></td>
       <td class="col-index">${i + 1}</td>
       <td class="col-center"><code>${escapeHtml(r.no)}</code></td>
-      <td class="col-center">${typeBadge}</td>
-      <td class="col-center">${escapeHtml(srcRange)}</td>
-      <td class="col-center adj-batch-period-cell">${formatAdjustmentBatchRecordPeriodsHtml(r.sourcePeriods, r.termCode)}</td>
-      <td class="col-center">${escapeHtml(targetDate)}</td>
-      <td class="col-center adj-batch-period-cell">${targetPeriodsHtml}</td>
+      <td class="col-center">${escapeHtml(formatAdjustmentBatchRecordTermLabel(r))}</td>
+      <td class="col-center"><code>${escapeHtml(formatAdjustmentBatchRecordCourseCode(r))}</code></td>
+      <td class="col-left">${escapeHtml(formatAdjustmentBatchRecordGroupLabel(r))}</td>
       <td class="col-center">${r.slotCount || 0}</td>
       <td class="col-center">${escapeHtml(r.reasonType || '—')}</td>
       <td>${escapeHtml(r.reason || '—')}</td>
-      <td class="col-center">${escapeHtml(formatAdjustmentDateDisplay(r.submittedAt) || '—')}</td>
-      <td class="col-center">${escapeHtml(r.operator || '—')}</td>
-      <td class="col-center col-ops"><a href="#" onclick="openAdjustmentBatchDetail('${escapeHtml(r.id)}');return false">详情</a></td>
+      ${actionTd}
     </tr>`;
   }).join('');
 }
@@ -111748,61 +114005,300 @@ function formatAdjustmentBatchDetailDate(dateStr) {
   return wd ? `${formatAdjustmentDateDisplay(dateStr)}（${wd}）` : formatAdjustmentDateDisplay(dateStr);
 }
 
+/**
+ * 批量详情表：由日期推 Day 文案（英文简写，例 Mon）。
+ * @param {string} dateStr
+ * @returns {string}
+ */
+function formatAdjustmentBatchDetailDay(dateStr) {
+  if (!dateStr) return '—';
+  const wd = typeof getAdjustmentDateWeekday === 'function' ? getAdjustmentDateWeekday(dateStr) : 0;
+  // Day：英文缩写（Mon），与表头 Day 英文口径一致；原 getScheduleWeekdayLabel → 周一
+  // return getScheduleWeekdayLabel(wd) || '—';
+  return (typeof getScheduleWeekdayEnShort === 'function'
+    ? getScheduleWeekdayEnShort(wd)
+    : getScheduleWeekdayLabel(wd)) || '—';
+}
+
+/**
+ * 批量调课详情「调课信息」表：表头/列对齐审批详情 Previous / New（只改本抽屉渲染，不改审批详情）。
+ * @param {object} record
+ * @returns {string}
+ */
 function renderAdjustmentBatchDetailTable(record) {
   const details = record.details || [];
   if (!details.length) {
     return '<div class="text-muted" style="padding:8px 0">暂无课节明细</div>';
   }
-  if (record.kind === 'room') {
-    return `<div class="adj-detail-info-scroll"><table class="data-table compact adj-detail-info-table">
-      <thead><tr>
-        <th class="col-index">序号</th><th>Course Code</th><th>课程班名称</th><th>教师</th>
-        <th class="col-center">Date</th><th class="col-center">Week</th><th class="col-center">节次</th><th>原教室</th><th>调整后教师</th><th>目标教室</th>
-      </tr></thead>
-      <tbody>${details.map((d, i) => `<tr>
-        <td class="col-index">${i + 1}</td>
-        <td><code>${escapeHtml(typeof formatScheduleCourseCode === 'function' ? formatScheduleCourseCode(d.code) : (d.code || '—'))}</code></td>
-        <td>${escapeHtml(d.name || '—')}${d.group && d.group !== '—'
-          ? `<br><span class="text-muted" style="font-size:11px">${typeof formatAdjustmentCourseGroupLabelHtml === 'function'
-            ? formatAdjustmentCourseGroupLabelHtml(d.name, d.group)
-            : escapeHtml(d.group)}</span>`
-          : ''}</td>
-        <td>${escapeHtml(d.teachers || '—')}</td>
-        <td class="col-center">${escapeHtml(formatAdjustmentBatchDetailDate(d.dateStr))}</td>
-        <td class="col-center">${escapeHtml(formatAdjustmentBatchDetailWeek(resolveAdjustmentBatchDetailWeekNo(d.dateStr, d.weekNo)))}</td>
-        <td class="col-center">${escapeHtml(formatAdjustmentPeriodLabel(d.periodFrom || d.period, d.periodTo || d.period, record.termCode) || '—')}</td>
-        <td>${escapeHtml(d.room || '—')}</td>
-        <td>${escapeHtml(d.targetTeachers || d.teachers || '—')}</td>
-        <td>${escapeHtml(d.targetRoom || record.targetRoom || '—')}</td>
-      </tr>`).join('')}</tbody>
-    </table></div>`;
-  }
-  return `<div class="adj-detail-info-scroll"><table class="data-table compact adj-detail-info-table">
-    <thead><tr>
-      <th class="col-index">序号</th><th>Course Code</th><th>课程班名称</th><th>课程组</th><th>教师</th>
-      <th class="col-center">源日期</th><th class="col-center">Week</th><th class="col-center">原节次</th><th>Venue</th>
-      <th>调整后教师</th>
-      <th class="col-center">调整后日期</th><th class="col-center">调整后周次</th><th class="col-center">调整后节次</th><th>调后教室</th>
-    </tr></thead>
-    <tbody>${details.map((d, i) => `<tr>
-      <td class="col-index">${i + 1}</td>
-      <td><code>${escapeHtml(typeof formatScheduleCourseCode === 'function' ? formatScheduleCourseCode(d.code) : (d.code || '—'))}</code></td>
-      <td>${escapeHtml(d.name || '—')}</td>
-      <td>${typeof formatAdjustmentCourseGroupLabelHtml === 'function'
-        ? formatAdjustmentCourseGroupLabelHtml(d.name, d.group)
-        : escapeHtml(d.group || '—')}</td>
-      <td>${escapeHtml(d.teachers || '—')}</td>
-      <td class="col-center">${escapeHtml(formatAdjustmentBatchDetailDate(d.dateStr))}</td>
-      <td class="col-center">${escapeHtml(formatAdjustmentBatchDetailWeek(resolveAdjustmentBatchDetailWeekNo(d.dateStr, d.weekNo)))}</td>
-      <td class="col-center">${escapeHtml(formatAdjustmentPeriodLabel(d.periodFrom || d.period, d.periodTo || d.period, record.termCode) || '—')}</td>
-      <td>${escapeHtml(d.room || '—')}</td>
-      <td>${escapeHtml(d.targetTeachers || d.teachers || '—')}</td>
-      <td class="col-center">${escapeHtml(formatAdjustmentBatchDetailDate(d.targetDateStr))}</td>
-      <td class="col-center">${escapeHtml(formatAdjustmentBatchDetailWeek(resolveAdjustmentBatchDetailWeekNo(d.targetDateStr, d.targetWeekNo)))}</td>
-      <td class="col-center">${escapeHtml(formatAdjustmentPeriodLabel(d.targetPeriodFrom || d.targetPeriod, d.targetPeriodTo || d.targetPeriod, record.termCode) || '—')}</td>
-      <td>${escapeHtml(d.targetRoom || '—')}</td>
-    </tr>`).join('')}</tbody>
+  const isRoom = record.kind === 'room';
+  // 弃用：原 New「教室偏好」空单元格占位。原因：该列已从表头/表体去掉
+  // const dash = '<span class="text-muted">—</span>';
+  const term = record.termCode || '';
+  const rowsHtml = details.map((d, i) => {
+    const code = typeof formatScheduleCourseCode === 'function'
+      ? formatScheduleCourseCode(d.code)
+      : (d.code || '—');
+    // Group Name：课名（组），不硬塞人数 0
+    const groupHtml = typeof formatAdjustmentCourseGroupLabelHtml === 'function'
+      ? formatAdjustmentCourseGroupLabelHtml(d.name, d.group || '上课小组')
+      : escapeHtml([d.name, d.group].filter(Boolean).join(' · ') || '—');
+    const lecturer = d.teachers || '—';
+    const prevDate = d.dateStr ? formatAdjustmentDateDisplay(d.dateStr) : '—';
+    const prevDay = formatAdjustmentBatchDetailDay(d.dateStr);
+    const prevTime = formatAdjustmentPeriodLabel(d.periodFrom || d.period, d.periodTo || d.period, term) || '—';
+    const prevWeek = formatAdjustmentBatchDetailWeek(resolveAdjustmentBatchDetailWeekNo(d.dateStr, d.weekNo));
+    const prevVenue = d.room || '—';
+    // 调教室：New 时间同 Previous，仅 Venue 换目标教室；调课程：New 用目标日期/节次
+    const newDateStr = isRoom ? d.dateStr : (d.targetDateStr || '');
+    const newDate = newDateStr ? formatAdjustmentDateDisplay(newDateStr) : '—';
+    const newDay = formatAdjustmentBatchDetailDay(newDateStr);
+    const newTime = isRoom
+      ? prevTime
+      : (formatAdjustmentPeriodLabel(
+        d.targetPeriodFrom || d.targetPeriod,
+        d.targetPeriodTo || d.targetPeriod,
+        term
+      ) || '—');
+    const newWeek = isRoom
+      ? prevWeek
+      : formatAdjustmentBatchDetailWeek(resolveAdjustmentBatchDetailWeekNo(d.targetDateStr, d.targetWeekNo));
+    const newLecturer = d.targetTeachers || lecturer;
+    const newVenue = isRoom
+      ? (d.targetRoom || record.targetRoom || '—')
+      : (d.targetRoom || d.room || '—');
+    const conflictText = d.conflict?.hasConflict
+      ? (d.conflict.hasHardConflict ? '有冲突' : '可强排')
+      : '—';
+    // Previous/New：Week 在 Date 左方 → Week/Date/Day/Time/Lecturer/Venue
+    return `<tr>
+      <td class="col-index col-center adj-detail-freeze-col adj-detail-freeze-1">${i + 1}</td>
+      <td class="col-center adj-detail-freeze-col adj-detail-freeze-2">${escapeHtml(code || '—')}</td>
+      <td class="adj-detail-freeze-col adj-detail-freeze-3">${groupHtml}</td>
+      <td class="col-center">${escapeHtml(prevWeek)}</td>
+      <td class="col-center">${escapeHtml(prevDate)}</td>
+      <td class="col-center">${escapeHtml(prevDay)}</td>
+      <td class="col-center">${escapeHtml(prevTime)}</td>
+      <td class="col-center">${escapeHtml(lecturer)}</td>
+      <td class="col-center">${escapeHtml(prevVenue)}</td>
+      <td class="col-center adj-detail-to-split">${escapeHtml(newWeek)}</td>
+      <td class="col-center">${escapeHtml(newDate)}</td>
+      <td class="col-center">${escapeHtml(newDay)}</td>
+      <td class="col-center">${escapeHtml(newTime)}</td>
+      <td class="col-center">${escapeHtml(newLecturer)}</td>
+      <td class="col-center">${escapeHtml(newVenue)}</td>
+      ${''/* 弃用 New「教室偏好」空列。原因：批量详情不展示教室偏好 */}
+      <td class="col-center adj-detail-conflict-col">${escapeHtml(conflictText)}</td>
+    </tr>`;
+  }).join('');
+  // New colspan 6：Week/Date/Day/Time/Lecturer/Venue（Week 在 Date 左；已去掉教室偏好）
+  return `<div class="table-scroll adj-detail-info-scroll"><table class="data-table compact adj-detail-info-table">
+    <thead>
+      <tr>
+        <th class="col-index col-center adj-detail-freeze-col adj-detail-freeze-1" rowspan="2">No.</th>
+        <th class="col-center adj-detail-freeze-col adj-detail-freeze-2" rowspan="2">Course Code</th>
+        <th class="adj-detail-freeze-col adj-detail-freeze-3" rowspan="2">Group Name</th>
+        <th class="col-center adj-detail-group adj-detail-group-prev" colspan="6">Previous</th>
+        <th class="col-center adj-detail-group adj-detail-group-new adj-detail-to-split" colspan="6">New</th>
+        <th rowspan="2" class="col-center adj-detail-conflict-col">是否冲突</th>
+      </tr>
+      <tr>
+        <th class="col-center adj-detail-sub-prev">Week</th>
+        <th class="col-center adj-detail-sub-prev">Date</th>
+        <th class="col-center adj-detail-sub-prev">Day</th>
+        <th class="col-center adj-detail-sub-prev">Time</th>
+        <th class="col-center adj-detail-sub-prev">Lecturer</th>
+        <th class="col-center adj-detail-sub-prev">Venue</th>
+        <th class="col-center adj-detail-to-split adj-detail-sub-new">Week</th>
+        <th class="col-center adj-detail-sub-new">Date</th>
+        <th class="col-center adj-detail-sub-new">Day</th>
+        <th class="col-center adj-detail-sub-new">Time</th>
+        <th class="col-center adj-detail-sub-new">Lecturer</th>
+        <th class="col-center adj-detail-sub-new">Venue</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
   </table></div>`;
+}
+
+/**
+ * 批量详情顶部：按日期 / 按星期 两套摘要字段（仅本抽屉）。
+ * 按星期 → 周次 + 星期；按日期 → 起止日期。
+ * 调课程不走此摘要：改用「调课信息」原/新表对齐表单卡片。
+ * @param {object} record
+ * @returns {string}
+ */
+function renderAdjustmentBatchDetailRangeFields(record) {
+  const r = record || {};
+  // 弃用调课程走源/目标周次摘要。原因：与表单「调课信息」原/新卡片列不对齐
+  if (r.kind === 'course') return '';
+  const isWeekday = r.dateMode === 'weekday';
+  const modeLabel = isWeekday ? '按星期' : '按日期';
+  const modeHtml = `<div class="adj-detail-field"><span class="adj-detail-k">时间选择</span><span class="adj-detail-v"><span class="badge ${isWeekday ? 'badge-blue' : 'badge-green'}">${modeLabel}</span></span></div>`;
+  const weekText = (from, to) => {
+    const a = Number(from) || 0;
+    const b = Number(to) || a;
+    if (!a) return '—';
+    return a === b ? `第${a}周` : `第${a}–${b}周`;
+  };
+  const weekdayText = (days) => {
+    const list = [...(days || [])].map(Number).filter(n => n > 0).sort((x, y) => x - y);
+    if (!list.length) return '—';
+    return list.map(getScheduleWeekdayLabel).join('、');
+  };
+  const dateRangeText = (range) => (range?.start && range?.end
+    ? `${formatAdjustmentDateDisplay(range.start) || range.start} ~ ${formatAdjustmentDateDisplay(range.end) || range.end}`
+    : '—');
+  const periodText = (periods) => formatAdjustmentBatchRecordPeriods(periods, r.termCode) || '—';
+
+  if (r.kind === 'room') {
+    const rangeFields = isWeekday
+      ? `<div class="adj-detail-field"><span class="adj-detail-k">源周次</span><span class="adj-detail-v">${escapeHtml(weekText(r.weekFrom, r.weekTo))}</span></div>
+         <div class="adj-detail-field"><span class="adj-detail-k">源星期</span><span class="adj-detail-v">${escapeHtml(weekdayText(r.weekdays))}</span></div>
+         <div class="adj-detail-field"><span class="adj-detail-k">源节次</span><span class="adj-detail-v">${escapeHtml(periodText(r.sourcePeriods))}</span></div>`
+      : `<div class="adj-detail-field"><span class="adj-detail-k">源日期</span><span class="adj-detail-v">${escapeHtml(dateRangeText(r.sourceRange))}</span></div>
+         <div class="adj-detail-field"><span class="adj-detail-k">源节次</span><span class="adj-detail-v">${escapeHtml(periodText(r.sourcePeriods))}</span></div>`;
+    return `${modeHtml}${rangeFields}
+      <div class="adj-detail-field"><span class="adj-detail-k">源教室</span><span class="adj-detail-v">${escapeHtml(r.sourceRoom || (r.details?.[0]?.room) || '—')}</span></div>
+      <div class="adj-detail-field"><span class="adj-detail-k">Target Venue</span><span class="adj-detail-v">${escapeHtml(r.targetRoom || '—')}</span></div>`;
+  }
+
+  // 调时间：源 + 目标（入口已隐藏，保留详情兼容）
+  const tgtWeekday = (r.targetDateMode || r.dateMode) === 'weekday';
+  const srcFields = isWeekday
+    ? `<div class="adj-detail-field"><span class="adj-detail-k">源周次</span><span class="adj-detail-v">${escapeHtml(weekText(r.weekFrom, r.weekTo))}</span></div>
+       <div class="adj-detail-field"><span class="adj-detail-k">源星期</span><span class="adj-detail-v">${escapeHtml(weekdayText(r.weekdays))}</span></div>
+       <div class="adj-detail-field"><span class="adj-detail-k">源节次</span><span class="adj-detail-v">${escapeHtml(periodText(r.sourcePeriods))}</span></div>`
+    : `<div class="adj-detail-field"><span class="adj-detail-k">源日期</span><span class="adj-detail-v">${escapeHtml(dateRangeText(r.sourceRange))}</span></div>
+       <div class="adj-detail-field"><span class="adj-detail-k">源节次</span><span class="adj-detail-v">${escapeHtml(periodText(r.sourcePeriods))}</span></div>`;
+  const tgtFields = tgtWeekday
+    ? `<div class="adj-detail-field"><span class="adj-detail-k">目标周次</span><span class="adj-detail-v">${escapeHtml(weekText(r.targetWeekFrom, r.targetWeekTo))}</span></div>
+       <div class="adj-detail-field"><span class="adj-detail-k">目标星期</span><span class="adj-detail-v">${escapeHtml(weekdayText(r.targetWeekdays))}</span></div>
+       <div class="adj-detail-field"><span class="adj-detail-k">目标节次</span><span class="adj-detail-v">${escapeHtml(periodText(r.targetPeriods))}</span></div>`
+    : `<div class="adj-detail-field"><span class="adj-detail-k">目标日期</span><span class="adj-detail-v">${escapeHtml(dateRangeText(r.targetRange))}</span></div>
+       <div class="adj-detail-field"><span class="adj-detail-k">目标节次</span><span class="adj-detail-v">${escapeHtml(periodText(r.targetPeriods))}</span></div>`;
+  return `${modeHtml}${srcFields}${tgtFields}`;
+}
+
+/**
+ * 落库时快照「调课信息」原/新卡片，供详情与表单列对齐。
+ * @returns {object|null}
+ */
+function snapshotAdjustmentBatchCourseCardSummary() {
+  const card = typeof getAdjustmentBatchCourseSelectedCard === 'function'
+    ? getAdjustmentBatchCourseSelectedCard()
+    : null;
+  const ct = ADJUSTMENT_BATCH_STATE.course?.cardTarget || {};
+  if (!card) return null;
+  // 课号写入快照，供详情「调课信息」课号列展示（例 ACC101）
+  const courseCode = (typeof formatScheduleCourseCode === 'function'
+    ? formatScheduleCourseCode(card.task?.code || card.code)
+    : (card.task?.code || card.code)) || '';
+  // 原时段文案：跟粒度走（小节次只记已选小时）
+  const sourcePeriodResolved = resolveAdjustmentBatchCourseCardSourcePeriod(card, ct);
+  return {
+    courseCode,
+    periodGrainMode: getAdjustmentBatchCoursePeriodGrainMode(ct),
+    sourcePeriodKey: String(ct.sourcePeriodKey || '').trim(),
+    groupLabel: card.groupLabel || '',
+    hourLabel: card.hourLabel || '—',
+    sourceWeekFrom: Number(ct.sourceWeekFrom) || 0,
+    sourceWeekTo: Number(ct.sourceWeekTo) || 0,
+    sourceWeekdayLabel: card.weekdayLabel || '',
+    sourcePeriodLabel: sourcePeriodResolved.label || card.periodLabel || '',
+    sourceTeachers: card.teachers || '—',
+    sourceRoom: card.room || '—',
+    targetWeekFrom: Number(ct.targetWeekFrom) || 0,
+    targetWeekTo: Number(ct.targetWeekTo) || 0,
+    targetWeekday: Number(ct.targetWeekday) || 0,
+    targetPeriodKey: String(ct.targetPeriodKey || '').trim(),
+    targetTeachers: ct.teachersLabel || '',
+    targetRoom: String(ct.room || '').trim()
+  };
+}
+
+/**
+ * 解析调课程详情用的原/新卡片摘要（优先 cardSummary，否则从记录字段回推）。
+ * @param {object} record
+ * @returns {object}
+ */
+function resolveAdjustmentBatchDetailCourseCardSummary(record) {
+  const r = record || {};
+  const d0 = (r.details && r.details[0]) || {};
+  const cs = r.cardSummary || {};
+  const weekText = (from, to) => {
+    const a = Number(from) || 0;
+    const b = Number(to) || a;
+    if (!a) return '—';
+    return a === b ? `第${a}周` : `第${a}–${b}周`;
+  };
+  const weekdayFromList = (days) => {
+    const list = [...(days || [])].map(Number).filter(n => n > 0).sort((x, y) => x - y);
+    if (!list.length) return '—';
+    return list.map(getScheduleWeekdayLabel).join('、');
+  };
+  const periodLabel = (periods, fallback) => {
+    if (fallback) return fallback;
+    return formatAdjustmentBatchRecordPeriods(periods, r.termCode) || '—';
+  };
+  // 课程组：优先快照 → 演示 courseName(group) → 明细首行
+  const groupLabel = cs.groupLabel
+    || (r.courseName
+      ? (typeof formatScheduleCourseGroupLabel === 'function'
+        ? formatScheduleCourseGroupLabel(r.courseName, r.group || 'Group1', '')
+        : `${r.courseName}（${r.group || 'Group1'}）`)
+      : '')
+    || (d0.name
+      ? (typeof formatScheduleCourseGroupLabel === 'function'
+        ? formatScheduleCourseGroupLabel(d0.name, d0.group || 'Group1', '')
+        : `${d0.name}（${d0.group || 'Group1'}）`)
+      : '—');
+  // 课号：快照 → 记录课号 → 明细首行（例 ACC101）
+  const courseCodeRaw = cs.courseCode || r.courseCode || d0.code || '';
+  const courseCode = (typeof formatScheduleCourseCode === 'function'
+    ? formatScheduleCourseCode(courseCodeRaw)
+    : courseCodeRaw) || '—';
+  return {
+    courseCode,
+    groupLabel,
+    hourLabel: cs.hourLabel || r.hourLabel || '—',
+    sourceWeeks: weekText(cs.sourceWeekFrom || r.weekFrom, cs.sourceWeekTo || r.weekTo),
+    sourceWeekday: cs.sourceWeekdayLabel || weekdayFromList(r.weekdays),
+    sourcePeriod: periodLabel(r.sourcePeriods, cs.sourcePeriodLabel),
+    sourceTeachers: cs.sourceTeachers || d0.teachers || '—',
+    sourceRoom: cs.sourceRoom || d0.room || '—',
+    targetWeeks: weekText(cs.targetWeekFrom || r.targetWeekFrom, cs.targetWeekTo || r.targetWeekTo),
+    targetWeekday: cs.targetWeekday
+      ? (getScheduleWeekdayLabel(cs.targetWeekday) || String(cs.targetWeekday))
+      : weekdayFromList(r.targetWeekdays),
+    targetPeriod: (function () {
+      if (cs.targetPeriodKey && typeof parseAdjustmentBatchPeriodKey === 'function') {
+        const p = parseAdjustmentBatchPeriodKey(cs.targetPeriodKey);
+        const label = formatAdjustmentPeriodLabel(
+          p.periodFrom,
+          p.periodTo || p.periodFrom,
+          r.termCode
+        );
+        if (label) return label;
+      }
+      return periodLabel(r.targetPeriods, '');
+    })(),
+    targetTeachers: cs.targetTeachers || d0.targetTeachers || d0.teachers || '—',
+    targetRoom: cs.targetRoom || d0.targetRoom || d0.room || '—'
+  };
+}
+
+/**
+ * 详情「调课信息」：与批量调课程表单原/新卡片同列（类型/课号/课程组/学时类型/周次/星期/时段/教师/地点）。
+ * @param {object} record
+ * @returns {string}
+ */
+function renderAdjustmentBatchDetailCourseCardInfo(record) {
+  if (!record || record.kind !== 'course') return '';
+  // 与主表单只读原/新表共用同一套 HTML（详情不带修改提示）
+  return renderAdjustmentBatchCourseCardInfoTableHtml(
+    resolveAdjustmentBatchDetailCourseCardSummary(record),
+    { showHint: false }
+  );
 }
 
 function openAdjustmentBatchDetail(id) {
@@ -111813,35 +114309,36 @@ function openAdjustmentBatchDetail(id) {
   if (titleEl) {
     titleEl.textContent = `批量调课详情 · ${r.no}`;
   }
-  const srcRange = r.sourceRange?.start && r.sourceRange?.end
-    ? `${r.sourceRange.start} ~ ${r.sourceRange.end}` : '—';
   const typeBadge = getAdjustmentBatchKindBadge(r.kind);
   const attachHtml = (r.attachments && r.attachments.length)
     ? r.attachments.map(a => `<span class="adj-detail-file">📎 ${escapeHtml(a.name)}${a.size ? `（${escapeHtml(formatFileSize(a.size))}）` : ''}</span>`).join('')
     : '<span class="text-muted">无</span>';
-  const targetFields = r.kind === 'room'
-    ? `<div class="adj-detail-field"><span class="adj-detail-k">源教室</span><span class="adj-detail-v">${escapeHtml(r.sourceRoom || (r.details?.[0]?.room) || '—')}</span></div>
-       <div class="adj-detail-field"><span class="adj-detail-k">Target Venue</span><span class="adj-detail-v">${escapeHtml(r.targetRoom || '—')}</span></div>`
-    : `<div class="adj-detail-field"><span class="adj-detail-k">目标日期</span><span class="adj-detail-v">${escapeHtml(r.targetRange?.start && r.targetRange?.end ? `${r.targetRange.start} ~ ${r.targetRange.end}` : '—')}</span></div>
-       <div class="adj-detail-field"><span class="adj-detail-k">目标节次</span><span class="adj-detail-v">${escapeHtml(formatAdjustmentBatchRecordPeriods(r.targetPeriods, r.termCode))}</span></div>`;
   const body = document.getElementById('adjustment-batch-detail-body');
   if (body) {
+    // 调课程：摘要不展示源/目标周次字段，另出「调课信息」原/新表；下方明细改称「调课明细」
+    const courseCardSection = r.kind === 'course'
+      ? `<div class="adj-detail-section adj-detail-section-course-card">
+          <h4 class="adj-detail-h">调课信息</h4>
+          ${renderAdjustmentBatchDetailCourseCardInfo(r)}
+        </div>`
+      : '';
+    const rangeFieldsHtml = r.kind === 'course' ? '' : renderAdjustmentBatchDetailRangeFields(r);
     body.innerHTML = `
       <div class="adj-detail-info">
         <div class="adj-detail-field"><span class="adj-detail-k">调课类型</span><span class="adj-detail-v">${typeBadge}</span></div>
         <div class="adj-detail-field"><span class="adj-detail-k">记录编号</span><span class="adj-detail-v"><code>${escapeHtml(r.no)}</code></span></div>
         <div class="adj-detail-field"><span class="adj-detail-k">学年学期</span><span class="adj-detail-v">${escapeHtml(formatCourseTermDisplay(r.termCode || '') || '—')}</span></div>
         <div class="adj-detail-field"><span class="adj-detail-k">影响节数</span><span class="adj-detail-v">${r.slotCount || 0}</span></div>
-        <div class="adj-detail-field"><span class="adj-detail-k">源日期</span><span class="adj-detail-v">${escapeHtml(srcRange)}</span></div>
-        <div class="adj-detail-field"><span class="adj-detail-k">源节次</span><span class="adj-detail-v">${escapeHtml(formatAdjustmentBatchRecordPeriods(r.sourcePeriods, r.termCode))}</span></div>
-        ${targetFields}
+        ${rangeFieldsHtml}
         <div class="adj-detail-field"><span class="adj-detail-k">操作人</span><span class="adj-detail-v">${escapeHtml(r.operator || '—')}</span></div>
         <div class="adj-detail-field"><span class="adj-detail-k">操作时间</span><span class="adj-detail-v">${escapeHtml(formatAdjustmentDateDisplay(r.submittedAt) || '—')}</span></div>
+        <div class="adj-detail-field"><span class="adj-detail-k">原因类型</span><span class="adj-detail-v">${escapeHtml(getAdjustmentReasonTypeDisplay(r) || '—')}</span></div>
         <div class="adj-detail-field full"><span class="adj-detail-k">调整原因</span><span class="adj-detail-v">${escapeHtml(r.reason || '—')}</span></div>
         <div class="adj-detail-field full"><span class="adj-detail-k">附件</span><span class="adj-detail-v adj-detail-files">${attachHtml}</span></div>
       </div>
-      <div class="adj-detail-section">
-        <h4 class="adj-detail-h">调课明细（${(r.details || []).length || r.slotCount || 0}）</h4>
+      ${courseCardSection}
+      <div class="adj-detail-section adj-detail-section-info">
+        <h4 class="adj-detail-h">调课明细</h4>
         ${renderAdjustmentBatchDetailTable(r)}
       </div>`;
   }

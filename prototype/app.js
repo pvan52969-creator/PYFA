@@ -71056,16 +71056,27 @@ function isCourseH3Required(prefix = '') {
   return Boolean(l2?.children?.length);
 }
 
+/**
+ * 表单「课程性质」是否必修：跟当前 H2 的 studyType（非 H1）。
+ * 原因：同名二级（如 GE）可挂在不同 H1 下分别为选修/必修。
+ * @param {string} [prefix]
+ * @returns {boolean}
+ */
 function isCourseFormCompulsory(prefix = '') {
-  const h1Id = getCourseFormH1Id(prefix);
-  if (!h1Id) return false;
-  const l1 = findClassificationNode(h1Id);
-  return l1?.studyType !== 'elective';
+  const h2Id = getCourseFormH2Id(prefix);
+  if (!h2Id) return false;
+  const l2 = findClassificationNode(h2Id);
+  // 弃用：按 H1.studyType。原因：课程性质以 H2 为准
+  // const h1Id = getCourseFormH1Id(prefix);
+  // const l1 = findClassificationNode(h1Id);
+  // return l1?.studyType !== 'elective';
+  return l2?.studyType !== 'elective';
 }
 
 function getCourseFormStudyTypeLabel(prefix = '') {
-  const h1Id = getCourseFormH1Id(prefix);
-  if (!h1Id) return '—';
+  // 未选 H2 时无法判定（跟 H2，非 H1）
+  const h2Id = getCourseFormH2Id(prefix);
+  if (!h2Id) return '—';
   return isCourseFormCompulsory(prefix) ? '必修 Compulsory' : '选修 Elective';
 }
 
@@ -71294,6 +71305,109 @@ function getAvailableH2OptionsForH1(h1Key, { excludeExisting = false, includeNam
   return available;
 }
 
+/** 二级分类名规范化（去首尾空白、折叠空格、小写），用于同名比对 */
+function normalizeCategoryH2NameKey(name) {
+  return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+/**
+ * 是否 GE / ME 二级分类（仅此类可设「选修课学期修读要求」）。
+ * 识别：General Elective / GE、Major Elective / ME。
+ * @param {string} name
+ * @returns {boolean}
+ */
+function isGeOrMeCategoryH2Name(name) {
+  const n = normalizeCategoryH2NameKey(name);
+  if (!n) return false;
+  if (n === 'ge' || n === 'me') return true;
+  if (n === 'general elective' || n === 'major elective') return true;
+  return /^general\s+elective\b/.test(n) || /^major\s+elective\b/.test(n);
+}
+
+/** 表单当前二级分类名称（新增读下拉；编辑读节点） */
+function getCategoryFormH2Name() {
+  if (isCategoryL3Mode()) return getCategoryL3ParentL2()?.name || '';
+  if (categoryFormMode === 'edit-l2' && editingCategoryId) {
+    return findClassificationNode(editingCategoryId)?.name
+      || document.getElementById('h2-select')?.value
+      || '';
+  }
+  return document.getElementById('h2-select')?.value || '';
+}
+
+/**
+ * 是否展示「选修课学期修读要求」：须为选修性质，且 H2 为 GE/ME。
+ * @returns {boolean}
+ */
+function canShowCategoryElectiveMatrix() {
+  if (isCategoryL3Mode()) return false;
+  if (getCategoryFormStudyType() !== 'elective') return false;
+  return isGeOrMeCategoryH2Name(getCategoryFormH2Name());
+}
+
+/**
+ * 遍历树中同名二级分类（可排除自身）。
+ * @param {string} h2Name
+ * @param {{ excludeId?: string|null }} [opts]
+ * @returns {{ l1: object, l2: object }[]}
+ */
+function findCategoryL2NodesByName(h2Name, { excludeId = null } = {}) {
+  const key = normalizeCategoryH2NameKey(h2Name);
+  if (!key) return [];
+  const hits = [];
+  (CLASSIFICATION_TREE || []).forEach(l1 => {
+    (l1.children || []).forEach(l2 => {
+      if (excludeId && l2.id === excludeId) return;
+      if (normalizeCategoryH2NameKey(l2.name) === key) hits.push({ l1, l2 });
+    });
+  });
+  return hits;
+}
+
+/**
+ * 校验二级挂靠规则：
+ * 1）同名 + 同课程性质只能挂在一个一级分类下；
+ * 3）同一一级下不允许同名二级（故也不可能同名兼有必修/选修）。
+ * @param {{ l1Id: string, h2Name: string, studyType: string, excludeId?: string|null }} spec
+ * @returns {{ ok: boolean, message?: string }}
+ */
+function validateCategoryL2Placement({ l1Id, h2Name, studyType, excludeId = null }) {
+  const name = String(h2Name || '').trim();
+  if (!name || !l1Id) return { ok: true };
+  const natureLabel = studyType === 'elective' ? '选修' : '必修';
+  const l1 = findClassificationNode(l1Id);
+  // 规则 3：同一 H1 下同名只能有一条（不能既有必修又有选修）
+  const sameH1Dup = (l1?.children || []).find(c =>
+    c.id !== excludeId && normalizeCategoryH2NameKey(c.name) === normalizeCategoryH2NameKey(name)
+  );
+  if (sameH1Dup) {
+    return {
+      ok: false,
+      message: `一级分类「${l1.name}」下已存在二级「${sameH1Dup.name}」（${sameH1Dup.studyType === 'elective' ? '选修' : '必修'}），` +
+        '同一 H1 下同名 H2 不能同时具备不同课程性质'
+    };
+  }
+  // 规则 1：同名 + 同性质不能再挂到其他 H1
+  const cross = findCategoryL2NodesByName(name, { excludeId }).find(({ l1: otherL1, l2 }) =>
+    otherL1.id !== l1Id && (l2.studyType || 'compulsory') === (studyType || 'compulsory')
+  );
+  if (cross) {
+    return {
+      ok: false,
+      message: `「${name}」已作为${natureLabel}挂在一级分类「${cross.l1.name}」下，` +
+        '同一课程性质的 H2 只能挂在一个一级分类；若需挂到其他一级，请使用另一课程性质'
+    };
+  }
+  return { ok: true };
+}
+
+/** H2 变更：刷新学期修读要求显隐（仅 GE/ME + 选修） */
+function onCategoryH2Change() {
+  applyCategoryFormMode();
+  onCategoryLevelChange();
+  updateElectiveMatrixHint();
+}
+
 function onH1Change() {
   const h1 = document.getElementById('h1-select')?.value;
   const h2 = document.getElementById('h2-select');
@@ -71317,6 +71431,8 @@ function onH1Change() {
   h2.innerHTML = '<option value="">请选择</option>' +
     options.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
   h2.value = options.includes(prev) ? prev : (options.includes(includeName) ? includeName : '');
+  // H1 切换后 H2 选项变化，刷新 GE/ME 学期修读要求显隐
+  onCategoryH2Change();
 }
 
 // ── Course Classification Tree（学分：L1/L2(有L3) 自动汇总；课程数由 TAB2 课程设置反馈）──
@@ -72101,7 +72217,10 @@ function getExistingProgramCatalogIds() {
 function createProgramCourseFromCatalog(catalogId, { h1Id, h2Id, h3Id, semester }) {
   const catalog = COURSE_CATALOG.find(c => c.id === catalogId);
   if (!catalog) return null;
-  const l1 = findClassificationNode(h1Id);
+  // 课程性质跟 H2（同名 GE 在不同 H1 下可分别为选修/必修）
+  // const l1 = findClassificationNode(h1Id);
+  // studyType: l1?.studyType === 'elective' ? 'elective' : 'compulsory',
+  const l2 = findClassificationNode(h2Id);
   const { clos, slt } = getCatalogCourseCloSlt(catalogId);
   return {
     id: `pc-${catalogId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -72110,7 +72229,7 @@ function createProgramCourseFromCatalog(catalogId, { h1Id, h2Id, h3Id, semester 
     h2Id,
     h3Id: h3Id || null,
     semester,
-    studyType: l1?.studyType === 'elective' ? 'elective' : 'compulsory',
+    studyType: l2?.studyType === 'elective' ? 'elective' : 'compulsory',
     language: catalog.language || 'English',
     credits: catalog.credits,
     prereqIds: [],
@@ -73097,9 +73216,17 @@ function getEffectiveCourseCreditCap(node) {
   return getClassificationMaxCredits(node);
 }
 
-function isCompulsoryCourseClassification(h1Id) {
-  const l1 = findClassificationNode(h1Id);
-  return l1?.studyType !== 'elective';
+/**
+ * 分类是否必修：按二级节点 studyType（兼容传入 H2 id；弃用按 H1）。
+ * @param {string} h2Id 二级分类 id
+ * @returns {boolean}
+ */
+function isCompulsoryCourseClassification(h2Id) {
+  // 弃用：按 H1.studyType。原因：课程/分类性质以 H2 为准
+  // const l1 = findClassificationNode(h1Id);
+  // return l1?.studyType !== 'elective';
+  const l2 = findClassificationNode(h2Id);
+  return l2?.studyType !== 'elective';
 }
 
 function isElectiveClassificationNode(node) {
@@ -73848,8 +73975,11 @@ function readCourseFormIntoProgramCourse(pc) {
   readCourseAudienceLevelFields(pc);
   pc.prereqIds = [...selectedPrereqCourseIds];
   pc.mergeWithPcId = selectedMergeProgramCourseId || null;
-  const l1 = findClassificationNode(pc.h1Id);
-  pc.studyType = l1?.studyType === 'elective' ? 'elective' : 'compulsory';
+  // 课程性质跟 H2（弃用按 H1）。原因：同名二级在不同一级下可为选修或必修
+  // const l1 = findClassificationNode(pc.h1Id);
+  // pc.studyType = l1?.studyType === 'elective' ? 'elective' : 'compulsory';
+  const l2 = findClassificationNode(pc.h2Id);
+  pc.studyType = l2?.studyType === 'elective' ? 'elective' : 'compulsory';
   finalizeProgramCourseForContext(pc);
 }
 
@@ -74298,6 +74428,8 @@ function onCourseH2Change() {
       l3List.map(l3 => `<option value="${l3.id}">${escapeHtml(l3.name)}</option>`).join('');
     h3.value = l3List.some(l3 => l3.id === prevH3) ? prevH3 : '';
   }
+  // H2 变更后重同步课程性质 / 开课学期（性质跟 H2）
+  syncOfferingSemesterControl();
   clearMergeCourseIfInvalid();
   updateCourseSaveButtonState();
 }
@@ -75739,6 +75871,8 @@ function onBatchCourseH2Change() {
       l3List.map(l3 => `<option value="${l3.id}">${escapeHtml(l3.name)}</option>`).join('');
     h3.value = l3List.some(l3 => l3.id === prevH3) ? prevH3 : '';
   }
+  // H2 变更后重同步课程性质 / 开课学期（性质跟 H2）
+  syncOfferingSemesterControl('batch');
   updateBatchAddButtonState();
 }
 
@@ -76066,7 +76200,9 @@ function applyCategoryFormMode() {
   if (l2Fields) l2Fields.style.display = '';
   if (l3Fields) l3Fields.style.display = '';
   if (electiveSection) {
-    electiveSection.style.display = !isL3 && isElectiveStudyType() ? 'block' : 'none';
+    // 弃用：凡选修二级都展示学期修读要求。原因：产品仅允许 GE/ME 设置
+    // electiveSection.style.display = !isL3 && isElectiveStudyType() ? 'block' : 'none';
+    electiveSection.style.display = canShowCategoryElectiveMatrix() ? 'block' : 'none';
   }
   updateCategoryCreditsFieldsUI();
 }
@@ -76119,8 +76255,8 @@ function updateElectiveMatrixHint() {
   const duration = getProgrammeDurationYears();
   const lastCode = semesterCode(duration, SEMESTERS_PER_YEAR);
   const base = `请手动添加需要限制的学期，选择学期并填写该学期的最低学分、最高学分及课程数量（Y1S1 ~ ${lastCode}）`;
-  if (!isElectiveStudyType() || isCategoryL3Mode()) {
-    hint.textContent = `${base}。`;
+  if (!canShowCategoryElectiveMatrix()) {
+    hint.textContent = '仅 General Elective（GE）/ Major Elective（ME）且课程性质为选修时可设置学期修读要求。';
     return;
   }
   const maxRaw = document.getElementById('category-credits-max')?.value.trim();
@@ -76683,7 +76819,9 @@ function saveCategory() {
     const node = findClassificationNode(editingCategoryId);
     if (!node) return;
     if (categoryFormMode === 'edit-l2') {
-      if (node.studyType === 'elective' && !validateElectiveMatrixForm(creditsMax)) return;
+      // 仅 GE/ME + 选修才校验/保存学期修读要求
+      const allowMatrix = node.studyType === 'elective' && isGeOrMeCategoryH2Name(node.name);
+      if (allowMatrix && !validateElectiveMatrixForm(creditsMax)) return;
       if (node.children?.length) {
         const effectiveMax = node.studyType === 'elective' ? creditsMax : creditsMin;
         const tempNode = { ...node, creditsMin, creditsMax: effectiveMax };
@@ -76710,8 +76848,11 @@ function saveCategory() {
       delete node.creditsMax;
     } else {
       node.creditsMax = node.studyType === 'elective' ? creditsMax : creditsMin;
-      if (node.studyType === 'elective') {
+      if (node.studyType === 'elective' && isGeOrMeCategoryH2Name(node.name)) {
         ELECTIVE_SEMESTER_REQUIREMENTS[node.id] = collectElectiveMatrixRequirements();
+      } else {
+        // 非 GE/ME 或非选修：清掉误存的学期修读要求
+        delete ELECTIVE_SEMESTER_REQUIREMENTS[node.id];
       }
     }
     delete node.credits;
@@ -76765,12 +76906,20 @@ function saveCategory() {
     alert('请选择二级分类');
     return;
   }
-  if (studyType === 'elective' && !validateElectiveMatrixForm(creditsMax)) return;
+  const allowMatrix = studyType === 'elective' && isGeOrMeCategoryH2Name(h2Name);
+  if (allowMatrix && !validateElectiveMatrixForm(creditsMax)) return;
 
   const l1 = findOrCreateL1(h1Key);
   if (!l1) return;
-  if ((l1.children || []).some(c => c.name === h2Name)) {
-    alert('该一级分类下已存在同名二级分类');
+  // 规则 1 / 3：同名同性质跨 H1 唯一；同一 H1 下同名不可兼有两种性质
+  const placeCheck = validateCategoryL2Placement({
+    l1Id: l1.id,
+    h2Name,
+    studyType,
+    excludeId: null
+  });
+  if (!placeCheck.ok) {
+    alert(placeCheck.message);
     return;
   }
   const l2Id = generateCategoryNodeId(2);
@@ -76784,14 +76933,14 @@ function saveCategory() {
   };
   if (!l1.children) l1.children = [];
   l1.children.push(l2);
-  if (studyType === 'elective') {
+  if (allowMatrix) {
     ELECTIVE_SEMESTER_REQUIREMENTS[l2Id] = collectElectiveMatrixRequirements();
   }
 
   categoryFormMode = 'add-l2';
   closeModal('modal-add-category');
   renderClassificationTree();
-  alert('分组与教师安排已保存。');
+  alert('分类已添加（原型）');
 }
 
 // ── Programme Structure (Table 3a) ──

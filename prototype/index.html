@@ -74,7 +74,7 @@
           <a href="#" class="nav-item nav-item-sub" data-page="course-offering-ge">选修开课安排</a>
           <!-- <a href="#" class="nav-item nav-item-sub" data-page="course-ge-offering-task">通识选修开课任务安排</a> --> <!-- 已并入「选修开课安排」 -->
           <a href="#" class="nav-item nav-item-sub" data-page="course-ge-offering-roster">选修开课名单</a>
-        </div>
+      </div>
       </div>
       <!-- 特殊开课板块暂下线：改为专业开课计划页「特殊开课」按钮添加入口
       <div class="nav-section">
@@ -83,10 +83,10 @@
           <span class="nav-section-chevron" aria-hidden="true">▾</span>
         </button>
         <div class="nav-section-body">
-          <a href="#" class="nav-item nav-item-sub" data-page="course-offering-other">特殊开课计划</a>
+        <a href="#" class="nav-item nav-item-sub" data-page="course-offering-other">特殊开课计划</a>
           <a href="#" class="nav-item nav-item-sub" data-page="course-special-offering-task">特殊开课安排</a>
           <a href="#" class="nav-item nav-item-sub" data-page="course-special-offering-roster">特殊开课名单</a>
-        </div>
+      </div>
       </div>
       -->
       <div class="nav-section">
@@ -1112,23 +1112,23 @@
             <div class="course-time-query-field">
               <label for="course-major-filter-plan-kind">标记</label>
               <select class="input input-sm" id="course-major-filter-plan-kind">
-                <option value="">全部</option>
+              <option value="">全部</option>
                 <option value="专业开课">专业开课</option>
                 <option value="特殊开课">特殊开课</option>
-              </select>
-            </div>
-            <div class="course-time-query-field">
+            </select>
+          </div>
+          <div class="course-time-query-field">
               <label for="course-major-filter-category">课程类别</label>
               <select class="input input-sm" id="course-major-filter-category"><option value="">全部</option></select>
             </div>
             <div class="course-time-query-field">
               <label for="course-major-filter-enrollment">选课类型</label>
               <select class="input input-sm" id="course-major-filter-enrollment">
-                <option value="">全部</option>
+              <option value="">全部</option>
                 <option value="closed">必修</option>
                 <option value="open">选修</option>
-              </select>
-            </div>
+            </select>
+          </div>
             <div class="course-time-query-field">
               <label for="course-major-filter-programme-batch">Prog. Batch</label>
               <input class="input input-sm" id="course-major-filter-programme-batch" placeholder="Prog. Batch">
@@ -1231,10 +1231,10 @@
     <section class="page" id="page-offering-grouping">
       <div class="page-header compact offering-grouping-page-header">
         <div class="offering-grouping-header-main">
-          <div class="breadcrumb">
+        <div class="breadcrumb">
             <a href="#" id="offering-grouping-breadcrumb-link" onclick="closeOfferingGroupingPage();return false">开课计划</a><span>/</span>
             <!-- 原：专业开课计划；实际文案由 OFFERING_GROUPING_RETURN_LABELS 按来源页覆盖 -->
-            <span id="offering-grouping-page-title">分组</span>
+          <span id="offering-grouping-page-title">分组</span>
           </div>
           <div class="offering-grouping-ge-quota-hint" id="offering-grouping-ge-quota-hint" hidden role="status"></div>
           <div class="offering-grouping-teacher-confirm-hint" id="offering-grouping-teacher-confirm-hint" hidden role="status"></div>
@@ -1247,13 +1247,13 @@
         </div>
         <div class="header-actions">
           <div class="offering-grouping-header-btn-row">
-            <button class="btn btn-ghost" type="button" onclick="closeOfferingGroupingPage()">返回</button>
-            <button class="btn btn-primary" type="button" id="ogg-btn-save-roster-page" onclick="saveOfferingGroupingRosterPage()" hidden style="display:none">保存名单</button>
+          <button class="btn btn-ghost" type="button" onclick="closeOfferingGroupingPage()">返回</button>
+          <button class="btn btn-primary" type="button" id="ogg-btn-save-roster-page" onclick="saveOfferingGroupingRosterPage()" hidden style="display:none">保存名单</button>
             <button class="btn btn-primary" type="button" id="ogg-btn-save-grouping-page" onclick="saveOfferingGroupingPage()">保存</button>
-          </div>
+        </div>
           <span class="offering-grouping-last-saved" id="ogg-last-saved-hint">添加即自动保存</span>
           <!-- 任务安排「提交」在列表页操作；本页仅保存分组与教师安排 -->
-        </div>
+      </div>
       </div>
       <div class="offering-grouping-page-row" id="offering-grouping-page-row">
         <aside class="offering-grouping-course-list" id="offering-grouping-course-list" aria-label="Course">
@@ -1843,12 +1843,12 @@
             <div class="course-time-query-field">
               <label for="course-major-roster-filter-task-submit">生效状态</label>
               <select class="input input-sm" id="course-major-roster-filter-task-submit">
-                <option value="">全部</option>
+              <option value="">全部</option>
                 <option value="submitted">已生效</option>
                 <option value="draft">草稿</option>
                 <option value="reverted">回退</option>
                 <option value="cancelled">停课</option>
-              </select>
+            </select>
             </div>
             <div class="course-time-query-field">
               <label for="course-major-roster-filter-assign-status">名单状态</label>
@@ -1988,8 +1988,8 @@
             <label for="ge-offering-quota-filter-term">开课学期</label>
             <select class="input input-sm" id="ge-offering-quota-filter-term" onchange="onGeOfferingQuotaTermFilterChange()"></select>
           </div>
+          </div>
         </div>
-      </div>
       <div id="elective-plan-panel-ge" class="tab-panel active" data-elective-plan-panel="ge">
       <div class="card" id="ge-offering-demand-card" style="margin-bottom:12px">
         <div class="card-head ge-offering-demand-card-head"
@@ -2002,7 +2002,7 @@
           </span>
           <button class="btn btn-outline btn-sm ge-offering-demand-refresh" type="button"
             onclick="event.stopPropagation();refreshGeOfferingDemandPage()">刷新</button>
-        </div>
+      </div>
         <div id="ge-offering-demand-body-wrap">
           <div id="ge-offering-demand-panel-credit-split" class="ge-offering-demand-section">
             <div class="ge-demand-fused-board" id="ge-offering-demand-credit-split">
@@ -2029,21 +2029,21 @@
             </div>
             <div id="ge-offering-demand-school-body-wrap">
               <div class="table-scroll" style="padding:0 0 8px">
-                <table class="data-table compact">
-                  <thead>
-                    <tr>
-                      <th class="col-index">序号</th>
-                      <th>学院</th>
-                      <th class="col-center">预计人数</th>
-                      <th>涉及专业批次</th>
-                    </tr>
-                  </thead>
-                  <tbody id="ge-offering-demand-school-body"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
+          <table class="data-table compact">
+            <thead>
+              <tr>
+                <th class="col-index">序号</th>
+                <th>学院</th>
+                <th class="col-center">预计人数</th>
+                <th>涉及专业批次</th>
+              </tr>
+            </thead>
+            <tbody id="ge-offering-demand-school-body"></tbody>
+          </table>
         </div>
+      </div>
+        </div>
+      </div>
       </div>
       <div class="card">
         <div class="card-head elective-quota-card-head">
@@ -2052,7 +2052,7 @@
             <button class="btn btn-primary btn-sm" type="button" onclick="saveGeOfferingQuotaPage()">保存计划</button>
             <button class="btn btn-outline btn-sm course-list-toolbar-export" type="button" onclick="exportGeOfferingQuotaList()">导出</button>
           </div>
-        </div>
+          </div>
         <div class="table-scroll">
           <table class="data-table compact ge-offering-quota-type-table">
             <thead>
@@ -2105,10 +2105,10 @@
               <button class="btn btn-outline btn-sm course-list-toolbar-export" type="button" onclick="exportGeOfferingQuotaList()">导出</button>
             </div>
           </div>
-          <div class="table-scroll">
+        <div class="table-scroll">
             <table class="data-table compact ge-offering-quota-type-table me-offering-plan-quota-table">
-              <thead>
-                <tr>
+            <thead>
+              <tr>
                   <th class="col-center">专业</th>
                   <th class="col-center">预计学生数</th>
                   <th class="col-center">合计组数</th>
@@ -2122,10 +2122,10 @@
                     </span>
                   </th>
                   <th class="col-center">操作</th>
-                </tr>
-              </thead>
+              </tr>
+            </thead>
               <tbody id="me-offering-plan-quota-body"></tbody>
-            </table>
+          </table>
           </div>
         </div>
       </div>
@@ -2167,17 +2167,17 @@
         <div id="ge-offering-plan-quota-body-wrap">
           <div id="ge-offering-result-panel-ge" class="tab-panel active" data-ge-offering-result-panel="ge">
           <div class="ge-offering-demand-summary ge-demand-fused-board" id="ge-offering-plan-demand-summary"></div>
-          <div class="table-scroll" style="padding:0 0 8px">
-            <table class="data-table compact">
-              <thead>
-                <tr>
+        <div class="table-scroll" style="padding:0 0 8px">
+          <table class="data-table compact">
+            <thead>
+              <tr>
                   <th class="col-center">类型</th>
                   <th class="col-center">校选课类别</th>
                   <th class="col-center">需开课程组数（2学分）</th>
                   <th class="col-center">需开课程组数（3学分）</th>
                   <th class="col-center">需开课程组总数</th>
                   <th class="col-center">已开课程组数</th>
-                  <th class="col-center">状态</th>
+                <th class="col-center">状态</th>
                   <th class="col-center">
                     <span class="offering-group-status-th-with-tip">课程组quota
                       <span class="offering-group-status-th-tip cell-ellipsis-tip ge-offering-course-quota-tip"
@@ -2185,10 +2185,10 @@
                         onclick="event.stopPropagation()">!</span>
                     </span>
                   </th>
-                </tr>
-              </thead>
-              <tbody id="ge-offering-plan-quota-body"></tbody>
-            </table>
+              </tr>
+            </thead>
+            <tbody id="ge-offering-plan-quota-body"></tbody>
+          </table>
           </div>
           </div>
           <div id="ge-offering-result-panel-me" class="tab-panel" data-ge-offering-result-panel="me" hidden>
@@ -2241,7 +2241,7 @@
           <div class="course-time-query-field">
             <label for="course-offering-filter-ge-name">课名</label>
             <input class="input input-sm" id="course-offering-filter-ge-name" placeholder="课名">
-          </div>
+        </div>
           <div class="course-time-query-field">
             <label for="ge-offering-task-filter-task-submit">生效状态</label>
             <select class="input input-sm" id="ge-offering-task-filter-task-submit" onchange="renderGeOfferingPlanPage()">
@@ -2251,7 +2251,7 @@
               <option value="reverted">回退</option>
               <option value="cancelled">停课</option>
             </select>
-          </div>
+      </div>
           <div class="course-time-query-field">
             <label for="ge-offering-filter-offering-status">开课状态</label>
             <select class="input input-sm" id="ge-offering-filter-offering-status">
@@ -2261,7 +2261,7 @@
               <option value="missing">缺安排</option>
               <option value="pending-copy">历史复制待确认</option>
             </select>
-          </div>
+        </div>
           <!-- 兼容旧任务列表学期同步 -->
           <select id="ge-offering-task-filter-term" hidden aria-hidden="true"></select>
           <input id="ge-offering-task-filter-name" type="hidden" value="">
@@ -2274,28 +2274,28 @@
                 <option value="unconfirmed">未确认</option>
                 <option value="none">无教师</option>
               </select>
-            </div>
+      </div>
             <div class="course-time-query-field">
               <label for="ge-offering-filter-elective-type">课程类型</label>
               <input class="input input-sm" id="ge-offering-filter-elective-type" placeholder="课程类型">
-            </div>
+      </div>
             <div class="course-time-query-field">
               <label for="ge-offering-filter-ge-category">校选课类别</label>
               <input class="input input-sm" id="ge-offering-filter-ge-category" placeholder="校选课类别">
-            </div>
-            <div class="course-time-query-field">
+      </div>
+          <div class="course-time-query-field">
               <label for="ge-offering-filter-opening-programme">开课专业</label>
               <input class="input input-sm" id="ge-offering-filter-opening-programme" placeholder="开课专业">
-            </div>
-            <div class="course-time-query-field">
+          </div>
+          <div class="course-time-query-field">
               <label for="ge-offering-filter-offering-unit">所属部门</label>
               <select class="input input-sm" id="ge-offering-filter-offering-unit"><option value="">全部所属部门</option></select>
-            </div>
-            <div class="course-time-query-field">
+          </div>
+          <div class="course-time-query-field">
               <label for="ge-offering-filter-lecturer">Lecturer</label>
               <input class="input input-sm" id="ge-offering-filter-lecturer" placeholder="Lecturer">
-            </div>
-            <div class="course-time-query-field">
+          </div>
+          <div class="course-time-query-field">
               <label for="ge-offering-filter-coordinator">Course Coordinator</label>
               <input class="input input-sm" id="ge-offering-filter-coordinator" placeholder="Coordinator">
             </div>
@@ -2314,21 +2314,21 @@
             <div class="course-time-query-field">
               <label for="ge-offering-filter-shared-teaching">共同授课状态</label>
               <select class="input input-sm" id="ge-offering-filter-shared-teaching">
-                <option value="">全部</option>
+              <option value="">全部</option>
                 <option value="Y">Y</option>
                 <option value="N">N</option>
-              </select>
-            </div>
+            </select>
+          </div>
             <div class="course-time-query-field">
               <label for="ge-offering-filter-shared-courses">共同授课课号</label>
               <input class="input input-sm" id="ge-offering-filter-shared-courses" placeholder="共同授课课号">
-            </div>
           </div>
+        </div>
           <div class="course-time-query-actions">
             <button class="btn btn-primary btn-sm" type="button" onclick="renderGeOfferingPlanPage()">查询</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="resetGeOfferingUnifiedFilters()">重置</button>
             <button class="btn btn-ghost btn-sm course-query-more-toggle" type="button" data-query-more="ge-offering-query-more" aria-expanded="false" onclick="toggleCourseQueryMore(this)">展开</button>
-          </div>
+      </div>
         </div>
       </div>
       <div class="card ge-offering-plan-list-card course-ge-task-list-card mot-style2-list-card">
@@ -3625,20 +3625,20 @@
           <p class="subtitle">维护每学期排课窗口、师生课表查看时间，以及不排课、选修课占位与教师排课时段</p>
         </div>
       </div>
-      <div class="card schedule-query-card">
-        <div class="schedule-query-row">
-          <div class="schedule-query-fields">
-            <div class="schedule-query-field">
+        <div class="card schedule-query-card">
+          <div class="schedule-query-row">
+            <div class="schedule-query-fields">
+              <div class="schedule-query-field">
               <label for="schedule-time-setting-term">学年学期</label>
               <select class="input input-sm" id="schedule-time-setting-term"></select>
+              </div>
             </div>
-          </div>
-          <div class="schedule-query-actions">
+            <div class="schedule-query-actions">
             <button class="btn btn-primary btn-sm" type="button" onclick="renderScheduleTimeSettingPage()">查询</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="resetScheduleTimeSettingQuery()">重置</button>
+            </div>
           </div>
         </div>
-      </div>
       <div class="tab-bar" id="schedule-time-setting-tabs">
         <button type="button" class="tab active" data-schedule-time-tab="term" onclick="activateScheduleTimeSettingTab('term')">学期排课时间</button>
         <button type="button" class="tab" data-schedule-time-tab="blackout" onclick="activateScheduleTimeSettingTab('blackout')">课表不排课时间</button>
@@ -3857,54 +3857,54 @@
               <label class="schedule-select-all-check"><input type="checkbox" id="chk-schedule-select-all" onchange="toggleScheduleSelectAll()"> 全选</label>
               <span class="schedule-detail-footer-info" id="schedule-detail-selected-count">未勾选课程</span>
             </div>
-            <button class="btn btn-danger btn-sm" id="btn-schedule-undo" type="button" disabled onclick="undoScheduleDetailSelected()">撤销排课</button>
+              <button class="btn btn-danger btn-sm" id="btn-schedule-undo" type="button" disabled onclick="undoScheduleDetailSelected()">撤销排课</button>
           </div>
         </aside>
         <div class="schedule-detail-main">
           <div class="card schedule-timetable-wrap">
             <div class="schedule-detail-op-hint" id="schedule-detail-edit-hint"></div>
-            <div class="schedule-conflict-legend" id="schedule-conflict-legend">
-              <span class="sch-leg-title">冲突类型：</span>
+                <div class="schedule-conflict-legend" id="schedule-conflict-legend">
+                  <span class="sch-leg-title">冲突类型：</span>
               <span class="sch-leg-item is-teacher">教师冲突</span>
               <span class="sch-leg-item is-student">学生冲突</span>
               <span class="sch-leg-item is-room">教室冲突</span>
               <span class="sch-leg-item is-soft">占位/时段提示</span>
               <span class="sch-leg-item is-mixed">综合冲突</span>
-            </div>
-            <div class="schedule-timetable-toolbar">
-              <div class="schedule-scope-switch">
-                <label class="schedule-scope-label" id="schedule-scope-label" for="schedule-scope-select">入学批次</label>
-                <select class="input input-sm" id="schedule-scope-select" onchange="onScheduleScopeSwitch(this.value)"></select>
-              </div>
+                </div>
+                <div class="schedule-timetable-toolbar">
+                  <div class="schedule-scope-switch">
+                    <label class="schedule-scope-label" id="schedule-scope-label" for="schedule-scope-select">入学批次</label>
+                    <select class="input input-sm" id="schedule-scope-select" onchange="onScheduleScopeSwitch(this.value)"></select>
+                  </div>
               <div class="schedule-timetable-active" id="schedule-detail-active-course">请从左侧选择课程</div>
-            </div>
+                </div>
             <div class="schedule-detail-view-settings">
-              <label class="schedule-view-opt"><input type="checkbox" id="sch-show-weekend" onchange="onScheduleViewSettingChange()"> 显示周末</label>
-              <span class="schedule-view-sep">课表卡片显示：</span>
+                  <label class="schedule-view-opt"><input type="checkbox" id="sch-show-weekend" onchange="onScheduleViewSettingChange()"> 显示周末</label>
+                  <span class="schedule-view-sep">课表卡片显示：</span>
               <label class="schedule-view-opt is-required"><input type="checkbox" id="sch-card-code" checked disabled> 课程号</label>
               <label class="schedule-view-opt"><input type="checkbox" id="sch-card-name" onchange="onScheduleViewSettingChange()"> 课程名称</label>
-              <label class="schedule-view-opt"><input type="checkbox" id="sch-card-weeks" onchange="onScheduleViewSettingChange()"> 排课周次</label>
-              <label class="schedule-view-opt"><input type="checkbox" id="sch-card-teacher" onchange="onScheduleViewSettingChange()"> 上课教师</label>
+                  <label class="schedule-view-opt"><input type="checkbox" id="sch-card-weeks" onchange="onScheduleViewSettingChange()"> 排课周次</label>
+                  <label class="schedule-view-opt"><input type="checkbox" id="sch-card-teacher" onchange="onScheduleViewSettingChange()"> 上课教师</label>
               <label class="schedule-view-opt"><input type="checkbox" id="sch-card-room" onchange="onScheduleViewSettingChange()"> 排课场地</label>
               <label class="schedule-view-opt"><input type="checkbox" id="sch-card-group" onchange="onScheduleViewSettingChange()"> 上课小组</label>
-              <label class="schedule-view-opt"><input type="checkbox" id="sch-card-hourtype" onchange="onScheduleViewSettingChange()"> 学时类型</label>
-            </div>
+                  <label class="schedule-view-opt"><input type="checkbox" id="sch-card-hourtype" onchange="onScheduleViewSettingChange()"> 学时类型</label>
+                </div>
             <div class="schedule-detail-field">
-              <label class="schedule-detail-field-label">排课周次</label>
-              <div class="schedule-week-grid" id="schedule-detail-week-grid"></div>
-            </div>
+                <label class="schedule-detail-field-label">排课周次</label>
+                  <div class="schedule-week-grid" id="schedule-detail-week-grid"></div>
+                    </div>
             <div class="schedule-detail-field">
               <label class="schedule-detail-field-label">排课场地</label>
               <button class="btn btn-outline btn-sm schedule-room-picker" id="schedule-detail-room-btn" type="button" onclick="openScheduleRoomModal()">选择上课教室</button>
               <input type="hidden" id="schedule-detail-room">
               <button class="btn btn-danger-outline btn-sm" id="btn-schedule-slot-cancel" type="button" onclick="cancelSelectedScheduleSlot()" hidden>取消该时段</button>
               <button class="btn btn-ghost btn-sm" id="btn-schedule-slot-deselect" type="button" onclick="deselectScheduleSlot()" hidden>取消选中</button>
-            </div>
+                  </div>
             <input type="hidden" id="schedule-detail-weeks">
             <div class="schedule-timetable-scroll">
               <div id="schedule-timetable-grid" class="schedule-timetable-grid"></div>
             </div>
-          </div>
+              </div>
         </div>
       </div>
     </section>
@@ -4252,7 +4252,7 @@
         <div class="schedule-timetable-scroll">
           <div id="schedule-intake-tt-grid" class="schedule-timetable-grid"></div>
         </div>
-      </div>
+          </div>
     </section>
 
     <!-- ═══ 排课管理 · 学生课表 ═══ -->
@@ -4628,42 +4628,42 @@
     <section class="page adjustment-page" id="page-adjustment-teacher">
       <div class="page-header">
         <div><h1>我的调课申请</h1><p class="subtitle">教师发起调课、停课、补课、加课申请，并跟踪审批状态</p></div>
-      </div>
-      <div class="card schedule-query-card">
-        <div class="schedule-query-row">
-          <div class="schedule-query-fields">
-            <div class="schedule-query-field">
+        </div>
+          <div class="card schedule-query-card">
+            <div class="schedule-query-row">
+              <div class="schedule-query-fields">
+                <div class="schedule-query-field">
               <label for="adjustment-teacher-term">学年学期</label>
-              <select class="input input-sm" id="adjustment-teacher-term"></select>
-            </div>
-            <div class="schedule-query-field">
+                  <select class="input input-sm" id="adjustment-teacher-term"></select>
+                </div>
+                <div class="schedule-query-field">
               <label for="adjustment-teacher-type">调课类型</label>
-              <select class="input input-sm" id="adjustment-teacher-type">
-                <option value="">全部</option>
-                <option value="reschedule">调课</option>
-                <option value="cancel">停课</option>
-                <option value="makeup">补课</option>
+                  <select class="input input-sm" id="adjustment-teacher-type">
+                    <option value="">全部</option>
+                    <option value="reschedule">调课</option>
+                    <option value="cancel">停课</option>
+                    <option value="makeup">补课</option>
                 <option value="addclass">加课</option>
-              </select>
-            </div>
-            <div class="schedule-query-field">
+                  </select>
+                </div>
+                <div class="schedule-query-field">
               <label for="adjustment-teacher-status">审批状态</label>
               <select class="input input-sm" id="adjustment-teacher-status">
-                <option value="">全部</option>
+                    <option value="">全部</option>
                 <option value="pending">待审批</option>
                 <option value="reviewing">审批中</option>
                 <option value="approved">已通过</option>
                 <option value="rejected">不通过</option>
                 <option value="cancelled">已取消</option>
-              </select>
+                  </select>
+              </div>
             </div>
-          </div>
-          <div class="schedule-query-actions">
+            <div class="schedule-query-actions">
             <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentTeacherPage()">查询</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentTeacherQuery()">重置</button>
-          </div>
-        </div>
-      </div>
+            </div>
+              </div>
+                </div>
       <div class="legend-bar" id="adjustment-teacher-hint"></div>
       <div class="card schedule-card">
         <div class="schedule-tt-export-actions schedule-tt-export-bar adjustment-apply-actions">
@@ -4728,17 +4728,17 @@
       <div class="legend-bar" id="adjustment-admin-hint"></div>
       <div class="card schedule-card">
         <div class="schedule-tt-export-actions schedule-tt-export-bar adjustment-apply-actions">
-          <button class="btn btn-primary btn-sm" type="button" onclick="openAdjustmentAdminApplyModal('reschedule')">代发起调课</button>
-          <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentAdminApplyModal('cancel')">代发起停课</button>
-          <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentAdminApplyModal('makeup')">代发起补课</button>
-          <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentAdminApplyModal('addclass')">代发起加课</button>
-        </div>
+            <button class="btn btn-primary btn-sm" type="button" onclick="openAdjustmentAdminApplyModal('reschedule')">代发起调课</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentAdminApplyModal('cancel')">代发起停课</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentAdminApplyModal('makeup')">代发起补课</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentAdminApplyModal('addclass')">代发起加课</button>
+          </div>
         <div class="table-scroll"><table class="data-table adjustment-table adj-freeze-2">
-        <thead><tr>
+          <thead><tr>
           <th class="col-index">序号</th><th>申请单号</th><th class="col-center">调课类型</th><th>申请人</th>
           <th class="col-center">申请节数</th><th>事由</th><th class="col-center">提交时间</th><th class="col-center">审批状态</th><th class="col-center">操作</th>
-        </tr></thead>
-        <tbody id="adjustment-admin-body"></tbody>
+          </tr></thead>
+          <tbody id="adjustment-admin-body"></tbody>
       </table></div></div>
     </section>
 
@@ -4769,8 +4769,8 @@
           <div class="schedule-query-actions">
             <button class="btn btn-outline btn-sm" type="button" onclick="renderAdjustmentApprovalPage()">刷新</button>
           </div>
-        </div>
-      </div>
+              </div>
+            </div>
       <div class="legend-bar" id="adjustment-approval-hint"></div>
       <div class="card schedule-card"><div class="table-scroll"><table class="data-table adjustment-table adj-freeze-2">
         <thead><tr>
@@ -4785,42 +4785,42 @@
     <section class="page adjustment-page" id="page-adjustment-holiday">
       <div class="page-header">
         <div><h1>公假日停课</h1><p class="subtitle">维护公共假日，按日期自动生成对应星期的停课记录</p></div>
-      </div>
-      <div class="card schedule-query-card">
-        <div class="schedule-query-row">
-          <div class="schedule-query-fields">
-            <div class="schedule-query-field">
-              <label for="adjustment-holiday-keyword">假日名称</label>
-              <input class="input input-sm" id="adjustment-holiday-keyword" placeholder="名称 / 事由关键字">
-            </div>
-            <div class="schedule-query-field">
+        </div>
+        <div class="card schedule-query-card">
+          <div class="schedule-query-row">
+            <div class="schedule-query-fields">
+              <div class="schedule-query-field">
+                <label for="adjustment-holiday-keyword">假日名称</label>
+                <input class="input input-sm" id="adjustment-holiday-keyword" placeholder="名称 / 事由关键字">
+              </div>
+              <div class="schedule-query-field">
               <label for="adjustment-holiday-weekday">星期</label>
-              <select class="input input-sm" id="adjustment-holiday-weekday">
-                <option value="">全部</option>
-                <option value="1">周一</option><option value="2">周二</option><option value="3">周三</option>
-                <option value="4">周四</option><option value="5">周五</option><option value="6">周六</option><option value="7">周日</option>
-              </select>
+                <select class="input input-sm" id="adjustment-holiday-weekday">
+                  <option value="">全部</option>
+                  <option value="1">周一</option><option value="2">周二</option><option value="3">周三</option>
+                  <option value="4">周四</option><option value="5">周五</option><option value="6">周六</option><option value="7">周日</option>
+                </select>
+              </div>
+            </div>
+            <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentHolidayPage()">查询</button>
+              <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentHolidayQuery()">重置</button>
             </div>
           </div>
-          <div class="schedule-query-actions">
-            <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentHolidayPage()">查询</button>
-            <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentHolidayQuery()">重置</button>
+        </div>
+        <div class="legend-bar" id="adjustment-holiday-hint"></div>
+        <div class="card schedule-card">
+          <div class="schedule-tt-export-actions schedule-tt-export-bar adjustment-apply-actions">
+              <button class="btn btn-primary btn-sm" type="button" onclick="openAdjustmentHolidayConfirmModal()">公假日停课确认</button>
+              <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentHolidayModal()">新增公假日停课</button>
           </div>
-        </div>
-      </div>
-      <div class="legend-bar" id="adjustment-holiday-hint"></div>
-      <div class="card schedule-card">
-        <div class="schedule-tt-export-actions schedule-tt-export-bar adjustment-apply-actions">
-          <button class="btn btn-primary btn-sm" type="button" onclick="openAdjustmentHolidayConfirmModal()">公假日停课确认</button>
-          <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentHolidayModal()">新增公假日停课</button>
-        </div>
-        <div class="table-scroll"><table class="data-table adjustment-table adj-freeze-1">
-        <thead><tr>
+          <div class="table-scroll"><table class="data-table adjustment-table adj-freeze-1">
+          <thead><tr>
           <th class="col-index">序号</th><th>停课单号</th><th>假日名称</th><th class="col-center">日期</th><th class="col-center">星期</th>
           <th>事由</th><th class="col-center">影响课节</th><th class="col-center">创建时间</th><th class="col-center">操作</th>
-        </tr></thead>
-        <tbody id="adjustment-holiday-body"></tbody>
-      </table></div></div>
+          </tr></thead>
+          <tbody id="adjustment-holiday-body"></tbody>
+        </table></div></div>
     </section>
 
     <!-- ═══ 调课管理 · 批量调课管理 ═══ -->
@@ -4859,7 +4859,7 @@
             <button type="button" class="btn btn-primary btn-sm" onclick="openAdjustmentBatchDrawer('time')">批量调时间</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="openAdjustmentBatchDrawer('room')">批量调教室</button>
           </div>
-          <div class="legend-bar" id="adjustment-batch-record-hint"></div>
+            <div class="legend-bar" id="adjustment-batch-record-hint"></div>
         </div>
         <div class="table-scroll">
           <table class="data-table adjustment-table adj-freeze-left-2">
@@ -5080,7 +5080,7 @@
             </select>
           </div>
           <div class="form-item field-h2"><label class="req">Heading 2（二级分类）</label>
-            <select class="input" id="h2-select">
+            <select class="input" id="h2-select" onchange="onCategoryH2Change()">
               <option value="">请选择</option>
             </select>
           </div>
@@ -5114,8 +5114,8 @@
         </div>
       </div>
       <div class="form-section" id="elective-matrix-section">
-        <h4>选修课学期修读要求 <span class="optional-tag">非必填</span></h4>
-        <p class="form-hint" id="elective-matrix-hint">请手动添加需要限制的学期，选择学期并填写该学期的最低学分、最高学分及课程数量（Y1S1 ~ Y4S3）。</p>
+        <h4>选修课学期修读要求 <span class="optional-tag">非必填 · 仅 GE/ME</span></h4>
+        <p class="form-hint" id="elective-matrix-hint">仅 General Elective（GE）/ Major Elective（ME）可设置；请手动添加需要限制的学期，选择学期并填写该学期的最低学分、最高学分及课程数量（Y1S1 ~ Y4S3）。</p>
         <table class="data-table compact editable elective-matrix-form">
           <thead><tr><th style="width:140px">学期</th><th>最低学分要求</th><th>最高学分</th><th>课程数量</th><th style="width:56px">操作</th></tr></thead>
           <tbody id="elective-matrix-tbody">
@@ -6412,10 +6412,10 @@
             <select class="input input-sm" id="teacher-picker-filter-dept">
               <option value="">全部部门</option>
             </select>
-          </div>
-          <div class="teacher-picker-filter-actions">
-            <button class="btn btn-primary btn-sm" type="button" onclick="queryMajorOfferingTeacherPicker()">Search</button>
-            <button class="btn btn-outline btn-sm" type="button" onclick="resetMajorOfferingTeacherPickerFilters()">Reset</button>
+        </div>
+        <div class="teacher-picker-filter-actions">
+          <button class="btn btn-primary btn-sm" type="button" onclick="queryMajorOfferingTeacherPicker()">Search</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="resetMajorOfferingTeacherPickerFilters()">Reset</button>
           </div>
         </div>
       </div>
@@ -7261,7 +7261,7 @@
           <div class="cuot-add-unit-list" id="cuot-add-unit-dropdown">
             <div class="clo-multiselect-empty" id="cuot-add-unit-empty" hidden>暂无可新增单位</div>
             <div class="clo-multiselect-options" id="cuot-add-unit-options"></div>
-          </div>
+      </div>
         </div>
         <!-- <select id="course-unit-offering-time-add-select" multiple>...</select> --> <!-- 原原生多选；曾改下拉多选，现改为直接展开勾选 -->
       </div>
@@ -7781,11 +7781,11 @@
               <div class="form-field group-assign-time-block-start">
                 <label for="group-assign-plan-weekly-hours">计划周学时</label>
                 <input class="input" id="group-assign-plan-weekly-hours" type="text" readonly tabindex="-1">
-              </div>
+            </div>
               <div class="form-field">
                 <label for="group-assign-type-total-hours" id="group-assign-type-total-label">计划学时总数</label>
                 <input class="input" id="group-assign-type-total-hours" type="text" readonly tabindex="-1">
-              </div>
+          </div>
               <div class="form-field group-assign-weekly-field">
                 <label for="group-assign-weekly-hours">周学时 <span class="req">*</span></label>
                 <input class="input" id="group-assign-weekly-hours" type="text" inputmode="decimal" placeholder="如 2">
@@ -7842,22 +7842,22 @@
           <header class="group-assign-form-panel-head">授课教师 <span class="req">*</span></header>
           <div class="group-assign-form-panel-body">
             <div class="group-assign-teacher-field">
-              <div class="group-assign-teacher-head">
-                <div class="group-assign-teacher-toolbar">
-                  <button type="button" class="btn btn-outline btn-sm" onclick="openGroupAssignTeacherPicker()">添加教师</button>
+                <div class="group-assign-teacher-head">
+                  <div class="group-assign-teacher-toolbar">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="openGroupAssignTeacherPicker()">添加教师</button>
                   <span class="form-hint">本课/本学期学时为已保存安排</span>
+                  </div>
                 </div>
-              </div>
-              <div class="table-scroll group-assign-teacher-table-wrap">
-                <table class="data-table compact">
-                  <thead><tr>
+                <div class="table-scroll group-assign-teacher-table-wrap">
+                  <table class="data-table compact">
+                    <thead><tr>
                     <th>工号</th><th>姓名</th><th class="col-center">所属单位</th><th>教师类型</th>
                     <th class="col-center" title="本课已安排学时">本课学时</th>
                     <th class="col-center" title="本学期已安排学时">本学期学时</th>
                     <th class="col-center">Support</th><th class="col-actions">操作</th>
-                  </tr></thead>
-                  <tbody id="group-assign-form-teachers-body"></tbody>
-                </table>
+                    </tr></thead>
+                    <tbody id="group-assign-form-teachers-body"></tbody>
+                  </table>
               </div>
             </div>
           </div>
@@ -8167,7 +8167,7 @@
               </div>
             </div>
           </div>
-          <div class="shared-teaching-setup-toolbar">
+      <div class="shared-teaching-setup-toolbar">
             <div class="course-time-query-field">
               <label for="shared-teaching-setup-code">课号</label>
               <input class="input input-sm" id="shared-teaching-setup-code" placeholder="课号" onkeydown="if(event.key==='Enter'){querySharedTeachingSetupModalList()}">
@@ -8180,23 +8180,23 @@
               <button class="btn btn-primary btn-sm" type="button" onclick="querySharedTeachingSetupModalList()">查询</button>
               <button class="btn btn-outline btn-sm" type="button" onclick="resetSharedTeachingSetupModalFilters()">重置</button>
             </div>
-          </div>
-          <div class="table-scroll shared-teaching-setup-table-wrap">
-            <table class="data-table course-offering-table">
-              <thead>
+      </div>
+      <div class="table-scroll shared-teaching-setup-table-wrap">
+        <table class="data-table course-offering-table">
+          <thead>
                 <tr id="shared-teaching-setup-head-row">
-                  <th>课程号</th>
+              <th>课程号</th>
                   <th>课程班名称</th>
-                  <th class="col-center">开课类型</th>
+              <th class="col-center">开课类型</th>
                   <th class="col-center">所属专业</th>
-                  <th>任课教师</th>
+              <th>任课教师</th>
                   <th>专业批次</th>
                   <th class="col-center col-sticky-actions">操作</th>
-                </tr>
-              </thead>
-              <tbody id="shared-teaching-setup-body"></tbody>
-            </table>
-          </div>
+            </tr>
+          </thead>
+          <tbody id="shared-teaching-setup-body"></tbody>
+        </table>
+      </div>
           <div class="table-footer shared-teaching-setup-footer">
             <div class="pagination" id="shared-teaching-setup-pagination"></div>
           </div>
@@ -8514,7 +8514,8 @@
             <div class="form-item" id="course-study-type-wrap">
               <label>课程性质</label>
               <input class="input readonly" id="course-study-type-display" type="text" readonly value="—">
-              <p class="form-hint" id="course-study-type-hint">根据 H1 分类自动判定</p>
+              <!-- 弃用「根据 H1」。原因：同名 H2（如 GE）可在不同 H1 下分别为选修/必修，课程性质以 H2 为准 -->
+              <p class="form-hint" id="course-study-type-hint">根据 H2 分类自动判定</p>
             </div>
             <div class="form-item" id="offering-semester-wrap">
               <div class="field-label-row">
@@ -9452,9 +9453,9 @@
 <div class="drawer-backdrop" id="drawer-ge-offering-scope-backdrop" onclick="closeGeOfferingScopeDrawer()"></div>
 <aside class="drawer-panel drawer-ge-offering-scope" id="drawer-ge-offering-scope">
   <div class="drawer-head">
-    <h3 id="ge-offering-scope-title">修读范围</h3>
+      <h3 id="ge-offering-scope-title">修读范围</h3>
     <button class="modal-close" type="button" onclick="closeGeOfferingScopeDrawer()">×</button>
-  </div>
+    </div>
   <div class="drawer-body school-elective-edit-body">
     <div class="school-elective-edit-summary">
       <dl class="detail-dl school-elective-edit-summary-col">
@@ -9469,7 +9470,7 @@
       </dl>
     </div>
     <p class="form-hint" id="ge-offering-scope-default-hint">默认从「校选课程管理」带入专业范围；可按本学期调整。先设类型与年级，再选专业；可选批次单独设置，默认列出上方筛选后的全部可选批次。</p>
-    <div class="form-item">
+      <div class="form-item">
       <label class="req">可选学生类型</label>
       <div class="school-elective-student-type-picks" id="ge-offering-scope-student-types"></div>
       <p class="form-hint">勾选允许选课的学生类型（Local / Chinese / International）。</p>
@@ -9495,11 +9496,11 @@
           </div>
           <div class="ge-offering-scope-stack-row">
             <span class="ge-offering-scope-stack-label">专业</span>
-            <div class="input-with-btn school-elective-excluded-programmes-field">
+        <div class="input-with-btn school-elective-excluded-programmes-field">
               <div class="input input-sm school-elective-excluded-display text-muted" id="ge-offering-scope-programmes">不限</div>
-              <button class="btn btn-outline btn-sm" type="button" id="ge-offering-scope-programmes-btn" onclick="openGeOfferingScopeProgrammePickerModal()">选择</button>
+          <button class="btn btn-outline btn-sm" type="button" id="ge-offering-scope-programmes-btn" onclick="openGeOfferingScopeProgrammePickerModal()">选择</button>
               <button class="btn btn-ghost btn-sm" type="button" id="ge-offering-scope-programmes-clear-btn" onclick="clearGeOfferingScopeProgrammes()">清空</button>
-            </div>
+        </div>
           </div>
         </div>
         <div class="ge-offering-scope-stack ge-offering-scope-stack--batches" aria-label="可选批次">
@@ -9514,8 +9515,8 @@
         </div>
       </div>
       <p class="form-hint">上组：先选类型与年级，再选专业；不限时专业不可选且年级禁用。下组「可选批次」列出当前适用批次（过多省略，悬停看全部）；默认范围内全选，可再缩小。</p>
-    </div>
-    <div class="form-item">
+      </div>
+      <div class="form-item">
       <label>冲突课程</label>
       <div class="input-with-btn school-elective-excluded-programmes-field">
         <div class="input input-sm school-elective-excluded-display text-muted" id="ge-offering-scope-conflict-courses">未设置</div>
@@ -9538,8 +9539,8 @@
   </div>
   <div class="drawer-foot">
     <button class="btn btn-ghost" type="button" id="ge-offering-scope-close-btn" onclick="closeGeOfferingScopeDrawer()">关闭</button>
-    <button class="btn btn-primary" type="button" id="ge-offering-scope-save-btn" onclick="saveGeOfferingScopeModal()">保存</button>
-  </div>
+      <button class="btn btn-primary" type="button" id="ge-offering-scope-save-btn" onclick="saveGeOfferingScopeModal()">保存</button>
+    </div>
 </aside>
 <!-- 原 modal-ge-offering-scope / 仅不可选专业+学生类型，已对齐校选全量字段 -->
 
@@ -9752,7 +9753,7 @@
     </div>
     <div class="modal-body">
       <div class="picker-filter-grid">
-        <div class="form-item">
+      <div class="form-item">
           <label for="sec-add-filter-code">课号</label>
           <input class="input input-sm" id="sec-add-filter-code" placeholder="课号" onkeydown="if(event.key==='Enter'){renderSchoolElectiveAddPicker()}">
         </div>
@@ -9764,7 +9765,7 @@
           <label for="sec-add-filter-unit">所属部门</label>
           <select class="input input-sm" id="sec-add-filter-unit" onchange="renderSchoolElectiveAddPicker()">
             <option value="">全部</option>
-          </select>
+        </select>
         </div>
         <div class="form-item">
           <label for="sec-add-filter-programme">所属专业</label>
@@ -9962,11 +9963,11 @@
       </dl>
     </div>
     <!-- 状态、备注信息已迁至「修改开课默认信息」抽屉 -->
-    <div class="form-item">
+        <div class="form-item">
       <label class="req">可选学生类型</label>
       <div class="school-elective-student-type-picks" id="school-elective-edit-student-types"></div>
       <p class="form-hint">勾选允许选课的学生类型（Local / Chinese / International）。</p>
-    </div>
+        </div>
     <div class="form-item">
       <label class="req">修读范围</label>
       <div class="ge-offering-scope-stack">
@@ -9977,7 +9978,7 @@
             <option value="excluded">不可选</option>
             <option value="unrestricted">不限</option>
           </select>
-        </div>
+      </div>
         <div class="ge-offering-scope-stack-row ge-offering-scope-stack-row--years">
           <span class="ge-offering-scope-stack-label">年级</span>
           <div class="ge-offering-scope-stack-years">
@@ -9996,7 +9997,7 @@
       </div>
       <p class="form-hint">先选类型（可选 / 不可选 / 不限）与年级，再选专业；不限时不可再选专业且年级禁用。不限表示全开放。</p>
     </div>
-    <div class="form-item">
+      <div class="form-item">
       <label>冲突课程</label>
       <div class="input-with-btn school-elective-excluded-programmes-field">
         <div class="input input-sm school-elective-excluded-display text-muted" id="school-elective-edit-conflict-courses">未设置</div>
@@ -10067,11 +10068,11 @@
         <div class="form-item">
           <label class="req" for="sec-offering-edit-status">状态</label>
           <select class="input input-sm" id="sec-offering-edit-status">
-            <option value="active">正常</option>
-            <option value="suspended">停课</option>
-          </select>
-        </div>
-        <div class="form-item">
+          <option value="active">正常</option>
+          <option value="suspended">停课</option>
+        </select>
+      </div>
+      <div class="form-item">
           <label class="req" for="sec-offering-edit-is-scheduled">是否排课</label>
           <select class="input input-sm" id="sec-offering-edit-is-scheduled">
             <option value="yes">是</option>
@@ -10084,21 +10085,21 @@
             <option value="yes">是</option>
             <option value="no">否</option>
           </select>
-        </div>
-        <div class="form-item">
+      </div>
+      <div class="form-item">
           <label class="req" for="sec-offering-edit-is-attendance">是否考勤（预留）</label>
           <select class="input input-sm" id="sec-offering-edit-is-attendance">
             <option value="yes">是</option>
             <option value="no">否</option>
           </select>
-        </div>
-        <div class="form-item">
+      </div>
+      <div class="form-item">
           <label class="req" for="sec-offering-edit-is-grade-entry">是否录入成绩（预留）</label>
           <select class="input input-sm" id="sec-offering-edit-is-grade-entry">
             <option value="yes">是</option>
             <option value="no">否</option>
           </select>
-        </div>
+      </div>
         <div class="form-item">
           <label class="req" for="sec-offering-edit-is-exam-scheduled">是否排考（预留）</label>
           <select class="input input-sm" id="sec-offering-edit-is-exam-scheduled">
@@ -10193,7 +10194,7 @@
       <span class="school-elective-programme-picker-count text-muted" id="school-elective-programme-picker-count">已选 0</span>
       <div class="school-elective-programme-picker-foot-actions">
         <button class="btn btn-ghost" type="button" onclick="closeSchoolElectiveProgrammePickerModal()">取消</button>
-        <button class="btn btn-primary" type="button" onclick="confirmSchoolElectiveProgrammePicker()">确定</button>
+      <button class="btn btn-primary" type="button" onclick="confirmSchoolElectiveProgrammePicker()">确定</button>
       </div>
     </div>
   </div>
@@ -10302,24 +10303,24 @@
         <div class="form-item"><label class="req">排课结束</label><input type="datetime-local" class="input" id="schedule-modal-term-end"></div>
         <div class="form-item full">
           <label>是否当前排课学期</label>
-          <label class="table-bool-switch schedule-modal-bool-switch">
-            <input type="checkbox" id="schedule-modal-term-is-current" onchange="syncScheduleModalCurrentTermSwitch(this.checked)">
-            <span class="table-bool-track is-off" id="schedule-modal-term-is-current-track">
-              <span class="table-bool-thumb"></span>
-              <span class="table-bool-text" id="schedule-modal-term-is-current-text">否</span>
-            </span>
-          </label>
-        </div>
+            <label class="table-bool-switch schedule-modal-bool-switch">
+              <input type="checkbox" id="schedule-modal-term-is-current" onchange="syncScheduleModalCurrentTermSwitch(this.checked)">
+              <span class="table-bool-track is-off" id="schedule-modal-term-is-current-track">
+                <span class="table-bool-thumb"></span>
+                <span class="table-bool-text" id="schedule-modal-term-is-current-text">否</span>
+              </span>
+            </label>
+          </div>
         <div class="form-item"><label>教师查看开始</label><input type="datetime-local" class="input" id="schedule-modal-term-teacher-view"></div>
         <div class="form-item"><label>学生查看开始</label><input type="datetime-local" class="input" id="schedule-modal-term-student-view"></div>
-      </div>
-    </div>
+          </div>
+          </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" type="button" onclick="closeModal('modal-schedule-time-term')">取消</button>
       <button class="btn btn-primary" type="button" onclick="saveScheduleTimeTermModal()">保存</button>
-    </div>
-  </div>
-</div>
+          </div>
+          </div>
+          </div>
 
 <!-- 抽屉：按学院单位维护排课起止时间与师生查看课表开始时间 -->
 <div class="modal-overlay modal-drawer" id="modal-schedule-unit-time">
@@ -10330,7 +10331,7 @@
       <div class="schedule-unit-time-form card schedule-card">
         <div class="schedule-unit-time-form-head">
           <strong id="schedule-unit-time-form-title">新增学院时间</strong>
-        </div>
+          </div>
         <input type="hidden" id="schedule-unit-time-edit-id">
         <div class="form-grid">
           <div class="form-item full"><label class="req">学院</label><select class="input" id="schedule-unit-time-school"></select></div>
@@ -10338,12 +10339,12 @@
           <div class="form-item"><label class="req">排课结束</label><input type="datetime-local" class="input" id="schedule-unit-time-end"></div>
           <div class="form-item"><label>教师查看开始</label><input type="datetime-local" class="input" id="schedule-unit-time-teacher-view"></div>
           <div class="form-item"><label>学生查看开始</label><input type="datetime-local" class="input" id="schedule-unit-time-student-view"></div>
-        </div>
+          </div>
         <div class="schedule-unit-time-form-actions">
           <button class="btn btn-ghost btn-sm" type="button" onclick="resetScheduleUnitTimeForm()">重置</button>
           <button class="btn btn-primary btn-sm" type="button" id="schedule-unit-time-save-btn" onclick="saveScheduleUnitTime()">新增</button>
         </div>
-      </div>
+          </div>
       <div class="schedule-unit-time-list">
         <div class="schedule-unit-time-list-head">已配置学院</div>
         <div class="table-scroll">
@@ -10561,7 +10562,7 @@
           <div class="adj-resch-setup">
             <button class="btn btn-outline btn-sm adj-resch-pick" type="button" onclick="openAdjustmentSlotPicker()">+ 选择上课节次</button>
             <div class="adj-resch-list" id="adjustment-apply-perslot-list"></div>
-          </div>
+      </div>
         </div>
         <div class="form-item" id="adjustment-apply-to-date-wrap"><label class="req">目标日期</label><button class="input adj-pick-btn" type="button" id="adjustment-apply-to-date-btn" onclick="openAdjustmentSharedDatePicker(event)">选择日期</button><input type="hidden" id="adjustment-apply-to-date"></div>
         <div class="form-item" id="adjustment-apply-to-weeks-wrap"><label>周次</label><input type="text" class="input" id="adjustment-apply-to-weeks" readonly placeholder="选择日期后自动带出"></div>
@@ -10659,7 +10660,7 @@
         <div class="srf-actions">
           <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentTeacherPicker()">查询</button>
           <button class="btn btn-ghost btn-sm" type="button" onclick="resetAdjustmentTeacherPicker()">重置</button>
-        </div>
+          </div>
         <div class="srf-item"><label>教职工类型</label><select class="input input-sm" id="atf-type"></select></div>
       </div>
       <div class="table-scroll">
@@ -10858,7 +10859,7 @@
           <div class="form-grid adjustment-batch-form">
             <div class="form-item full">
               <label class="req">源日期</label>
-              <button type="button" class="input adj-pick-btn adjustment-batch-date-btn" id="adjustment-batch-time-date-btn" onclick="openAdjustmentBatchDatePicker('time', event)">选择起止日期</button>
+                <button type="button" class="input adj-pick-btn adjustment-batch-date-btn" id="adjustment-batch-time-date-btn" onclick="openAdjustmentBatchDatePicker('time', event)">选择起止日期</button>
               <div class="adjustment-batch-date-summary" id="adjustment-batch-time-dates">尚未选择日期</div>
             </div>
             <div class="form-item full">
@@ -10867,7 +10868,7 @@
             </div>
             <div class="form-item full">
               <label class="req">目标日期</label>
-              <button type="button" class="input adj-pick-btn adjustment-batch-date-btn" id="adjustment-batch-timeTarget-date-btn" onclick="openAdjustmentBatchDatePicker('timeTarget', event)">选择起止日期</button>
+                <button type="button" class="input adj-pick-btn adjustment-batch-date-btn" id="adjustment-batch-timeTarget-date-btn" onclick="openAdjustmentBatchDatePicker('timeTarget', event)">选择起止日期</button>
               <div class="adjustment-batch-date-summary" id="adjustment-batch-timeTarget-dates">尚未选择日期</div>
             </div>
             <div class="form-item full">
@@ -10926,7 +10927,7 @@
           <div class="form-grid adjustment-batch-form">
             <div class="form-item full">
               <label class="req">源日期</label>
-              <button type="button" class="input adj-pick-btn adjustment-batch-date-btn" id="adjustment-batch-room-date-btn" onclick="openAdjustmentBatchDatePicker('room', event)">选择起止日期</button>
+                <button type="button" class="input adj-pick-btn adjustment-batch-date-btn" id="adjustment-batch-room-date-btn" onclick="openAdjustmentBatchDatePicker('room', event)">选择起止日期</button>
               <div class="adjustment-batch-date-summary" id="adjustment-batch-room-dates">尚未选择日期</div>
             </div>
             <div class="form-item full">
@@ -11013,7 +11014,7 @@
         <div class="srf-item"><label>教室类型</label><select class="input input-sm" id="srf-type"></select></div>
         <div class="srf-item"><label>教室设备</label><select class="input input-sm" id="srf-equip"></select></div>
         <div class="srf-item"><label>教室软件</label><select class="input input-sm" id="srf-software"></select></div>
-      </div>
+            </div>
       <div class="table-scroll">
         <table class="data-table compact schedule-room-modal-table">
           <thead>
@@ -11038,11 +11039,11 @@
     </div>
   </div>
 </div>
-  <script src="mock-data.js"></script>
+<script src="mock-data.js"></script>
   <script src="ge-restrictions-list.js"></script>
   <script src="mat-phy-me-list.js"></script>
   <script src="classroom-software-data.js"></script>
   <script src="course-offering-runtime-mock.js"></script>
-  <script src="app.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

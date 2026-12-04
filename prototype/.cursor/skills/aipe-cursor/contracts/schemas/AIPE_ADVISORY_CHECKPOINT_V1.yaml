@@ -1,0 +1,505 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "AIPE_ADVISORY_CHECKPOINT_V1"
+    },
+    "checkpoint_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "project_ref": {
+      "$ref": "#/$defs/project"
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_checkpoint_ref": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "recorded_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "advisory": {
+      "const": true
+    },
+    "execution_authorization": {
+      "const": false
+    },
+    "next_recommended_action": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "const": "Review fresh authority and blockers through the current Router/Human flow."
+        },
+        "advisory": {
+          "const": true
+        },
+        "execution_authorization": {
+          "const": false
+        }
+      },
+      "required": [
+        "summary",
+        "advisory",
+        "execution_authorization"
+      ],
+      "additionalProperties": false
+    },
+    "recovery_requirements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "unsupported_recovery_boundaries": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "source_inspection_identity": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_decision_view_identity": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_decision_context_identity": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "freshness_inputs": {
+      "$ref": "#/$defs/fresh"
+    },
+    "recorded": {
+      "$ref": "#/$defs/recorded"
+    },
+    "authority_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "effect_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/effect"
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "source",
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "checkpoint_id",
+    "project_ref",
+    "generation",
+    "previous_checkpoint_ref",
+    "recorded_at",
+    "advisory",
+    "execution_authorization",
+    "next_recommended_action",
+    "recovery_requirements",
+    "unsupported_recovery_boundaries",
+    "source_inspection_identity",
+    "source_decision_view_identity",
+    "source_decision_context_identity",
+    "freshness_inputs",
+    "recorded",
+    "authority_refs",
+    "effect_refs",
+    "evidence_refs",
+    "diagnostics"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "project": {
+      "type": "object",
+      "properties": {
+        "workspace_identity": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "candidate_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "workspace_identity",
+        "candidate_id"
+      ],
+      "additionalProperties": false
+    },
+    "candidate": {
+      "type": "object",
+      "properties": {
+        "candidate_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "candidate_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "candidate_version",
+        "candidate_hash"
+      ],
+      "additionalProperties": false
+    },
+    "gate": {
+      "type": "object",
+      "properties": {
+        "gate_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "gate_id",
+        "revision",
+        "status",
+        "sha256",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_type": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "ref",
+        "sha256",
+        "source_type"
+      ],
+      "additionalProperties": false
+    },
+    "effect": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_type": {
+          "const": "EFFECT_REFERENCE"
+        }
+      },
+      "required": [
+        "ref",
+        "sha256",
+        "source_type"
+      ],
+      "additionalProperties": false
+    },
+    "blocker": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "affected_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "advisory_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_action": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "type",
+        "source_ref",
+        "affected_scope",
+        "advisory_status",
+        "required_action"
+      ],
+      "additionalProperties": false
+    },
+    "milestone": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "const": "Current Candidate committed"
+        },
+        "authority_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          },
+          "minItems": 1
+        },
+        "candidate_ref": {
+          "$ref": "#/$defs/candidate"
+        },
+        "advisory": {
+          "const": true
+        }
+      },
+      "required": [
+        "summary",
+        "authority_refs",
+        "candidate_ref",
+        "advisory"
+      ],
+      "additionalProperties": false
+    },
+    "recorded": {
+      "type": "object",
+      "properties": {
+        "stage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "current_candidate": {
+          "$ref": "#/$defs/candidate"
+        },
+        "current_gate": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "gate_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "gate_id",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gate_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gate"
+          }
+        },
+        "active_decision_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "learning_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "convention_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "unresolved_blockers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blocker"
+          }
+        },
+        "last_known_safe_milestone": {
+          "$ref": "#/$defs/milestone"
+        },
+        "advisory": {
+          "const": true
+        }
+      },
+      "required": [
+        "stage",
+        "current_candidate",
+        "current_gate",
+        "gate_refs",
+        "active_decision_refs",
+        "learning_refs",
+        "convention_refs",
+        "unresolved_blockers",
+        "last_known_safe_milestone",
+        "advisory"
+      ],
+      "additionalProperties": false
+    },
+    "fresh": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "$ref": "#/$defs/project"
+        },
+        "candidate": {
+          "$ref": "#/$defs/candidate"
+        },
+        "gate": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gate"
+          }
+        },
+        "binding": {
+          "type": "object",
+          "properties": {
+            "binding_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "binding_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "binding_id",
+            "binding_hash"
+          ],
+          "additionalProperties": false
+        },
+        "decision_view": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "decision_context": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "learning_context": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "convention_context": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "authority_refs": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "effects": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "project",
+        "candidate",
+        "gate",
+        "binding",
+        "decision_view",
+        "decision_context",
+        "learning_context",
+        "convention_context",
+        "authority_refs",
+        "effects"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

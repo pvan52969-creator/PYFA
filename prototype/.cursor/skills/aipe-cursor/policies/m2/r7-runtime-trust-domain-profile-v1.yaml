@@ -1,0 +1,21 @@
+schema_version: AIPE_M2_R7_RUNTIME_TRUST_DOMAIN_PROFILE_V1
+status: SHADOW_DRAFT_NOT_ACTIVE
+mode_trust_matrix:
+  SHADOW: SHADOW_RUNTIME
+  SHADOW_REPLAY: SHADOW_RUNTIME
+  SYNTHETIC_SHADOW: TEST_RUNTIME
+shadow_runtime_source:
+  ownership: RUNTIME_OWNED_FIXED_BOOTSTRAP
+  caller_selectable_records: false
+  caller_selectable_root_or_resolver: false
+test_runtime_scope:
+  mode: SYNTHETIC_SHADOW
+  isolated_state_only: true
+  formal_authority: false
+prohibited:
+  - TRUST_DOMAIN_CROSSOVER
+  - PACKET_SELF_ASSERTED_TRUST
+  - FORMAL_GATE_ACTIVATION
+  - R7_B_IMPLEMENTATION
+  - R8_Q3_IMPLEMENTATION
+  - R9_NORMAL_IMPLEMENTATION

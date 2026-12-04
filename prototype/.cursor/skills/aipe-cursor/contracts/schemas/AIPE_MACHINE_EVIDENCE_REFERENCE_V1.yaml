@@ -1,0 +1,13 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_MACHINE_EVIDENCE_REFERENCE_V1
+title: AIPE_MACHINE_EVIDENCE_REFERENCE_V1
+type: object
+additionalProperties: false
+required: [schema_version, check_id, result, input_hash, evidence_ref]
+properties:
+  schema_version: {const: AIPE_MACHINE_EVIDENCE_REFERENCE_V1}
+  check_id: {type: string, minLength: 1}
+  result: {type: string, enum: [PASS, FAIL]}
+  input_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  evidence_ref: {type: string, minLength: 1}
+  repair_round: {type: integer, minimum: 0, maximum: 3}

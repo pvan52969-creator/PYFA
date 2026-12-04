@@ -1,0 +1,89 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_AGGREGATE_PAGE_COMPOSITION_CONTRACT_V1
+type: object
+required: [schema_version, page_id, application_ref, topology_hash, page_type, route_ref, navigation_ref, shell_ref, purpose, audience_roles, source_authority, content_sections, aggregate_sources, quick_actions, user_context_sources, dynamic_content_sources, navigation_entries, ranking_or_ordering, refresh_policy, responsive, fallback_policy]
+properties:
+  schema_version: {const: AIPE_AGGREGATE_PAGE_COMPOSITION_CONTRACT_V1}
+  page_id: {type: string, minLength: 1}
+  application_ref: {type: string, pattern: '^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*$'}
+  topology_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+  application: {type: string, deprecated: true}
+  page_type: {enum: [LANDING_PAGE, AGGREGATE_PAGE, WORKBENCH, DASHBOARD, PORTAL_HOME, PERSONAL_HOME, MODULE_HOME]}
+  route_ref: {type: string, minLength: 1}
+  navigation_ref: {type: string, minLength: 1}
+  shell_ref: {type: string, minLength: 1}
+  purpose: {type: string, minLength: 1}
+  audience_roles: {type: array, minItems: 1, uniqueItems: true, items: {type: string, minLength: 1}}
+  source_authority:
+    type: object
+    required: [authority_type, human_ia_refs, product_refs, page_contract_refs, journey_refs, provenance_refs]
+    properties:
+      authority_type: {enum: [ACCEPTED_HUMAN_PAGE_COMPOSITION, ACCEPTED_CANONICAL_PAGE_COMPOSITION, HUMAN_CONFIRMED_IA_HOME_CONTENT, CANONICAL_PRODUCT_DERIVATION, EXISTING_ENGINEERING_BASELINE]}
+      human_ia_refs: {$ref: '#/$defs/refs'}
+      product_refs: {$ref: '#/$defs/refs'}
+      page_contract_refs: {$ref: '#/$defs/refs'}
+      journey_refs: {$ref: '#/$defs/refs'}
+      provenance_refs: {$ref: '#/$defs/refs'}
+    additionalProperties: false
+  content_sections:
+    type: array
+    minItems: 1
+    items: {$ref: '#/$defs/section'}
+  aggregate_sources: {$ref: '#/$defs/refs'}
+  quick_actions: {$ref: '#/$defs/refs'}
+  user_context_sources:
+    type: array
+    uniqueItems: true
+    items: {enum: [CURRENT_USER, CURRENT_ROLE, CURRENT_IDENTITY, CURRENT_DATA_SCOPE, CURRENT_APPLICATION_STATE]}
+  dynamic_content_sources:
+    type: array
+    uniqueItems: true
+    items: {enum: [latest, recent, recommended, pending, active, published, approved]}
+  navigation_entries: {$ref: '#/$defs/refs'}
+  ranking_or_ordering: {type: string, minLength: 1}
+  refresh_policy: {type: string, minLength: 1}
+  responsive:
+    type: object
+    required: [section_priority, mobile_ordering, stacking_behavior]
+    properties:
+      section_priority: {type: array, minItems: 1, uniqueItems: true, items: {type: string}}
+      mobile_ordering: {type: array, minItems: 1, uniqueItems: true, items: {type: string}}
+      collapsible_sections: {type: array, uniqueItems: true, items: {type: string}}
+      stacking_behavior: {enum: [STACK, PRIORITY_STACK, CONTRACT_DEFINED]}
+    additionalProperties: false
+  fallback_policy: {const: FAIL_CLOSED}
+$defs:
+  refs:
+    type: array
+    uniqueItems: true
+    items: {type: string, minLength: 1}
+  section:
+    type: object
+    required: [section_id, section_type, title, purpose, order, source_refs, feature_refs, action_refs, business_object_refs, field_refs, journey_refs, data_projection, user_context_projection, dynamic_content_projection, entry_actions, target_routes, visibility_rule, state_rule, ordering_rule, limit_rule, empty_state, loading_state, error_state, presentation_hint]
+    properties:
+      section_id: {type: string, minLength: 1}
+      section_type: {enum: [USER_CONTEXT_SUMMARY, TASK_SUMMARY, APPLICATION_PROGRESS, CONTENT_FEED, ENTITY_LIST, ENTITY_CARDS, FEATURED_CONTENT, QUICK_ACTIONS, NAVIGATION_ENTRY_GROUP, STATUS_SUMMARY, RECENT_ITEMS, RECOMMENDED_ITEMS, ANNOUNCEMENT_FEED, STATISTIC_SUMMARY, WORK_QUEUE, PERSONAL_IDENTITY_SUMMARY]}
+      title: {type: string, minLength: 1}
+      purpose: {type: string, minLength: 1}
+      order: {type: integer, minimum: 1}
+      source_refs: {$ref: '#/$defs/refs'}
+      feature_refs: {$ref: '#/$defs/refs'}
+      action_refs: {$ref: '#/$defs/refs'}
+      business_object_refs: {$ref: '#/$defs/refs'}
+      field_refs: {$ref: '#/$defs/refs'}
+      journey_refs: {$ref: '#/$defs/refs'}
+      data_projection: {type: object}
+      user_context_projection: {type: object}
+      dynamic_content_projection: {type: object}
+      entry_actions: {$ref: '#/$defs/refs'}
+      target_routes: {$ref: '#/$defs/refs'}
+      visibility_rule: {type: string, minLength: 1}
+      state_rule: {type: string, minLength: 1}
+      ordering_rule: {type: string, minLength: 1}
+      limit_rule: {type: string, minLength: 1}
+      empty_state: {type: object, required: [message], properties: {message: {type: string, minLength: 1}}}
+      loading_state: {type: object, required: [message], properties: {message: {type: string, minLength: 1}}}
+      error_state: {type: object, required: [message], properties: {message: {type: string, minLength: 1}}}
+      presentation_hint: {type: object}
+    additionalProperties: false
+additionalProperties: false

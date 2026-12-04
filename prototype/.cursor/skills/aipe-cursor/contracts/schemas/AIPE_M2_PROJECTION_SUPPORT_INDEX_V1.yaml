@@ -1,0 +1,16 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: AIPE_M2_PROJECTION_SUPPORT_INDEX_V1
+title: AIPE_M2_PROJECTION_SUPPORT_INDEX_V1
+type: object
+additionalProperties: false
+required: [schema_version, authority_class, atoms, source_to_atom, support_index_hash]
+properties:
+  schema_version: {const: AIPE_M2_PROJECTION_SUPPORT_INDEX_V1}
+  authority_class: {const: DETERMINISTIC_READ_MODEL_NON_AUTHORITATIVE}
+  atoms:
+    type: object
+    additionalProperties: {type: object}
+  source_to_atom:
+    type: object
+    additionalProperties: {type: string, pattern: "^SUPPORT::[a-f0-9]{24}$"}
+  support_index_hash: {type: string, pattern: "^[a-f0-9]{64}$"}

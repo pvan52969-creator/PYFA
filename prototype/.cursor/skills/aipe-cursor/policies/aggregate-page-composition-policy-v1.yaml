@@ -1,0 +1,21 @@
+schema_version: AIPE_AGGREGATE_PAGE_COMPOSITION_POLICY_V1
+page_family: COMPOSITE_PAGE
+page_types: [LANDING_PAGE, AGGREGATE_PAGE, WORKBENCH, DASHBOARD, PORTAL_HOME, PERSONAL_HOME, MODULE_HOME]
+authority_precedence: [ACCEPTED_HUMAN_PAGE_COMPOSITION_DECISION, ACCEPTED_CANONICAL_PAGE_COMPOSITION, ACCEPTED_HUMAN_IA_HOME_CONTENT, CANONICAL_PRODUCT_JOURNEY_OBJECT, EXISTING_ENGINEERING_BASELINE]
+renderer_defaults_are_product_authority: false
+fallback_policy: {policy_id: LANDING_PAGE_FALLBACK_POLICY, mode: FAIL_CLOSED, finding: LANDING_PAGE_COMPOSITION_MISSING}
+section_projection:
+  field_scope: SECTION_FIELD_PROJECTION
+  action_scope: SECTION_ACTION_PROJECTION
+  page_field_union_is_ui_input: false
+  page_action_union_is_ui_input: false
+portal_policy:
+  policy_id: PORTAL_AGGREGATE_PAGE_POLICY
+  allowed_semantics: [CONTENT_DISCOVERY, SERVICE_ENTRY, PERSONAL_CONTEXT, ACTIVE_ITEMS, RECENT_ITEMS, PUBLIC_CONTENT]
+admin_policy:
+  policy_id: ADMIN_WORKBENCH_COMPOSITION_POLICY
+  allowed_semantics: [WORK_QUEUE, REVIEW_QUEUE, STATISTIC_SUMMARY, RECENT_OPERATIONS, QUICK_ENTRY, ALERT_SUMMARY]
+responsive:
+  acceptance_viewports: [375, 1440]
+  contract_semantics: [section_priority, mobile_ordering, collapsible_section, stacking_behavior]
+  pixel_layout_in_contract: false

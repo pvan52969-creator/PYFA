@@ -1,0 +1,35 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_LIST_EXPERIENCE_CONTRACT_V1
+type: object
+required: [schema_version, page_ref, primary_user_task, query_projection_ref, list_columns, sorting, pagination, page_toolbar_actions, create_actions, import_actions, export_actions, batch_actions, row_actions, detail_entry, operation_column_policy, empty_state, loading_state, projection_strategy, source_authority]
+properties:
+  schema_version: {const: AIPE_LIST_EXPERIENCE_CONTRACT_V1}
+  page_ref: {type: string, minLength: 1}
+  primary_user_task: {type: object}
+  query_projection_ref: {type: string, minLength: 1}
+  list_columns:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [field_ref, human_label, purpose, priority, role_visibility]
+      properties:
+        field_ref: {type: string, minLength: 1}
+        human_label: {type: string, minLength: 1}
+        purpose: {enum: [IDENTITY, STATUS, RELATIONSHIP, STAGE, TIME, SUMMARY, OWNER, ORGANIZATION, RESULT, METRIC]}
+        priority: {enum: [PRIMARY, SECONDARY, TERTIARY]}
+        role_visibility: {type: array, minItems: 1}
+  sorting: {type: object}
+  pagination: {type: object}
+  page_toolbar_actions: {type: array}
+  create_actions: {type: array}
+  import_actions: {type: array}
+  export_actions: {type: array}
+  batch_actions: {type: array}
+  row_actions: {type: array}
+  detail_entry: {type: [object, 'null']}
+  operation_column_policy: {enum: [REQUIRED, OPTIONAL, HIDDEN]}
+  empty_state: {type: object}
+  loading_state: {type: object}
+  projection_strategy: {const: PRIMARY_USER_TASK}
+  source_authority: {type: object, minProperties: 1}

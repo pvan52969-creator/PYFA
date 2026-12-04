@@ -1,0 +1,12 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_SECTION_RENDERER_SELECTION_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, section_ref, experience_ref, renderer_pattern, selection_reason, authority_ref]
+properties:
+  schema_version: {const: AIPE_SECTION_RENDERER_SELECTION_CONTRACT_V1}
+  section_ref: {type: string, minLength: 1}
+  experience_ref: {type: string, minLength: 1}
+  renderer_pattern: {enum: [SUMMARY_CARD, SUMMARY_METRICS, RECENT_ITEM_LIST, ENTITY_CARDS, FEATURED_ENTITY_CARDS, CONTENT_CARDS, CONTENT_FEED, STATUS_LIST, TASK_LIST, APPLICATION_PROGRESS_LIST, SERVICE_ENTRY_GRID, QUICK_ACTION_GRID, WORK_QUEUE, TIMELINE, COMPACT_LIST, HERO_SUMMARY]}
+  selection_reason: {type: string, minLength: 1}
+  authority_ref: {type: string, minLength: 1}

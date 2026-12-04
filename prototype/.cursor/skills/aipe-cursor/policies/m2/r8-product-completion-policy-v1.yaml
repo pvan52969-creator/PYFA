@@ -1,0 +1,24 @@
+policy_id: AIPE_M2_R8_PRODUCT_COMPLETION_POLICY_V1
+mode: QUICK
+execution: AGENT_LED_HUMAN_STEERED
+automation: AUTO_UNTIL_HUMAN_GATE
+entry:
+  candidate_maturity: DIRECTION_ACCEPTED
+  completion_authorized: true
+  active_execution_binding: EXACT_CURRENT
+  accepted_candidate_and_decisions: EXACT_CURRENT
+output: AIPE_PRODUCT_CANDIDATE_DELTA_V1
+success_maturity: FULL_PRODUCT_CANDIDATE
+authority_boundaries:
+  completion_authorization: GOVERNANCE_EXECUTION_STATE
+  review_context: NON_AUTHORITATIVE
+  prototype: NON_AUTHORITATIVE_SOLUTION_EVIDENCE
+  accepted_decisions: IMMUTABLE_GUARDRAIL
+forbidden_generators:
+  - EXPECTED_PAGE_SET
+  - EXPECTED_ACTION_SET
+  - PLACEMENT
+  - AVAILABLE_FIELD_RENDERING
+  - M1_PROTOTYPE
+excluded_inputs: [R4_1_EXPERIMENTAL]
+external_host_calls_during_local_implementation: 0

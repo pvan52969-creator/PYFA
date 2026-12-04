@@ -9596,6 +9596,15 @@ input#group-assign-recorded-hours {
   padding: 0;
   border-bottom: none;
 }
+/* 原因：.schedule-page .card > .panel-toolbar 另有 margin-bottom:12px，与卡片 gap 叠加后导出条与表格间距过大 */
+.schedule-page > .card.schedule-card > .panel-toolbar.list-export-bar {
+  margin-bottom: 0;
+}
+/* 课表冲突查询：导出条与表格贴紧（原 gap:16px → 8px 仍偏远，改为 0） */
+#page-schedule-time-conflict > .card.schedule-card:has(> .list-export-bar),
+#page-schedule-time-conflict > .card.schedule-card:has(> .panel-toolbar.list-export-bar) {
+  gap: 0;
+}
 #page-adjustment-admin .adj-teacher-list-actions-left {
   display: flex;
   flex-wrap: wrap;
@@ -12227,6 +12236,10 @@ input#group-assign-recorded-hours {
   border-radius: 8px;
   overflow: auto;
 }
+/* 调课明细底部分页：与表间距，避免贴底 */
+#modal-adjustment-batch-detail .adj-detail-section-info > .pagination {
+  margin-top: 10px;
+}
 #modal-adjustment-batch-detail .adj-detail-section-info .adj-detail-info-table > thead > tr:first-child > th:first-child {
   border-top-left-radius: 8px;
 }
@@ -12243,6 +12256,12 @@ input#group-assign-recorded-hours {
 .adj-detail-field.full { grid-column: 1 / -1; }
 .adj-detail-field-break { grid-column: 1; }
 .adj-detail-k { color: var(--text-3); flex: 0 0 96px; }
+/* 批量详情：标签不换行（如 Target Venue 在 96px 固定宽下会折成两行） */
+#modal-adjustment-batch-detail .adj-detail-k {
+  flex: 0 0 auto;
+  min-width: 96px;
+  white-space: nowrap;
+}
 .adj-detail-v { color: var(--text-1); font-weight: 500; flex: 1; min-width: 0; }
 .adj-detail-files { display: flex; flex-wrap: wrap; gap: 6px; font-weight: 400; }
 .adj-detail-file { font-size: 12px; color: var(--blue-700); background: #eef4ff; border-radius: 5px; padding: 2px 8px; }
@@ -15361,6 +15380,10 @@ code {
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+}
+/* display:flex 会压过原生 [hidden]；批量调课按 Tab 显隐筛选项时须强制隐藏，否则第一行超过 4 格 */
+#page-adjustment-batch .schedule-query-field[hidden] {
+  display: none !important;
 }
 .schedule-query-field > label {
   font-size: 12px;
@@ -25393,6 +25416,14 @@ select.input:not(.ss-native):disabled {
 #modal-adjustment-batch-course-picker .adj-batch-course-card-target-table > thead > tr > th {
   background: #f8fafc;
 }
+/* 类型列：仅「原/新」，贴内容宽（弃用随表均分至约 98px） */
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table th.abcp-type-col,
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table td.abcp-type-col {
+  width: 1%;
+  white-space: nowrap;
+  padding-left: 6px;
+  padding-right: 6px;
+}
 /* 课号列：贴内容宽度，不挤占课程组 */
 #modal-adjustment-batch-course-picker .adj-batch-course-card-target-table th.abcp-code-col,
 #modal-adjustment-batch-course-picker .adj-batch-course-card-target-table td.abcp-code-col {
@@ -25401,7 +25432,7 @@ select.input:not(.ss-native):disabled {
   padding-left: 8px;
   padding-right: 8px;
 }
-/* 周次列收窄：原下拉 min-width:88px 把列撑到约 259px */
+/* 周次列：下拉略加宽，避免「第13周」与箭头重叠 */
 #modal-adjustment-batch-course-picker .adj-batch-course-card-target-table th.abcp-week-col,
 #modal-adjustment-batch-course-picker .adj-batch-course-card-target-table td.abcp-week-col {
   width: 1%;
@@ -25417,18 +25448,59 @@ select.input:not(.ss-native):disabled {
   flex-wrap: nowrap;
 }
 #modal-adjustment-batch-course-picker .adj-batch-week-range .input {
-  /* 弃用 min-width:88px。原因：周次列过宽，产品要求缩短 */
-  min-width: 0;
-  width: 4.6em;
-  max-width: 5.2em;
-  padding-left: 4px;
-  padding-right: 4px;
+  /* 弃用 width:4.6em / max-width:5.2em。原因：文案与下拉箭头交织 */
+  box-sizing: border-box;
+  min-width: 6.75em;
+  width: 6.75em;
+  max-width: none;
+  padding-left: 6px;
+  padding-right: 18px;
 }
 #modal-adjustment-batch-course-picker .adj-batch-week-range .is-auto-week-to {
   opacity: 0.85;
   cursor: default;
   background: #f3f4f6;
   pointer-events: none;
+}
+/* 星期：略加宽，避免「周一」与下拉箭头挤在一起；时段/地点仍略收 */
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table th.abcp-weekday-col,
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table td.abcp-weekday-col {
+  /* 弃用 width:72px / max-width:88px。原因：星期下拉实际仅约 59px，文案与箭头过挤 */
+  width: 96px;
+  max-width: 110px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table td.abcp-weekday-col .input {
+  width: 100%;
+  /* 弃用 max-width:80px。原因：给「周一」+ 箭头留足显示宽度 */
+  max-width: 100px;
+  box-sizing: border-box;
+  padding-left: 6px;
+  padding-right: 18px;
+}
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table th.abcp-period-col,
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table td.abcp-period-col {
+  /* 弃用 width:132px / max-width:148px。原因：「10:00 AM-11:00 AM」在小节次下拉中显示不全 */
+  width: 176px;
+  max-width: 196px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table td.abcp-period-col > .input,
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table #adjustment-batch-course-card-source-period {
+  width: 100%;
+  min-width: 11.5em;
+  box-sizing: border-box;
+  padding-left: 6px;
+  padding-right: 18px;
+}
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table th.abcp-room-col,
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table td.abcp-room-col {
+  width: 110px;
+  max-width: 128px;
+  padding-left: 6px;
+  padding-right: 6px;
 }
 #modal-adjustment-batch-course-picker .adj-batch-card-prev td {
   background: #f8fafc;
@@ -25439,20 +25511,25 @@ select.input:not(.ss-native):disabled {
   cursor: not-allowed;
 }
 #modal-adjustment-batch-course-picker .adj-batch-course-card-target-table .adj-batch-card-period-cell {
-  min-width: 168px;
+  /* 弃用 min-width:0 过窄。原因：与原行小节次下拉同宽，避免「10:00 AM-11:00 AM」被裁 */
+  min-width: 11.5em;
 }
 #modal-adjustment-batch-course-picker .adj-batch-course-card-target-table .adj-batch-card-period-cell .adj-period-dd-wrap {
   width: 100%;
-  max-width: 240px;
+  /* 弃用 max-width:140px。原因：与加宽后的时段列对齐，完整显示时段文案 */
+  max-width: 188px;
   margin: 0 auto;
   box-sizing: border-box;
 }
 #modal-adjustment-batch-course-picker .adj-batch-course-card-target-table .adj-batch-card-period-cell .adj-period-dd-btn {
   width: 100%;
 }
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table td.abcp-room-col .adj-pick-btn {
+  max-width: 118px;
+}
 #modal-adjustment-batch-course-picker .adj-pick-btn {
   width: 100%;
-  max-width: 200px;
+  max-width: 160px;
 }
 /* 选课抽屉不分页 */
 #modal-adjustment-batch-course-picker #abcp-picker-pagination {
@@ -25461,10 +25538,17 @@ select.input:not(.ss-native):disabled {
 #modal-adjustment-batch-course-picker .table-scroll {
   max-height: min(52vh, 480px);
 }
+/* 课程组列：可换行，但限制最大宽度，把多余空间让给星期等控件列 */
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table th.abcp-group-col,
+#modal-adjustment-batch-course-picker .adj-batch-course-card-target-table td.abcp-group-cell {
+  /* 弃用仅 min-width:140px 无上限。原因：表头实测约 305px 偏宽 */
+  width: 160px;
+  max-width: 200px;
+  min-width: 100px;
+}
 #modal-adjustment-batch-course-picker .abcp-group-cell {
   white-space: normal;
   line-height: 1.45;
-  min-width: 140px;
   vertical-align: middle;
   text-align: center;
 }

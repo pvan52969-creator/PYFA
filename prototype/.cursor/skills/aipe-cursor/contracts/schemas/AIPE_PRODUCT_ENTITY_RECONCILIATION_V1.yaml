@@ -1,0 +1,36 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ENTITY_RECONCILIATION_V1
+type: object
+additionalProperties: false
+required: [schema_version, reconciliation_id, catalog_id, entity_groups, source_conflicts, created_at]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ENTITY_RECONCILIATION_V1}
+  reconciliation_id: {type: string, minLength: 1}
+  catalog_id: {type: string, minLength: 1}
+  entity_groups:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [reconciliation_ref, labels, classification, materiality, atomic_intent_refs]
+      properties:
+        reconciliation_ref: {type: string, minLength: 1}
+        labels: {type: array, minItems: 2, items: {type: string, minLength: 1}, uniqueItems: true}
+        canonical_entity: {type: string, minLength: 1}
+        classification: {enum: [SAME_CANONICAL_ENTITY, RELATED_BUT_DISTINCT, DISTINCT, HUMAN_CONFIRMED, UNKNOWN]}
+        materiality: {enum: [MATERIAL, NON_MATERIAL]}
+        atomic_intent_refs: {type: array, minItems: 1, items: {type: string, minLength: 1}, uniqueItems: true}
+        human_decision_ref: {type: object}
+  source_conflicts:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [conflict_id, atomic_intent_refs, classification, materiality]
+      properties:
+        conflict_id: {type: string, minLength: 1}
+        atomic_intent_refs: {type: array, minItems: 2, items: {type: string, minLength: 1}, uniqueItems: true}
+        classification: {enum: [CONSISTENT, RECONCILED_BY_HUMAN, UNRESOLVED_CONFLICT, AMBIGUOUS]}
+        materiality: {enum: [MATERIAL, NON_MATERIAL]}
+        human_decision_ref: {type: object}
+  created_at: {type: string, minLength: 1}

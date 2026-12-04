@@ -1,0 +1,23 @@
+schema_version: AIPE_M2_R0_SHADOW_WRITE_POLICY_V1
+development_identity: M2_R0_FOUNDATION_DEV
+mode: SHADOW
+authority_level: NON_AUTHORITATIVE
+activation_state: NOT_ACTIVE
+assurance_profile: R0_FOUNDATION
+write_policy: ALLOWLIST_FIRST
+workspace_root_source: EXPLICIT_RUNTIME_CONFIGURATION
+shadow_root_relative: shadow
+shadow_subroots:
+  - binding
+  - evidence
+protected_root_sources:
+  - CURRENT_SKILL_ROOT
+  - REAL_CANARY_ROOT
+forbidden_operations:
+  - ACTIVATE_SHADOW_BINDING
+  - SELECT_CURRENT
+  - MODIFY_RUNTIME
+  - MODIFY_GRAPH_BINDING
+  - MODIFY_GATE_SOURCE
+  - MODIFY_PACKAGE_CURRENT_POINTER
+formal_install: FORBIDDEN

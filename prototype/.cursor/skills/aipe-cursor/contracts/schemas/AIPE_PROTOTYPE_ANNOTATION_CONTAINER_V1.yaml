@@ -1,0 +1,13 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PROTOTYPE_ANNOTATION_CONTAINER_V1
+type: object
+required: [schema_version, container, presentation_class, source_contract, review_only, product_dom_separated, exclude_from_product_build]
+properties:
+  schema_version: {const: AIPE_PROTOTYPE_ANNOTATION_CONTAINER_V1}
+  container: {enum: [OUTSIDE_PAGE_CANVAS, RIGHT_INSPECTOR, BOTTOM_REVIEW_PANEL, SEPARATE_REVIEW_ROUTE, DEV_OVERLAY]}
+  presentation_class: {enum: [REVIEW_ANNOTATION, DEVELOPER_METADATA, MACHINE_EVIDENCE, DEBUG_METADATA]}
+  source_contract: {type: string, minLength: 1}
+  review_only: {const: true}
+  product_dom_separated: {const: true}
+  exclude_from_product_build: {const: true}
+additionalProperties: false

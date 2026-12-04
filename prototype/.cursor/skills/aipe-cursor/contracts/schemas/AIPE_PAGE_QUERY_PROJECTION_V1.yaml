@@ -1,0 +1,15 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PAGE_QUERY_PROJECTION_V1
+type: object
+required: [schema_version, page_ref, role_variant, keyword_fields, filter_fields, advanced_filters, search_action, reset_action, default_filter_state, source_authority]
+properties:
+  schema_version: {const: AIPE_PAGE_QUERY_PROJECTION_V1}
+  page_ref: {type: string, minLength: 1}
+  role_variant: {type: [string, 'null']}
+  keyword_fields: {type: array}
+  filter_fields: {type: array}
+  advanced_filters: {type: array}
+  search_action: {type: string, minLength: 1}
+  reset_action: {type: string, minLength: 1}
+  default_filter_state: {type: object}
+  source_authority: {type: object, minProperties: 1}

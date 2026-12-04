@@ -1,0 +1,13 @@
+profile_id: AIPE_M2_R8_CANONICALIZATION_TRANSACTION_PROFILE_V1
+gate_id: HG-Q3
+accept_outcome: ACCEPT
+source_maturity: FULL_PRODUCT_CANDIDATE
+creates: AIPE_M2_CANONICAL_PRODUCT_BASELINE_V1
+atomic: true
+immutable: true
+idempotency: EXACT_ACCEPT_REPLAY_ONLY
+tamper_policy: FAIL_CLOSED
+reject_and_adjust_create_baseline: false
+candidate_maturity_change: NONE
+executes_hg_d1: false
+active_product_mutation: false

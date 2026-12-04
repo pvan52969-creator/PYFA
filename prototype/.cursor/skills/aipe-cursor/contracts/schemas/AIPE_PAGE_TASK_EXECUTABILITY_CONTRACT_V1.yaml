@@ -1,0 +1,31 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PAGE_TASK_EXECUTABILITY_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, application_ref, page_ref, page_experience_ref, primary_task_ref, task_types, required_capabilities, available_capabilities, mutability_scope, execution_path_refs, field_authority_refs, state_transition_refs, relationship_authority_refs, carrier_refs, route_handoff_refs, role_refs, state_scope, data_scope, executability_status, source_authority, evidence_refs]
+properties:
+  schema_version: {const: AIPE_PAGE_TASK_EXECUTABILITY_CONTRACT_V1}
+  application_ref: {$ref: '#/$defs/ref'}
+  page_ref: {$ref: '#/$defs/ref'}
+  page_experience_ref: {$ref: '#/$defs/ref'}
+  primary_task_ref: {$ref: '#/$defs/ref'}
+  task_types: {$ref: '#/$defs/refs_non_empty'}
+  required_capabilities: {$ref: '#/$defs/refs_non_empty'}
+  available_capabilities: {$ref: '#/$defs/refs'}
+  mutability_scope: {enum: [NONE, FORM_ONLY, CARRIER_ONLY, INLINE, DIRECT_STATE_TRANSITION, RELATIONSHIP_ONLY, MIXED]}
+  execution_path_refs: {$ref: '#/$defs/refs'}
+  field_authority_refs: {$ref: '#/$defs/refs'}
+  state_transition_refs: {$ref: '#/$defs/refs'}
+  relationship_authority_refs: {$ref: '#/$defs/refs'}
+  carrier_refs: {$ref: '#/$defs/refs'}
+  route_handoff_refs: {$ref: '#/$defs/refs'}
+  role_refs: {$ref: '#/$defs/refs_non_empty'}
+  state_scope: {$ref: '#/$defs/refs'}
+  data_scope: {$ref: '#/$defs/refs_non_empty'}
+  executability_status: {enum: [EXECUTABLE, NOT_EXECUTABLE, HUMAN_DECISION_REQUIRED, PRODUCT_SEMANTIC_REMEDIATION_REQUIRED]}
+  source_authority: {type: object, minProperties: 1}
+  evidence_refs: {$ref: '#/$defs/refs_non_empty'}
+$defs:
+  ref: {type: string, minLength: 1}
+  refs: {type: array, uniqueItems: true, items: {$ref: '#/$defs/ref'}}
+  refs_non_empty: {type: array, minItems: 1, uniqueItems: true, items: {$ref: '#/$defs/ref'}}

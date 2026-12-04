@@ -1,0 +1,159 @@
+{
+  "format": "AIPE_B3_PRODUCT_MAP_V1",
+  "skill_id": "aipe-cursor",
+  "display_name": "AIPE Cursor 版",
+  "version": "5.3.3-cursor.1",
+  "docs_version": "5.3.3-cursor.1",
+  "main_entry": "SKILL.md",
+  "previous_skill_ids": [
+    "aipe-5-2",
+    "aipe-5-1",
+    "aipe-5-0"
+  ],
+  "alias_mutation": false,
+  "baseline_candidate": "ae979580a7be000c015412056ee9480bfee8ee033567724515ddddebef69cc21",
+  "current_docs": [
+    "docs/user.md"
+  ],
+  "required_references": [
+    "references/m2-progression-policy.md",
+    "references/e3-b1-interaction.md",
+    "references/e3-b2-compatibility-state.md",
+    "references/internal-authority-roles.md",
+    "references/e2-final-execution-admission.md",
+    "references/aipe-5-2-development.md",
+    "references/coding-document-delivery.md"
+  ],
+  "required_roots": [
+    "agents",
+    "scripts",
+    "references",
+    "docs",
+    "contracts",
+    "policies",
+    "graphs",
+    "compatibility",
+    "templates",
+    "tools"
+  ],
+  "optional_roots": [
+    "tests"
+  ],
+  "historical_not_shipped": [
+    "references/history",
+    "manifests/AIPE-Quick-vNext-Skill-Candidate-Manifest-v1.yaml",
+    "manifests/AIPE-Quick-vNext-Skill-Candidate-Hash-Registry-v1.yaml",
+    "manifests/AIPE-Quick-vNext-Skill-Source-Map-v1.yaml"
+  ],
+  "capabilities": {
+    "bootstrap": {
+      "entry": "aipe_vnext_m2.interaction.bootstrap:detect_bootstrap",
+      "host": null
+    },
+    "planning": {
+      "entry": "aipe_vnext_m2.production.role_authority:RoleExecution.write_text",
+      "host": null
+    },
+    "implementation": {
+      "entry": "aipe_vnext_m2.production.role_authority:RoleExecution.write_text",
+      "host": null
+    },
+    "validation": {
+      "entry": "aipe_vnext_m2.interaction.compatibility:execute_compatible_validation",
+      "host": "validation_provider"
+    },
+    "corrective": {
+      "entry": "aipe_vnext_m2.production.role_authority:RoleExecution.write_text",
+      "host": null
+    },
+    "review": {
+      "entry": "aipe_vnext_m2.interaction.transitions:transition",
+      "host": "independent_reviewer"
+    },
+    "decision": {
+      "entry": "aipe_vnext_m2.interaction.plan:decision_interaction",
+      "host": null
+    },
+    "risk": {
+      "entry": "aipe_vnext_m2.production.human_risk:acceptance_view",
+      "host": null
+    },
+    "status": {
+      "entry": "aipe_vnext_m2.interaction.state:current_view",
+      "host": null
+    },
+    "package": {
+      "entry": "aipe_vnext_m2.packaging.distribution:build_package",
+      "host": null
+    },
+    "continuity": {
+      "entry": "aipe_vnext_m2.production.validation_recovery:recover_attempts",
+      "host": null
+    },
+    "context_qualification": {
+      "entry": "aipe_vnext_m2.production.host_context:qualification_proposal",
+      "host": null
+    },
+    "outcome": {
+      "entry": "aipe_vnext_m2.interaction.outcome_projection:project",
+      "host": null
+    },
+    "successor": {
+      "entry": "aipe_vnext_m2.production.role_authority:RoleExecution.publish_successor",
+      "host": null
+    }
+  },
+  "lifecycle_operations": [
+    "plan",
+    "build",
+    "validate",
+    "package",
+    "install",
+    "activate",
+    "release",
+    "upgrade"
+  ],
+  "declaration_is_permission": false,
+  "previous_skill_id": "aipe-5-2",
+  "lightweight_document_delivery": {
+    "guide": "references/coding-document-delivery.md",
+    "templates": [
+      "templates/prd-lightweight.md",
+      "templates/srs-lightweight.md"
+    ],
+    "checker": "scripts/check_coding_documents.py",
+    "on_demand": true,
+    "declaration_is_permission": false
+  },
+  "compatibility_profiles": {
+    "path": "manifests/aipe-profiles.json",
+    "applicability": "INHERITED_5_2_REFERENCE_ONLY",
+    "current_5_3_formal_binding": "NOT_ISSUED"
+  },
+  "compatibility_docs": [
+    "docs/advanced.md",
+    "docs/authority.md",
+    "docs/lifecycle.md",
+    "docs/examples.md"
+  ],
+  "release_preparation": {
+    "status": "LOCAL_5_3_2_UPDATE_INSTALLATION_EVIDENCE_EXTERNAL",
+    "scope": "LOCAL_CODEX_NATIVE_LIGHTWEIGHT_PRODUCT_AND_DOCUMENT_ASSISTANCE",
+    "native_skill_installation_is_formal_runtime_activation": false,
+    "legacy_capabilities_applicability": "INHERITED_COMPATIBILITY_REFERENCE_ONLY_NOT_REQUALIFIED",
+    "legacy_lifecycle_operations_applicability": "FORMAL_COMPATIBILITY_ONLY_NOT_NATIVE_SKILL_INSTALL_INSTRUCTIONS",
+    "dependencies": {
+      "native_dialogue_and_templates": "NO_PYTHON_PACKAGE_PREREQUISITE",
+      "optional_document_checker": "PYTHON_STANDARD_LIBRARY_ONLY",
+      "optional_program_helpers": [
+        "PyYAML",
+        "jsonschema"
+      ],
+      "automatic_dependency_installation": false
+    },
+    "preserve_previous_installed_skill": true,
+    "business_decisions_implied": false,
+    "baseline_5_2_preserved": true,
+    "G01_G07": "UNRESOLVED"
+  }
+}

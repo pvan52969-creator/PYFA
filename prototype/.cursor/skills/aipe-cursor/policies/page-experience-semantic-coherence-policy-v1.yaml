@@ -1,0 +1,31 @@
+schema_version: AIPE_PAGE_EXPERIENCE_SEMANTIC_COHERENCE_POLICY_V1
+maintenance_id: M1_MAINT_PAGE_EXPERIENCE_ROLE_SEMANTIC_INTEGRITY
+page_semantic_key:
+  required_components: [application, page_ref]
+  optional_context: [route_ref, role_ref, business_object_ref]
+  route_only_derivation: FORBIDDEN
+authority_precedence: [HUMAN_DECISION, HUMAN_CONFIRMED_IA_OR_PAGE_INTENT, JOURNEY, ROLE_ACTION_PAGE_INTERACTION, FEATURE_OBJECT, SAFE_INFERENCE]
+task_types: [DISCOVER, SEARCH, BROWSE, VIEW_DETAIL, TRACK_STATUS, SUBMIT_APPLICATION, EDIT, MANAGE, REVIEW, APPROVE, REJECT, PUBLISH, CONFIGURE, QUERY_DATA, AUDIT, MAINTAIN_MASTER_DATA, PROCESS_TASK, ACCESS_SERVICE]
+interaction_modes: [READ_ONLY, READ_WITH_NAVIGATION, FORM_SUBMISSION, RECORD_MANAGEMENT, REVIEW_PROCESSING, CONFIGURATION, DATA_QUERY, AUDIT_TRACE]
+mutability: [NONE, FORM_ONLY, CARRIER_ONLY, INLINE, PAGE_AND_CARRIER]
+semantic_dimensions: [application, applicable_roles, experience_archetype, primary_business_object, action_placement, editable_scope, state, data_scope, role_variant]
+hard_fail_findings: [PRIMARY_USER_TASK_ROLE_MISMATCH, PRIMARY_USER_TASK_SURFACE_MISMATCH, PRIMARY_USER_TASK_ARCHETYPE_MISMATCH, PRIMARY_USER_TASK_ACTION_MISMATCH, PRIMARY_USER_TASK_MUTABILITY_MISMATCH, PLACEHOLDER_ROLE_VARIANT_ID, DUPLICATE_ROLE_VARIANT_ID, VARIANT_ROLE_NOT_APPLICABLE, VARIANT_PROJECTION_COLLISION, SAME_PATH_TASK_PROJECTION_LEAKAGE]
+human_text:
+  authority: DERIVED_FROM_STRUCTURED_SEMANTICS
+  keyword_only_classification: FORBIDDEN
+  obvious_actor_or_surface_conflict: HARD_FAIL
+role_variant:
+  canonical_prefix: ROLE_VARIANT_
+  canonical_role_id_preferred: true
+  human_label_is_machine_id: false
+  properties: [non_empty, stable, deterministic, unique_within_page, role_bound]
+hg_q2:
+  acceptance: PAGE_EXPERIENCE_COMPLETE_AND_SEMANTIC_INTEGRITY_PASS
+  completeness_is_correctness: false
+  semantic_hash_binding: [primary_user_task_semantic_hash, role_variant_hash, semantic_coherence_result]
+revision:
+  reopen_gate: HG-Q2
+  reopen_hg_q1: false
+  invalidate_full_prototype: INVALIDATED_BY_PAGE_EXPERIENCE_SEMANTIC_REVISION
+  historical_stage_b_evidence: SUPERSEDED_NOT_DELETED
+fallback_policy: FAIL_CLOSED

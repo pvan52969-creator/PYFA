@@ -1,0 +1,15 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_ATOMICITY_REVALIDATION_V2
+type: object
+required: [schema_version, action_ref, atomicity_class, semantic_signature, proposed_canonical_status, status]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_ATOMICITY_REVALIDATION_V2}
+  action_ref: {type: string, minLength: 1}
+  atomicity_class:
+    enum: [ATOMIC_VALID, EXACT_DUPLICATE, SEMANTIC_ALIAS, REQUIREMENT_FRAGMENT, DISPLAY_REQUIREMENT_AS_ACTION, FIELD_REQUIREMENT_AS_ACTION, CAPABILITY_FRAGMENT_AS_ACTION, RESULT_FRAGMENT_AS_ACTION, GENERIC_PLACEHOLDER_ACTION, COMPOSITE_ACTION, PROJECTION_ONLY_ACTION, SYSTEM_CONSEQUENCE_AS_ACTION, UNRESOLVED]
+  semantic_signature: {type: object}
+  exact_duplicate_refs: {type: array, items: {type: string}, uniqueItems: true}
+  semantic_alias_refs: {type: array, items: {type: string}, uniqueItems: true}
+  proposed_canonical_status: {enum: [ACTIVE, REVIEW, SUPERSEDE_OR_BLOCK]}
+  status: {enum: [VALID, DEFECT, UNRESOLVED]}
+additionalProperties: true

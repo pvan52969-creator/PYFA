@@ -1,0 +1,11 @@
+schema_version: AIPE_M2_PROTOTYPE_RECONCILIATION_SCHEMA_V1
+contract: AIPE_M2_PROTOTYPE_RECONCILIATION_V1
+categories:
+  - SPEC_ONLY
+  - PROTOTYPE_ONLY
+  - SEMANTIC_CONFLICT
+  - SOLUTION_VARIATION
+  - IMPLEMENTATION_DETAIL_ONLY
+material_semantic_conflict_policy: FAIL_CLOSED
+prototype_only_authority_invention_policy: FAIL_CLOSED
+product_backflow_allowed: false

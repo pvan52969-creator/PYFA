@@ -1,0 +1,11 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_SEMANTIC_KIND_V1
+type: object
+required: [schema_version, action_ref, semantic_kind, authority_refs]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_SEMANTIC_KIND_V1}
+  action_ref: {type: string, minLength: 1}
+  semantic_kind:
+    enum: [COMMAND, QUERY, VIEW, SEARCH, ANALYTICS, EXPORT, IMPORT_DATA, NAVIGATION, CREATE, UPDATE, DELETE, SUBMIT, REVIEW_DECISION, PUBLISH, CONFIGURATION, RELATIONSHIP_MUTATION, SESSION_AUTH, SYSTEM_ACTION, COMPOSITE_ACTION, NON_EXECUTABLE_REQUIREMENT, UNRESOLVED]
+  authority_refs: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+additionalProperties: true

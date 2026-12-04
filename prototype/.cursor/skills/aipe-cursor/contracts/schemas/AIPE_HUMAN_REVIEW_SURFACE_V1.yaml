@@ -1,0 +1,86 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HUMAN_REVIEW_SURFACE_V1
+title: AIPE_HUMAN_REVIEW_SURFACE_V1
+type: object
+additionalProperties: false
+required: [schema_version, surface_id, surface_type, frontend, backend, test_identity, fixture_data, review_instructions, lifecycle, provenance, evidence_refs]
+properties:
+  schema_version: {const: AIPE_HUMAN_REVIEW_SURFACE_V1}
+  surface_id: {type: string, minLength: 1}
+  surface_type: {type: string, enum: [LOCAL_WEB_APP, REMOTE_WEB_APP, API_REVIEW, OTHER]}
+  frontend:
+    type: object
+    additionalProperties: false
+    required: [required, health_status, verified_at]
+    properties:
+      required: {type: boolean}
+      url: {type: string, minLength: 1}
+      health_status: {type: string, enum: [READY, NOT_REQUIRED, FAILED, UNKNOWN]}
+      verified_at: {type: string, format: date-time}
+  backend:
+    type: object
+    additionalProperties: false
+    required: [required, health_status, verified_at]
+    properties:
+      required: {type: boolean}
+      url: {type: string, minLength: 1}
+      health_status: {type: string, enum: [READY, NOT_REQUIRED, FAILED, UNKNOWN]}
+      verified_at: {type: string, format: date-time}
+  test_identity:
+    type: object
+    additionalProperties: false
+    required: [available, identities]
+    properties:
+      available: {type: boolean}
+      identities:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [identity_id, role, display_name, access_method]
+          properties:
+            identity_id: {type: string, minLength: 1}
+            role: {type: string, minLength: 1}
+            display_name: {type: string, minLength: 1}
+            access_method: {type: string, minLength: 1}
+  fixture_data:
+    type: object
+    additionalProperties: false
+    required: [ready, dataset_ref, fixture_hash, required_scenarios_covered, verified_at]
+    properties:
+      ready: {type: boolean}
+      dataset_ref: {type: string, minLength: 1}
+      fixture_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+      required_scenarios_covered: {type: array, minItems: 1, items: {type: string, minLength: 1}}
+      verified_at: {type: string, format: date-time}
+  review_instructions:
+    type: object
+    additionalProperties: false
+    required: [available, summary, steps]
+    properties:
+      available: {type: boolean}
+      summary: {type: string, minLength: 1}
+      steps: {type: array, minItems: 1, items: {type: string, minLength: 1}}
+      scope_notes: {type: array, items: {type: string, minLength: 1}}
+  lifecycle:
+    type: object
+    additionalProperties: false
+    required: [owner, status, started_at, lease_or_liveness_status, cleanup_policy, ownership_handle, provision_mode]
+    properties:
+      owner: {type: string, minLength: 1}
+      status: {type: string, enum: [STARTING, READY, ACTIVE_FOR_REVIEW, STALE, STOPPED, FAILED, EXTERNAL_OWNERSHIP]}
+      started_at: {type: string, format: date-time}
+      lease_or_liveness_status: {type: string, enum: [ACTIVE, EXPIRED, UNKNOWN, NOT_APPLICABLE]}
+      cleanup_policy: {type: string, enum: [RELEASE_AFTER_REVIEW, RETAIN_UNTIL_TERMINAL, EXTERNAL_OWNERSHIP]}
+      ownership_handle: {type: string, minLength: 1}
+      provision_mode: {type: string, enum: [REUSED, STARTED, RESTARTED, EXTERNAL]}
+  provenance:
+    type: object
+    additionalProperties: false
+    required: [construction_hash, baseline_validation_ref, fixture_hash]
+    properties:
+      construction_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+      baseline_validation_ref: {type: string, minLength: 1}
+      fixture_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  cleanup_handle: {type: string, minLength: 1}
+  evidence_refs: {type: array, minItems: 1, items: {type: string, minLength: 1}, uniqueItems: true}

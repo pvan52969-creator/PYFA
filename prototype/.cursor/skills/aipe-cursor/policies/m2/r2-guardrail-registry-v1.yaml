@@ -1,0 +1,45 @@
+schema_version: AIPE_M2_GUARDRAIL_REGISTRY_V1
+policy_identity: AIPE_M2_R2_MACHINE_GUARDRAIL
+policy_version: "1.0.0"
+mode: SHADOW_ONLY
+authority_level: NON_AUTHORITATIVE
+activation_state: NOT_ACTIVE
+principles:
+  authority_as_guardrail_not_generator: true
+  applicable_means_allowed_not_must_appear: true
+  hard_claim_coverage_derived_by_governance: true
+  producer_claims_are_hints_only: true
+  material_authority_basis: REQUIRED_WITH_UPSTREAM_NON_AUTHORITATIVE_SUPPORT
+  proposed_capability_is_established_state: false
+  product_judgment: FORBIDDEN
+  candidate_mutation: FORBIDDEN
+  decision_creation: FORBIDDEN
+verdicts: [PASS, BLOCK, CONFLICT, REQUIRES_DECISION]
+aggregation_precedence: [CONFLICT, REQUIRES_DECISION, BLOCK, PASS]
+responsibilities:
+  - SOURCE
+  - REFERENCE
+  - DECISION
+  - PERMISSION
+  - DATA_SCOPE
+  - LIFECYCLE
+  - ACTION_EXECUTABILITY
+  - CAPABILITY
+  - CROSS_APPLICATION
+  - VERSION
+  - CANDIDATE_STATE
+excluded_solution_authorities:
+  - EXPECTED_PAGE_LAYOUT
+  - EXPECTED_PAGE_ACTION_SET
+  - TOOLBAR_ROW_FOOTER_PLACEMENT
+  - UI_CARRIER
+  - PAGE_TASK_WORDING
+  - FIELD_PRIORITY
+  - HUMAN_WORDING
+  - PRODUCT_SIMPLICITY
+legacy_sources:
+  C21: HARD_EXECUTION_AND_MUTATION_AUTHORITY_ONLY
+  C22: TARGET_SCOPE_CARDINALITY_AND_TRIGGER_CONTEXT_ONLY
+  C23: APPLICABILITY_AS_ALLOWED_ONLY
+  C30: TYPED_ACTIVE_REFERENCE_AND_CONTEXT_ISOLATION_ONLY
+  C31: SOURCE_IDENTITY_AND_TRACE_ANCHOR_ONLY

@@ -1,0 +1,113 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_M2_GUARDRAIL_VERDICT_V1
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - verdict_ref
+  - verdict
+  - candidate_id
+  - base_candidate_id
+  - base_candidate_version
+  - delta_id
+  - delta_hash
+  - delta_content_hash
+  - guardrail_policy_identity
+  - guardrail_policy_version
+  - guardrail_policy_hash
+  - authority_snapshot_identity
+  - authority_snapshot_version
+  - authority_snapshot_hash
+  - responsibility_results
+  - derived_claims
+  - required_responsibilities
+  - evaluated_responsibilities
+  - coverage_status
+  - uncovered_claims
+  - coverage_evidence_hash
+  - shadow_execution_id
+properties:
+  schema_version: {const: AIPE_M2_GUARDRAIL_VERDICT_V1}
+  verdict_ref: {type: string, minLength: 1}
+  verdict: {enum: [PASS, BLOCK, CONFLICT, REQUIRES_DECISION]}
+  candidate_id: {type: string, minLength: 1}
+  base_candidate_id: {type: string, minLength: 1}
+  base_candidate_version: {type: integer, minimum: 1}
+  delta_id: {type: string, minLength: 1}
+  delta_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  delta_content_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  guardrail_policy_identity: {type: string, minLength: 1}
+  guardrail_policy_version: {type: string, minLength: 1}
+  guardrail_policy_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  authority_snapshot_identity: {type: string, minLength: 1}
+  authority_snapshot_version: {type: string, minLength: 1}
+  authority_snapshot_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  authority_view_id: {type: string, minLength: 1}
+  authority_view_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  authority_evaluation_binding_id: {type: string, minLength: 1}
+  authority_evaluation_binding_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  repository_binding_id: {type: string, minLength: 1}
+  repository_binding_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  coverage_status: {enum: [COMPLETE, INCOMPLETE]}
+  coverage_evidence_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  required_responsibilities:
+    type: array
+    uniqueItems: true
+    items: {$ref: '#/$defs/responsibility'}
+  evaluated_responsibilities:
+    type: array
+    uniqueItems: true
+    items: {$ref: '#/$defs/responsibility'}
+  derived_claims:
+    type: array
+    items: {$ref: '#/$defs/derived_claim'}
+  uncovered_claims:
+    type: array
+    items: {$ref: '#/$defs/derived_claim'}
+  shadow_execution_id: {type: string, minLength: 1}
+  responsibility_results:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [guardrail_id, responsibility, decision, findings]
+      properties:
+        guardrail_id: {type: string, minLength: 1}
+        responsibility: {$ref: '#/$defs/responsibility'}
+        decision: {enum: [PASS, BLOCK, CONFLICT, REQUIRES_DECISION]}
+        findings: {type: array, items: {$ref: '#/$defs/finding'}}
+$defs:
+  responsibility:
+    enum: [SOURCE, REFERENCE, DECISION, PERMISSION, DATA_SCOPE, LIFECYCLE, ACTION_EXECUTABILITY, CAPABILITY, CROSS_APPLICATION, VERSION, CANDIDATE_STATE]
+  derived_claim:
+    type: object
+    additionalProperties: false
+    required: [claim_id, responsibility, subject_ref, source_path, claim, contract_reason]
+    properties:
+      claim_id: {type: string, minLength: 1}
+      responsibility:
+        anyOf:
+          - {$ref: '#/$defs/responsibility'}
+          - {type: 'null'}
+      subject_ref: {type: string, minLength: 1}
+      source_path: {type: string, minLength: 1}
+      claim: {type: object}
+      contract_reason: {type: string, minLength: 1}
+  finding:
+    type: object
+    additionalProperties: false
+    required: [guardrail_id, responsibility, decision, reason_code, affected_delta_items, authority_refs, evidence_refs]
+    properties:
+      guardrail_id: {type: string, minLength: 1}
+      responsibility: {$ref: '#/$defs/responsibility'}
+      decision: {enum: [PASS, BLOCK, CONFLICT, REQUIRES_DECISION]}
+      reason_code: {type: string, minLength: 1}
+      affected_delta_items:
+        type: array
+        items: {type: string, minLength: 1}
+      authority_refs:
+        type: array
+        items: {type: string, minLength: 1}
+      evidence_refs:
+        type: array
+        items: {type: string, minLength: 1}

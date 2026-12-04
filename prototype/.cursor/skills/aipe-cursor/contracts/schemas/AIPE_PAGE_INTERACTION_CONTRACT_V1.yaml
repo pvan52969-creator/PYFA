@@ -1,0 +1,65 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PAGE_INTERACTION_CONTRACT_V1
+type: object
+required: [schema_version, contract_count, pages]
+properties:
+  schema_version: {const: AIPE_PAGE_INTERACTION_CONTRACT_V1}
+  contract_count: {type: integer, minimum: 1}
+  pages:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [page_id, object_type, canonical_page_ref, parent_page_ref, surface, purpose, roles, feature_refs, action_refs, business_object_refs, field_projection, interaction_container, state_contract, feedback_contract, journey_refs, action_projection]
+      properties:
+        page_id: {type: string, minLength: 1}
+        object_type: {enum: [PAGE, INTERNAL_VIEW, MODAL, DRAWER, EMBEDDED_SECTION]}
+        canonical_page_ref: {type: [string, 'null']}
+        parent_page_ref: {type: [string, 'null']}
+        surface: {type: string, minLength: 1}
+        purpose: {type: string, minLength: 1}
+        roles: {type: [string, array]}
+        feature_refs: {type: array, items: {type: string}}
+        action_refs: {type: array, items: {type: string}}
+        business_object_refs: {type: array, minItems: 1, items: {type: string, pattern: '^BO-'}}
+        field_projection:
+          type: object
+          required: [form_fields, list_fields, card_fields, detail_fields, readonly_fields, hidden_fields]
+          additionalProperties: false
+          properties:
+            form_fields: {type: array, items: {type: string, pattern: '^BF-'}}
+            list_fields: {type: array, items: {type: string, pattern: '^BF-'}}
+            card_fields: {type: array, items: {type: string, pattern: '^BF-'}}
+            detail_fields: {type: array, items: {type: string, pattern: '^BF-'}}
+            readonly_fields: {type: array, items: {type: string, pattern: '^BF-'}}
+            hidden_fields: {type: array, items: {type: string, pattern: '^BF-'}}
+        interaction_container:
+          type: object
+          required: [selected, reasons, complexity_factors]
+          properties:
+            selected: {enum: [INLINE, MODAL, DRAWER, FULL_PAGE, MULTI_STEP_PAGE]}
+            reasons: {type: array, minItems: 1, items: {type: string}}
+            complexity_factors: {type: array, minItems: 1, items: {type: string}}
+        state_contract: {type: [array, object]}
+        feedback_contract: {type: object}
+        journey_refs: {type: array, items: {type: string}}
+        action_projection:
+          type: array
+          items:
+            type: object
+            required: [action_ref, carrier, interaction, input_field_refs, allowed_states, result]
+            properties:
+              action_ref: {type: string}
+              carrier:
+                type: object
+                required: [type, component_ref]
+                properties:
+                  type: {enum: [PRIMARY_BUTTON, SECONDARY_BUTTON, ROW_ACTION, BATCH_ACTION, FORM_SUBMIT, LINK, TAB_ACTION, MODAL_ACTION, DRAWER_ACTION, INLINE_ACTION, SYSTEM_TRIGGER, NONE]}
+                  component_ref: {type: string}
+              interaction: {type: object}
+              input_field_refs: {type: array, items: {type: string, pattern: '^BF-'}}
+              allowed_states: {type: array, items: {type: string}}
+              result: {type: object}
+  canonical_crosswalk: {type: object}
+  aggregate_page_projections: {type: object}
+additionalProperties: true

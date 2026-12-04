@@ -1,0 +1,23 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, action_ref, application_ref, page_ref, target_scope, target_business_object_ref, record_cardinality, selection_required, current_record_required, current_object_required, form_context_required, session_context_required, role_refs, state_scope, data_scope, source_authority, provenance]
+properties:
+  schema_version: {const: AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1}
+  action_ref: {type: string, minLength: 1}
+  application_ref: {type: string, minLength: 1}
+  page_ref: {type: string, minLength: 1}
+  target_scope: {enum: [PAGE, SINGLE_RECORD, MULTI_RECORD, CURRENT_OBJECT, FORM, SESSION, GLOBAL, NO_RECORD_CONTEXT]}
+  target_business_object_ref: {type: [string, 'null']}
+  record_cardinality: {enum: [ZERO, ONE, MANY, ONE_OR_MANY, NOT_APPLICABLE]}
+  selection_required: {type: boolean}
+  current_record_required: {type: boolean}
+  current_object_required: {type: boolean}
+  form_context_required: {type: boolean}
+  session_context_required: {type: boolean}
+  role_refs: {type: array, items: {type: string}}
+  state_scope: {type: array, items: {type: string}}
+  data_scope: {type: [string, object]}
+  source_authority: {type: array, minItems: 1, items: {type: string}}
+  provenance: {type: object, minProperties: 1}

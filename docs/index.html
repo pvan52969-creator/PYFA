@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
-  <meta name="portal-build" content="f4d35de">
+  <meta name="portal-build" content="5053934">
 </head>
 <body>
 <div id="sch-detail-boot-loading" class="sch-detail-boot-loading" aria-live="polite" aria-busy="true">
@@ -253,7 +253,7 @@
               <div class="portal-app-grid" id="portal-app-grid"></div>
             </div> --> <!-- 原单区块展示全部应用，改 Basic Service / 教学运行 分组 -->
           </div>
-          <div class="portal-build-version" aria-label="原型版本" title="git f4d35de">1203排课</div>
+          <div class="portal-build-version" aria-label="原型版本" title="git 5053934">1204排课</div>
         </div>
       </div>
     </section>
@@ -3767,12 +3767,15 @@
 
     <!-- ═══ 排课管理 · 排课表时间 · 课表冲突查询 ═══ -->
     <section class="page-list page schedule-page" id="page-schedule-time-conflict">
+      <!-- 原因：产品要求去掉课表冲突查询页顶栏标题区（侧栏已标明入口） -->
+      <!--
       <div class="page-header">
         <div>
           <h1>课表冲突查询</h1>
           <p class="subtitle">查询已排课表中的时间侧冲突（含忽略冲突后仍存在的冲突）</p>
         </div>
       </div>
+      -->
       <div class="card schedule-query-card">
         <div class="schedule-query-row">
           <div class="schedule-query-fields schedule-time-conflict-filters">
@@ -4371,7 +4374,9 @@
                 <th class="col-center">Course Code</th>
                 <th>课程班名称</th>
                 <th>上课教师</th>
-                <th>课程组（人数）</th>
+                <!-- 原因：产品要求场地冲突列表课程组仅短名、不带人数 -->
+                <!-- <th>课程组（人数）</th> -->
+                <th>课程组</th>
                 <th>学院</th>
                 <th>专业</th>
                 <!-- 原因：产品要求场地冲突列表表头由「入学批次」改为「上课专业批次」 -->
@@ -4672,14 +4677,14 @@
       <!-- 原因：产品要求去掉课表查询页顶栏标题区（Tab 已标明入口） -->
       <!--
       <div class="page-header">
-        <div><h1>课表查询</h1><p class="subtitle">入学批次 / 教师 / 学生 / 课程 / 教室 / 时间课表统一查询入口</p></div>
+        <div><h1>课表查询</h1><p class="subtitle">入学批次 / 教师 / 学生 / 课程班 / 教室 / 时间课表统一查询入口</p></div>
       </div>
       -->
       <div class="tab-bar" id="schedule-tt-query-tabs">
         <button type="button" class="tab active" data-tt-tab="intake" onclick="switchScheduleTimetableQueryTab('intake')">入学批次课表</button>
         <button type="button" class="tab" data-tt-tab="teacher" onclick="switchScheduleTimetableQueryTab('teacher')">教师课表</button>
         <button type="button" class="tab" data-tt-tab="student" onclick="switchScheduleTimetableQueryTab('student')">学生课表</button>
-        <button type="button" class="tab" data-tt-tab="course" onclick="switchScheduleTimetableQueryTab('course')">课程课表</button>
+        <button type="button" class="tab" data-tt-tab="course" onclick="switchScheduleTimetableQueryTab('course')">课程班课表</button>
         <button type="button" class="tab" data-tt-tab="room" onclick="switchScheduleTimetableQueryTab('room')">教室课表</button>
         <button type="button" class="tab" data-tt-tab="time" onclick="switchScheduleTimetableQueryTab('time')">时间课表</button>
       </div>
@@ -4811,7 +4816,8 @@
           </div>
         </div>
       </div>
-      <div class="legend-bar" id="schedule-student-tt-hint"></div>
+      <!-- 原因：产品要求去掉学生课表查询提示条（「请选择学生并点击查询」等） -->
+      <!-- <div class="legend-bar" id="schedule-student-tt-hint"></div> -->
       <div class="card schedule-timetable-wrap">
         <div class="schedule-tt-export-actions schedule-tt-export-bar">
           <button class="btn btn-outline btn-sm" type="button" onclick="exportScheduleTimetableByMode('student', 'query')">导出</button>
@@ -4827,7 +4833,7 @@
       <!-- 原因：产品要求去掉 Tab 内重复标题区（上方 Tab 已标明） -->
       <!--
       <div class="page-header">
-        <div><h1>课程课表</h1><p class="subtitle">选择课程查看该课程学期课表（图形化展示）</p></div>
+        <div><h1>课程班课表</h1><p class="subtitle">选择课程班查看该课程班学期课表（图形化展示）</p></div>
       </div>
       -->
       <div class="card schedule-query-card">
@@ -4838,7 +4844,7 @@
               <input class="input input-sm" id="schedule-course-tt-term" readonly placeholder="—">
             </div>
             <div class="schedule-query-field">
-              <label for="schedule-course-tt-course">课程</label>
+              <label for="schedule-course-tt-course">课程班</label>
               <select class="input input-sm" id="schedule-course-tt-course"></select>
             </div>
             <div class="schedule-query-field">
@@ -6441,13 +6447,14 @@
       -->
       <!-- 与公假日停课等页同一套 tab-bar；无序号（非流程步骤） -->
       <div class="tab-bar" id="adjustment-batch-page-tabs">
-        <button type="button" class="tab active" data-batch-list-tab="course" onclick="setAdjustmentBatchListTab('course')">调课程</button>
-        <button type="button" class="tab" data-batch-list-tab="room" onclick="setAdjustmentBatchListTab('room')">调教室</button>
+        <button type="button" class="tab active" data-batch-list-tab="course" onclick="setAdjustmentBatchListTab('course')">批量调课程</button>
+        <button type="button" class="tab" data-batch-list-tab="room" onclick="setAdjustmentBatchListTab('room')">批量调教室</button>
       </div>
       <div class="card schedule-query-card">
-        <div class="schedule-query-row">
+        <!-- 筛选对齐列表核心列；调课程/调教室用 data-batch-filter-scope 切换显隐（第一行凑满 4 条件） -->
+        <div class="schedule-query-row" id="adjustment-batch-query-row">
           <div class="schedule-query-fields">
-            <div class="schedule-query-field">
+            <div class="schedule-query-field" data-batch-filter-scope="both">
               <label for="adjustment-batch-filter-term">学年学期</label>
               <select class="input input-sm" id="adjustment-batch-filter-term"></select>
             </div>
@@ -6458,19 +6465,60 @@
               <select class="input input-sm" id="adjustment-batch-filter-kind">...</select>
             </div>
             -->
-            <div class="schedule-query-field">
-              <label for="adjustment-batch-filter-course">Affected Classes / 课号</label>
-              <input class="input input-sm" id="adjustment-batch-filter-course" type="text" placeholder="课号 / 课程名">
+            <!-- 调课程第一行：课号 / 课程班 / 原因类型 -->
+            <div class="schedule-query-field" data-batch-filter-scope="course">
+              <label for="adjustment-batch-filter-course">课号</label>
+              <input class="input input-sm" id="adjustment-batch-filter-course" type="text" placeholder="课号">
             </div>
-            <div class="schedule-query-field">
+            <div class="schedule-query-field" data-batch-filter-scope="course">
+              <label for="adjustment-batch-filter-course-name">课程班</label>
+              <input class="input input-sm" id="adjustment-batch-filter-course-name" type="text" placeholder="课程班名称">
+            </div>
+            <div class="schedule-query-field" data-batch-filter-scope="course">
+              <label for="adjustment-batch-filter-category">原因类型</label>
+              <select class="input input-sm" id="adjustment-batch-filter-category">
+                <option value="">全部</option>
+              </select>
+            </div>
+            <!-- 调教室第一行：原教室 / 原日期 / 目标教室 -->
+            <div class="schedule-query-field" data-batch-filter-scope="room" hidden>
+              <label for="adjustment-batch-filter-source-room">原教室</label>
+              <input class="input input-sm" id="adjustment-batch-filter-source-room" type="text" placeholder="如 A3-L008">
+            </div>
+            <div class="schedule-query-field" data-batch-filter-scope="room" hidden>
               <label for="adjustment-batch-filter-date">原日期</label>
               <input type="hidden" id="adjustment-batch-filter-date" value="">
               <button type="button" class="input input-sm adj-pick-btn is-empty" id="adjustment-batch-filter-date-btn" onclick="openAdjFilterDatePicker('adjustment-batch-filter-date', event)">选择日期</button>
             </div>
+            <div class="schedule-query-field" data-batch-filter-scope="room" hidden>
+              <label for="adjustment-batch-filter-target-room">目标教室</label>
+              <input class="input input-sm" id="adjustment-batch-filter-target-room" type="text" placeholder="如 A4-L015">
+            </div>
           </div>
           <div class="schedule-query-actions">
-            <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentBatchRecords()">查询</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryAdjustmentBatchRecords()">查询</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentBatchQuery()">重置</button>
+            <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
+              <span class="schedule-query-fold-caret" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="schedule-query-more">
+            <!-- 调课程第二行：课程组简写 -->
+            <div class="schedule-query-field" data-batch-filter-scope="course">
+              <label for="adjustment-batch-filter-group">课程组</label>
+              <input class="input input-sm" id="adjustment-batch-filter-group" type="text" placeholder="如 Group1">
+            </div>
+            <!-- 调教室第二行：原因类型 + 课号 -->
+            <div class="schedule-query-field" data-batch-filter-scope="room" hidden>
+              <label for="adjustment-batch-filter-category-room">原因类型</label>
+              <select class="input input-sm" id="adjustment-batch-filter-category-room">
+                <option value="">全部</option>
+              </select>
+            </div>
+            <div class="schedule-query-field" data-batch-filter-scope="room" hidden>
+              <label for="adjustment-batch-filter-course-room">课号</label>
+              <input class="input input-sm" id="adjustment-batch-filter-course-room" type="text" placeholder="课号">
+            </div>
           </div>
         </div>
       </div>
@@ -6504,6 +6552,7 @@
                 <th class="col-center">Ref. ID</th>
                 <th class="col-center">学期</th>
                 <th class="col-center">课号</th>
+                <th class="col-left">课程班</th>
                 <th class="col-left">课程组</th>
                 <th class="col-center">受影响课堂</th>
                 <th class="col-center">原因类型</th>
@@ -6514,6 +6563,8 @@
             <tbody id="adjustment-batch-record-body"></tbody>
           </table>
         </div>
+        <!-- 调课程 / 调教室列表共用分页（按 Tab 分 listKey） -->
+        <div class="pagination" id="adjustment-batch-record-pagination"></div>
       </div>
     </section>
 
@@ -11775,14 +11826,15 @@
                 <div class="adj-batch-room-range-mode-col">
                   <label class="req">时间范围</label>
                   <div class="adj-batch-date-mode" role="group" aria-label="时间范围选择方式">
-                    <button type="button" class="adj-batch-date-mode-btn is-active" data-kind="room" data-mode="date" onclick="onAdjustmentBatchDateModeChange('room','date')">按日期</button>
-                    <button type="button" class="adj-batch-date-mode-btn" data-kind="room" data-mode="weekday" onclick="onAdjustmentBatchDateModeChange('room','weekday')">按星期</button>
+                    <!-- 按星期在左且默认；按日期在右 -->
+                    <button type="button" class="adj-batch-date-mode-btn is-active" data-kind="room" data-mode="weekday" onclick="onAdjustmentBatchDateModeChange('room','weekday')">按星期</button>
+                    <button type="button" class="adj-batch-date-mode-btn" data-kind="room" data-mode="date" onclick="onAdjustmentBatchDateModeChange('room','date')">按日期</button>
                   </div>
                 </div>
-                <div class="adj-batch-date-pane" id="adjustment-batch-room-date-pane">
+                <div class="adj-batch-date-pane" id="adjustment-batch-room-date-pane" hidden>
                   <button type="button" class="input adj-pick-btn adjustment-batch-date-btn" id="adjustment-batch-room-date-btn" onclick="openAdjustmentBatchDatePicker('room', event)" disabled>选择起止日期</button>
                 </div>
-                <div class="adj-batch-weekday-pane" id="adjustment-batch-room-weekday-pane" hidden>
+                <div class="adj-batch-weekday-pane" id="adjustment-batch-room-weekday-pane">
                   <div class="adj-batch-weekday-fields">
                     <div class="adj-batch-weekday-field">
                       <label for="adjustment-batch-room-week-from">起始周</label>

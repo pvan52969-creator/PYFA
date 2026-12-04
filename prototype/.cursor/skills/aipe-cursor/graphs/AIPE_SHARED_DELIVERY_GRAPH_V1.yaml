@@ -1,0 +1,168 @@
+schema_version: AIPE_EXECUTION_GRAPH_V1
+graph_id: AIPE_SHARED_DELIVERY_GRAPH_V1
+graph_version: v1
+ownership: SHARED_DELIVERY_CORE
+start_nodes: [DELIVERY_PRODUCT_CONVERGENCE_INTAKE]
+terminal_nodes: [DELIVERY_COMPLETE]
+contract_registry:
+  - AIPE_PRODUCT_CONVERGENCE_ENTRY_V1_1
+  - AIPE_AUTHORIZED_EXECUTION_ENVELOPE_V1
+  - AIPE_NODE_RESULT_V1
+  - AIPE_HUMAN_GATE_V1
+  - AIPE_HUMAN_REVIEW_TASK_V1
+  - AIPE_HUMAN_REVIEW_SURFACE_V1
+  - AIPE_HUMAN_REVIEW_SURFACE_PREPARATION_REQUEST_V1
+  - AIPE_HUMAN_REVIEW_SURFACE_PREPARATION_RESULT_V1
+  - AIPE_HUMAN_REVIEW_SURFACE_READINESS_V1
+  - AIPE_HUMAN_OPTION_DECISION_V1
+  - AIPE_HUMAN_INTERACTION_RESPONSE_V1
+  - AIPE_ENHANCED_SECURITY_REVIEW_DECISION_V1
+  - AIPE_SECURITY_REVIEW_PROVIDER_V1
+  - AIPE_SECURITY_FINDING_V1
+  - AIPE_SECURITY_FINDING_VALIDATION_V1
+  - AIPE_SECURITY_REMEDIATION_V1
+  - AIPE_SECURITY_REVIEW_RESULT_V1
+mandatory_gates: [HG-D1, HG-D2]
+nodes:
+  - &shared_node {node_id: DELIVERY_PRODUCT_CONVERGENCE_INTAKE, ownership: SHARED_DELIVERY_CORE, task_ref: task.delivery.product_convergence_intake, input_contract_refs: [AIPE_PRODUCT_CONVERGENCE_ENTRY_V1_1], output_contract_refs: [AIPE_NODE_RESULT_V1], authorization_requirement: NONE}
+  - <<: *shared_node
+    node_id: DELIVERY_PRD_PROJECTION
+    task_ref: task.delivery.prd_projection
+    input_contract_refs: []
+  - <<: *shared_node
+    node_id: DELIVERY_PRD_RECONCILIATION
+    task_ref: task.delivery.prd_reconciliation
+    input_contract_refs: []
+  - <<: *shared_node
+    node_id: DELIVERY_PRD_BASELINE_MATERIALIZATION
+    task_ref: task.delivery.prd_baseline_materialization
+    input_contract_refs: []
+  - <<: *shared_node
+    node_id: DELIVERY_PRD_DEVELOPMENT_READINESS
+    task_ref: task.delivery.prd_development_readiness
+    input_contract_refs: []
+  - <<: *shared_node
+    node_id: DELIVERY_ENGINEERING_READINESS
+    task_ref: task.delivery.engineering_readiness
+    input_contract_refs: []
+  - <<: *shared_node
+    node_id: DELIVERY_ENGINEERING_BASELINE_PREPARE
+    task_ref: task.delivery.engineering_baseline_prepare
+    input_contract_refs: []
+  - <<: *shared_node
+    node_id: DELIVERY_ENGINEERING_BASELINE_FINALIZE
+    task_ref: task.delivery.engineering_baseline_finalize
+    input_contract_refs: []
+  - <<: *shared_node
+    node_id: DELIVERY_BUILD_AUTHORIZATION
+    task_ref: task.delivery.build_authorization
+    input_contract_refs: []
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_HUMAN_GATE_V1, AIPE_AUTHORIZED_EXECUTION_ENVELOPE_V1]
+    human_gate_policy_ref: HG-D1
+  - <<: *shared_node
+    node_id: DELIVERY_PATTERN_SLICE
+    task_ref: task.delivery.pattern_slice
+    input_contract_refs: [AIPE_AUTHORIZED_EXECUTION_ENVELOPE_V1]
+    authorization_requirement: AUTHORIZED_EXECUTION_ENVELOPE
+  - <<: *shared_node
+    node_id: DELIVERY_CONSTRUCTION
+    task_ref: task.delivery.construction
+    input_contract_refs: [AIPE_AUTHORIZED_EXECUTION_ENVELOPE_V1]
+    authorization_requirement: AUTHORIZED_EXECUTION_ENVELOPE
+  - <<: *shared_node
+    node_id: DELIVERY_BASELINE_VALIDATION
+    task_ref: task.delivery.baseline_validation
+    input_contract_refs: [AIPE_AUTHORIZED_EXECUTION_ENVELOPE_V1]
+    authorization_requirement: AUTHORIZED_EXECUTION_ENVELOPE
+  - <<: *shared_node
+    node_id: DELIVERY_PREPARE_HUMAN_REVIEW_SURFACE
+    task_ref: task.delivery.prepare_human_review_surface
+    input_contract_refs: [AIPE_AUTHORIZED_EXECUTION_ENVELOPE_V1, AIPE_HUMAN_REVIEW_SURFACE_PREPARATION_REQUEST_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_HUMAN_REVIEW_SURFACE_PREPARATION_RESULT_V1, AIPE_HUMAN_REVIEW_SURFACE_V1]
+    authorization_requirement: AUTHORIZED_EXECUTION_ENVELOPE
+  - <<: *shared_node
+    node_id: MG_HUMAN_REVIEW_SURFACE_READY
+    task_ref: task.delivery.human_review_surface_ready
+    input_contract_refs: [AIPE_HUMAN_REVIEW_SURFACE_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_HUMAN_REVIEW_SURFACE_READINESS_V1]
+    authorization_requirement: AUTHORIZED_EXECUTION_ENVELOPE
+  - <<: *shared_node
+    node_id: DELIVERY_HUMAN_FUNCTIONAL_REVIEW
+    task_ref: task.delivery.human_functional_review
+    input_contract_refs: [AIPE_HUMAN_REVIEW_SURFACE_READINESS_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_HUMAN_REVIEW_TASK_V1]
+    human_interaction_policy_ref: FUNCTIONAL_RELEASE_CANDIDATE_REVIEW
+  - <<: *shared_node
+    node_id: DELIVERY_ENHANCED_SECURITY_OPTION
+    task_ref: task.delivery.enhanced_security_option
+    input_contract_refs: []
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_HUMAN_OPTION_DECISION_V1, AIPE_ENHANCED_SECURITY_REVIEW_DECISION_V1]
+    human_interaction_policy_ref: ENHANCED_SECURITY_OPTION
+  - <<: *shared_node
+    node_id: DELIVERY_ENHANCED_SECURITY_REVIEW
+    task_ref: task.delivery.enhanced_security_review
+    input_contract_refs: [AIPE_ENHANCED_SECURITY_REVIEW_DECISION_V1, AIPE_SECURITY_REVIEW_PROVIDER_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_SECURITY_REVIEW_RESULT_V1, AIPE_SECURITY_FINDING_V1]
+    authorization_requirement: AUTHORIZED_EXECUTION_ENVELOPE
+    external_provider_ref: AIPE_SECURITY_REVIEW_PROVIDER_V1
+  - <<: *shared_node
+    node_id: DELIVERY_SECURITY_FINDING_HANDLING
+    task_ref: task.delivery.security_finding_handling
+    input_contract_refs: [AIPE_SECURITY_FINDING_V1, AIPE_SECURITY_FINDING_VALIDATION_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_SECURITY_REMEDIATION_V1]
+    authorization_requirement: AUTHORIZED_EXECUTION_ENVELOPE
+  - <<: *shared_node
+    node_id: DELIVERY_SECURITY_REGRESSION
+    task_ref: task.delivery.security_regression
+    input_contract_refs: [AIPE_SECURITY_REVIEW_RESULT_V1]
+    authorization_requirement: AUTHORIZED_EXECUTION_ENVELOPE
+  - <<: *shared_node
+    node_id: DELIVERY_FULL_REGRESSION
+    task_ref: task.delivery.final_regression
+    input_contract_refs: []
+  - <<: *shared_node
+    node_id: DELIVERY_AS_BUILT_RECONCILIATION
+    task_ref: task.delivery.as_built_reconciliation
+    input_contract_refs: []
+  - <<: *shared_node
+    node_id: DELIVERY_RELEASE_ACCEPTANCE
+    task_ref: task.delivery.release_acceptance
+    input_contract_refs: []
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_HUMAN_GATE_V1]
+    human_gate_policy_ref: HG-D2
+  - <<: *shared_node
+    node_id: DELIVERY_HANDOFF
+    task_ref: task.delivery.handoff
+    input_contract_refs: []
+  - <<: *shared_node
+    node_id: DELIVERY_COMPLETE
+    task_ref: task.delivery.complete
+    input_contract_refs: []
+edges:
+  - {from: DELIVERY_PRODUCT_CONVERGENCE_INTAKE, to: DELIVERY_PRD_PROJECTION, on: PASS}
+  - {from: DELIVERY_PRD_PROJECTION, to: DELIVERY_PRD_RECONCILIATION, on: PASS}
+  - {from: DELIVERY_PRD_RECONCILIATION, to: DELIVERY_PRD_BASELINE_MATERIALIZATION, on: PASS}
+  - {from: DELIVERY_PRD_BASELINE_MATERIALIZATION, to: DELIVERY_PRD_DEVELOPMENT_READINESS, on: PASS}
+  - {from: DELIVERY_PRD_DEVELOPMENT_READINESS, to: DELIVERY_ENGINEERING_READINESS, on: PASS}
+  - {from: DELIVERY_ENGINEERING_READINESS, to: DELIVERY_ENGINEERING_BASELINE_PREPARE, on: PASS}
+  - {from: DELIVERY_ENGINEERING_BASELINE_PREPARE, to: DELIVERY_ENGINEERING_BASELINE_FINALIZE, on: PASS}
+  - {from: DELIVERY_ENGINEERING_BASELINE_FINALIZE, to: DELIVERY_BUILD_AUTHORIZATION, on: PASS}
+  - {from: DELIVERY_BUILD_AUTHORIZATION, to: DELIVERY_PATTERN_SLICE, on: HUMAN_ACCEPTED}
+  - {from: DELIVERY_PATTERN_SLICE, to: DELIVERY_CONSTRUCTION, on: PASS}
+  - {from: DELIVERY_CONSTRUCTION, to: DELIVERY_BASELINE_VALIDATION, on: PASS}
+  - {from: DELIVERY_BASELINE_VALIDATION, to: DELIVERY_PREPARE_HUMAN_REVIEW_SURFACE, on: PASS}
+  - {from: DELIVERY_PREPARE_HUMAN_REVIEW_SURFACE, to: MG_HUMAN_REVIEW_SURFACE_READY, on: PASS}
+  - {from: MG_HUMAN_REVIEW_SURFACE_READY, to: DELIVERY_HUMAN_FUNCTIONAL_REVIEW, on: PASS}
+  - {from: DELIVERY_HUMAN_FUNCTIONAL_REVIEW, to: DELIVERY_ENHANCED_SECURITY_OPTION, on: FUNCTIONAL_REVIEW_PASS}
+  - {from: DELIVERY_HUMAN_FUNCTIONAL_REVIEW, to: DELIVERY_CONSTRUCTION, on: HUMAN_RETURNED, max_traversals: 3}
+  - {from: DELIVERY_ENHANCED_SECURITY_OPTION, to: DELIVERY_ENHANCED_SECURITY_REVIEW, on: RUN_ENHANCED_SECURITY}
+  - {from: DELIVERY_ENHANCED_SECURITY_OPTION, to: DELIVERY_FULL_REGRESSION, on: SKIP_ENHANCED_SECURITY}
+  - {from: DELIVERY_ENHANCED_SECURITY_REVIEW, to: DELIVERY_SECURITY_FINDING_HANDLING, on: PASS}
+  - {from: DELIVERY_SECURITY_FINDING_HANDLING, to: DELIVERY_SECURITY_REGRESSION, on: PASS}
+  - {from: DELIVERY_SECURITY_REGRESSION, to: DELIVERY_FULL_REGRESSION, on: PASS}
+  - {from: DELIVERY_FULL_REGRESSION, to: DELIVERY_AS_BUILT_RECONCILIATION, on: PASS}
+  - {from: DELIVERY_AS_BUILT_RECONCILIATION, to: DELIVERY_RELEASE_ACCEPTANCE, on: PASS}
+  - {from: DELIVERY_RELEASE_ACCEPTANCE, to: DELIVERY_HANDOFF, on: HUMAN_ACCEPTED}
+  - {from: DELIVERY_HANDOFF, to: DELIVERY_COMPLETE, on: PASS}
+compatibility_aliases:
+  - {legacy_state: DELIVERY_VERIFICATION, canonical_node: DELIVERY_BASELINE_VALIDATION, disposition: DIRECT_ALIAS}

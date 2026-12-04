@@ -1,0 +1,25 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_NODE_RESULT_V1
+title: AIPE_NODE_RESULT_V1
+type: object
+additionalProperties: false
+required: [schema_version, node_id, execution_id, business_result, control_outcome, input_hashes, artifacts, gaps, repair_round, human_input_required, auto_transition_allowed]
+properties:
+  schema_version: {const: AIPE_NODE_RESULT_V1}
+  node_id: {type: string, minLength: 1}
+  execution_id: {type: string, minLength: 1}
+  business_result: {type: string, enum: [PASS, PASS_WITH_GAPS, FAIL]}
+  control_outcome: {type: string, enum: [CONTINUE, REPAIR, HUMAN_REQUIRED, EXTERNAL_WAIT, BLOCKED, TERMINAL]}
+  input_hashes:
+    type: object
+    minProperties: 1
+    additionalProperties: {type: string, pattern: '^[a-f0-9]{64}$'}
+  artifacts: {type: array, items: {type: string, minLength: 1}}
+  gaps: {type: array, items: {type: object}}
+  machine_gate: {type: object}
+  repair_round: {type: integer, minimum: 0, maximum: 3}
+  human_input_required: {type: boolean}
+  human_gate: {type: object}
+  human_interaction: {type: object}
+  next_node: {type: [string, 'null']}
+  auto_transition_allowed: {type: boolean}

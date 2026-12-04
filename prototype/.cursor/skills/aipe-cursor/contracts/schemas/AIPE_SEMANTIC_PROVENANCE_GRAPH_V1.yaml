@@ -1,0 +1,23 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_SEMANTIC_PROVENANCE_GRAPH_V1
+type: object
+required: [schema_version, status, records, closed, open, cycles, dangling_refs, items]
+properties:
+  schema_version: {const: AIPE_SEMANTIC_PROVENANCE_GRAPH_V1}
+  status: {enum: [PASS, FAIL]}
+  records: {type: integer, minimum: 0}
+  closed: {type: integer, minimum: 0}
+  open: {type: integer, minimum: 0}
+  cycles: {type: array, items: {type: string}, uniqueItems: true}
+  dangling_refs: {type: array, items: {type: string}, uniqueItems: true}
+  items:
+    type: array
+    items:
+      type: object
+      required: [semantic_ref, source_applicability, provenance_closed]
+      properties:
+        semantic_ref: {type: string, minLength: 1}
+        source_applicability: {type: string, minLength: 1}
+        provenance_closed: {type: boolean}
+      additionalProperties: true
+additionalProperties: true

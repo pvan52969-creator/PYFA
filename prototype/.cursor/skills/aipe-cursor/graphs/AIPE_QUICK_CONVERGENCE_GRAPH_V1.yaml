@@ -1,0 +1,1281 @@
+schema_version: AIPE_EXECUTION_GRAPH_V1
+graph_id: AIPE_QUICK_CONVERGENCE_GRAPH_V1
+graph_version: v1
+ownership: CONVERGENCE_PROFILE
+start_nodes: [QUICK_CONTEXT_INTAKE]
+terminal_nodes: [PRODUCT_CONVERGENCE_ENTRY_ACCEPTED]
+contract_registry: [AIPE_RUNTIME_SNAPSHOT_V1, AIPE_NODE_RESULT_V1, AIPE_HUMAN_GATE_V1, AIPE_EXTERNAL_EXECUTION_V1, AIPE_PRODUCT_ACTION_SOURCE_STATEMENT_CLASSIFICATION_V1, AIPE_PRODUCT_ACTION_EXECUTABILITY_SEMANTIC_CONTRACT_V1, AIPE_PRODUCT_ACTION_TRIGGERABILITY_CONTRACT_V1, AIPE_ACTION_SOURCE_COHORT_V1, AIPE_PRODUCT_ACTION_PAIR_RELATIONSHIP_V1, AIPE_PRODUCT_ACTION_SEMANTIC_KIND_V1, AIPE_PRODUCT_ACTION_EFFECT_SEMANTIC_V2, AIPE_PRODUCT_ACTION_ATOMICITY_REVALIDATION_V2, AIPE_BUSINESS_LIFECYCLE_STATE_CATALOG_V1, AIPE_PRODUCT_ACTION_LIFECYCLE_CLASSIFICATION_V1, AIPE_PRODUCT_ACTION_LIFECYCLE_TRANSITION_CONTRACT_V2, AIPE_PRODUCT_ACTION_ATOMICITY_CONTRACT_V1, AIPE_PRODUCT_ACTION_RECORD_VARIANT_APPLICABILITY_V1, AIPE_PRODUCT_ACTION_SEMANTIC_IMPACT_CONTRACT_V1, AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1, AIPE_ACTION_TRIGGER_CONTEXT_CONTRACT_V1, AIPE_RECORD_ACTION_CONTEXT_V1, AIPE_RECORD_ACTION_APPLICABILITY_CONTRACT_V1, AIPE_RECORD_VARIANT_PROJECTION_V1, AIPE_RECORD_ACTION_VISIBILITY_PROJECTION_V1, AIPE_RENDERER_RECORD_ACTION_VISIBILITY_BINDING_V1, AIPE_APPLICATION_TOPOLOGY_V1, AIPE_APPLICATION_APPLICABILITY_POLICY_V1, AIPE_APPLICATION_APPLICABILITY_DECISION_V1, AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1, AIPE_PRODUCT_ENTITY_RECONCILIATION_V1, AIPE_PRODUCT_CONVERGENCE_ENTRY_V1_1, FEATURE_CATALOG_V1, FEATURE_ACTION_MODEL_V1, AIPE_FEATURE_ACTION_MODEL_V2, AIPE_ACTION_CANONICALIZATION_V1, AIPE_BUSINESS_FIELD_MODEL_V1, AIPE_CROSS_SURFACE_DATA_RESPONSIBILITY_V1, AIPE_FIELD_SOURCE_AUTHORITY_CONTRACT_V1, AIPE_FIELD_MAINTENANCE_RESPONSIBILITY_CONTRACT_V1, AIPE_FIELD_WRITE_AUTHORITY_CONTRACT_V1, AIPE_FIELD_VISIBILITY_AUTHORITY_V1, AIPE_PAGE_FIELD_USAGE_CONTRACT_V1, AIPE_FIELD_CONSISTENCY_RULE_V1, AIPE_FIELD_AUTHORITY_GROUP_V1, AIPE_PAGE_TASK_EXECUTABILITY_CONTRACT_V1, AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1, AIPE_ACTION_EFFECT_AUTHORITY_CONTRACT_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1, AIPE_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_PRIMARY_USER_TASK_V1, AIPE_ROLE_VARIANT_V1, AIPE_PAGE_EXPERIENCE_SEMANTIC_CONTEXT_V1, AIPE_PAGE_QUERY_PROJECTION_V1, AIPE_PAGE_RESULT_PROJECTION_V1, AIPE_LIST_EXPERIENCE_CONTRACT_V1, AIPE_ACTION_PLACEMENT_CONTRACT_V1, AIPE_ACTION_UI_LABEL_PROJECTION_V1, AIPE_RUNTIME_CONTRACT_CONSUMPTION_V1, AIPE_AGGREGATE_PAGE_COMPOSITION_CONTRACT_V1, AIPE_AGGREGATE_PAGE_COMPOSITION_PROMOTION_V1, AIPE_AGGREGATE_SECTION_EXPERIENCE_CONTRACT_V1, AIPE_AGGREGATE_SECTION_EXPERIENCE_PROMOTION_V1, AIPE_SECTION_RENDERER_SELECTION_CONTRACT_V1, AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1, AIPE_CARRIER_RENDERER_SELECTION_CONTRACT_V1, AIPE_SPECIAL_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_SPECIAL_PAGE_EXPERIENCE_PROMOTION_V1, AIPE_PAGE_RENDERER_SELECTION_CONTRACT_V1, AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V2, AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V3, AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V4, AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V5, AIPE_REPRESENTATIVE_DESIGN_RECONCILIATION_V1, AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_CANONICAL_ROUTE_MODEL_V1, AIPE_APPLICATION_SHELL_CONTRACT_V1, AIPE_PROTOTYPE_PRESENTATION_CONTRACT_V1, AIPE_BREADCRUMB_PRESENTATION_CONTRACT_V1, AIPE_PROTOTYPE_ANNOTATION_CONTAINER_V1, AIPE_NAVIGATION_RECONCILIATION_V1, AIPE_HUMAN_CONFIRMED_IA_PROMOTION_V1, AIPE_HG_Q2_DESIGN_BASELINE_CANDIDATE_V2, AIPE_HG_Q2_DESIGN_BASELINE_CANDIDATE_V3, AIPE_HG_Q2_DESIGN_BASELINE_CANDIDATE_V4, AIPE_CANONICAL_DESIGN_BASELINE_V1, AIPE_CANONICAL_DESIGN_BASELINE_V2, AIPE_CANONICAL_DESIGN_BASELINE_V3, AIPE_CANONICAL_DESIGN_BASELINE_V4, ROLE_FEATURE_PERMISSION_MATRIX_V1, PAGE_FEATURE_MAPPING_V1, JOURNEY_FEATURE_MAPPING_V1, AIPE_PROPOSED_PRODUCT_ACTION_SEMANTIC_BASELINE_V2, AIPE_PROPOSED_PRODUCT_ACTION_SEMANTIC_BASELINE_V3, AIPE_PRODUCT_ACTION_CORRECTIVE_SANITY_PRECHECK_V1]
+mandatory_gates: [HG-Q1, HG-Q2, HG-Q3]
+nodes:
+  - &quick_node {node_id: QUICK_CONTEXT_INTAKE, ownership: CONVERGENCE_PROFILE, task_ref: task.quick.context_intake, input_contract_refs: [], output_contract_refs: [AIPE_NODE_RESULT_V1], authorization_requirement: NONE, scope: PRODUCT}
+  - <<: *quick_node
+    node_id: QUICK_PROFILE_FIT
+    task_ref: task.quick.profile_fit
+  - <<: *quick_node
+    node_id: REQUIREMENT_SOURCE_NORMALIZATION
+    task_ref: task.quick.requirement_source_normalization
+  - <<: *quick_node
+    node_id: ATOMIC_INTENT_DECOMPOSITION
+    task_ref: task.quick.atomic_intent_decomposition
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1]
+  - <<: *quick_node
+    node_id: ATOMIC_INTENT_SEMANTIC_EXTRACTION
+    task_ref: task.quick.atomic_intent_semantic_extraction
+    input_contract_refs: [AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1]
+  - <<: *quick_node
+    node_id: PRODUCT_DEFINITION_CONVERGENCE
+    task_ref: task.quick.product_definition
+    input_contract_refs: [AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1]
+  - <<: *quick_node
+    node_id: CROSS_DOMAIN_ENTITY_RECONCILIATION
+    task_ref: task.quick.cross_domain_entity_reconciliation
+    input_contract_refs: [AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PRODUCT_ENTITY_RECONCILIATION_V1]
+  - <<: *quick_node
+    node_id: PRODUCT_SCOPE_TRACE
+    task_ref: task.quick.scope_trace
+    input_contract_refs: [AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1, AIPE_PRODUCT_ENTITY_RECONCILIATION_V1]
+  - <<: *quick_node
+    node_id: ATOMIC_INTENT_ACCOUNTING
+    task_ref: task.quick.atomic_intent_accounting
+    input_contract_refs: [AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1, AIPE_PRODUCT_ENTITY_RECONCILIATION_V1]
+  - <<: *quick_node
+    node_id: MG_Q1_PRODUCT_INTENT_COMPLETENESS
+    task_ref: task.quick.product_intent_completeness
+    input_contract_refs: [AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1, AIPE_PRODUCT_ENTITY_RECONCILIATION_V1]
+    machine_gate_ref: gate.product_intent_completeness
+  - <<: *quick_node
+    node_id: PRODUCT_SCOPE_ACCEPTANCE
+    task_ref: task.quick.scope_acceptance
+    human_gate_policy_ref: HG-Q1
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_HUMAN_GATE_V1]
+  - <<: *quick_node
+    node_id: PRODUCT_FUNCTIONAL_MODELING
+    task_ref: task.quick.product_functional_modeling
+    input_contract_refs: [AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, FEATURE_CATALOG_V1, FEATURE_ACTION_MODEL_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1, PAGE_FEATURE_MAPPING_V1, JOURNEY_FEATURE_MAPPING_V1]
+  - <<: *quick_node
+    node_id: PRODUCT_FUNCTIONAL_MODEL_PREFLIGHT
+    task_ref: task.quick.product_functional_model_preflight
+    input_contract_refs: [FEATURE_CATALOG_V1, FEATURE_ACTION_MODEL_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1, PAGE_FEATURE_MAPPING_V1, JOURNEY_FEATURE_MAPPING_V1]
+    machine_gate_ref: gate.product_functional_model
+  - <<: *quick_node
+    node_id: MG_CANONICAL_PRODUCT_CATALOG_CONSISTENCY
+    task_ref: task.quick.canonical_product_catalog_consistency
+    input_contract_refs: [FEATURE_CATALOG_V1, FEATURE_ACTION_MODEL_V1, PAGE_FEATURE_MAPPING_V1]
+    machine_gate_ref: gate.canonical_product_catalog_consistency
+  - <<: *quick_node
+    node_id: ACTION_CANONICALIZATION
+    task_ref: task.quick.action_canonicalization
+    input_contract_refs: [FEATURE_ACTION_MODEL_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_FEATURE_ACTION_MODEL_V2, AIPE_ACTION_CANONICALIZATION_V1]
+  - <<: *quick_node
+    node_id: BUSINESS_FIELD_MODELING
+    task_ref: task.quick.business_field_modeling
+    input_contract_refs: [AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1, FEATURE_CATALOG_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_BUSINESS_FIELD_MODEL_V1]
+  - <<: *quick_node
+    node_id: MG_BUSINESS_FIELD_REFERENCE_INTEGRITY
+    task_ref: task.quick.business_field_reference_integrity
+    input_contract_refs: [AIPE_BUSINESS_FIELD_MODEL_V1]
+    machine_gate_ref: gate.business_field_reference_integrity
+  - <<: *quick_node
+    node_id: CROSS_SURFACE_DATA_RESPONSIBILITY
+    task_ref: task.quick.cross_surface_data_responsibility
+    input_contract_refs: [AIPE_BUSINESS_FIELD_MODEL_V1, AIPE_FEATURE_ACTION_MODEL_V2, ROLE_FEATURE_PERMISSION_MATRIX_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_CROSS_SURFACE_DATA_RESPONSIBILITY_V1]
+  - <<: *quick_node
+    node_id: MG_CROSS_SURFACE_DATA_RESPONSIBILITY
+    task_ref: task.quick.cross_surface_data_responsibility_gate
+    input_contract_refs: [AIPE_CROSS_SURFACE_DATA_RESPONSIBILITY_V1]
+    machine_gate_ref: gate.cross_surface_data_responsibility
+  - <<: *quick_node
+    node_id: MG_PRODUCT_TO_DESIGN_SEMANTIC_INTEGRITY
+    task_ref: task.quick.product_to_design_semantic_integrity
+    input_contract_refs: [FEATURE_CATALOG_V1, AIPE_FEATURE_ACTION_MODEL_V2, AIPE_BUSINESS_FIELD_MODEL_V1, AIPE_CROSS_SURFACE_DATA_RESPONSIBILITY_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1, PAGE_FEATURE_MAPPING_V1, JOURNEY_FEATURE_MAPPING_V1]
+    machine_gate_ref: gate.product_to_design_semantic_integrity
+  - <<: *quick_node
+    node_id: APPLICATION_TOPOLOGY_RECOVERY
+    task_ref: task.quick.application_topology_recovery
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_APPLICATION_TOPOLOGY_V1]
+  - <<: *quick_node
+    node_id: APPLICATION_TOPOLOGY_AUTHORITY_VALIDATION
+    task_ref: task.quick.application_topology_authority_validation
+    input_contract_refs: [AIPE_APPLICATION_TOPOLOGY_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1]
+    machine_gate_ref: gate.application_topology_integrity
+  - <<: *quick_node
+    node_id: APPLICATION_APPLICABILITY_DERIVATION
+    task_ref: task.quick.application_applicability_derivation
+    input_contract_refs: [AIPE_APPLICATION_TOPOLOGY_V1, AIPE_APPLICATION_APPLICABILITY_POLICY_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_APPLICATION_APPLICABILITY_DECISION_V1]
+  - <<: *quick_node
+    node_id: APPLICATION_APPLICABILITY_VALIDATION
+    task_ref: task.quick.application_applicability_validation
+    input_contract_refs: [AIPE_APPLICATION_TOPOLOGY_V1, AIPE_APPLICATION_APPLICABILITY_DECISION_V1]
+    machine_gate_ref: gate.application_applicability_integrity
+  - <<: *quick_node
+    node_id: APPLICATION_SCOPED_GRAPH_EXPANSION
+    task_ref: task.quick.application_scoped_graph_expansion
+    input_contract_refs: [AIPE_APPLICATION_TOPOLOGY_V1, AIPE_APPLICATION_APPLICABILITY_DECISION_V1]
+    machine_gate_ref: gate.application_scoped_graph_expansion
+  - <<: *quick_node
+    node_id: FIELD_AUTHORITY_RECOVERY
+    task_ref: task.quick.field_authority_recovery
+    input_contract_refs: [AIPE_BUSINESS_FIELD_MODEL_V1, AIPE_CROSS_SURFACE_DATA_RESPONSIBILITY_V1, AIPE_APPLICATION_TOPOLOGY_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_FIELD_AUTHORITY_GROUP_V1]
+  - <<: *quick_node
+    node_id: FIELD_SOURCE_AUTHORITY_DERIVATION
+    task_ref: task.quick.field_source_authority_derivation
+    input_contract_refs: [AIPE_BUSINESS_FIELD_MODEL_V1, AIPE_FIELD_AUTHORITY_GROUP_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_FIELD_SOURCE_AUTHORITY_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: FIELD_MAINTENANCE_RESPONSIBILITY_DERIVATION
+    task_ref: task.quick.field_maintenance_responsibility_derivation
+    input_contract_refs: [AIPE_FIELD_SOURCE_AUTHORITY_CONTRACT_V1, AIPE_CROSS_SURFACE_DATA_RESPONSIBILITY_V1, AIPE_APPLICATION_TOPOLOGY_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_FIELD_MAINTENANCE_RESPONSIBILITY_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: FIELD_VISIBILITY_AUTHORITY_DERIVATION
+    task_ref: task.quick.field_visibility_authority_derivation
+    input_contract_refs: [AIPE_FIELD_SOURCE_AUTHORITY_CONTRACT_V1, AIPE_APPLICATION_TOPOLOGY_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_FIELD_VISIBILITY_AUTHORITY_V1]
+  - <<: *quick_node
+    node_id: FIELD_WRITE_AUTHORITY_DERIVATION
+    task_ref: task.quick.field_write_authority_derivation
+    input_contract_refs: [AIPE_FIELD_SOURCE_AUTHORITY_CONTRACT_V1, AIPE_FIELD_MAINTENANCE_RESPONSIBILITY_CONTRACT_V1, AIPE_APPLICATION_TOPOLOGY_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_FIELD_WRITE_AUTHORITY_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: REPRESENTATIVE_PAGE_SELECTION
+    task_ref: task.quick.representative_page_selection
+    input_contract_refs: [PAGE_FEATURE_MAPPING_V1, JOURNEY_FEATURE_MAPPING_V1]
+  - <<: *quick_node
+    node_id: PAGE_CONTRACT_PLANNING
+    task_ref: task.quick.page_contract_planning
+  - <<: *quick_node
+    node_id: REPRESENTATIVE_PAGE_INTERACTION_CONTRACT
+    task_ref: task.quick.representative_page_interaction_contract
+    input_contract_refs: [AIPE_FEATURE_ACTION_MODEL_V2, AIPE_BUSINESS_FIELD_MODEL_V1, AIPE_CROSS_SURFACE_DATA_RESPONSIBILITY_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: MG_ACTION_UI_CARRIER_COVERAGE
+    task_ref: task.quick.action_ui_carrier_coverage
+    input_contract_refs: [AIPE_FEATURE_ACTION_MODEL_V2, AIPE_PAGE_INTERACTION_CONTRACT_V1]
+    machine_gate_ref: gate.action_ui_carrier_coverage
+  - <<: *quick_node
+    node_id: PROTOTYPE_EXECUTION_PLANNING
+    task_ref: task.quick.prototype_execution_planning
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+  - <<: *quick_node
+    node_id: BUNDLE_CONTRACT_PREPARATION
+    task_ref: task.quick.bundle_contract_preparation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+  - <<: *quick_node
+    node_id: EXTERNAL_PROMPT_PREFLIGHT
+    task_ref: task.quick.external_prompt_preflight
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+  - <<: *quick_node
+    node_id: EXTERNAL_EXECUTION_REQUEST
+    task_ref: task.quick.external_execution_request
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+    external_provider_ref: provider.prototype_execution
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_EXTERNAL_EXECUTION_V1]
+  - <<: *quick_node
+    node_id: EXTERNAL_ARTIFACT_INTAKE
+    task_ref: task.quick.external_artifact_intake
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+    input_contract_refs: [AIPE_EXTERNAL_EXECUTION_V1]
+  - <<: *quick_node
+    node_id: PROTOTYPE_ALIGNMENT
+    task_ref: task.quick.prototype_alignment
+    machine_gate_ref: gate.prototype_alignment
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+  - <<: *quick_node
+    node_id: BUNDLE_RECONCILIATION
+    task_ref: task.quick.bundle_reconciliation
+  - <<: *quick_node
+    node_id: TARGETED_PROTOTYPE_REPAIR
+    task_ref: task.quick.targeted_prototype_repair
+    repair_policy_ref: repair.max_3
+  - <<: *quick_node
+    node_id: DESIGN_BASELINE_RESOLUTION
+    task_ref: task.quick.design_baseline_resolution
+  - <<: *quick_node
+    node_id: REPRESENTATIVE_DESIGN_RECONCILIATION
+    task_ref: task.quick.representative_design_reconciliation
+    input_contract_refs: [AIPE_BUSINESS_FIELD_MODEL_V1, AIPE_CROSS_SURFACE_DATA_RESPONSIBILITY_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_REPRESENTATIVE_DESIGN_RECONCILIATION_V1]
+    machine_gate_ref: gate.representative_design_reconciliation
+  - <<: *quick_node
+    node_id: UI_APPLICATION_SELECTION
+    task_ref: task.quick.ui_application_selection
+    input_contract_refs: [AIPE_APPLICATION_TOPOLOGY_V1, AIPE_APPLICATION_APPLICABILITY_DECISION_V1]
+    machine_gate_ref: gate.ui_application_selection
+  - <<: *quick_node
+    node_id: NAVIGATION_APPLICABILITY
+    task_ref: task.quick.navigation_applicability
+    input_contract_refs: [AIPE_APPLICATION_TOPOLOGY_V1, AIPE_APPLICATION_APPLICABILITY_DECISION_V1]
+    machine_gate_ref: gate.navigation_applicability
+  - <<: *quick_node
+    node_id: PAGE_EXPERIENCE_APPLICABILITY
+    task_ref: task.quick.page_experience_applicability
+    input_contract_refs: [AIPE_APPLICATION_TOPOLOGY_V1, AIPE_APPLICATION_APPLICABILITY_DECISION_V1]
+    machine_gate_ref: gate.page_experience_applicability
+  - <<: *quick_node
+    node_id: PROTOTYPE_APPLICABILITY
+    task_ref: task.quick.prototype_applicability
+    input_contract_refs: [AIPE_APPLICATION_TOPOLOGY_V1, AIPE_APPLICATION_APPLICABILITY_DECISION_V1]
+    machine_gate_ref: gate.prototype_applicability
+  - <<: *quick_node
+    node_id: CANONICAL_NAVIGATION_DERIVATION
+    task_ref: task.quick.canonical_navigation_derivation
+    input_contract_refs: [FEATURE_CATALOG_V1, PAGE_FEATURE_MAPPING_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_HUMAN_CONFIRMED_IA_PROMOTION_V1]
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+  - <<: *quick_node
+    node_id: NAVIGATION_AUTHORITY_VALIDATION
+    task_ref: task.quick.navigation_authority_validation
+    input_contract_refs: [AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_HUMAN_CONFIRMED_IA_PROMOTION_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_NAVIGATION_RECONCILIATION_V1]
+    machine_gate_ref: gate.navigation_authority_validation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+  - <<: *quick_node
+    node_id: ROUTE_MODEL_DERIVATION
+    task_ref: task.quick.route_model_derivation
+    input_contract_refs: [AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_CANONICAL_ROUTE_MODEL_V1]
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+  - <<: *quick_node
+    node_id: APPLICATION_SHELL_CONTRACT
+    task_ref: task.quick.application_shell_contract
+    input_contract_refs: [AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_CANONICAL_ROUTE_MODEL_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_APPLICATION_SHELL_CONTRACT_V1]
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+  - <<: *quick_node
+    node_id: PROTOTYPE_PRESENTATION_CONTRACT
+    task_ref: task.quick.prototype_presentation_contract
+    input_contract_refs: [AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_CANONICAL_ROUTE_MODEL_V1, AIPE_APPLICATION_SHELL_CONTRACT_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PROTOTYPE_PRESENTATION_CONTRACT_V1, AIPE_PROTOTYPE_ANNOTATION_CONTAINER_V1]
+  - <<: *quick_node
+    node_id: BREADCRUMB_POLICY_VALIDATION
+    task_ref: task.quick.breadcrumb_policy_validation
+    input_contract_refs: [AIPE_PROTOTYPE_PRESENTATION_CONTRACT_V1, AIPE_BREADCRUMB_PRESENTATION_CONTRACT_V1, AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_CANONICAL_ROUTE_MODEL_V1]
+    machine_gate_ref: gate.breadcrumb_policy_validation
+  - <<: *quick_node
+    node_id: ANNOTATION_BOUNDARY_VALIDATION
+    task_ref: task.quick.annotation_boundary_validation
+    input_contract_refs: [AIPE_PROTOTYPE_PRESENTATION_CONTRACT_V1, AIPE_PROTOTYPE_ANNOTATION_CONTAINER_V1]
+    machine_gate_ref: gate.prototype_annotation_boundary
+  - <<: *quick_node
+    node_id: AGGREGATE_PAGE_DISCOVERY
+    task_ref: task.quick.aggregate_page_discovery
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PAGE_INTERACTION_CONTRACT_V1, AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_CANONICAL_ROUTE_MODEL_V1]
+  - <<: *quick_node
+    node_id: PAGE_COMPOSITION_DERIVATION
+    task_ref: task.quick.page_composition_derivation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [FEATURE_CATALOG_V1, FEATURE_ACTION_MODEL_V1, AIPE_BUSINESS_FIELD_MODEL_V1, JOURNEY_FEATURE_MAPPING_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1, AIPE_HUMAN_CONFIRMED_IA_PROMOTION_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_AGGREGATE_PAGE_COMPOSITION_CONTRACT_V1, AIPE_AGGREGATE_PAGE_COMPOSITION_PROMOTION_V1]
+  - <<: *quick_node
+    node_id: PAGE_COMPOSITION_AUTHORITY_VALIDATION
+    task_ref: task.quick.page_composition_authority_validation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_AGGREGATE_PAGE_COMPOSITION_CONTRACT_V1, AIPE_AGGREGATE_PAGE_COMPOSITION_PROMOTION_V1]
+    machine_gate_ref: gate.page_composition_authority_validation
+  - <<: *quick_node
+    node_id: HG_Q2_PAGE_COMPOSITION_COMPLETENESS
+    task_ref: task.quick.hg_q2_page_composition_completeness
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PAGE_INTERACTION_CONTRACT_V1, AIPE_AGGREGATE_PAGE_COMPOSITION_CONTRACT_V1, AIPE_AGGREGATE_PAGE_COMPOSITION_PROMOTION_V1]
+    machine_gate_ref: gate.hg_q2_page_composition_completeness
+  - <<: *quick_node
+    node_id: SPECIAL_PAGE_DISCOVERY
+    task_ref: task.quick.special_page_discovery
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PAGE_INTERACTION_CONTRACT_V1, AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_CANONICAL_ROUTE_MODEL_V1, JOURNEY_FEATURE_MAPPING_V1]
+  - <<: *quick_node
+    node_id: SPECIAL_PAGE_EXPERIENCE_DERIVATION
+    task_ref: task.quick.special_page_experience_derivation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [FEATURE_CATALOG_V1, FEATURE_ACTION_MODEL_V1, AIPE_BUSINESS_FIELD_MODEL_V1, JOURNEY_FEATURE_MAPPING_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_SPECIAL_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_SPECIAL_PAGE_EXPERIENCE_PROMOTION_V1]
+  - <<: *quick_node
+    node_id: SPECIAL_PAGE_EXPERIENCE_AUTHORITY_VALIDATION
+    task_ref: task.quick.special_page_experience_authority_validation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_SPECIAL_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_SPECIAL_PAGE_EXPERIENCE_PROMOTION_V1]
+    machine_gate_ref: gate.special_page_experience_authority_validation
+  - <<: *quick_node
+    node_id: HG_Q2_SPECIAL_PAGE_EXPERIENCE_COMPLETENESS
+    task_ref: task.quick.hg_q2_special_page_experience_completeness
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PAGE_INTERACTION_CONTRACT_V1, AIPE_SPECIAL_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_SPECIAL_PAGE_EXPERIENCE_PROMOTION_V1]
+    machine_gate_ref: gate.hg_q2_special_page_experience_completeness
+  - <<: *quick_node
+    node_id: SECTION_EXPERIENCE_DERIVATION
+    task_ref: task.quick.section_experience_derivation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_AGGREGATE_PAGE_COMPOSITION_CONTRACT_V1, FEATURE_ACTION_MODEL_V1, AIPE_BUSINESS_FIELD_MODEL_V1, JOURNEY_FEATURE_MAPPING_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_AGGREGATE_SECTION_EXPERIENCE_CONTRACT_V1, AIPE_AGGREGATE_SECTION_EXPERIENCE_PROMOTION_V1, AIPE_SECTION_RENDERER_SELECTION_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: PAGE_USER_TASK_DERIVATION
+    task_ref: task.quick.page_user_task_derivation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [FEATURE_CATALOG_V1, FEATURE_ACTION_MODEL_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1, PAGE_FEATURE_MAPPING_V1, JOURNEY_FEATURE_MAPPING_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PRIMARY_USER_TASK_V1]
+  - <<: *quick_node
+    node_id: PAGE_EXPERIENCE_DERIVATION
+    task_ref: task.quick.page_experience_derivation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PAGE_INTERACTION_CONTRACT_V1, AIPE_PAGE_QUERY_PROJECTION_V1, AIPE_PAGE_RESULT_PROJECTION_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PAGE_EXPERIENCE_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: PAGE_EXPERIENCE_AUTHORITY_VALIDATION
+    task_ref: task.quick.page_experience_authority_validation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PAGE_EXPERIENCE_CONTRACT_V1]
+    machine_gate_ref: gate.page_experience_authority_validation
+  - <<: *quick_node
+    node_id: ROLE_SPECIFIC_PAGE_PROJECTION
+    task_ref: task.quick.role_specific_page_projection
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PAGE_EXPERIENCE_CONTRACT_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1, AIPE_BUSINESS_FIELD_MODEL_V1]
+  - <<: *quick_node
+    node_id: LIST_EXPERIENCE_DERIVATION
+    task_ref: task.quick.list_experience_derivation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_PAGE_QUERY_PROJECTION_V1, AIPE_PAGE_RESULT_PROJECTION_V1, AIPE_BUSINESS_FIELD_MODEL_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_LIST_EXPERIENCE_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: ACTION_PLACEMENT_DERIVATION
+    task_ref: task.quick.action_placement_derivation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PAGE_EXPERIENCE_CONTRACT_V1, FEATURE_ACTION_MODEL_V1, AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_ACTION_PLACEMENT_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: UI_LABEL_PROJECTION
+    task_ref: task.quick.ui_label_projection
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_ACTION_PLACEMENT_CONTRACT_V1, FEATURE_ACTION_MODEL_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_ACTION_UI_LABEL_PROJECTION_V1]
+  - <<: *quick_node
+    node_id: PAGE_RENDERER_SELECTION
+    task_ref: task.quick.page_renderer_selection
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PAGE_EXPERIENCE_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PAGE_RENDERER_SELECTION_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: HG_Q2_PAGE_EXPERIENCE_COMPLETENESS
+    task_ref: task.quick.hg_q2_page_experience_completeness
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_LIST_EXPERIENCE_CONTRACT_V1, AIPE_ACTION_PLACEMENT_CONTRACT_V1, AIPE_ACTION_UI_LABEL_PROJECTION_V1, AIPE_PAGE_RENDERER_SELECTION_CONTRACT_V1]
+    machine_gate_ref: gate.hg_q2_page_experience_completeness
+  - <<: *quick_node
+    node_id: SECTION_EXPERIENCE_AUTHORITY_VALIDATION
+    task_ref: task.quick.section_experience_authority_validation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_AGGREGATE_SECTION_EXPERIENCE_CONTRACT_V1, AIPE_AGGREGATE_SECTION_EXPERIENCE_PROMOTION_V1, AIPE_SECTION_RENDERER_SELECTION_CONTRACT_V1]
+    machine_gate_ref: gate.section_experience_projection_integrity
+  - <<: *quick_node
+    node_id: ACTION_CARRIER_EXPERIENCE_DERIVATION
+    task_ref: task.quick.action_carrier_experience_derivation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [FEATURE_ACTION_MODEL_V1, AIPE_BUSINESS_FIELD_MODEL_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1, JOURNEY_FEATURE_MAPPING_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1, AIPE_CARRIER_RENDERER_SELECTION_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: ACTION_CARRIER_EXPERIENCE_AUTHORITY_VALIDATION
+    task_ref: task.quick.action_carrier_experience_authority_validation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1, AIPE_CARRIER_RENDERER_SELECTION_CONTRACT_V1]
+    machine_gate_ref: gate.action_carrier_experience_authority_validation
+  - <<: *quick_node
+    node_id: PAGE_FIELD_USAGE_DERIVATION
+    task_ref: task.quick.page_field_usage_derivation
+    input_contract_refs: [AIPE_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_PAGE_QUERY_PROJECTION_V1, AIPE_PAGE_RESULT_PROJECTION_V1, AIPE_LIST_EXPERIENCE_CONTRACT_V1, AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1, AIPE_FIELD_VISIBILITY_AUTHORITY_V1, AIPE_FIELD_WRITE_AUTHORITY_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PAGE_FIELD_USAGE_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: PAGE_FIELD_TASK_JUSTIFICATION
+    task_ref: task.quick.page_field_task_justification
+    input_contract_refs: [AIPE_PRIMARY_USER_TASK_V1, AIPE_PAGE_FIELD_USAGE_CONTRACT_V1]
+    machine_gate_ref: gate.page_field_usage_integrity
+  - <<: *quick_node
+    node_id: PAGE_FIELD_COMPLETENESS_VALIDATION
+    task_ref: task.quick.page_field_completeness_validation
+    input_contract_refs: [AIPE_PRIMARY_USER_TASK_V1, AIPE_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_PAGE_FIELD_USAGE_CONTRACT_V1, AIPE_BUSINESS_FIELD_MODEL_V1]
+    machine_gate_ref: gate.page_field_completeness
+  - <<: *quick_node
+    node_id: CROSS_APPLICATION_FIELD_RESPONSIBILITY_VALIDATION
+    task_ref: task.quick.cross_application_field_responsibility_validation
+    input_contract_refs: [AIPE_APPLICATION_TOPOLOGY_V1, AIPE_FIELD_MAINTENANCE_RESPONSIBILITY_CONTRACT_V1, AIPE_FIELD_WRITE_AUTHORITY_CONTRACT_V1, AIPE_FIELD_CONSISTENCY_RULE_V1]
+    machine_gate_ref: gate.cross_application_field_write_conflict
+  - <<: *quick_node
+    node_id: FIELD_CONSISTENCY_VALIDATION
+    task_ref: task.quick.field_consistency_validation
+    input_contract_refs: [AIPE_FIELD_SOURCE_AUTHORITY_CONTRACT_V1, AIPE_FIELD_WRITE_AUTHORITY_CONTRACT_V1, AIPE_FIELD_CONSISTENCY_RULE_V1]
+    machine_gate_ref: gate.field_consistency_integrity
+  - <<: *quick_node
+    node_id: HG_Q2_FIELD_AUTHORITY_AND_USAGE_INTEGRITY
+    task_ref: task.quick.hg_q2_field_authority_and_usage_integrity
+    input_contract_refs: [AIPE_FIELD_SOURCE_AUTHORITY_CONTRACT_V1, AIPE_FIELD_MAINTENANCE_RESPONSIBILITY_CONTRACT_V1, AIPE_FIELD_VISIBILITY_AUTHORITY_V1, AIPE_FIELD_WRITE_AUTHORITY_CONTRACT_V1, AIPE_PAGE_FIELD_USAGE_CONTRACT_V1, AIPE_FIELD_CONSISTENCY_RULE_V1]
+    machine_gate_ref: gate.hg_q2_field_authority_and_usage_integrity
+  - <<: *quick_node
+    node_id: PRODUCT_STATE_TOKEN_CLASSIFICATION
+    task_ref: task.quick.product_state_token_classification
+    input_contract_refs: [FEATURE_ACTION_MODEL_V1, AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_BUSINESS_LIFECYCLE_STATE_CATALOG_V1]
+  - <<: *quick_node
+    node_id: PRODUCT_BUSINESS_LIFECYCLE_MODEL_BUILD
+    task_ref: task.quick.product_business_lifecycle_model_build
+    input_contract_refs: [FEATURE_ACTION_MODEL_V1, JOURNEY_FEATURE_MAPPING_V1, AIPE_BUSINESS_LIFECYCLE_STATE_CATALOG_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PRODUCT_ACTION_LIFECYCLE_TRANSITION_CONTRACT_V2]
+  - <<: *quick_node
+    node_id: PRODUCT_ACTION_SOURCE_STATEMENT_CLASSIFICATION
+    task_ref: task.quick.product_action_source_statement_classification
+    input_contract_refs: [AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1, FEATURE_ACTION_MODEL_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PRODUCT_ACTION_SOURCE_STATEMENT_CLASSIFICATION_V1]
+    machine_gate_ref: gate.product_action_source_statement_semantic_integrity
+  - <<: *quick_node
+    node_id: PRODUCT_ACTION_EXECUTABLE_QUALIFICATION
+    task_ref: task.quick.product_action_executable_qualification
+    input_contract_refs: [FEATURE_ACTION_MODEL_V1, AIPE_PRODUCT_ACTION_SOURCE_STATEMENT_CLASSIFICATION_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PRODUCT_ACTION_EXECUTABILITY_SEMANTIC_CONTRACT_V1, AIPE_PRODUCT_ACTION_TRIGGERABILITY_CONTRACT_V1]
+    machine_gate_ref: gate.product_action_executable_qualification_integrity
+  - <<: *quick_node
+    node_id: PRODUCT_ACTION_SEMANTIC_EFFECT_CLASSIFICATION
+    task_ref: task.quick.product_action_semantic_effect_classification
+    input_contract_refs: [FEATURE_ACTION_MODEL_V1, AIPE_PRODUCT_ACTION_SOURCE_STATEMENT_CLASSIFICATION_V1, AIPE_PRODUCT_ACTION_EXECUTABILITY_SEMANTIC_CONTRACT_V1, AIPE_PRODUCT_ACTION_LIFECYCLE_TRANSITION_CONTRACT_V2]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PRODUCT_ACTION_SEMANTIC_KIND_V1, AIPE_PRODUCT_ACTION_EFFECT_SEMANTIC_V2]
+    machine_gate_ref: gate.product_action_effect_semantic_correctness
+  - <<: *quick_node
+    node_id: PRODUCT_ACTION_ATOMICITY_REVALIDATION_V2
+    task_ref: task.quick.product_action_atomicity_revalidation_v2
+    input_contract_refs: [FEATURE_ACTION_MODEL_V1, AIPE_PRODUCT_ACTION_SOURCE_STATEMENT_CLASSIFICATION_V1, AIPE_PRODUCT_ACTION_SEMANTIC_KIND_V1, AIPE_PRODUCT_ACTION_EFFECT_SEMANTIC_V2]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PRODUCT_ACTION_ATOMICITY_REVALIDATION_V2]
+    machine_gate_ref: gate.product_action_semantic_correctness_aggregate
+  - <<: *quick_node
+    node_id: PRODUCT_ACTION_CORRECTIVE_SANITY_PRECHECK
+    task_ref: task.quick.product_action_corrective_sanity_precheck
+    input_contract_refs: [FEATURE_ACTION_MODEL_V1, AIPE_PRODUCT_ACTION_SOURCE_STATEMENT_CLASSIFICATION_V1, AIPE_PRODUCT_ACTION_EXECUTABILITY_SEMANTIC_CONTRACT_V1, AIPE_PRODUCT_ACTION_TRIGGERABILITY_CONTRACT_V1, AIPE_ACTION_SOURCE_COHORT_V1, AIPE_PRODUCT_ACTION_PAIR_RELATIONSHIP_V1, AIPE_PRODUCT_ACTION_SEMANTIC_KIND_V1, AIPE_PRODUCT_ACTION_EFFECT_SEMANTIC_V2, AIPE_PRODUCT_ACTION_ATOMICITY_REVALIDATION_V2]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PROPOSED_PRODUCT_ACTION_SEMANTIC_BASELINE_V2, AIPE_PROPOSED_PRODUCT_ACTION_SEMANTIC_BASELINE_V3, AIPE_PRODUCT_ACTION_CORRECTIVE_SANITY_PRECHECK_V1]
+    machine_gate_ref: gate.product_action_corrective_sanity_precheck
+  - <<: *quick_node
+    node_id: PRODUCT_ACTION_STATE_DEPENDENCY_CLASSIFICATION
+    task_ref: task.quick.product_action_state_dependency_classification
+    input_contract_refs: [FEATURE_ACTION_MODEL_V1, AIPE_PRODUCT_ACTION_LIFECYCLE_TRANSITION_CONTRACT_V2]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PRODUCT_ACTION_LIFECYCLE_CLASSIFICATION_V1]
+  - <<: *quick_node
+    node_id: PRODUCT_ACTION_ATOMICITY_VALIDATION
+    task_ref: task.quick.product_action_atomicity_validation
+    input_contract_refs: [FEATURE_ACTION_MODEL_V1, JOURNEY_FEATURE_MAPPING_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PRODUCT_ACTION_ATOMICITY_CONTRACT_V1]
+    machine_gate_ref: gate.product_action_atomicity_integrity
+  - <<: *quick_node
+    node_id: PRODUCT_ACTION_VARIANT_APPLICABILITY_VALIDATION
+    task_ref: task.quick.product_action_variant_applicability_validation
+    input_contract_refs: [FEATURE_ACTION_MODEL_V1, AIPE_PRODUCT_ACTION_ATOMICITY_CONTRACT_V1, AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PRODUCT_ACTION_RECORD_VARIANT_APPLICABILITY_V1]
+    machine_gate_ref: gate.product_action_record_variant_applicability_integrity
+  - <<: *quick_node
+    node_id: PRODUCT_ACTION_LIFECYCLE_TRANSITION_VALIDATION
+    task_ref: task.quick.product_action_lifecycle_transition_validation
+    input_contract_refs: [AIPE_BUSINESS_LIFECYCLE_STATE_CATALOG_V1, AIPE_PRODUCT_ACTION_LIFECYCLE_CLASSIFICATION_V1, AIPE_PRODUCT_ACTION_LIFECYCLE_TRANSITION_CONTRACT_V2]
+    machine_gate_ref: gate.product_action_lifecycle_transition_integrity
+  - <<: *quick_node
+    node_id: PRODUCT_ACTION_EFFECT_LIFECYCLE_COHERENCE
+    task_ref: task.quick.product_action_effect_lifecycle_coherence
+    input_contract_refs: [AIPE_PRODUCT_ACTION_LIFECYCLE_CLASSIFICATION_V1, AIPE_PRODUCT_ACTION_LIFECYCLE_TRANSITION_CONTRACT_V2]
+    machine_gate_ref: gate.product_action_effect_lifecycle_coherence
+  - <<: *quick_node
+    node_id: PRODUCT_ACTION_SEMANTIC_IMPACT_ANALYSIS
+    task_ref: task.quick.product_action_semantic_impact_analysis
+    input_contract_refs: [AIPE_PRODUCT_ACTION_LIFECYCLE_CLASSIFICATION_V1, AIPE_PRODUCT_ACTION_ATOMICITY_CONTRACT_V1, AIPE_PRODUCT_ACTION_RECORD_VARIANT_APPLICABILITY_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PRODUCT_ACTION_SEMANTIC_IMPACT_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: CANDIDATE23_UPSTREAM_READINESS
+    task_ref: task.quick.candidate23_upstream_readiness
+    input_contract_refs: [AIPE_PRODUCT_ACTION_LIFECYCLE_CLASSIFICATION_V1, AIPE_PRODUCT_ACTION_LIFECYCLE_TRANSITION_CONTRACT_V2, AIPE_PRODUCT_ACTION_RECORD_VARIANT_APPLICABILITY_V1]
+    machine_gate_ref: gate.candidate23_applicability_upstream_readiness
+  - <<: *quick_node
+    node_id: PRODUCT_ACTION_LIFECYCLE_AND_APPLICABILITY_INTEGRITY
+    task_ref: task.quick.product_action_lifecycle_and_applicability_integrity
+    input_contract_refs: [AIPE_BUSINESS_LIFECYCLE_STATE_CATALOG_V1, AIPE_PRODUCT_ACTION_LIFECYCLE_CLASSIFICATION_V1, AIPE_PRODUCT_ACTION_LIFECYCLE_TRANSITION_CONTRACT_V2, AIPE_PRODUCT_ACTION_ATOMICITY_CONTRACT_V1, AIPE_PRODUCT_ACTION_RECORD_VARIANT_APPLICABILITY_V1, AIPE_PRODUCT_ACTION_SEMANTIC_IMPACT_CONTRACT_V1]
+    machine_gate_ref: gate.product_action_lifecycle_and_applicability_semantic_integrity
+  - <<: *quick_node
+    node_id: PAGE_EXECUTABLE_CAPABILITY_BUILD
+    task_ref: task.quick.page_executable_capability_build
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PRIMARY_USER_TASK_V1, AIPE_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_ACTION_PLACEMENT_CONTRACT_V1, AIPE_FIELD_WRITE_AUTHORITY_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PAGE_TASK_EXECUTABILITY_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: ACTION_EFFECT_CLASSIFICATION
+    task_ref: task.quick.action_effect_classification
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [FEATURE_ACTION_MODEL_V1, AIPE_ACTION_PLACEMENT_CONTRACT_V1, AIPE_FIELD_WRITE_AUTHORITY_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_ACTION_EFFECT_AUTHORITY_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: ACTION_EXECUTION_PATH_DERIVATION
+    task_ref: task.quick.action_execution_path_derivation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_ACTION_PLACEMENT_CONTRACT_V1, AIPE_ACTION_EFFECT_AUTHORITY_CONTRACT_V1, AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1, AIPE_CANONICAL_ROUTE_MODEL_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: ACTION_EFFECT_AUTHORITY_VALIDATION
+    task_ref: task.quick.action_effect_authority_validation
+    input_contract_refs: [AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1, AIPE_ACTION_EFFECT_AUTHORITY_CONTRACT_V1, AIPE_FIELD_WRITE_AUTHORITY_CONTRACT_V1]
+    machine_gate_ref: gate.action_effect_authority_integrity
+  - <<: *quick_node
+    node_id: PAGE_TASK_EXECUTABILITY_VALIDATION
+    task_ref: task.quick.page_task_executability_validation
+    input_contract_refs: [AIPE_PAGE_TASK_EXECUTABILITY_CONTRACT_V1, AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1]
+    machine_gate_ref: gate.page_task_executability_integrity
+  - <<: *quick_node
+    node_id: FIELD_WRITE_REACHABILITY_VALIDATION
+    task_ref: task.quick.field_write_reachability_validation
+    input_contract_refs: [AIPE_FIELD_WRITE_AUTHORITY_CONTRACT_V1, AIPE_PAGE_FIELD_USAGE_CONTRACT_V1, AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1]
+    machine_gate_ref: gate.field_write_authority_reachability
+  - <<: *quick_node
+    node_id: REVIEW_TASK_EXECUTABILITY_VALIDATION
+    task_ref: task.quick.review_task_executability_validation
+    input_contract_refs: [AIPE_PAGE_TASK_EXECUTABILITY_CONTRACT_V1, AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1, AIPE_ACTION_EFFECT_AUTHORITY_CONTRACT_V1]
+    machine_gate_ref: gate.review_task_executability_integrity
+  - <<: *quick_node
+    node_id: PAGE_MUTABILITY_EXECUTABILITY_VALIDATION
+    task_ref: task.quick.page_mutability_executability_validation
+    input_contract_refs: [AIPE_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1]
+    machine_gate_ref: gate.page_mutability_executability_integrity
+  - <<: *quick_node
+    node_id: CROSS_APPLICATION_ACTION_CARRIER_VALIDATION
+    task_ref: task.quick.cross_application_action_carrier_validation
+    input_contract_refs: [AIPE_APPLICATION_TOPOLOGY_V1, AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1, AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1]
+    machine_gate_ref: gate.cross_application_action_carrier_integrity
+  - <<: *quick_node
+    node_id: HG_Q2_TASK_ACTION_EXECUTABILITY_INTEGRITY
+    task_ref: task.quick.hg_q2_task_action_executability_integrity
+    input_contract_refs: [AIPE_PAGE_TASK_EXECUTABILITY_CONTRACT_V1, AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1, AIPE_ACTION_EFFECT_AUTHORITY_CONTRACT_V1]
+    machine_gate_ref: gate.hg_q2_task_action_executability_integrity
+  - <<: *quick_node
+    node_id: ACTION_TARGET_SCOPE_DERIVATION
+    task_ref: task.quick.action_target_scope_derivation
+    input_contract_refs: [AIPE_ACTION_EFFECT_AUTHORITY_CONTRACT_V1, AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1, AIPE_PRIMARY_USER_TASK_V1, AIPE_PAGE_EXPERIENCE_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: ACTION_TARGET_SCOPE_VALIDATION
+    task_ref: task.quick.action_target_scope_validation
+    input_contract_refs: [AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1, AIPE_ACTION_EFFECT_AUTHORITY_CONTRACT_V1]
+    machine_gate_ref: gate.action_target_scope_integrity
+  - <<: *quick_node
+    node_id: ACTION_TRIGGER_CONTEXT_DERIVATION
+    task_ref: task.quick.action_trigger_context_derivation
+    input_contract_refs: [AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1, AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_ACTION_TRIGGER_CONTEXT_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: ACTION_TRIGGER_CONTEXT_VALIDATION
+    task_ref: task.quick.action_trigger_context_validation
+    input_contract_refs: [AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1, AIPE_ACTION_TRIGGER_CONTEXT_CONTRACT_V1]
+    machine_gate_ref: gate.action_trigger_context_integrity
+  - <<: *quick_node
+    node_id: ACTION_PLACEMENT_SEMANTIC_DERIVATION
+    task_ref: task.quick.action_placement_semantic_derivation
+    input_contract_refs: [AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1, AIPE_ACTION_TRIGGER_CONTEXT_CONTRACT_V1, AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1, AIPE_ACTION_EFFECT_AUTHORITY_CONTRACT_V1, AIPE_PAGE_EXPERIENCE_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_ACTION_PLACEMENT_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: ACTION_UI_REGION_VALIDATION
+    task_ref: task.quick.action_ui_region_validation
+    input_contract_refs: [AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1, AIPE_ACTION_PLACEMENT_CONTRACT_V1, AIPE_LIST_EXPERIENCE_CONTRACT_V1]
+    machine_gate_ref: gate.action_ui_region_integrity
+  - <<: *quick_node
+    node_id: LIST_SINGLE_RECORD_ACTION_VALIDATION
+    task_ref: task.quick.list_single_record_action_validation
+    input_contract_refs: [AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1, AIPE_ACTION_TRIGGER_CONTEXT_CONTRACT_V1, AIPE_ACTION_PLACEMENT_CONTRACT_V1, AIPE_LIST_EXPERIENCE_CONTRACT_V1]
+    machine_gate_ref: gate.list_single_record_action_integrity
+  - <<: *quick_node
+    node_id: OPERATION_COLUMN_RECALCULATION
+    task_ref: task.quick.operation_column_recalculation
+    input_contract_refs: [AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1, AIPE_ACTION_PLACEMENT_CONTRACT_V1, AIPE_LIST_EXPERIENCE_CONTRACT_V1]
+    machine_gate_ref: gate.row_action_operation_column_integrity
+  - <<: *quick_node
+    node_id: HG_Q2_ACTION_PLACEMENT_SEMANTIC_INTEGRITY
+    task_ref: task.quick.hg_q2_action_placement_semantic_integrity
+    input_contract_refs: [AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1, AIPE_ACTION_TRIGGER_CONTEXT_CONTRACT_V1, AIPE_ACTION_PLACEMENT_CONTRACT_V1, AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1, AIPE_ACTION_EFFECT_AUTHORITY_CONTRACT_V1]
+    machine_gate_ref: gate.hg_q2_action_placement_semantic_integrity
+  - <<: *quick_node
+    node_id: RECORD_ACTION_CONTEXT_MODEL_BUILD
+    task_ref: task.quick.record_action_context_model_build
+    input_contract_refs: [AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1, AIPE_PAGE_FIELD_USAGE_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_RECORD_ACTION_CONTEXT_V1]
+  - <<: *quick_node
+    node_id: RECORD_ACTION_APPLICABILITY_DERIVATION
+    task_ref: task.quick.record_action_applicability_derivation
+    input_contract_refs: [AIPE_RECORD_ACTION_CONTEXT_V1, AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1, AIPE_ACTION_EFFECT_AUTHORITY_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_RECORD_ACTION_APPLICABILITY_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: ACTION_ALLOWED_FROM_STATE_NORMALIZATION
+    task_ref: task.quick.action_allowed_from_state_normalization
+    input_contract_refs: [AIPE_RECORD_ACTION_APPLICABILITY_CONTRACT_V1, FEATURE_ACTION_MODEL_V1]
+    machine_gate_ref: gate.record_action_state_visibility_integrity
+  - <<: *quick_node
+    node_id: RECORD_VARIANT_APPLICABILITY_DERIVATION
+    task_ref: task.quick.record_variant_applicability_derivation
+    input_contract_refs: [AIPE_RECORD_ACTION_APPLICABILITY_CONTRACT_V1, AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_RECORD_VARIANT_PROJECTION_V1]
+  - <<: *quick_node
+    node_id: RECORD_ACTION_ROLE_PERMISSION_VALIDATION
+    task_ref: task.quick.record_action_role_permission_validation
+    input_contract_refs: [AIPE_RECORD_ACTION_APPLICABILITY_CONTRACT_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1]
+    machine_gate_ref: gate.record_action_role_visibility_integrity
+  - <<: *quick_node
+    node_id: RECORD_ACTION_DATA_SCOPE_VALIDATION
+    task_ref: task.quick.record_action_data_scope_validation
+    input_contract_refs: [AIPE_RECORD_ACTION_APPLICABILITY_CONTRACT_V1, AIPE_APPLICATION_TOPOLOGY_V1]
+    machine_gate_ref: gate.record_action_data_scope_visibility_integrity
+  - <<: *quick_node
+    node_id: RECORD_ACTION_VISIBILITY_PROJECTION
+    task_ref: task.quick.record_action_visibility_projection
+    input_contract_refs: [AIPE_RECORD_ACTION_CONTEXT_V1, AIPE_RECORD_ACTION_APPLICABILITY_CONTRACT_V1, AIPE_RECORD_VARIANT_PROJECTION_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_RECORD_ACTION_VISIBILITY_PROJECTION_V1]
+  - <<: *quick_node
+    node_id: RECORD_ACTION_VISIBLE_SET_VALIDATION
+    task_ref: task.quick.record_action_visible_set_validation
+    input_contract_refs: [AIPE_RECORD_ACTION_VISIBILITY_PROJECTION_V1]
+    machine_gate_ref: gate.record_action_visible_set_projection_integrity
+  - <<: *quick_node
+    node_id: RENDERER_VISIBILITY_BINDING_VALIDATION
+    task_ref: task.quick.renderer_visibility_binding_validation
+    input_contract_refs: [AIPE_RECORD_ACTION_APPLICABILITY_CONTRACT_V1, AIPE_RECORD_ACTION_VISIBILITY_PROJECTION_V1, AIPE_RENDERER_RECORD_ACTION_VISIBILITY_BINDING_V1]
+    machine_gate_ref: gate.renderer_record_action_visibility_binding_integrity
+  - <<: *quick_node
+    node_id: HG_Q2_RECORD_ACTION_VISIBILITY_INTEGRITY
+    task_ref: task.quick.hg_q2_record_action_visibility_integrity
+    input_contract_refs: [AIPE_RECORD_ACTION_CONTEXT_V1, AIPE_RECORD_ACTION_APPLICABILITY_CONTRACT_V1, AIPE_RECORD_VARIANT_PROJECTION_V1, AIPE_RECORD_ACTION_VISIBILITY_PROJECTION_V1, AIPE_RENDERER_RECORD_ACTION_VISIBILITY_BINDING_V1]
+    machine_gate_ref: gate.hg_q2_record_action_visibility_integrity
+  - <<: *quick_node
+    node_id: PAGE_EXPERIENCE_SEMANTIC_CONTEXT_BUILD
+    task_ref: task.quick.page_experience_semantic_context_build
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1, FEATURE_ACTION_MODEL_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1, PAGE_FEATURE_MAPPING_V1, JOURNEY_FEATURE_MAPPING_V1, AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PAGE_EXPERIENCE_SEMANTIC_CONTEXT_V1]
+  - <<: *quick_node
+    node_id: PRIMARY_USER_TASK_SEMANTIC_VALIDATION
+    task_ref: task.quick.primary_user_task_semantic_validation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PRIMARY_USER_TASK_V1, AIPE_PAGE_EXPERIENCE_SEMANTIC_CONTEXT_V1]
+    machine_gate_ref: gate.primary_user_task_semantic_validation
+  - <<: *quick_node
+    node_id: ROLE_VARIANT_INTEGRITY_VALIDATION
+    task_ref: task.quick.role_variant_integrity_validation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_ROLE_VARIANT_V1, AIPE_PAGE_EXPERIENCE_SEMANTIC_CONTEXT_V1]
+    machine_gate_ref: gate.role_variant_integrity
+  - <<: *quick_node
+    node_id: PAGE_ARCHETYPE_TASK_COMPATIBILITY
+    task_ref: task.quick.page_archetype_task_compatibility
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PRIMARY_USER_TASK_V1, AIPE_PAGE_EXPERIENCE_CONTRACT_V1]
+    machine_gate_ref: gate.page_archetype_task_compatibility
+  - <<: *quick_node
+    node_id: TASK_ACTION_COMPATIBILITY
+    task_ref: task.quick.task_action_compatibility
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PRIMARY_USER_TASK_V1, AIPE_ACTION_PLACEMENT_CONTRACT_V1, AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1]
+    machine_gate_ref: gate.task_action_compatibility
+  - <<: *quick_node
+    node_id: TASK_MUTABILITY_COMPATIBILITY
+    task_ref: task.quick.task_mutability_compatibility
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PRIMARY_USER_TASK_V1, AIPE_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1]
+    machine_gate_ref: gate.task_mutability_compatibility
+  - <<: *quick_node
+    node_id: CROSS_APPLICATION_SEMANTIC_ISOLATION
+    task_ref: task.quick.cross_application_semantic_isolation
+    input_contract_refs: [AIPE_PAGE_EXPERIENCE_SEMANTIC_CONTEXT_V1, AIPE_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_ROLE_VARIANT_V1, AIPE_ACTION_PLACEMENT_CONTRACT_V1]
+    machine_gate_ref: gate.cross_application_page_semantic_isolation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+  - <<: *quick_node
+    node_id: HG_Q2_PAGE_EXPERIENCE_SEMANTIC_INTEGRITY
+    task_ref: task.quick.hg_q2_page_experience_semantic_integrity
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_PRIMARY_USER_TASK_V1, AIPE_ROLE_VARIANT_V1, AIPE_PAGE_EXPERIENCE_SEMANTIC_CONTEXT_V1, AIPE_PAGE_EXPERIENCE_CONTRACT_V1]
+    machine_gate_ref: gate.hg_q2_page_experience_semantic_integrity
+  - <<: *quick_node
+    node_id: HG_Q2_DESIGN_EXPERIENCE_PROJECTION_INTEGRITY
+    task_ref: task.quick.hg_q2_design_experience_projection_integrity
+    input_contract_refs: [AIPE_AGGREGATE_SECTION_EXPERIENCE_CONTRACT_V1, AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1, AIPE_SPECIAL_PAGE_EXPERIENCE_CONTRACT_V1]
+    machine_gate_ref: gate.design_experience_projection_integrity
+  - <<: *quick_node
+    node_id: HG_Q2_DESIGN_BASELINE_INTEGRITY
+    task_ref: task.quick.hg_q2_design_baseline_integrity
+    input_contract_refs: [AIPE_REPRESENTATIVE_DESIGN_RECONCILIATION_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1, AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_CANONICAL_ROUTE_MODEL_V1, AIPE_APPLICATION_SHELL_CONTRACT_V1, AIPE_PROTOTYPE_PRESENTATION_CONTRACT_V1, AIPE_BREADCRUMB_PRESENTATION_CONTRACT_V1, AIPE_HUMAN_CONFIRMED_IA_PROMOTION_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_HG_Q2_DESIGN_BASELINE_CANDIDATE_V4]
+    machine_gate_ref: gate.hg_q2_canonical_design_baseline_integrity
+  - <<: *quick_node
+    node_id: DESIGN_CALIBRATION_ACCEPTANCE
+    task_ref: task.quick.design_calibration_acceptance
+    human_gate_policy_ref: HG-Q2
+    input_contract_refs: [AIPE_HG_Q2_DESIGN_BASELINE_CANDIDATE_V4, AIPE_PROTOTYPE_PRESENTATION_CONTRACT_V1, AIPE_BREADCRUMB_PRESENTATION_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_HUMAN_GATE_V1]
+  - <<: *quick_node
+    node_id: GOAL_PROTOTYPE_PLANNING
+    task_ref: task.quick.goal_prototype_planning
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+    input_contract_refs: [AIPE_CANONICAL_DESIGN_BASELINE_V3, AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_CANONICAL_ROUTE_MODEL_V1, AIPE_APPLICATION_SHELL_CONTRACT_V1, AIPE_PROTOTYPE_PRESENTATION_CONTRACT_V1, AIPE_BREADCRUMB_PRESENTATION_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: ACCEPTED_CANDIDATE_HASH_VALIDATION
+    task_ref: task.quick.accepted_candidate_hash_validation
+    machine_gate_ref: gate.accepted_candidate_hash_validation
+  - <<: *quick_node
+    node_id: APPLY_REPRESENTATIVE_REVISION_QUEUE
+    task_ref: task.quick.apply_representative_revision_queue
+    input_contract_refs: [AIPE_REPRESENTATIVE_DESIGN_RECONCILIATION_V1]
+  - <<: *quick_node
+    node_id: REPRESENTATIVE_REVALIDATION
+    task_ref: task.quick.representative_revalidation
+    machine_gate_ref: gate.representative_revalidation
+  - <<: *quick_node
+    node_id: DESIGN_BASELINE_FREEZE
+    task_ref: task.quick.design_baseline_freeze
+    input_contract_refs: [AIPE_HG_Q2_DESIGN_BASELINE_CANDIDATE_V2, AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_CANONICAL_ROUTE_MODEL_V1, AIPE_APPLICATION_SHELL_CONTRACT_V1, AIPE_PROTOTYPE_PRESENTATION_CONTRACT_V1, AIPE_BREADCRUMB_PRESENTATION_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_CANONICAL_DESIGN_BASELINE_V3]
+  - <<: *quick_node
+    node_id: FREEZE_EFFECTIVE_DESIGN_PATTERN_BASELINE
+    task_ref: task.quick.freeze_effective_design_pattern_baseline
+  - <<: *quick_node
+    node_id: FULL_PAGE_INTERACTION_CONTRACT_DERIVATION
+    task_ref: task.quick.full_page_interaction_contract_derivation
+    input_contract_refs: [AIPE_CANONICAL_DESIGN_BASELINE_V2, AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_CANONICAL_ROUTE_MODEL_V1, AIPE_APPLICATION_SHELL_CONTRACT_V1, AIPE_FEATURE_ACTION_MODEL_V2, AIPE_BUSINESS_FIELD_MODEL_V1, AIPE_CROSS_SURFACE_DATA_RESPONSIBILITY_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: PAGE_GOAL_PREPARE
+    task_ref: task.quick.page_goal_prepare
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+  - <<: *quick_node
+    node_id: PAGE_CANONICAL_PREFLIGHT
+    task_ref: task.quick.page_canonical_preflight
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+    machine_gate_ref: gate.page_canonical
+  - <<: *quick_node
+    node_id: PAGE_IMPLEMENTATION_PLAN
+    task_ref: task.quick.page_implementation_plan
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+  - <<: *quick_node
+    node_id: PAGE_PROTOTYPE_IMPLEMENTATION
+    task_ref: task.quick.page_prototype_implementation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+  - <<: *quick_node
+    node_id: STATIC_VALIDATION
+    task_ref: task.quick.static_validation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+    machine_gate_ref: gate.static
+  - <<: *quick_node
+    node_id: BROWSER_VALIDATION
+    task_ref: task.quick.browser_validation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+    machine_gate_ref: gate.browser
+  - <<: *quick_node
+    node_id: RESPONSIVE_VALIDATION
+    task_ref: task.quick.responsive_validation
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+    machine_gate_ref: gate.responsive
+  - <<: *quick_node
+    node_id: PAGE_ALIGNMENT_REVIEW
+    task_ref: task.quick.page_alignment_review
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+    machine_gate_ref: gate.page_alignment
+  - <<: *quick_node
+    node_id: PAGE_MODIFICATION_LOOP
+    task_ref: task.quick.page_modification_loop
+    repair_policy_ref: repair.max_3
+  - <<: *quick_node
+    node_id: PROVISIONAL_PAGE_BASELINE
+    task_ref: task.quick.provisional_page_baseline
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+  - <<: *quick_node
+    node_id: NEXT_PAGE_GOAL
+    task_ref: task.quick.next_page_goal
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+  - <<: *quick_node
+    node_id: DESIGN_ESCALATION_GATE
+    task_ref: task.quick.design_escalation_gate
+  - <<: *quick_node
+    node_id: DESIGN_ESCALATION_ACCEPTANCE
+    task_ref: task.quick.design_escalation_acceptance
+    human_gate_policy_ref: HG-CONDITIONAL-DESIGN
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_HUMAN_GATE_V1]
+  - <<: *quick_node
+    node_id: BUNDLE_REVIEW
+    task_ref: task.quick.bundle_review
+  - <<: *quick_node
+    node_id: CROSS_APPLICATION_REVIEW
+    task_ref: task.quick.cross_application_review
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+  - <<: *quick_node
+    node_id: FULL_PROTOTYPE_REVIEW
+    task_ref: task.quick.full_prototype_review
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+    input_contract_refs: [AIPE_CANONICAL_DESIGN_BASELINE_V2, AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_CANONICAL_ROUTE_MODEL_V1, AIPE_APPLICATION_SHELL_CONTRACT_V1]
+  - <<: *quick_node
+    node_id: MG_FULL_PROTOTYPE_NAVIGATION_INTEGRITY
+    task_ref: task.quick.full_prototype_navigation_integrity
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: APPLICABLE_UI_APPLICATIONS
+    input_contract_refs: [AIPE_CANONICAL_DESIGN_BASELINE_V2, AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_CANONICAL_ROUTE_MODEL_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_NAVIGATION_RECONCILIATION_V1]
+    machine_gate_ref: gate.full_prototype_navigation_integrity
+  - <<: *quick_node
+    node_id: MG_APPLICATION_SHELL_INTEGRITY
+    task_ref: task.quick.application_shell_integrity
+    input_contract_refs: [AIPE_CANONICAL_DESIGN_BASELINE_V2, AIPE_APPLICATION_SHELL_CONTRACT_V1, AIPE_PROTOTYPE_PRESENTATION_CONTRACT_V1, AIPE_BREADCRUMB_PRESENTATION_CONTRACT_V1]
+    machine_gate_ref: gate.application_shell_integrity
+  - <<: *quick_node
+    node_id: MG_FULL_PROTOTYPE_PRESENTATION_INTEGRITY
+    task_ref: task.quick.full_prototype_presentation_integrity
+    input_contract_refs: [AIPE_PROTOTYPE_PRESENTATION_CONTRACT_V1, AIPE_BREADCRUMB_PRESENTATION_CONTRACT_V1, AIPE_PROTOTYPE_ANNOTATION_CONTAINER_V1, AIPE_PAGE_INTERACTION_CONTRACT_V1]
+    machine_gate_ref: gate.full_prototype_presentation_integrity
+  - <<: *quick_node
+    node_id: MG_FULL_PROTOTYPE_COMPOSITION_INTEGRITY
+    task_ref: task.quick.full_prototype_composition_integrity
+    input_contract_refs: [AIPE_CANONICAL_DESIGN_BASELINE_V2, AIPE_AGGREGATE_PAGE_COMPOSITION_CONTRACT_V1, AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V3]
+    machine_gate_ref: gate.full_prototype_composition_integrity
+  - <<: *quick_node
+    node_id: MG_FULL_PROTOTYPE_SPECIAL_PAGE_INTEGRITY
+    task_ref: task.quick.full_prototype_special_page_integrity
+    input_contract_refs: [AIPE_CANONICAL_DESIGN_BASELINE_V2, AIPE_SPECIAL_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V3]
+    machine_gate_ref: gate.full_prototype_special_page_integrity
+  - <<: *quick_node
+    node_id: MG_SPECIAL_PAGE_GENERIC_FALLBACK
+    task_ref: task.quick.special_page_generic_fallback
+    input_contract_refs: [AIPE_SPECIAL_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V3]
+    machine_gate_ref: gate.special_page_generic_fallback
+  - <<: *quick_node
+    node_id: MG_PAGE_RENDERER_SELECTION_INTEGRITY
+    task_ref: task.quick.page_renderer_selection_integrity
+    input_contract_refs: [AIPE_PAGE_RENDERER_SELECTION_CONTRACT_V1, AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V3]
+    machine_gate_ref: gate.page_renderer_selection_integrity
+  - <<: *quick_node
+    node_id: MG_FULL_PROTOTYPE_SECTION_EXPERIENCE_INTEGRITY
+    task_ref: task.quick.full_prototype_section_experience_integrity
+    input_contract_refs: [AIPE_AGGREGATE_SECTION_EXPERIENCE_CONTRACT_V1, AIPE_SECTION_RENDERER_SELECTION_CONTRACT_V1, AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V4]
+    machine_gate_ref: gate.full_prototype_section_experience_integrity
+  - <<: *quick_node
+    node_id: MG_FULL_PROTOTYPE_ACTION_CARRIER_INTEGRITY
+    task_ref: task.quick.full_prototype_action_carrier_integrity
+    input_contract_refs: [AIPE_ACTION_CARRIER_EXPERIENCE_CONTRACT_V1, AIPE_CARRIER_RENDERER_SELECTION_CONTRACT_V1, AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V4]
+    machine_gate_ref: gate.full_prototype_action_carrier_integrity
+  - <<: *quick_node
+    node_id: MG_FULL_PROTOTYPE_EXPERIENCE_PROJECTION_INTEGRITY
+    task_ref: task.quick.full_prototype_experience_projection_integrity
+    input_contract_refs: [AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V4]
+    machine_gate_ref: gate.full_prototype_experience_projection_integrity
+  - <<: *quick_node
+    node_id: RUNTIME_CONTRACT_CONSUMPTION_VALIDATION
+    task_ref: task.quick.runtime_contract_consumption_validation
+    input_contract_refs: [AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V5, AIPE_PAGE_RENDERER_SELECTION_CONTRACT_V1]
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_RUNTIME_CONTRACT_CONSUMPTION_V1]
+  - <<: *quick_node
+    node_id: MG_FULL_PROTOTYPE_PAGE_EXPERIENCE_INTEGRITY
+    task_ref: task.quick.full_prototype_page_experience_integrity
+    input_contract_refs: [AIPE_PAGE_EXPERIENCE_CONTRACT_V1, AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V5, AIPE_RUNTIME_CONTRACT_CONSUMPTION_V1]
+    machine_gate_ref: gate.full_prototype_page_experience_integrity
+  - <<: *quick_node
+    node_id: MG_FULL_PROTOTYPE_LIST_EXPERIENCE_INTEGRITY
+    task_ref: task.quick.full_prototype_list_experience_integrity
+    input_contract_refs: [AIPE_LIST_EXPERIENCE_CONTRACT_V1, AIPE_ACTION_PLACEMENT_CONTRACT_V1, AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V5, AIPE_RUNTIME_CONTRACT_CONSUMPTION_V1]
+    machine_gate_ref: gate.full_prototype_list_experience_integrity
+  - <<: *quick_node
+    node_id: MG_CROSS_APPLICATION_PAGE_BINDING_INTEGRITY
+    task_ref: task.quick.cross_application_page_binding_integrity
+    input_contract_refs: [AIPE_CANONICAL_ROUTE_MODEL_V1, AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V5]
+    machine_gate_ref: gate.cross_application_page_binding_integrity
+    scope: APPLICATION
+    applicability_policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+    application_selector: PROTOTYPE_APPLICATIONS
+  - <<: *quick_node
+    node_id: MG_FULL_PROTOTYPE_RUNTIME_CONSUMPTION_INTEGRITY
+    task_ref: task.quick.full_prototype_runtime_consumption_integrity
+    input_contract_refs: [AIPE_RUNTIME_CONTRACT_CONSUMPTION_V1]
+    machine_gate_ref: gate.full_prototype_runtime_consumption_integrity
+  - <<: *quick_node
+    node_id: PRODUCT_PROTOTYPE_RECONCILIATION
+    task_ref: task.quick.product_prototype_reconciliation
+    input_contract_refs: [AIPE_CANONICAL_DESIGN_BASELINE_V2, AIPE_CANONICAL_NAVIGATION_MODEL_V1, AIPE_CANONICAL_ROUTE_MODEL_V1, AIPE_APPLICATION_SHELL_CONTRACT_V1, FEATURE_ACTION_MODEL_V1, PAGE_FEATURE_MAPPING_V1, JOURNEY_FEATURE_MAPPING_V1]
+    machine_gate_ref: gate.product_prototype_reconciliation
+  - <<: *quick_node
+    node_id: MG_Q3_PRODUCT_COMPLETENESS
+    task_ref: task.quick.product_completeness
+    input_contract_refs: [FEATURE_CATALOG_V1, FEATURE_ACTION_MODEL_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1, PAGE_FEATURE_MAPPING_V1, JOURNEY_FEATURE_MAPPING_V1]
+    machine_gate_ref: gate.product_completeness
+  - <<: *quick_node
+    node_id: FULL_PRODUCT_BASELINE_ACCEPTANCE
+    task_ref: task.quick.full_product_baseline_acceptance
+    human_gate_policy_ref: HG-Q3
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_HUMAN_GATE_V1]
+  - <<: *quick_node
+    node_id: PRODUCT_BASELINE_MATERIALIZATION
+    task_ref: task.quick.product_baseline_materialization
+    input_contract_refs: [FEATURE_CATALOG_V1, FEATURE_ACTION_MODEL_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1, PAGE_FEATURE_MAPPING_V1, JOURNEY_FEATURE_MAPPING_V1]
+  - <<: *quick_node
+    node_id: PRODUCT_CONVERGENCE_ENTRY_ACCEPTED
+    task_ref: task.quick.product_convergence_entry_accepted
+    output_contract_refs: [AIPE_NODE_RESULT_V1, AIPE_PRODUCT_CONVERGENCE_ENTRY_V1_1]
+edges:
+  - {from: QUICK_CONTEXT_INTAKE, to: QUICK_PROFILE_FIT, on: PASS}
+  - {from: QUICK_PROFILE_FIT, to: REQUIREMENT_SOURCE_NORMALIZATION, on: PASS}
+  - {from: REQUIREMENT_SOURCE_NORMALIZATION, to: ATOMIC_INTENT_DECOMPOSITION, on: PASS}
+  - {from: ATOMIC_INTENT_DECOMPOSITION, to: ATOMIC_INTENT_SEMANTIC_EXTRACTION, on: PASS}
+  - {from: ATOMIC_INTENT_SEMANTIC_EXTRACTION, to: PRODUCT_DEFINITION_CONVERGENCE, on: PASS}
+  - {from: PRODUCT_DEFINITION_CONVERGENCE, to: CROSS_DOMAIN_ENTITY_RECONCILIATION, on: PASS}
+  - {from: CROSS_DOMAIN_ENTITY_RECONCILIATION, to: PRODUCT_SCOPE_TRACE, on: PASS}
+  - {from: PRODUCT_SCOPE_TRACE, to: ATOMIC_INTENT_ACCOUNTING, on: PASS}
+  - {from: ATOMIC_INTENT_ACCOUNTING, to: MG_Q1_PRODUCT_INTENT_COMPLETENESS, on: PASS}
+  - {from: MG_Q1_PRODUCT_INTENT_COMPLETENESS, to: PRODUCT_SCOPE_ACCEPTANCE, on: PASS}
+  - {from: MG_Q1_PRODUCT_INTENT_COMPLETENESS, to: ATOMIC_INTENT_DECOMPOSITION, on: REPAIR, max_traversals: 3}
+  - {from: PRODUCT_SCOPE_ACCEPTANCE, to: PRODUCT_FUNCTIONAL_MODELING, on: HUMAN_ACCEPTED}
+  - {from: PRODUCT_SCOPE_ACCEPTANCE, to: ATOMIC_INTENT_DECOMPOSITION, on: HUMAN_RETURNED, max_traversals: 3}
+  - {from: PRODUCT_FUNCTIONAL_MODELING, to: PRODUCT_FUNCTIONAL_MODEL_PREFLIGHT, on: PASS}
+  - {from: PRODUCT_FUNCTIONAL_MODEL_PREFLIGHT, to: MG_CANONICAL_PRODUCT_CATALOG_CONSISTENCY, on: PASS}
+  - {from: PRODUCT_FUNCTIONAL_MODEL_PREFLIGHT, to: PRODUCT_FUNCTIONAL_MODELING, on: REPAIR, max_traversals: 3}
+  - {from: MG_CANONICAL_PRODUCT_CATALOG_CONSISTENCY, to: ACTION_CANONICALIZATION, on: PASS}
+  - {from: MG_CANONICAL_PRODUCT_CATALOG_CONSISTENCY, to: PRODUCT_FUNCTIONAL_MODELING, on: REPAIR, max_traversals: 3}
+  - {from: ACTION_CANONICALIZATION, to: BUSINESS_FIELD_MODELING, on: PASS}
+  - {from: ACTION_CANONICALIZATION, to: PRODUCT_FUNCTIONAL_MODELING, on: REPAIR, max_traversals: 3}
+  - {from: BUSINESS_FIELD_MODELING, to: MG_BUSINESS_FIELD_REFERENCE_INTEGRITY, on: PASS}
+  - {from: MG_BUSINESS_FIELD_REFERENCE_INTEGRITY, to: CROSS_SURFACE_DATA_RESPONSIBILITY, on: PASS}
+  - {from: MG_BUSINESS_FIELD_REFERENCE_INTEGRITY, to: BUSINESS_FIELD_MODELING, on: REPAIR, max_traversals: 3}
+  - {from: CROSS_SURFACE_DATA_RESPONSIBILITY, to: MG_CROSS_SURFACE_DATA_RESPONSIBILITY, on: PASS}
+  - {from: MG_CROSS_SURFACE_DATA_RESPONSIBILITY, to: MG_PRODUCT_TO_DESIGN_SEMANTIC_INTEGRITY, on: PASS}
+  - {from: MG_CROSS_SURFACE_DATA_RESPONSIBILITY, to: CROSS_SURFACE_DATA_RESPONSIBILITY, on: REPAIR, max_traversals: 3}
+  - {from: MG_PRODUCT_TO_DESIGN_SEMANTIC_INTEGRITY, to: APPLICATION_TOPOLOGY_RECOVERY, on: PASS}
+  - {from: MG_PRODUCT_TO_DESIGN_SEMANTIC_INTEGRITY, to: PRODUCT_FUNCTIONAL_MODELING, on: REPAIR, max_traversals: 3}
+  - {from: APPLICATION_TOPOLOGY_RECOVERY, to: APPLICATION_TOPOLOGY_AUTHORITY_VALIDATION, on: PASS}
+  - {from: APPLICATION_TOPOLOGY_AUTHORITY_VALIDATION, to: APPLICATION_APPLICABILITY_DERIVATION, on: PASS}
+  - {from: APPLICATION_TOPOLOGY_AUTHORITY_VALIDATION, to: APPLICATION_TOPOLOGY_RECOVERY, on: REPAIR, max_traversals: 3}
+  - {from: APPLICATION_APPLICABILITY_DERIVATION, to: APPLICATION_APPLICABILITY_VALIDATION, on: PASS}
+  - {from: APPLICATION_APPLICABILITY_VALIDATION, to: APPLICATION_SCOPED_GRAPH_EXPANSION, on: PASS}
+  - {from: APPLICATION_APPLICABILITY_VALIDATION, to: APPLICATION_APPLICABILITY_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: APPLICATION_SCOPED_GRAPH_EXPANSION, to: FIELD_AUTHORITY_RECOVERY, on: PASS}
+  - {from: FIELD_AUTHORITY_RECOVERY, to: FIELD_SOURCE_AUTHORITY_DERIVATION, on: PASS}
+  - {from: FIELD_SOURCE_AUTHORITY_DERIVATION, to: FIELD_MAINTENANCE_RESPONSIBILITY_DERIVATION, on: PASS}
+  - {from: FIELD_SOURCE_AUTHORITY_DERIVATION, to: FIELD_AUTHORITY_RECOVERY, on: REPAIR, max_traversals: 3}
+  - {from: FIELD_MAINTENANCE_RESPONSIBILITY_DERIVATION, to: FIELD_VISIBILITY_AUTHORITY_DERIVATION, on: PASS}
+  - {from: FIELD_MAINTENANCE_RESPONSIBILITY_DERIVATION, to: FIELD_AUTHORITY_RECOVERY, on: REPAIR, max_traversals: 3}
+  - {from: FIELD_VISIBILITY_AUTHORITY_DERIVATION, to: FIELD_WRITE_AUTHORITY_DERIVATION, on: PASS}
+  - {from: FIELD_VISIBILITY_AUTHORITY_DERIVATION, to: FIELD_AUTHORITY_RECOVERY, on: REPAIR, max_traversals: 3}
+  - {from: FIELD_WRITE_AUTHORITY_DERIVATION, to: REPRESENTATIVE_PAGE_SELECTION, on: PASS}
+  - {from: FIELD_WRITE_AUTHORITY_DERIVATION, to: FIELD_AUTHORITY_RECOVERY, on: REPAIR, max_traversals: 3}
+  - {from: REPRESENTATIVE_PAGE_SELECTION, to: PAGE_CONTRACT_PLANNING, on: PASS}
+  - {from: PAGE_CONTRACT_PLANNING, to: REPRESENTATIVE_PAGE_INTERACTION_CONTRACT, on: PASS}
+  - {from: REPRESENTATIVE_PAGE_INTERACTION_CONTRACT, to: MG_ACTION_UI_CARRIER_COVERAGE, on: PASS}
+  - {from: MG_ACTION_UI_CARRIER_COVERAGE, to: PROTOTYPE_EXECUTION_PLANNING, on: PASS}
+  - {from: MG_ACTION_UI_CARRIER_COVERAGE, to: REPRESENTATIVE_PAGE_INTERACTION_CONTRACT, on: REPAIR, max_traversals: 3}
+  - {from: PROTOTYPE_EXECUTION_PLANNING, to: BUNDLE_CONTRACT_PREPARATION, on: PASS}
+  - {from: BUNDLE_CONTRACT_PREPARATION, to: EXTERNAL_PROMPT_PREFLIGHT, on: PASS}
+  - {from: EXTERNAL_PROMPT_PREFLIGHT, to: EXTERNAL_EXECUTION_REQUEST, on: PASS}
+  - {from: EXTERNAL_EXECUTION_REQUEST, to: EXTERNAL_ARTIFACT_INTAKE, on: EXTERNAL_COMPLETED}
+  - {from: EXTERNAL_ARTIFACT_INTAKE, to: PROTOTYPE_ALIGNMENT, on: PASS}
+  - {from: PROTOTYPE_ALIGNMENT, to: BUNDLE_RECONCILIATION, on: PASS}
+  - {from: PROTOTYPE_ALIGNMENT, to: TARGETED_PROTOTYPE_REPAIR, on: REPAIR, max_traversals: 3}
+  - {from: TARGETED_PROTOTYPE_REPAIR, to: PROTOTYPE_ALIGNMENT, on: PASS, max_traversals: 3}
+  - {from: BUNDLE_RECONCILIATION, to: DESIGN_BASELINE_RESOLUTION, on: PASS}
+  - {from: DESIGN_BASELINE_RESOLUTION, to: REPRESENTATIVE_DESIGN_RECONCILIATION, on: PASS}
+  - {from: REPRESENTATIVE_DESIGN_RECONCILIATION, to: UI_APPLICATION_SELECTION, on: PASS}
+  - {from: REPRESENTATIVE_DESIGN_RECONCILIATION, to: DESIGN_BASELINE_RESOLUTION, on: REPAIR, max_traversals: 3}
+  - {from: UI_APPLICATION_SELECTION, to: NAVIGATION_APPLICABILITY, on: PASS}
+  - {from: NAVIGATION_APPLICABILITY, to: PAGE_EXPERIENCE_APPLICABILITY, on: PASS}
+  - {from: PAGE_EXPERIENCE_APPLICABILITY, to: PROTOTYPE_APPLICABILITY, on: PASS}
+  - {from: PROTOTYPE_APPLICABILITY, to: CANONICAL_NAVIGATION_DERIVATION, on: PASS}
+  - {from: CANONICAL_NAVIGATION_DERIVATION, to: NAVIGATION_AUTHORITY_VALIDATION, on: PASS}
+  - {from: CANONICAL_NAVIGATION_DERIVATION, to: DESIGN_BASELINE_RESOLUTION, on: REPAIR, max_traversals: 3}
+  - {from: NAVIGATION_AUTHORITY_VALIDATION, to: ROUTE_MODEL_DERIVATION, on: PASS}
+  - {from: NAVIGATION_AUTHORITY_VALIDATION, to: DESIGN_BASELINE_RESOLUTION, on: REPAIR, max_traversals: 3}
+  - {from: ROUTE_MODEL_DERIVATION, to: APPLICATION_SHELL_CONTRACT, on: PASS}
+  - {from: ROUTE_MODEL_DERIVATION, to: DESIGN_BASELINE_RESOLUTION, on: REPAIR, max_traversals: 3}
+  - {from: APPLICATION_SHELL_CONTRACT, to: PROTOTYPE_PRESENTATION_CONTRACT, on: PASS}
+  - {from: APPLICATION_SHELL_CONTRACT, to: DESIGN_BASELINE_RESOLUTION, on: REPAIR, max_traversals: 3}
+  - {from: PROTOTYPE_PRESENTATION_CONTRACT, to: BREADCRUMB_POLICY_VALIDATION, on: PASS}
+  - {from: PROTOTYPE_PRESENTATION_CONTRACT, to: DESIGN_BASELINE_RESOLUTION, on: REPAIR, max_traversals: 3}
+  - {from: BREADCRUMB_POLICY_VALIDATION, to: ANNOTATION_BOUNDARY_VALIDATION, on: PASS}
+  - {from: BREADCRUMB_POLICY_VALIDATION, to: PROTOTYPE_PRESENTATION_CONTRACT, on: REPAIR, max_traversals: 3}
+  - {from: ANNOTATION_BOUNDARY_VALIDATION, to: AGGREGATE_PAGE_DISCOVERY, on: PASS}
+  - {from: ANNOTATION_BOUNDARY_VALIDATION, to: PROTOTYPE_PRESENTATION_CONTRACT, on: REPAIR, max_traversals: 3}
+  - {from: AGGREGATE_PAGE_DISCOVERY, to: PAGE_COMPOSITION_DERIVATION, on: PASS}
+  - {from: PAGE_COMPOSITION_DERIVATION, to: PAGE_COMPOSITION_AUTHORITY_VALIDATION, on: PASS}
+  - {from: PAGE_COMPOSITION_DERIVATION, to: DESIGN_BASELINE_RESOLUTION, on: REPAIR, max_traversals: 3}
+  - {from: PAGE_COMPOSITION_AUTHORITY_VALIDATION, to: HG_Q2_PAGE_COMPOSITION_COMPLETENESS, on: PASS}
+  - {from: PAGE_COMPOSITION_AUTHORITY_VALIDATION, to: PAGE_COMPOSITION_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: HG_Q2_PAGE_COMPOSITION_COMPLETENESS, to: SPECIAL_PAGE_DISCOVERY, on: PASS}
+  - {from: HG_Q2_PAGE_COMPOSITION_COMPLETENESS, to: PAGE_COMPOSITION_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: SPECIAL_PAGE_DISCOVERY, to: SPECIAL_PAGE_EXPERIENCE_DERIVATION, on: PASS}
+  - {from: SPECIAL_PAGE_EXPERIENCE_DERIVATION, to: SPECIAL_PAGE_EXPERIENCE_AUTHORITY_VALIDATION, on: PASS}
+  - {from: SPECIAL_PAGE_EXPERIENCE_DERIVATION, to: DESIGN_BASELINE_RESOLUTION, on: REPAIR, max_traversals: 3}
+  - {from: SPECIAL_PAGE_EXPERIENCE_AUTHORITY_VALIDATION, to: HG_Q2_SPECIAL_PAGE_EXPERIENCE_COMPLETENESS, on: PASS}
+  - {from: SPECIAL_PAGE_EXPERIENCE_AUTHORITY_VALIDATION, to: SPECIAL_PAGE_EXPERIENCE_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: HG_Q2_SPECIAL_PAGE_EXPERIENCE_COMPLETENESS, to: SECTION_EXPERIENCE_DERIVATION, on: PASS}
+  - {from: HG_Q2_SPECIAL_PAGE_EXPERIENCE_COMPLETENESS, to: SPECIAL_PAGE_EXPERIENCE_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: SECTION_EXPERIENCE_DERIVATION, to: SECTION_EXPERIENCE_AUTHORITY_VALIDATION, on: PASS}
+  - {from: SECTION_EXPERIENCE_DERIVATION, to: PAGE_COMPOSITION_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: SECTION_EXPERIENCE_AUTHORITY_VALIDATION, to: PAGE_USER_TASK_DERIVATION, on: PASS}
+  - {from: SECTION_EXPERIENCE_AUTHORITY_VALIDATION, to: SECTION_EXPERIENCE_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: PAGE_USER_TASK_DERIVATION, to: PAGE_EXPERIENCE_DERIVATION, on: PASS}
+  - {from: PAGE_EXPERIENCE_DERIVATION, to: PAGE_EXPERIENCE_AUTHORITY_VALIDATION, on: PASS}
+  - {from: PAGE_EXPERIENCE_AUTHORITY_VALIDATION, to: ROLE_SPECIFIC_PAGE_PROJECTION, on: PASS}
+  - {from: PAGE_EXPERIENCE_AUTHORITY_VALIDATION, to: PAGE_EXPERIENCE_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: ROLE_SPECIFIC_PAGE_PROJECTION, to: LIST_EXPERIENCE_DERIVATION, on: PASS}
+  - {from: LIST_EXPERIENCE_DERIVATION, to: ACTION_PLACEMENT_DERIVATION, on: PASS}
+  - {from: ACTION_PLACEMENT_DERIVATION, to: UI_LABEL_PROJECTION, on: PASS}
+  - {from: UI_LABEL_PROJECTION, to: PAGE_RENDERER_SELECTION, on: PASS}
+  - {from: PAGE_RENDERER_SELECTION, to: HG_Q2_PAGE_EXPERIENCE_COMPLETENESS, on: PASS}
+  - {from: HG_Q2_PAGE_EXPERIENCE_COMPLETENESS, to: ACTION_CARRIER_EXPERIENCE_DERIVATION, on: PASS}
+  - {from: HG_Q2_PAGE_EXPERIENCE_COMPLETENESS, to: PAGE_USER_TASK_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: ACTION_CARRIER_EXPERIENCE_DERIVATION, to: ACTION_CARRIER_EXPERIENCE_AUTHORITY_VALIDATION, on: PASS}
+  - {from: ACTION_CARRIER_EXPERIENCE_DERIVATION, to: REPRESENTATIVE_PAGE_INTERACTION_CONTRACT, on: REPAIR, max_traversals: 3}
+  - {from: ACTION_CARRIER_EXPERIENCE_AUTHORITY_VALIDATION, to: PAGE_FIELD_USAGE_DERIVATION, on: PASS}
+  - {from: ACTION_CARRIER_EXPERIENCE_AUTHORITY_VALIDATION, to: ACTION_CARRIER_EXPERIENCE_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: PAGE_FIELD_USAGE_DERIVATION, to: PAGE_FIELD_TASK_JUSTIFICATION, on: PASS}
+  - {from: PAGE_FIELD_TASK_JUSTIFICATION, to: PAGE_FIELD_COMPLETENESS_VALIDATION, on: PASS}
+  - {from: PAGE_FIELD_TASK_JUSTIFICATION, to: PAGE_FIELD_USAGE_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: PAGE_FIELD_COMPLETENESS_VALIDATION, to: CROSS_APPLICATION_FIELD_RESPONSIBILITY_VALIDATION, on: PASS}
+  - {from: PAGE_FIELD_COMPLETENESS_VALIDATION, to: PAGE_FIELD_USAGE_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: CROSS_APPLICATION_FIELD_RESPONSIBILITY_VALIDATION, to: FIELD_CONSISTENCY_VALIDATION, on: PASS}
+  - {from: CROSS_APPLICATION_FIELD_RESPONSIBILITY_VALIDATION, to: FIELD_WRITE_AUTHORITY_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: FIELD_CONSISTENCY_VALIDATION, to: HG_Q2_FIELD_AUTHORITY_AND_USAGE_INTEGRITY, on: PASS}
+  - {from: FIELD_CONSISTENCY_VALIDATION, to: FIELD_AUTHORITY_RECOVERY, on: REPAIR, max_traversals: 3}
+  - {from: HG_Q2_FIELD_AUTHORITY_AND_USAGE_INTEGRITY, to: PRODUCT_STATE_TOKEN_CLASSIFICATION, on: PASS}
+  - {from: HG_Q2_FIELD_AUTHORITY_AND_USAGE_INTEGRITY, to: FIELD_AUTHORITY_RECOVERY, on: REPAIR, max_traversals: 3}
+  - {from: PRODUCT_STATE_TOKEN_CLASSIFICATION, to: PRODUCT_BUSINESS_LIFECYCLE_MODEL_BUILD, on: PASS}
+  - {from: PRODUCT_BUSINESS_LIFECYCLE_MODEL_BUILD, to: PRODUCT_ACTION_SOURCE_STATEMENT_CLASSIFICATION, on: PASS}
+  - {from: PRODUCT_ACTION_SOURCE_STATEMENT_CLASSIFICATION, to: PRODUCT_ACTION_EXECUTABLE_QUALIFICATION, on: PASS}
+  - {from: PRODUCT_ACTION_EXECUTABLE_QUALIFICATION, to: PRODUCT_ACTION_SEMANTIC_EFFECT_CLASSIFICATION, on: PASS}
+  - {from: PRODUCT_ACTION_SEMANTIC_EFFECT_CLASSIFICATION, to: PRODUCT_ACTION_ATOMICITY_REVALIDATION_V2, on: PASS}
+  - {from: PRODUCT_ACTION_ATOMICITY_REVALIDATION_V2, to: PRODUCT_ACTION_CORRECTIVE_SANITY_PRECHECK, on: PASS}
+  - {from: PRODUCT_ACTION_CORRECTIVE_SANITY_PRECHECK, to: PRODUCT_ACTION_STATE_DEPENDENCY_CLASSIFICATION, on: PASS}
+  - {from: PRODUCT_ACTION_STATE_DEPENDENCY_CLASSIFICATION, to: PRODUCT_ACTION_ATOMICITY_VALIDATION, on: PASS}
+  - {from: PRODUCT_ACTION_ATOMICITY_VALIDATION, to: PRODUCT_ACTION_VARIANT_APPLICABILITY_VALIDATION, on: PASS}
+  - {from: PRODUCT_ACTION_VARIANT_APPLICABILITY_VALIDATION, to: PRODUCT_ACTION_LIFECYCLE_TRANSITION_VALIDATION, on: PASS}
+  - {from: PRODUCT_ACTION_LIFECYCLE_TRANSITION_VALIDATION, to: PRODUCT_ACTION_EFFECT_LIFECYCLE_COHERENCE, on: PASS}
+  - {from: PRODUCT_ACTION_EFFECT_LIFECYCLE_COHERENCE, to: PRODUCT_ACTION_SEMANTIC_IMPACT_ANALYSIS, on: PASS}
+  - {from: PRODUCT_ACTION_SEMANTIC_IMPACT_ANALYSIS, to: CANDIDATE23_UPSTREAM_READINESS, on: PASS}
+  - {from: CANDIDATE23_UPSTREAM_READINESS, to: PRODUCT_ACTION_LIFECYCLE_AND_APPLICABILITY_INTEGRITY, on: PASS}
+  - {from: PRODUCT_ACTION_LIFECYCLE_AND_APPLICABILITY_INTEGRITY, to: PAGE_EXECUTABLE_CAPABILITY_BUILD, on: PASS}
+  - {from: PRODUCT_ACTION_LIFECYCLE_AND_APPLICABILITY_INTEGRITY, to: PRODUCT_BUSINESS_LIFECYCLE_MODEL_BUILD, on: REPAIR, max_traversals: 3}
+  - {from: PAGE_EXECUTABLE_CAPABILITY_BUILD, to: ACTION_EFFECT_CLASSIFICATION, on: PASS}
+  - {from: ACTION_EFFECT_CLASSIFICATION, to: ACTION_EXECUTION_PATH_DERIVATION, on: PASS}
+  - {from: ACTION_EXECUTION_PATH_DERIVATION, to: ACTION_EFFECT_AUTHORITY_VALIDATION, on: PASS}
+  - {from: ACTION_EFFECT_AUTHORITY_VALIDATION, to: PAGE_TASK_EXECUTABILITY_VALIDATION, on: PASS}
+  - {from: PAGE_TASK_EXECUTABILITY_VALIDATION, to: FIELD_WRITE_REACHABILITY_VALIDATION, on: PASS}
+  - {from: FIELD_WRITE_REACHABILITY_VALIDATION, to: REVIEW_TASK_EXECUTABILITY_VALIDATION, on: PASS}
+  - {from: REVIEW_TASK_EXECUTABILITY_VALIDATION, to: PAGE_MUTABILITY_EXECUTABILITY_VALIDATION, on: PASS}
+  - {from: PAGE_MUTABILITY_EXECUTABILITY_VALIDATION, to: CROSS_APPLICATION_ACTION_CARRIER_VALIDATION, on: PASS}
+  - {from: CROSS_APPLICATION_ACTION_CARRIER_VALIDATION, to: HG_Q2_TASK_ACTION_EXECUTABILITY_INTEGRITY, on: PASS}
+  - {from: HG_Q2_TASK_ACTION_EXECUTABILITY_INTEGRITY, to: ACTION_TARGET_SCOPE_DERIVATION, on: PASS}
+  - {from: HG_Q2_TASK_ACTION_EXECUTABILITY_INTEGRITY, to: PAGE_EXECUTABLE_CAPABILITY_BUILD, on: REPAIR, max_traversals: 3}
+  - {from: ACTION_TARGET_SCOPE_DERIVATION, to: ACTION_TARGET_SCOPE_VALIDATION, on: PASS}
+  - {from: ACTION_TARGET_SCOPE_VALIDATION, to: ACTION_TRIGGER_CONTEXT_DERIVATION, on: PASS}
+  - {from: ACTION_TRIGGER_CONTEXT_DERIVATION, to: ACTION_TRIGGER_CONTEXT_VALIDATION, on: PASS}
+  - {from: ACTION_TRIGGER_CONTEXT_VALIDATION, to: ACTION_PLACEMENT_SEMANTIC_DERIVATION, on: PASS}
+  - {from: ACTION_PLACEMENT_SEMANTIC_DERIVATION, to: ACTION_UI_REGION_VALIDATION, on: PASS}
+  - {from: ACTION_UI_REGION_VALIDATION, to: LIST_SINGLE_RECORD_ACTION_VALIDATION, on: PASS}
+  - {from: LIST_SINGLE_RECORD_ACTION_VALIDATION, to: OPERATION_COLUMN_RECALCULATION, on: PASS}
+  - {from: OPERATION_COLUMN_RECALCULATION, to: HG_Q2_ACTION_PLACEMENT_SEMANTIC_INTEGRITY, on: PASS}
+  - {from: HG_Q2_ACTION_PLACEMENT_SEMANTIC_INTEGRITY, to: RECORD_ACTION_CONTEXT_MODEL_BUILD, on: PASS}
+  - {from: HG_Q2_ACTION_PLACEMENT_SEMANTIC_INTEGRITY, to: ACTION_TARGET_SCOPE_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: RECORD_ACTION_CONTEXT_MODEL_BUILD, to: RECORD_ACTION_APPLICABILITY_DERIVATION, on: PASS}
+  - {from: RECORD_ACTION_APPLICABILITY_DERIVATION, to: ACTION_ALLOWED_FROM_STATE_NORMALIZATION, on: PASS}
+  - {from: ACTION_ALLOWED_FROM_STATE_NORMALIZATION, to: RECORD_VARIANT_APPLICABILITY_DERIVATION, on: PASS}
+  - {from: RECORD_VARIANT_APPLICABILITY_DERIVATION, to: RECORD_ACTION_ROLE_PERMISSION_VALIDATION, on: PASS}
+  - {from: RECORD_ACTION_ROLE_PERMISSION_VALIDATION, to: RECORD_ACTION_DATA_SCOPE_VALIDATION, on: PASS}
+  - {from: RECORD_ACTION_DATA_SCOPE_VALIDATION, to: RECORD_ACTION_VISIBILITY_PROJECTION, on: PASS}
+  - {from: RECORD_ACTION_VISIBILITY_PROJECTION, to: RECORD_ACTION_VISIBLE_SET_VALIDATION, on: PASS}
+  - {from: RECORD_ACTION_VISIBLE_SET_VALIDATION, to: RENDERER_VISIBILITY_BINDING_VALIDATION, on: PASS}
+  - {from: RENDERER_VISIBILITY_BINDING_VALIDATION, to: HG_Q2_RECORD_ACTION_VISIBILITY_INTEGRITY, on: PASS}
+  - {from: HG_Q2_RECORD_ACTION_VISIBILITY_INTEGRITY, to: PAGE_EXPERIENCE_SEMANTIC_CONTEXT_BUILD, on: PASS}
+  - {from: HG_Q2_RECORD_ACTION_VISIBILITY_INTEGRITY, to: RECORD_ACTION_CONTEXT_MODEL_BUILD, on: REPAIR, max_traversals: 3}
+  - {from: PAGE_EXPERIENCE_SEMANTIC_CONTEXT_BUILD, to: PRIMARY_USER_TASK_SEMANTIC_VALIDATION, on: PASS}
+  - {from: PRIMARY_USER_TASK_SEMANTIC_VALIDATION, to: ROLE_VARIANT_INTEGRITY_VALIDATION, on: PASS}
+  - {from: PRIMARY_USER_TASK_SEMANTIC_VALIDATION, to: PAGE_USER_TASK_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: ROLE_VARIANT_INTEGRITY_VALIDATION, to: PAGE_ARCHETYPE_TASK_COMPATIBILITY, on: PASS}
+  - {from: ROLE_VARIANT_INTEGRITY_VALIDATION, to: ROLE_SPECIFIC_PAGE_PROJECTION, on: REPAIR, max_traversals: 3}
+  - {from: PAGE_ARCHETYPE_TASK_COMPATIBILITY, to: TASK_ACTION_COMPATIBILITY, on: PASS}
+  - {from: TASK_ACTION_COMPATIBILITY, to: TASK_MUTABILITY_COMPATIBILITY, on: PASS}
+  - {from: TASK_MUTABILITY_COMPATIBILITY, to: CROSS_APPLICATION_SEMANTIC_ISOLATION, on: PASS}
+  - {from: CROSS_APPLICATION_SEMANTIC_ISOLATION, to: HG_Q2_PAGE_EXPERIENCE_SEMANTIC_INTEGRITY, on: PASS}
+  - {from: HG_Q2_PAGE_EXPERIENCE_SEMANTIC_INTEGRITY, to: HG_Q2_DESIGN_EXPERIENCE_PROJECTION_INTEGRITY, on: PASS}
+  - {from: HG_Q2_PAGE_EXPERIENCE_SEMANTIC_INTEGRITY, to: PAGE_USER_TASK_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: HG_Q2_DESIGN_EXPERIENCE_PROJECTION_INTEGRITY, to: HG_Q2_DESIGN_BASELINE_INTEGRITY, on: PASS}
+  - {from: HG_Q2_DESIGN_EXPERIENCE_PROJECTION_INTEGRITY, to: SECTION_EXPERIENCE_DERIVATION, on: REPAIR, max_traversals: 3}
+  - {from: HG_Q2_DESIGN_BASELINE_INTEGRITY, to: DESIGN_CALIBRATION_ACCEPTANCE, on: PASS}
+  - {from: HG_Q2_DESIGN_BASELINE_INTEGRITY, to: DESIGN_BASELINE_RESOLUTION, on: REPAIR, max_traversals: 3}
+  - {from: DESIGN_CALIBRATION_ACCEPTANCE, to: ACCEPTED_CANDIDATE_HASH_VALIDATION, on: HUMAN_ACCEPTED}
+  - {from: DESIGN_CALIBRATION_ACCEPTANCE, to: DESIGN_BASELINE_RESOLUTION, on: HUMAN_RETURNED, max_traversals: 3}
+  - {from: ACCEPTED_CANDIDATE_HASH_VALIDATION, to: APPLY_REPRESENTATIVE_REVISION_QUEUE, on: PASS}
+  - {from: APPLY_REPRESENTATIVE_REVISION_QUEUE, to: REPRESENTATIVE_REVALIDATION, on: PASS}
+  - {from: APPLY_REPRESENTATIVE_REVISION_QUEUE, to: DESIGN_BASELINE_RESOLUTION, on: REPAIR, max_traversals: 3}
+  - {from: REPRESENTATIVE_REVALIDATION, to: DESIGN_BASELINE_FREEZE, on: PASS}
+  - {from: REPRESENTATIVE_REVALIDATION, to: DESIGN_BASELINE_RESOLUTION, on: REPAIR, max_traversals: 3}
+  - {from: DESIGN_BASELINE_FREEZE, to: FREEZE_EFFECTIVE_DESIGN_PATTERN_BASELINE, on: PASS}
+  - {from: FREEZE_EFFECTIVE_DESIGN_PATTERN_BASELINE, to: FULL_PAGE_INTERACTION_CONTRACT_DERIVATION, on: PASS}
+  - {from: FULL_PAGE_INTERACTION_CONTRACT_DERIVATION, to: GOAL_PROTOTYPE_PLANNING, on: PASS}
+  - {from: GOAL_PROTOTYPE_PLANNING, to: PAGE_GOAL_PREPARE, on: PASS}
+  - {from: PAGE_GOAL_PREPARE, to: PAGE_CANONICAL_PREFLIGHT, on: PASS}
+  - {from: PAGE_CANONICAL_PREFLIGHT, to: PAGE_IMPLEMENTATION_PLAN, on: PASS}
+  - {from: PAGE_IMPLEMENTATION_PLAN, to: PAGE_PROTOTYPE_IMPLEMENTATION, on: PASS}
+  - {from: PAGE_PROTOTYPE_IMPLEMENTATION, to: STATIC_VALIDATION, on: PASS}
+  - {from: STATIC_VALIDATION, to: BROWSER_VALIDATION, on: PASS}
+  - {from: BROWSER_VALIDATION, to: RESPONSIVE_VALIDATION, on: PASS}
+  - {from: RESPONSIVE_VALIDATION, to: PAGE_ALIGNMENT_REVIEW, on: PASS}
+  - {from: PAGE_ALIGNMENT_REVIEW, to: PROVISIONAL_PAGE_BASELINE, on: PASS}
+  - {from: PAGE_ALIGNMENT_REVIEW, to: PAGE_MODIFICATION_LOOP, on: REPAIR, max_traversals: 3}
+  - {from: PAGE_MODIFICATION_LOOP, to: STATIC_VALIDATION, on: PASS, max_traversals: 3}
+  - {from: PROVISIONAL_PAGE_BASELINE, to: NEXT_PAGE_GOAL, on: PASS}
+  - {from: NEXT_PAGE_GOAL, to: PAGE_GOAL_PREPARE, on: QUEUE_REMAINS, max_traversals: 1000}
+  - {from: NEXT_PAGE_GOAL, to: DESIGN_ESCALATION_GATE, on: PASS}
+  - {from: DESIGN_ESCALATION_GATE, to: DESIGN_ESCALATION_ACCEPTANCE, on: HUMAN_ACCEPTED}
+  - {from: DESIGN_ESCALATION_ACCEPTANCE, to: BUNDLE_REVIEW, on: HUMAN_ACCEPTED}
+  - {from: BUNDLE_REVIEW, to: CROSS_APPLICATION_REVIEW, on: PASS}
+  - {from: CROSS_APPLICATION_REVIEW, to: FULL_PROTOTYPE_REVIEW, on: PASS}
+  - {from: FULL_PROTOTYPE_REVIEW, to: MG_FULL_PROTOTYPE_NAVIGATION_INTEGRITY, on: PASS}
+  - {from: MG_FULL_PROTOTYPE_NAVIGATION_INTEGRITY, to: MG_APPLICATION_SHELL_INTEGRITY, on: PASS}
+  - {from: MG_FULL_PROTOTYPE_NAVIGATION_INTEGRITY, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: MG_APPLICATION_SHELL_INTEGRITY, to: MG_FULL_PROTOTYPE_PRESENTATION_INTEGRITY, on: PASS}
+  - {from: MG_APPLICATION_SHELL_INTEGRITY, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: MG_FULL_PROTOTYPE_PRESENTATION_INTEGRITY, to: MG_FULL_PROTOTYPE_COMPOSITION_INTEGRITY, on: PASS}
+  - {from: MG_FULL_PROTOTYPE_PRESENTATION_INTEGRITY, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: MG_FULL_PROTOTYPE_COMPOSITION_INTEGRITY, to: MG_FULL_PROTOTYPE_SPECIAL_PAGE_INTEGRITY, on: PASS}
+  - {from: MG_FULL_PROTOTYPE_COMPOSITION_INTEGRITY, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: MG_FULL_PROTOTYPE_SPECIAL_PAGE_INTEGRITY, to: MG_SPECIAL_PAGE_GENERIC_FALLBACK, on: PASS}
+  - {from: MG_FULL_PROTOTYPE_SPECIAL_PAGE_INTEGRITY, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: MG_SPECIAL_PAGE_GENERIC_FALLBACK, to: MG_PAGE_RENDERER_SELECTION_INTEGRITY, on: PASS}
+  - {from: MG_SPECIAL_PAGE_GENERIC_FALLBACK, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: MG_PAGE_RENDERER_SELECTION_INTEGRITY, to: MG_FULL_PROTOTYPE_SECTION_EXPERIENCE_INTEGRITY, on: PASS}
+  - {from: MG_PAGE_RENDERER_SELECTION_INTEGRITY, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: MG_FULL_PROTOTYPE_SECTION_EXPERIENCE_INTEGRITY, to: MG_FULL_PROTOTYPE_ACTION_CARRIER_INTEGRITY, on: PASS}
+  - {from: MG_FULL_PROTOTYPE_SECTION_EXPERIENCE_INTEGRITY, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: MG_FULL_PROTOTYPE_ACTION_CARRIER_INTEGRITY, to: MG_FULL_PROTOTYPE_EXPERIENCE_PROJECTION_INTEGRITY, on: PASS}
+  - {from: MG_FULL_PROTOTYPE_ACTION_CARRIER_INTEGRITY, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: MG_FULL_PROTOTYPE_EXPERIENCE_PROJECTION_INTEGRITY, to: RUNTIME_CONTRACT_CONSUMPTION_VALIDATION, on: PASS}
+  - {from: MG_FULL_PROTOTYPE_EXPERIENCE_PROJECTION_INTEGRITY, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: RUNTIME_CONTRACT_CONSUMPTION_VALIDATION, to: MG_FULL_PROTOTYPE_PAGE_EXPERIENCE_INTEGRITY, on: PASS}
+  - {from: MG_FULL_PROTOTYPE_PAGE_EXPERIENCE_INTEGRITY, to: MG_FULL_PROTOTYPE_LIST_EXPERIENCE_INTEGRITY, on: PASS}
+  - {from: MG_FULL_PROTOTYPE_PAGE_EXPERIENCE_INTEGRITY, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: MG_FULL_PROTOTYPE_LIST_EXPERIENCE_INTEGRITY, to: MG_CROSS_APPLICATION_PAGE_BINDING_INTEGRITY, on: PASS}
+  - {from: MG_FULL_PROTOTYPE_LIST_EXPERIENCE_INTEGRITY, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: MG_CROSS_APPLICATION_PAGE_BINDING_INTEGRITY, to: MG_FULL_PROTOTYPE_RUNTIME_CONSUMPTION_INTEGRITY, on: PASS}
+  - {from: MG_CROSS_APPLICATION_PAGE_BINDING_INTEGRITY, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: MG_FULL_PROTOTYPE_RUNTIME_CONSUMPTION_INTEGRITY, to: PRODUCT_PROTOTYPE_RECONCILIATION, on: PASS}
+  - {from: MG_FULL_PROTOTYPE_RUNTIME_CONSUMPTION_INTEGRITY, to: PAGE_GOAL_PREPARE, on: REPAIR, max_traversals: 3}
+  - {from: PRODUCT_PROTOTYPE_RECONCILIATION, to: MG_Q3_PRODUCT_COMPLETENESS, on: PASS}
+  - {from: MG_Q3_PRODUCT_COMPLETENESS, to: FULL_PRODUCT_BASELINE_ACCEPTANCE, on: PASS}
+  - {from: MG_Q3_PRODUCT_COMPLETENESS, to: PRODUCT_FUNCTIONAL_MODELING, on: REPAIR, max_traversals: 3}
+  - {from: FULL_PRODUCT_BASELINE_ACCEPTANCE, to: PRODUCT_BASELINE_MATERIALIZATION, on: HUMAN_ACCEPTED}
+  - {from: FULL_PRODUCT_BASELINE_ACCEPTANCE, to: PRODUCT_PROTOTYPE_RECONCILIATION, on: HUMAN_RETURNED, max_traversals: 3}
+  - {from: PRODUCT_BASELINE_MATERIALIZATION, to: PRODUCT_CONVERGENCE_ENTRY_ACCEPTED, on: PASS}
+compatibility_aliases: []

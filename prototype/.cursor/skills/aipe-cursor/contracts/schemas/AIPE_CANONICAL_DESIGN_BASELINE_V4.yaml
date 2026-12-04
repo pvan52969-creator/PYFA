@@ -1,0 +1,31 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_CANONICAL_DESIGN_BASELINE_V4
+type: object
+additionalProperties: false
+required: [schema_version, baseline_id, revision, status, topology_ref, topology_hash, application_design_bindings, presentation_contract_ref, breadcrumb_policy_ref, responsive_policy_ref, accepted_hashes]
+properties:
+  schema_version: {const: AIPE_CANONICAL_DESIGN_BASELINE_V4}
+  baseline_id: {type: string, minLength: 1}
+  revision: {type: integer, minimum: 1}
+  status: {const: ACCEPTED}
+  topology_ref: {type: string, minLength: 1}
+  topology_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+  application_design_bindings:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [application_ref, applicability, navigation_ref, route_ref, shell_ref, page_contract_refs, prototype_registry_ref]
+      properties:
+        application_ref: {type: string, pattern: '^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*$'}
+        applicability: {enum: [REQUIRED, OPTIONAL, NOT_APPLICABLE]}
+        navigation_ref: {type: [string, 'null']}
+        route_ref: {type: [string, 'null']}
+        shell_ref: {type: [string, 'null']}
+        page_contract_refs: {type: array, uniqueItems: true, items: {type: string}}
+        prototype_registry_ref: {type: [string, 'null']}
+  presentation_contract_ref: {type: [string, 'null']}
+  breadcrumb_policy_ref: {type: [string, 'null']}
+  responsive_policy_ref: {type: [string, 'null']}
+  accepted_hashes: {type: object, minProperties: 1, additionalProperties: {type: string, pattern: '^[0-9a-f]{64}$'}}

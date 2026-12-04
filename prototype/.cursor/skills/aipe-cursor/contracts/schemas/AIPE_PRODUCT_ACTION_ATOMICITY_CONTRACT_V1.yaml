@@ -1,0 +1,22 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_ATOMICITY_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, action_ref, feature_ref, business_object_refs, business_meaning, actor_refs, effect_signature, precondition_signature, result_signature, source_requirement_refs, atomicity_class, duplicate_candidate_refs, authority_refs, status]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_ATOMICITY_CONTRACT_V1}
+  action_ref: {type: string, minLength: 1}
+  feature_ref: {type: string, minLength: 1}
+  business_object_refs: {type: array, minItems: 1, uniqueItems: true, items: {type: string}}
+  business_meaning: {type: string, minLength: 1}
+  actor_refs: {type: array, minItems: 1, uniqueItems: true, items: {type: string}}
+  effect_signature: {type: [string, 'null']}
+  precondition_signature: {type: array, uniqueItems: true, items: {type: string}}
+  result_signature: {type: array, uniqueItems: true, items: {type: string}}
+  source_requirement_refs: {type: array, items: {type: string}}
+  atomicity_class: {enum: [ATOMIC_VALID, SEMANTIC_ALIAS, EXACT_DUPLICATE, REQUIREMENT_FRAGMENT, COMPOSITE_ACTION, GENERIC_PLACEHOLDER_ACTION, PROJECTION_ONLY_ACTION, UNRESOLVED]}
+  duplicate_candidate_refs: {type: array, uniqueItems: true, items: {type: string}}
+  supersession_candidate_ref: {type: [string, 'null']}
+  authority_refs: {type: array, items: {type: string}}
+  status: {enum: [VALID, GAP, UNRESOLVED]}
+

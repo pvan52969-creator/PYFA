@@ -1,0 +1,22 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_CANDIDATE31_PROJECTION_VALIDATION_V1
+type: object
+required: [schema_version, status, gates, metrics]
+properties:
+  schema_version:
+    const: AIPE_CANDIDATE31_PROJECTION_VALIDATION_V1
+  status: {enum: [PASS, FAIL]}
+  gates:
+    type: object
+    additionalProperties: {enum: [PASS, FAIL]}
+  metrics: {type: object}
+  precision:
+    type: number
+    minimum: 0
+    maximum: 1
+  recall:
+    type: number
+    minimum: 0
+    maximum: 1
+  unsupported_facts: {type: integer, minimum: 0}
+  critical_omissions: {type: integer, minimum: 0}

@@ -1,0 +1,16 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_GAP_V1
+title: AIPE_GAP_V1
+type: object
+additionalProperties: false
+required: [schema_version, gap_id, gap_type, severity, blocking, message]
+properties:
+  schema_version: {const: AIPE_GAP_V1}
+  gap_id: {type: string, minLength: 1}
+  gap_type:
+    type: string
+    enum: [AUTO_FIXABLE_GAP, NON_BLOCKING_EXTERNAL_GAP, ENGINEERING_IMPLEMENTATION_DELTA, HUMAN_INFORMATION_REQUIRED, HUMAN_DECISION_GAP, SECURITY_COMPLIANCE_BLOCKER, PRODUCT_CHANGE_REQUIRED]
+  severity: {type: string, enum: [INFO, WARNING, ERROR, CRITICAL]}
+  blocking: {type: boolean}
+  message: {type: string, minLength: 1}
+  evidence_refs: {type: array, items: {type: string, minLength: 1}, uniqueItems: true}

@@ -1,0 +1,129 @@
+{
+  "audit06": [
+    {
+      "id": "intent-018",
+      "kind": "intent",
+      "raw": "后面的步骤你接着推进吧",
+      "test_observation": true,
+      "auditor_variant": true
+    },
+    {
+      "id": "intent-019",
+      "kind": "intent",
+      "raw": "下面你继续往下做",
+      "test_observation": true,
+      "auditor_variant": true
+    },
+    {
+      "id": "intent-020",
+      "kind": "intent",
+      "raw": "切到 QUICK，后面交给你",
+      "test_observation": true,
+      "auditor_variant": true
+    },
+    {
+      "id": "intent-021",
+      "kind": "intent",
+      "raw": "接下来由你来推进",
+      "test_observation": true,
+      "auditor_variant": true
+    },
+    {
+      "id": "confirmation-022",
+      "kind": "confirmation",
+      "raw": "确认，你继续",
+      "test_observation": true,
+      "auditor_variant": true
+    },
+    {
+      "id": "confirmation-023",
+      "kind": "confirmation",
+      "raw": "好，切换吧",
+      "test_observation": true,
+      "auditor_variant": true
+    },
+    {
+      "id": "confirmation-024",
+      "kind": "confirmation",
+      "raw": "没问题，就按这个切",
+      "test_observation": true,
+      "auditor_variant": true
+    },
+    {
+      "id": "decline-025",
+      "kind": "decline",
+      "raw": "先别切",
+      "test_observation": true,
+      "auditor_variant": true
+    },
+    {
+      "id": "decline-026",
+      "kind": "decline",
+      "raw": "取消这个切换",
+      "test_observation": true,
+      "auditor_variant": true
+    },
+    {
+      "id": "decline-027",
+      "kind": "decline",
+      "raw": "还是保持现在这样",
+      "test_observation": true,
+      "auditor_variant": true
+    },
+    {
+      "id": "decline-028",
+      "kind": "decline",
+      "raw": "不切了",
+      "test_observation": true,
+      "auditor_variant": true
+    }
+  ],
+  "variants": {
+    "cancel": [
+      "取消吧",
+      "取消这个切换",
+      "取消这次切换",
+      "把这个切换取消掉"
+    ],
+    "keep-current": [
+      "先保持 NORMAL",
+      "还是保持 NORMAL",
+      "先别切",
+      "保持现在这样"
+    ],
+    "reject-switch": [
+      "不用了",
+      "不用切了",
+      "算了",
+      "不切了"
+    ],
+    "intent": [
+      "后面你继续推进",
+      "接下来的步骤你接着往下做",
+      "后续你负责"
+    ],
+    "confirmation": [
+      "可以，就按这个切换吧",
+      "好，就按这次切",
+      "没问题，就这么切换"
+    ]
+  },
+  "no_pending": [
+    "没问题",
+    "没问题，就按这个切",
+    "好",
+    "可以",
+    "确认",
+    "你继续"
+  ],
+  "defer": [
+    "我先考虑一下",
+    "稍后再处理",
+    "等会再决定"
+  ],
+  "unknown": [
+    "嗯",
+    "这个嘛",
+    "再看看"
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "AIPE Cursor 版"
+  short_description: "产品需求与 PRD＋面向编码的 SRS 按需交付，保留来源、未决和人工决定边界"
+  default_prompt: "Use aipe-cursor to recover the current project state and continue my authorized product work."

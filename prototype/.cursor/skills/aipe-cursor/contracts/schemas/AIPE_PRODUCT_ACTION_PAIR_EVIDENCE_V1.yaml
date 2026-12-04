@@ -1,0 +1,63 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_PAIR_EVIDENCE_V1
+type: object
+required:
+  - schema_version
+  - member_A
+  - member_B
+  - source_text
+  - source_language
+  - source_structure
+  - operation_units_A
+  - operation_units_B
+  - shared_operation_units
+  - unique_operation_units_A
+  - unique_operation_units_B
+  - transaction_identity
+  - independent_triggerability_by_member
+  - capability_coverage_A_to_B
+  - capability_coverage_B_to_A
+  - authority_confidence
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_PAIR_EVIDENCE_V1}
+  member_A: {type: string, minLength: 1}
+  member_B: {type: string, minLength: 1}
+  source_text: {type: string}
+  source_language: {type: string, minLength: 1}
+  source_structure:
+    enum: [SINGLE_OPERATION_SOURCE, COMPOUND_SOURCE, ALTERNATIVE_SOURCE, SEQUENTIAL_SOURCE, MIXED_SOURCE]
+  operation_units_A: {type: array, items: {type: string}, uniqueItems: true}
+  operation_units_B: {type: array, items: {type: string}, uniqueItems: true}
+  shared_operation_units: {type: array, items: {type: string}, uniqueItems: true}
+  unique_operation_units_A: {type: array, items: {type: string}, uniqueItems: true}
+  unique_operation_units_B: {type: array, items: {type: string}, uniqueItems: true}
+  actor_equality: {type: boolean}
+  trigger_equality: {type: boolean}
+  target_equality: {type: boolean}
+  permission_boundary_equality: {type: boolean}
+  precondition_equality: {type: boolean}
+  business_result_equality: {type: boolean}
+  lifecycle_consequence_equality: {type: boolean}
+  transaction_identity: {type: object}
+  independent_triggerability_by_member: {type: object}
+  source_alignment: {type: object}
+  capability_coverage_A_to_B: {$ref: '#/$defs/coverage'}
+  capability_coverage_B_to_A: {$ref: '#/$defs/coverage'}
+  source_connector_semantics: {type: array}
+  system_process_context: {type: string}
+  human_decision_dependency: {type: [string, 'null']}
+  authority_confidence: {enum: [HIGH, MEDIUM, LOW]}
+$defs:
+  coverage:
+    type: object
+    required: [member_ref, alleged_cover_ref, member_capability_units, cover_capability_units, shared_capability_units, missing_capability_units, verdict]
+    properties:
+      member_ref: {type: string}
+      alleged_cover_ref: {type: string}
+      member_capability_units: {type: array, items: {type: string}}
+      cover_capability_units: {type: array, items: {type: string}}
+      shared_capability_units: {type: array, items: {type: string}}
+      missing_capability_units: {type: array, items: {type: string}}
+      verdict: {enum: [FULL_COVERAGE, PARTIAL_COVERAGE, NO_COVERAGE, UNRESOLVED]}
+    additionalProperties: true
+additionalProperties: true

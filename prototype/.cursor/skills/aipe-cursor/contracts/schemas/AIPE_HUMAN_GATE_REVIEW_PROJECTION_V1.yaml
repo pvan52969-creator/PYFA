@@ -1,0 +1,16 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HUMAN_GATE_REVIEW_PROJECTION_V1
+type: object
+additionalProperties: false
+required: [schema_version, gate_id, authority_revision, candidate_version, language, source_bindings, coverage, generated_sections, human_view_sha256, validation]
+properties:
+  schema_version: {const: AIPE_HUMAN_GATE_REVIEW_PROJECTION_V1}
+  gate_id: {enum: [HG-Q1, HG-Q2, HG-Q3, HG-D1, HG-D2]}
+  authority_revision: {type: integer, minimum: 1}
+  candidate_version: {type: string, minLength: 1}
+  language: {const: zh-CN}
+  source_bindings: {type: object, minProperties: 1}
+  coverage: {type: object, minProperties: 1}
+  generated_sections: {type: array, minItems: 1, uniqueItems: true, items: {type: string, minLength: 1}}
+  human_view_sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+  validation: {type: object, minProperties: 1}

@@ -1,0 +1,27 @@
+schema_version: AIPE_PAGE_EXPERIENCE_RUNTIME_CONSUMPTION_POLICY_V1
+maintenance_id: M1_MAINT_PAGE_EXPERIENCE_AND_RUNTIME_CONSUMPTION_INTEGRITY
+formal_human_gates: 5
+baseline_authority: HG-Q2
+standard_page_policy:
+  page_experience_required: true
+  unknown_experience: FAIL_CLOSED
+  generic_management_crud_requires_explicit_archetype: true
+  generic_contract_page_fallback: FORBIDDEN
+projection_policy:
+  primary_user_task_drives: [query, result, list_columns, detail_entry, editable_scope, action_placement, carrier_binding]
+  field_union_to_list: FORBIDDEN
+  first_n_fields: FORBIDDEN
+  page_action_union_to_toolbar: FORBIDDEN
+  query_action_area: QUERY
+runtime_consumption:
+  required_chain: [contract, registry, renderer_selection, actual_component, rendered_dom_or_tree]
+  accepted_verification_sources: [COMPONENT_IMPORT, ROUTE_BINDING, REACT_COMPONENT_TREE, BROWSER_DOM, EVENT_WIRING]
+  expected_contract_self_proof: FORBIDDEN
+  marker_visibility: MACHINE_ONLY
+legacy:
+  candidates: [candidate.9, candidate.10, candidate.11, candidate.12, candidate.13, candidate.14, candidate.15, candidate.16]
+  missing_page_experience: HG_Q2_PAGE_EXPERIENCE_BASELINE_INCOMPLETE
+  reopen: HG-Q2_REVISION
+  reopen_hg_q1: false
+  invalidation: INVALIDATED_BY_PAGE_EXPERIENCE_BASELINE_REVISION
+  semantic_delta: {product: 0, navigation: 0, route: 0, field: 0}

@@ -1,0 +1,82 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_CONVERGENCE_ENTRY_V1_1
+title: AIPE_PRODUCT_CONVERGENCE_ENTRY_V1_1
+type: object
+additionalProperties: false
+required: [schema_version, entry_id, producer, product_scope, trace_model, acceptance, protected_hashes, blocking_reasons, entry_allowed]
+properties:
+  schema_version: {const: AIPE_PRODUCT_CONVERGENCE_ENTRY_V1.1}
+  entry_id: {type: string, minLength: 1}
+  producer:
+    type: object
+    additionalProperties: false
+    required: [convergence_profile, producer_graph, terminal_node, acceptance_reference]
+    properties:
+      convergence_profile: {type: string, minLength: 1}
+      producer_graph: {type: string, minLength: 1}
+      terminal_node: {type: string, minLength: 1}
+      acceptance_reference: {type: string, minLength: 1}
+  product_scope: {type: object, minProperties: 1}
+  trace_model:
+    type: object
+    additionalProperties: false
+    required: [kind, trace_reference]
+    properties:
+      kind: {type: string, enum: [FEATURE, REQUIREMENT, CAPABILITY, MIXED]}
+      trace_reference: {type: string, minLength: 1}
+  product_intent:
+    type: object
+    additionalProperties: false
+    required: [atomic_intent_catalog_ref, atomic_intent_catalog_hash, completeness_gate, deferred_resolution_contract]
+    properties:
+      atomic_intent_catalog_ref: {type: string, minLength: 1}
+      atomic_intent_catalog_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+      completeness_gate: {const: MG-Q1_PRODUCT_INTENT_COMPLETENESS}
+      deferred_resolution_contract:
+        type: object
+        additionalProperties: false
+        required: [consumer, resolve_at_target]
+        properties:
+          consumer: {const: PRODUCT_FUNCTIONAL_MODELING}
+          resolve_at_target: {const: POST_Q1_PRODUCT_FUNCTIONAL_MODEL}
+  product_functional_baseline:
+    type: object
+    additionalProperties: false
+    required: [baseline_id, version, baseline_reference, baseline_hash, artifacts]
+    properties:
+      baseline_id: {type: string, minLength: 1}
+      version: {type: string, minLength: 1}
+      baseline_reference: {type: string, minLength: 1}
+      baseline_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+      artifacts:
+        type: array
+        minItems: 5
+        maxItems: 5
+        items:
+          type: object
+          additionalProperties: false
+          required: [artifact_id, reference, sha256]
+          properties:
+            artifact_id: {type: string, enum: [FEATURE_CATALOG_V1, FEATURE_ACTION_MODEL_V1, ROLE_FEATURE_PERMISSION_MATRIX_V1, PAGE_FEATURE_MAPPING_V1, JOURNEY_FEATURE_MAPPING_V1]}
+            reference: {type: string, minLength: 1}
+            sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+  prototype:
+    type: object
+    additionalProperties: false
+    required: [profile_uses_prototype_expression]
+    properties:
+      profile_uses_prototype_expression: {type: boolean}
+      baseline_reference: {type: string, minLength: 1}
+      baseline_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  acceptance:
+    type: object
+    required: [status, reference]
+    properties:
+      status: {const: ACCEPTED}
+      reference: {type: string, minLength: 1}
+  protected_hashes:
+    type: object
+    minProperties: 1
+    additionalProperties: {type: string, pattern: '^[a-f0-9]{64}$'}
+  blocking_reasons: {type: array, items: {type: string}}
+  entry_allowed: {type: boolean}

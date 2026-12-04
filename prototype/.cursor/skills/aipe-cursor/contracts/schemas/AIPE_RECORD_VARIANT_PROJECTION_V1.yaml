@@ -1,0 +1,23 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_RECORD_VARIANT_PROJECTION_V1
+title: AIPE_RECORD_VARIANT_PROJECTION_V1
+type: object
+required: [schema_version, application_ref, page_ref, record_business_object_ref, variants, authority_refs]
+properties:
+  schema_version: {const: AIPE_RECORD_VARIANT_PROJECTION_V1}
+  application_ref: {type: string, minLength: 1}
+  page_ref: {type: string, minLength: 1}
+  record_business_object_ref: {type: string, minLength: 1}
+  variants:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [variant_ref, discriminator_field_ref, discriminator_value]
+      properties:
+        variant_ref: {type: string, minLength: 1}
+        discriminator_field_ref: {type: string, minLength: 1}
+        discriminator_value: {type: string, minLength: 1}
+      additionalProperties: false
+  authority_refs: {type: array, minItems: 1, items: {type: string}}
+additionalProperties: false

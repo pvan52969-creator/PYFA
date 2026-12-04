@@ -1,0 +1,8 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HG_D1_SOURCE_CONTRACT_V1
+type: object
+required: [schema_version, engineering_baseline]
+properties:
+  schema_version: {const: AIPE_HG_D1_SOURCE_CONTRACT_V1}
+  engineering_baseline: {}
+additionalProperties: true

@@ -1,0 +1,16 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_SECURITY_REMEDIATION_V1
+title: AIPE_SECURITY_REMEDIATION_V1
+type: object
+additionalProperties: false
+required: [schema_version, remediation_id, finding_id, validation_result, authority, round, max_rounds, status, regression_required]
+properties:
+  schema_version: {const: AIPE_SECURITY_REMEDIATION_V1}
+  remediation_id: {type: string, minLength: 1}
+  finding_id: {type: string, minLength: 1}
+  validation_result: {const: VALID}
+  authority: {type: string, enum: [AUTO_WITHIN_ENVELOPE, HUMAN_REQUIRED]}
+  round: {type: integer, minimum: 1, maximum: 3}
+  max_rounds: {const: 3}
+  status: {type: string, enum: [PLANNED, PASS, FAIL, SECURITY_REMEDIATION_EXHAUSTED]}
+  regression_required: {const: true}

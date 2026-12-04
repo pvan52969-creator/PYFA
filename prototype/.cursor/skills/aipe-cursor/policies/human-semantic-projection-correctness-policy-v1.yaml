@@ -1,0 +1,33 @@
+schema_version: AIPE_HUMAN_SEMANTIC_PROJECTION_CORRECTNESS_POLICY_V1
+candidate_version: 0.1.0-candidate.31.1-retry.1-corrective.1-metadata.1
+operation: M1_MAINT_HUMAN_SEMANTIC_PROJECTION_CORRECTNESS_AND_VALIDATION_STAGE_A_RETRY
+recomputation: FULL_RECOMPUTATION_CURRENT_AUTHORITY_ONLY
+primary_language: zh-CN
+authority_direction: CANONICAL_AND_HUMAN_DECISIONS_TO_HUMAN_VIEW
+old_human_view_authority: DEFECT_EVIDENCE_ONLY
+old_candidate31_authority: HISTORICAL_DEFECT_CANARY_ONLY
+machine_metadata_priority: SECONDARY
+projection_population: DYNAMIC_FROM_APPLICATION_TOPOLOGY_AND_PAGE_EXPERIENCE
+action_population: CURRENT_CANDIDATE30_PROMOTED_PAGE_BINDING_ONLY
+field_projection: TASK_SIGNIFICANT_ACTUAL_FIELDS_WITH_AUTHORITY
+lifecycle_projection: BUSINESS_OBJECT_STATE_TRIGGER_AND_RESULT
+independent_validation:
+  producer_path: AUTHORITY_TO_PROJECTION_MODEL_TO_HUMAN_VIEW
+  validator_path: AUTHORITY_TO_INDEPENDENT_FACT_SET_TO_COMPARISON
+  required_precision: 1.0
+  required_recall: 1.0
+stage_a:
+  real_canary: READ_ONLY
+  proposed_assets: EVIDENCE_DIRECTORY_ONLY
+  formal_install: FORBIDDEN
+  hgq2_revision24: FORBIDDEN
+  runtime_resume: FORBIDDEN
+  prototype_replay: FORBIDDEN
+  real_canary_modified_files: 0
+  official_human_view_delta: 0
+  hg_q2_revision: 23_OPEN_UNCHANGED
+mandatory_passes: 29
+human_decision_recall: 2/2
+human_semantic_precision: 1.0
+human_semantic_recall: 1.0
+determinism_runs: 2

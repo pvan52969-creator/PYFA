@@ -1,0 +1,32 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_ACTION_PLACEMENT_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, action_ref, page_ref, ui_scope, human_label, role_rule, state_rule, data_scope_rule, carrier_ref, source_authority]
+properties:
+  schema_version: {const: AIPE_ACTION_PLACEMENT_CONTRACT_V1}
+  placement_id: {type: string, minLength: 1}
+  action_ref: {type: string, minLength: 1}
+  application_ref: {type: string, minLength: 1}
+  page_ref: {type: string, minLength: 1}
+  target_scope_ref: {type: string, minLength: 1}
+  ui_scope: {enum: [QUERY, FILTER, RESET, PAGE_TOOLBAR, CREATE, IMPORT, EXPORT, BATCH, ROW_SCOPED, ROW_STATE_ACTION, DETAIL_ENTRY, INLINE, FORM_ACTION, SPECIAL_PAGE_ACTION, NAVIGATION, SYSTEM_ONLY, NO_DIRECT_UI]}
+  ui_region: {enum: [QUERY_AREA, PAGE_PRIMARY_ACTION, PAGE_SECONDARY_TOOLBAR, BATCH_ACTION_BAR, TABLE_OPERATION_COLUMN, CARD_ITEM_ACTION, DETAIL_ACTION_BAR, FORM_FOOTER, FORM_INLINE, SPECIAL_PAGE_PRIMARY, SPECIAL_PAGE_SECONDARY, INLINE_CONTENT, HIDDEN_SYSTEM]}
+  human_label: {type: string, minLength: 1}
+  execution_path_ref: {type: string, minLength: 1}
+  effect_authority_ref: {type: string, minLength: 1}
+  trigger_context_ref: {type: string, minLength: 1}
+  role_rule: {type: [string, object, array]}
+  state_rule: {type: [string, object, array]}
+  data_scope_rule: {type: [string, object]}
+  carrier_ref: {type: [string, 'null']}
+  target_route_ref: {type: [string, 'null']}
+  placement_reason: {type: string, minLength: 1}
+  source_authority: {type: [array, object], minProperties: 1}
+  list_record_action: {type: boolean, description: Derived compatibility/debug value; target scope remains authority.}
+  row_click_interaction_ref:
+    type: [string, 'null']
+    x-aipe-reference: {expected_target_type: PAGE_INTERACTION, cardinality: OPTIONAL_SCALAR, registry: PAGE_INTERACTION_REGISTRY, authority_bearing: true, recursive: true, lifecycle_policy: ACTIVE_ONLY, application_context_policy: SAME_APPLICATION_AND_PAGE, alias_policy: EXACT_ONLY}
+  trigger_context: {type: object, description: Legacy candidate.17-21 compatibility; candidate.22 uses trigger_context_ref plus the formal trigger contract.}
+  target_route: {type: [string, 'null'], description: Legacy candidate.17-21 compatibility alias.}
+  rendered_scope: {type: string, description: Legacy runtime projection evidence.}

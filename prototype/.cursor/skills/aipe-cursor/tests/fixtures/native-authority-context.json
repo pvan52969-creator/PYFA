@@ -1,0 +1,2484 @@
+{
+  "goal": {
+    "summary": "学生信息与项目指导（资格测试）",
+    "scope": {
+      "included": [
+        "资料",
+        "名单",
+        "项目指导"
+      ]
+    },
+    "source": {
+      "source_path": "native-authority-source.docx",
+      "source_sha256": "9fbd8b81492e9f24903a7c6431276d4d95fdc38ba0e1a0708ec804786087f30b"
+    }
+  },
+  "proposal": {
+    "rationale_summary": "资料维护与名单导入来自需求；项目导师归并是推断，内部标识关联是暂定方案。",
+    "additions": [
+      {
+        "collection": "roles",
+        "entity": {
+          "role_id": "ROLE::STUDENT",
+          "human_label": "学生",
+          "aliases": [],
+          "source_refs": [
+            {
+              "ref_id": "word/document.xml:p[1]",
+              "ref_type": "SOURCE_LOCATOR"
+            }
+          ]
+        }
+      },
+      {
+        "collection": "capabilities",
+        "entity": {
+          "capability_id": "CAPABILITY::STUDENT_INFORMATION",
+          "human_label": "个人资料维护与学生名单导入",
+          "aliases": [],
+          "source_refs": [
+            {
+              "ref_id": "word/document.xml:p[1]",
+              "ref_type": "SOURCE_LOCATOR"
+            },
+            {
+              "ref_id": "word/document.xml:p[2]",
+              "ref_type": "SOURCE_LOCATOR"
+            }
+          ]
+        }
+      },
+      {
+        "collection": "roles",
+        "entity": {
+          "role_id": "ROLE::PROJECT_MENTOR",
+          "human_label": "项目导师",
+          "aliases": [],
+          "source_refs": [
+            {
+              "ref_id": "word/document.xml:p[3]",
+              "ref_type": "SOURCE_LOCATOR"
+            }
+          ]
+        }
+      },
+      {
+        "collection": "solution_choices",
+        "entity": {
+          "solution_choice_id": "SOLUTION::PROFILE_LINK",
+          "human_label": "暂定名单与资料以内部标识关联",
+          "aliases": [],
+          "source_refs": [
+            {
+              "ref_id": "word/document.xml:p[1]",
+              "ref_type": "SOURCE_LOCATOR"
+            },
+            {
+              "ref_id": "word/document.xml:p[2]",
+              "ref_type": "SOURCE_LOCATOR"
+            }
+          ]
+        }
+      }
+    ],
+    "modifications": [],
+    "removals": [],
+    "trace_refs": [
+      {
+        "ref_id": "QUALIFICATION::SYNTHETIC",
+        "ref_type": "AGENT_OUTPUT"
+      }
+    ]
+  },
+  "reviewed_claims": [
+    {
+      "target": "additions[0]",
+      "basis_type": "SOURCE_GROUNDED",
+      "material": {
+        "operation": {
+          "collection": "roles",
+          "entity": {
+            "role_id": "ROLE::STUDENT",
+            "human_label": "学生",
+            "aliases": [],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[1]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        "before": null
+      },
+      "reason": "来源第一段直接定义学生主体。",
+      "support_status": "SUPPORTED"
+    },
+    {
+      "target": "additions[1]",
+      "basis_type": "SOURCE_GROUNDED",
+      "material": {
+        "operation": {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::STUDENT_INFORMATION",
+            "human_label": "个人资料维护与学生名单导入",
+            "aliases": [],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[1]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[2]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        "before": null
+      },
+      "reason": "跨第一、二段综合两个明确的信息管理任务。",
+      "support_status": "SUPPORTED"
+    },
+    {
+      "target": "additions[2]",
+      "basis_type": "AGENT_INFERENCE",
+      "material": {
+        "operation": {
+          "collection": "roles",
+          "entity": {
+            "role_id": "ROLE::PROJECT_MENTOR",
+            "human_label": "项目导师",
+            "aliases": [],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[3]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        "before": null
+      },
+      "reason": "教师和校外导师归并为项目导师是产品建模推断，并非既有统一角色。",
+      "support_status": "NOT_DIRECTLY_SUPPORTED"
+    },
+    {
+      "target": "additions[3]",
+      "basis_type": "WORKING_ASSUMPTION",
+      "material": {
+        "operation": {
+          "collection": "solution_choices",
+          "entity": {
+            "solution_choice_id": "SOLUTION::PROFILE_LINK",
+            "human_label": "暂定名单与资料以内部标识关联",
+            "aliases": [],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[1]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[2]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        "before": null
+      },
+      "reason": "具体关联标识并未由来源确定，暂保留可逆方案。",
+      "support_status": "NOT_DIRECTLY_SUPPORTED"
+    }
+  ],
+  "original_v1_response": {
+    "contract_version": "AIPE_M2_HOST_PRODUCT_DELTA_V1",
+    "proposal": {
+      "scope": {
+        "stage": "PRE_Q1",
+        "change_type": "PRODUCT_INTENT_SYNTHESIS",
+        "covers": [
+          "统一用户与外部主体管理",
+          "创业项目全周期管理",
+          "竞赛、空间及历史参赛数据管理",
+          "成果转化与创业项目推广",
+          "校企合作、导师及投资人管理",
+          "创新创业教育资源、学分及培训认定",
+          "就业门户、企业招聘及学生就业管理"
+        ]
+      },
+      "additions": [
+        {
+          "collection": "roles",
+          "entity": {
+            "role_id": "ROLE::STUDENT",
+            "human_label": "学生",
+            "aliases": [
+              "在读学生",
+              "应届毕业生",
+              "往届学生"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[6]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[10]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[83]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "role_id": "ROLE::INTERNAL_FACULTY",
+            "human_label": "校内教职工",
+            "aliases": [
+              "教师",
+              "校内教师"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[4]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[54]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "role_id": "ROLE::EXTERNAL_PERSON",
+            "human_label": "校外人员",
+            "aliases": [
+              "校外用户"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[5]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[41]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "role_id": "ROLE::PLATFORM_ADMIN",
+            "human_label": "平台管理员",
+            "aliases": [
+              "管理员"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[4]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[33]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[75]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "role_id": "ROLE::COLLEGE_ADMIN",
+            "human_label": "学院管理员",
+            "aliases": [
+              "学院审核人员"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[11]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[39]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "role_id": "ROLE::REVIEW_EXPERT",
+            "human_label": "评审专家",
+            "aliases": [
+              "校内专家",
+              "校外专家"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[9]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[12]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[32]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "role_id": "ROLE::ENTERPRISE",
+            "human_label": "企业用户",
+            "aliases": [
+              "合作企业",
+              "招聘企业"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[50]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[79]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "role_id": "ROLE::PUBLIC_VISITOR",
+            "human_label": "外网访客",
+            "aliases": [
+              "社会公众"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[47]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[75]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "role_id": "ROLE::MENTOR_OR_INVESTOR",
+            "human_label": "创业导师或投资人",
+            "aliases": [
+              "创业导师",
+              "投资人"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[54]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[58]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "business_object_id": "BUSINESS_OBJECT::PERSON_PROFILE",
+            "human_label": "人员及身份档案",
+            "aliases": [
+              "用户信息",
+              "学生档案",
+              "教职工档案"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[3]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[4]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[6]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "business_object_id": "BUSINESS_OBJECT::ENTREPRENEURSHIP_PROJECT",
+            "human_label": "创业项目档案",
+            "aliases": [
+              "项目申报",
+              "创业项目"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[7]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[26]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "business_object_id": "BUSINESS_OBJECT::COMPETITION_ENTRY",
+            "human_label": "竞赛及参赛记录",
+            "aliases": [
+              "竞赛报名",
+              "历年大赛报名数据"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[27]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[38]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "business_object_id": "BUSINESS_OBJECT::MAKER_SPACE_RESOURCE",
+            "human_label": "众创空间及资源",
+            "aliases": [
+              "场地",
+              "工位",
+              "设备库存"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[35]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[37]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "business_object_id": "BUSINESS_OBJECT::ECOSYSTEM_PARTICIPANT",
+            "human_label": "创新创业生态合作主体",
+            "aliases": [
+              "企业",
+              "导师",
+              "投资人"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[49]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[53]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[57]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "business_object_id": "BUSINESS_OBJECT::EDUCATION_AND_RECOGNITION_RECORD",
+            "human_label": "教育资源及认定记录",
+            "aliases": [
+              "学习资源",
+              "创新创业学分",
+              "培训课程认定"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[61]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[65]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[69]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "business_object_id": "BUSINESS_OBJECT::EMPLOYMENT_RECORD",
+            "human_label": "就业、招聘及门户内容",
+            "aliases": [
+              "就业档案",
+              "招聘岗位",
+              "就业门户内容"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[75]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[79]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[82]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::USER_INFORMATION_MANAGEMENT",
+            "human_label": "用户信息管理",
+            "aliases": [
+              "校内人员管理",
+              "校外人员管理",
+              "学生信息管理"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[3]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[4]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[5]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[6]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::ENTREPRENEURSHIP_PROJECT_LIFECYCLE",
+            "human_label": "创业项目全周期管理",
+            "aliases": [
+              "项目申报",
+              "中期检查",
+              "项目结项",
+              "项目总信息维护"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[7]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[8]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[15]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[20]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[25]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::PROJECT_COMPETITION_MANAGEMENT",
+            "human_label": "项目竞赛管理",
+            "aliases": [
+              "竞赛发布",
+              "竞赛报名",
+              "专家打分"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[27]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[28]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[32]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::MAKER_SPACE_MANAGEMENT",
+            "human_label": "众创空间管理",
+            "aliases": [
+              "入驻退出管理",
+              "场地管控",
+              "团队企业管理",
+              "设备库存"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[34]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[35]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[37]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::HISTORICAL_COMPETITION_REPOSITORY",
+            "human_label": "历年大赛报名库",
+            "aliases": [
+              "往届参赛信息库"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[38]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[39]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::TECHNOLOGY_TRANSFER",
+            "human_label": "技术成果转化管理",
+            "aliases": [
+              "成果转化申请"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[40]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[41]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[43]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::PROJECT_PROMOTION",
+            "human_label": "创业项目推广",
+            "aliases": [
+              "推广申报",
+              "外网展示",
+              "访客留言"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[44]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[45]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[47]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::SCHOOL_ENTERPRISE_COOPERATION",
+            "human_label": "校企合作管理",
+            "aliases": [
+              "企业注册",
+              "企业展示"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[49]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[50]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[52]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::MENTOR_INFORMATION_MANAGEMENT",
+            "human_label": "创业导师信息管理",
+            "aliases": [
+              "导师入驻"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[53]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[54]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[56]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::INVESTOR_INFORMATION_MANAGEMENT",
+            "human_label": "投资人信息管理",
+            "aliases": [
+              "投资人入驻"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[57]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[58]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[60]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::INNOVATION_EDUCATION_RESOURCES",
+            "human_label": "创新创业教育学习园地",
+            "aliases": [
+              "优秀项目资源",
+              "参赛视频资源"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[61]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[62]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[64]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::INNOVATION_CREDIT_RECOGNITION",
+            "human_label": "创新创业学分管理",
+            "aliases": [
+              "学分认定"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[65]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[66]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[68]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::TRAINING_COURSE_RECOGNITION",
+            "human_label": "创新创业培训课程管理",
+            "aliases": [
+              "网络创业培训课程认定"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[69]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[70]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[72]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "capability_id": "CAPABILITY::EMPLOYMENT_MANAGEMENT",
+            "human_label": "就业管理",
+            "aliases": [
+              "就业门户",
+              "企业招聘",
+              "学生就业",
+              "就业统计"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[73]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[75]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[79]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[84]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "journeys",
+          "entity": {
+            "journey_id": "JOURNEY::SUBMIT_REVIEW_AND_DECIDE",
+            "human_label": "申请提交、审核与结果处理",
+            "aliases": [
+              "申报审批",
+              "认定审批",
+              "入驻审核"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[10]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[31]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[67]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "journeys",
+          "entity": {
+            "journey_id": "JOURNEY::PROJECT_FULL_LIFECYCLE",
+            "human_label": "创业项目申报至结项",
+            "aliases": [
+              "申报",
+              "中期检查",
+              "结项定级"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[8]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[15]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[20]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "journeys",
+          "entity": {
+            "journey_id": "JOURNEY::COMPETITION_PARTICIPATION_AND_SCORING",
+            "human_label": "竞赛报名、审批与专家评分",
+            "aliases": [
+              "竞赛参评"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[28]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[30]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[32]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "journeys",
+          "entity": {
+            "journey_id": "JOURNEY::PROJECT_PUBLICATION_AND_ENGAGEMENT",
+            "human_label": "项目推广发布与公众互动",
+            "aliases": [
+              "推广审核",
+              "外网留言"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[45]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[46]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[47]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "journeys",
+          "entity": {
+            "journey_id": "JOURNEY::EMPLOYMENT_SERVICE",
+            "human_label": "企业招聘与学生就业服务",
+            "aliases": [
+              "企业招聘",
+              "学生应聘",
+              "就业登记"
+            ],
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[77]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[79]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[82]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[83]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        }
+      ],
+      "modifications": [],
+      "removals": [],
+      "assumption_dependencies": [
+        {
+          "ref_id": "ASSUMPTION::UNIFIED_PLATFORM_SHARED_IDENTITY",
+          "ref_type": "WORKING_ASSUMPTION"
+        },
+        {
+          "ref_id": "ASSUMPTION::EXISTING_MASTER_DATA_INTEGRATION",
+          "ref_type": "WORKING_ASSUMPTION"
+        },
+        {
+          "ref_id": "ASSUMPTION::ROLE_AND_ORGANIZATION_SCOPED_ACCESS",
+          "ref_type": "WORKING_ASSUMPTION"
+        },
+        {
+          "ref_id": "ASSUMPTION::PUBLICATION_REQUIRES_GOVERNANCE",
+          "ref_type": "WORKING_ASSUMPTION"
+        }
+      ],
+      "capability_dependencies": [],
+      "affected_entities": [
+        "ROLE::STUDENT",
+        "ROLE::INTERNAL_FACULTY",
+        "ROLE::EXTERNAL_PERSON",
+        "ROLE::PLATFORM_ADMIN",
+        "ROLE::COLLEGE_ADMIN",
+        "ROLE::REVIEW_EXPERT",
+        "ROLE::ENTERPRISE",
+        "ROLE::PUBLIC_VISITOR",
+        "ROLE::MENTOR_OR_INVESTOR",
+        "BUSINESS_OBJECT::PERSON_PROFILE",
+        "BUSINESS_OBJECT::ENTREPRENEURSHIP_PROJECT",
+        "BUSINESS_OBJECT::COMPETITION_ENTRY",
+        "BUSINESS_OBJECT::MAKER_SPACE_RESOURCE",
+        "BUSINESS_OBJECT::ECOSYSTEM_PARTICIPANT",
+        "BUSINESS_OBJECT::EDUCATION_AND_RECOGNITION_RECORD",
+        "BUSINESS_OBJECT::EMPLOYMENT_RECORD",
+        "CAPABILITY::USER_INFORMATION_MANAGEMENT",
+        "CAPABILITY::ENTREPRENEURSHIP_PROJECT_LIFECYCLE",
+        "CAPABILITY::PROJECT_COMPETITION_MANAGEMENT",
+        "CAPABILITY::MAKER_SPACE_MANAGEMENT",
+        "CAPABILITY::HISTORICAL_COMPETITION_REPOSITORY",
+        "CAPABILITY::TECHNOLOGY_TRANSFER",
+        "CAPABILITY::PROJECT_PROMOTION",
+        "CAPABILITY::SCHOOL_ENTERPRISE_COOPERATION",
+        "CAPABILITY::MENTOR_INFORMATION_MANAGEMENT",
+        "CAPABILITY::INVESTOR_INFORMATION_MANAGEMENT",
+        "CAPABILITY::INNOVATION_EDUCATION_RESOURCES",
+        "CAPABILITY::INNOVATION_CREDIT_RECOGNITION",
+        "CAPABILITY::TRAINING_COURSE_RECOGNITION",
+        "CAPABILITY::EMPLOYMENT_MANAGEMENT",
+        "JOURNEY::SUBMIT_REVIEW_AND_DECIDE",
+        "JOURNEY::PROJECT_FULL_LIFECYCLE",
+        "JOURNEY::COMPETITION_PARTICIPATION_AND_SCORING",
+        "JOURNEY::PROJECT_PUBLICATION_AND_ENGAGEMENT",
+        "JOURNEY::EMPLOYMENT_SERVICE"
+      ],
+      "trace_refs": [
+        {
+          "ref_id": "GOAL::56cb7631bb1572c15f628c54576630f7e38479b346da8d8ffc0b6617b29eb9ba",
+          "ref_type": "GOAL_SOURCE"
+        },
+        {
+          "ref_id": "SOURCE::E6AF4812FB86CAF9B8E0C5589E940FF7BCBEB16781402C76453ACDB549AF6B55",
+          "ref_type": "SOURCE_DOCUMENT_SHA256"
+        },
+        {
+          "ref_id": "word/document.xml:p[1]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[3]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[7]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[27]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[34]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[38]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[40]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[44]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[49]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[53]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[57]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[61]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[65]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[69]",
+          "ref_type": "SOURCE_LOCATOR"
+        },
+        {
+          "ref_id": "word/document.xml:p[73]",
+          "ref_type": "SOURCE_LOCATOR"
+        }
+      ],
+      "rationale_summary": "该产品旨在把学校当前分散的创新创业、生态合作、教育认定和就业服务纳入统一业务平台，形成面向学生、教职工、校外人员、企业、专家及各级管理员的连续服务与治理体系。主要问题不是单一流程线上化，而是跨主体档案分散、申请审核链路重复、项目生命周期断裂、公共内容缺少受控发布、资源占用不可见以及就业数据难以汇总。建议在PRE_Q1确认完整业务版图和共同治理原则，同时保持对系统形态、集成方式及详细流程的非承诺状态。",
+      "human_projection": {
+        "authority_notice": "NON_AUTHORITATIVE_AGENT_OUTPUT；本提案不代表任何Human接受、Gate结论或正式产品决策。",
+        "problem_and_context": "学校需要同时服务创新创业培养、项目培育、竞赛评审、空间运营、成果推广与转化、外部生态合作以及学生就业。现有说明反映出大量导入或同步、分级审核、批次处理、权限查询、统计导出和外网发布需求，核心产品命题是建立一套贯通校内外主体、业务过程和管理数据的一体化平台。",
+        "users_and_stakeholders": [
+          "学生，包括在读、应届毕业及往届学生",
+          "校内教师和其他教职工",
+          "校外个人、创业导师和投资人",
+          "企业及企业招聘人员",
+          "校内和校外评审专家",
+          "校级平台管理员及学院管理员",
+          "访问就业门户、项目推广内容的社会公众",
+          "依赖统计结果开展项目、教育、空间和就业治理的学校管理部门"
+        ],
+        "goal": "为校内外参与者提供统一入口和连续服务，为学校建立受权限约束、可审核、可追踪、可统计的创新创业与就业管理底座，减少重复维护和业务断点，并提高项目培育、资源运营、生态协同及就业治理的可见性。",
+        "major_scope": [
+          "维护校内教职工、学生和校外人员信息，支持导入、同步、注册审核、自主完善、查询与导出",
+          "覆盖创业项目申报、学院初审、专家评审、项目定级、中期检查、结项评级及全校项目档案维护",
+          "覆盖竞赛发布、专家配置、多主体报名、材料审批、二维码线上评分、统计导出及历年报名数据沉淀",
+          "管理众创空间基础信息、入驻退出、场地、团队、企业和设备库存占用",
+          "承接技术成果转化申请、审核、查询、统计与导出",
+          "承接创业项目推广申请、两次内容复核、外网展示及访客留言审核",
+          "管理合作企业、创业导师和投资人的入驻审核、档案及统计",
+          "发布优秀项目和参赛视频等全校公开学习资源",
+          "办理创新创业学分认定和网络创业培训课程认定",
+          "运营就业门户内容和配置，管理企业入驻、岗位、招聘会、简历访问与面试邀约",
+          "同步毕业生数据，管理学生就业登记、岗位检索、通知及分学院分专业就业去向和就业率统计"
+        ],
+        "boundaries": [
+          "PRE_Q1仅确认产品意图、覆盖范围、主要参与者、核心对象和端到端价值，不等同于完成页面、字段、接口、部署或技术架构设计。",
+          "源材料明确的平台业务范围止于所列十四类模块；未给出支付、财务结算、科研成果权属交易、教学排课、正式学籍管理或劳动合同管理要求，因此本提案不将这些能力扩展为产品承诺。",
+          "手机端信息维护、外网注册与展示、专家扫码评分和企业招聘后台属于明确触点，但是否采用独立应用、响应式网站或统一门户尚未确定。",
+          "导入和同步是业务需要；具体对接系统、数据主源、同步方向与频率尚未确定。"
+        ],
+        "expected_outcomes": [
+          "参与者可在其权限范围内完成资料维护、申请、补正、审核、评审、认定和结果查询",
+          "创业项目从申报到中期和结项形成连续、可追溯档案",
+          "竞赛、空间、成果转化、推广和生态主体数据得到统一沉淀",
+          "外网企业、项目、留言、新闻和政策内容经过明确审核后发布",
+          "管理部门可按组织、专业、批次和历史周期查询、统计及导出可信数据",
+          "就业供需活动与学生就业去向能够被持续管理和汇总分析"
+        ],
+        "material_assumptions": [
+          {
+            "assumption_ref": "ASSUMPTION::UNIFIED_PLATFORM_SHARED_IDENTITY",
+            "statement": "“一体化平台”暂按跨模块共享主体身份和基础档案理解，而非十四套彼此独立的账号体系。",
+            "status": "NON_AUTHORITATIVE_WORKING_ASSUMPTION"
+          },
+          {
+            "assumption_ref": "ASSUMPTION::EXISTING_MASTER_DATA_INTEGRATION",
+            "statement": "教职工、学生及毕业生的导入或同步依赖校方现有权威数据源，但源系统和数据责任尚未明确。",
+            "status": "NON_AUTHORITATIVE_WORKING_ASSUMPTION"
+          },
+          {
+            "assumption_ref": "ASSUMPTION::ROLE_AND_ORGANIZATION_SCOPED_ACCESS",
+            "statement": "“按权限”暂按角色、组织归属和业务对象范围共同约束查询、审核、统计及导出理解。",
+            "status": "NON_AUTHORITATIVE_WORKING_ASSUMPTION"
+          },
+          {
+            "assumption_ref": "ASSUMPTION::PUBLICATION_REQUIRES_GOVERNANCE",
+            "statement": "面向外网展示的企业、推广项目、留言和门户内容需要明确发布责任及审核留痕。",
+            "status": "NON_AUTHORITATIVE_WORKING_ASSUMPTION"
+          }
+        ],
+        "meaningful_tradeoffs": [
+          "统一身份和数据模型可降低重复维护并支持跨域分析，但会增加前期主数据治理和系统集成成本。",
+          "十四个业务域一次性全量建设有利于形成完整平台，但范围大、协同方多；分阶段交付更可控，却必须保护统一身份、权限和项目档案等公共底座，避免形成新孤岛。",
+          "高度可配置的批次、审批、统计和导出能力能适应不同学院与业务，但会提高治理复杂度；过度固化流程则可能无法覆盖多级审核和不同认定场景。",
+          "扩大企业对简历和学生数据的使用可提升招聘效率，但必须与学生授权、数据最小化和访问审计取得平衡。",
+          "公共推广和留言有助于生态连接，但会引入内容合规、隐私保护和运营审核负担。"
+        ],
+        "unresolved_product_choices": [
+          "十四个模块采用同一身份体系还是与学校统一身份认证及外部账号体系组合，尚需Human决定。",
+          "校级与学院级管理员的权限边界、跨学院可见范围以及审批层级是否可配置，尚未明确。",
+          "创业项目、竞赛项目、推广项目、成果转化项目是否共享同一项目主档及关联规则，尚未明确。",
+          "校企合作企业与就业招聘企业是否复用同一企业档案和一次认证结果，尚未明确。",
+          "专家、导师、投资人和普通校外人员之间是否允许一人多身份及身份转换，尚未明确。",
+          "项目推广二次复核的触发条件、留言公开标准以及门户内容发布责任人，尚未明确。",
+          "企业预览或下载学生简历的授权前提、可见字段、有效期和审计要求，尚未明确。",
+          "就业率及就业去向的业务口径、统计周期、历史数据修订规则和权威发布责任，尚未明确。",
+          "首期交付是全域基础闭环还是优先创业项目与就业两条主链，源材料未给出优先级。"
+        ],
+        "recommendation": "建议接受“统一主体与权限底座、创业项目全周期、受控申请审核、公共内容治理、全域统计追踪”作为产品意图主线，并在进入Q1前由Human优先确定身份与主数据边界、校院权限模型、项目与企业主档复用关系、个人数据授权规则、就业统计口径及首期业务优先级。",
+        "acceptance_meaning": "PRE_Q1的接受仅意味着Human确认问题定义、目标用户、十四类主要范围、产品边界、预期结果和需要继续裁决的关键选择足以进入下一阶段；不意味着认可具体页面、字段、流程配置、技术方案、集成方式、交付顺序或完整产品已经完成。"
+      }
+    }
+  },
+  "original_v1_normalization": {
+    "authority_class": "NON_AUTHORITATIVE_AGENT_OUTPUT",
+    "canonical_delta_fields": {
+      "additions": [
+        {
+          "collection": "roles",
+          "entity": {
+            "aliases": [
+              "在读学生",
+              "应届毕业生",
+              "往届学生"
+            ],
+            "human_label": "学生",
+            "role_id": "ROLE::STUDENT",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[6]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[10]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[83]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "aliases": [
+              "教师",
+              "校内教师"
+            ],
+            "human_label": "校内教职工",
+            "role_id": "ROLE::INTERNAL_FACULTY",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[4]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[54]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "aliases": [
+              "校外用户"
+            ],
+            "human_label": "校外人员",
+            "role_id": "ROLE::EXTERNAL_PERSON",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[5]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[41]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "aliases": [
+              "管理员"
+            ],
+            "human_label": "平台管理员",
+            "role_id": "ROLE::PLATFORM_ADMIN",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[4]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[33]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[75]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "aliases": [
+              "学院审核人员"
+            ],
+            "human_label": "学院管理员",
+            "role_id": "ROLE::COLLEGE_ADMIN",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[11]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[39]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "aliases": [
+              "校内专家",
+              "校外专家"
+            ],
+            "human_label": "评审专家",
+            "role_id": "ROLE::REVIEW_EXPERT",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[9]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[12]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[32]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "aliases": [
+              "合作企业",
+              "招聘企业"
+            ],
+            "human_label": "企业用户",
+            "role_id": "ROLE::ENTERPRISE",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[50]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[79]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "aliases": [
+              "社会公众"
+            ],
+            "human_label": "外网访客",
+            "role_id": "ROLE::PUBLIC_VISITOR",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[47]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[75]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "roles",
+          "entity": {
+            "aliases": [
+              "创业导师",
+              "投资人"
+            ],
+            "human_label": "创业导师或投资人",
+            "role_id": "ROLE::MENTOR_OR_INVESTOR",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[54]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[58]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "aliases": [
+              "用户信息",
+              "学生档案",
+              "教职工档案"
+            ],
+            "business_object_id": "BUSINESS_OBJECT::PERSON_PROFILE",
+            "human_label": "人员及身份档案",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[3]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[4]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[6]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "aliases": [
+              "项目申报",
+              "创业项目"
+            ],
+            "business_object_id": "BUSINESS_OBJECT::ENTREPRENEURSHIP_PROJECT",
+            "human_label": "创业项目档案",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[7]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[26]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "aliases": [
+              "竞赛报名",
+              "历年大赛报名数据"
+            ],
+            "business_object_id": "BUSINESS_OBJECT::COMPETITION_ENTRY",
+            "human_label": "竞赛及参赛记录",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[27]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[38]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "aliases": [
+              "场地",
+              "工位",
+              "设备库存"
+            ],
+            "business_object_id": "BUSINESS_OBJECT::MAKER_SPACE_RESOURCE",
+            "human_label": "众创空间及资源",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[35]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[37]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "aliases": [
+              "企业",
+              "导师",
+              "投资人"
+            ],
+            "business_object_id": "BUSINESS_OBJECT::ECOSYSTEM_PARTICIPANT",
+            "human_label": "创新创业生态合作主体",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[49]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[53]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[57]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "aliases": [
+              "学习资源",
+              "创新创业学分",
+              "培训课程认定"
+            ],
+            "business_object_id": "BUSINESS_OBJECT::EDUCATION_AND_RECOGNITION_RECORD",
+            "human_label": "教育资源及认定记录",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[61]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[65]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[69]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "business_objects",
+          "entity": {
+            "aliases": [
+              "就业档案",
+              "招聘岗位",
+              "就业门户内容"
+            ],
+            "business_object_id": "BUSINESS_OBJECT::EMPLOYMENT_RECORD",
+            "human_label": "就业、招聘及门户内容",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[75]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[79]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[82]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "校内人员管理",
+              "校外人员管理",
+              "学生信息管理"
+            ],
+            "capability_id": "CAPABILITY::USER_INFORMATION_MANAGEMENT",
+            "human_label": "用户信息管理",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[3]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[4]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[5]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[6]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "项目申报",
+              "中期检查",
+              "项目结项",
+              "项目总信息维护"
+            ],
+            "capability_id": "CAPABILITY::ENTREPRENEURSHIP_PROJECT_LIFECYCLE",
+            "human_label": "创业项目全周期管理",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[7]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[8]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[15]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[20]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[25]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "竞赛发布",
+              "竞赛报名",
+              "专家打分"
+            ],
+            "capability_id": "CAPABILITY::PROJECT_COMPETITION_MANAGEMENT",
+            "human_label": "项目竞赛管理",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[27]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[28]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[32]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "入驻退出管理",
+              "场地管控",
+              "团队企业管理",
+              "设备库存"
+            ],
+            "capability_id": "CAPABILITY::MAKER_SPACE_MANAGEMENT",
+            "human_label": "众创空间管理",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[34]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[35]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[37]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "往届参赛信息库"
+            ],
+            "capability_id": "CAPABILITY::HISTORICAL_COMPETITION_REPOSITORY",
+            "human_label": "历年大赛报名库",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[38]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[39]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "成果转化申请"
+            ],
+            "capability_id": "CAPABILITY::TECHNOLOGY_TRANSFER",
+            "human_label": "技术成果转化管理",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[40]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[41]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[43]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "推广申报",
+              "外网展示",
+              "访客留言"
+            ],
+            "capability_id": "CAPABILITY::PROJECT_PROMOTION",
+            "human_label": "创业项目推广",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[44]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[45]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[47]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "企业注册",
+              "企业展示"
+            ],
+            "capability_id": "CAPABILITY::SCHOOL_ENTERPRISE_COOPERATION",
+            "human_label": "校企合作管理",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[49]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[50]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[52]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "导师入驻"
+            ],
+            "capability_id": "CAPABILITY::MENTOR_INFORMATION_MANAGEMENT",
+            "human_label": "创业导师信息管理",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[53]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[54]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[56]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "投资人入驻"
+            ],
+            "capability_id": "CAPABILITY::INVESTOR_INFORMATION_MANAGEMENT",
+            "human_label": "投资人信息管理",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[57]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[58]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[60]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "优秀项目资源",
+              "参赛视频资源"
+            ],
+            "capability_id": "CAPABILITY::INNOVATION_EDUCATION_RESOURCES",
+            "human_label": "创新创业教育学习园地",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[61]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[62]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[64]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "学分认定"
+            ],
+            "capability_id": "CAPABILITY::INNOVATION_CREDIT_RECOGNITION",
+            "human_label": "创新创业学分管理",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[65]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[66]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[68]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "网络创业培训课程认定"
+            ],
+            "capability_id": "CAPABILITY::TRAINING_COURSE_RECOGNITION",
+            "human_label": "创新创业培训课程管理",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[69]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[70]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[72]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "capabilities",
+          "entity": {
+            "aliases": [
+              "就业门户",
+              "企业招聘",
+              "学生就业",
+              "就业统计"
+            ],
+            "capability_id": "CAPABILITY::EMPLOYMENT_MANAGEMENT",
+            "human_label": "就业管理",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[73]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[75]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[79]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[84]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "journeys",
+          "entity": {
+            "aliases": [
+              "申报审批",
+              "认定审批",
+              "入驻审核"
+            ],
+            "human_label": "申请提交、审核与结果处理",
+            "journey_id": "JOURNEY::SUBMIT_REVIEW_AND_DECIDE",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[10]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[31]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[67]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "journeys",
+          "entity": {
+            "aliases": [
+              "申报",
+              "中期检查",
+              "结项定级"
+            ],
+            "human_label": "创业项目申报至结项",
+            "journey_id": "JOURNEY::PROJECT_FULL_LIFECYCLE",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[8]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[15]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[20]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "journeys",
+          "entity": {
+            "aliases": [
+              "竞赛参评"
+            ],
+            "human_label": "竞赛报名、审批与专家评分",
+            "journey_id": "JOURNEY::COMPETITION_PARTICIPATION_AND_SCORING",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[28]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[30]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[32]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "journeys",
+          "entity": {
+            "aliases": [
+              "推广审核",
+              "外网留言"
+            ],
+            "human_label": "项目推广发布与公众互动",
+            "journey_id": "JOURNEY::PROJECT_PUBLICATION_AND_ENGAGEMENT",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[45]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[46]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[47]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        },
+        {
+          "collection": "journeys",
+          "entity": {
+            "aliases": [
+              "企业招聘",
+              "学生应聘",
+              "就业登记"
+            ],
+            "human_label": "企业招聘与学生就业服务",
+            "journey_id": "JOURNEY::EMPLOYMENT_SERVICE",
+            "source_refs": [
+              {
+                "ref_id": "word/document.xml:p[77]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[79]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[82]",
+                "ref_type": "SOURCE_LOCATOR"
+              },
+              {
+                "ref_id": "word/document.xml:p[83]",
+                "ref_type": "SOURCE_LOCATOR"
+              }
+            ]
+          }
+        }
+      ],
+      "affected_entities": [
+        "ROLE::STUDENT",
+        "ROLE::INTERNAL_FACULTY",
+        "ROLE::EXTERNAL_PERSON",
+        "ROLE::PLATFORM_ADMIN",
+        "ROLE::COLLEGE_ADMIN",
+        "ROLE::REVIEW_EXPERT",
+        "ROLE::ENTERPRISE",
+        "ROLE::PUBLIC_VISITOR",
+        "ROLE::MENTOR_OR_INVESTOR",
+        "BUSINESS_OBJECT::PERSON_PROFILE",
+        "BUSINESS_OBJECT::ENTREPRENEURSHIP_PROJECT",
+        "BUSINESS_OBJECT::COMPETITION_ENTRY",
+        "BUSINESS_OBJECT::MAKER_SPACE_RESOURCE",
+        "BUSINESS_OBJECT::ECOSYSTEM_PARTICIPANT",
+        "BUSINESS_OBJECT::EDUCATION_AND_RECOGNITION_RECORD",
+        "BUSINESS_OBJECT::EMPLOYMENT_RECORD",
+        "CAPABILITY::USER_INFORMATION_MANAGEMENT",
+        "CAPABILITY::ENTREPRENEURSHIP_PROJECT_LIFECYCLE",
+        "CAPABILITY::PROJECT_COMPETITION_MANAGEMENT",
+        "CAPABILITY::MAKER_SPACE_MANAGEMENT",
+        "CAPABILITY::HISTORICAL_COMPETITION_REPOSITORY",
+        "CAPABILITY::TECHNOLOGY_TRANSFER",
+        "CAPABILITY::PROJECT_PROMOTION",
+        "CAPABILITY::SCHOOL_ENTERPRISE_COOPERATION",
+        "CAPABILITY::MENTOR_INFORMATION_MANAGEMENT",
+        "CAPABILITY::INVESTOR_INFORMATION_MANAGEMENT",
+        "CAPABILITY::INNOVATION_EDUCATION_RESOURCES",
+        "CAPABILITY::INNOVATION_CREDIT_RECOGNITION",
+        "CAPABILITY::TRAINING_COURSE_RECOGNITION",
+        "CAPABILITY::EMPLOYMENT_MANAGEMENT",
+        "JOURNEY::SUBMIT_REVIEW_AND_DECIDE",
+        "JOURNEY::PROJECT_FULL_LIFECYCLE",
+        "JOURNEY::COMPETITION_PARTICIPATION_AND_SCORING",
+        "JOURNEY::PROJECT_PUBLICATION_AND_ENGAGEMENT",
+        "JOURNEY::EMPLOYMENT_SERVICE"
+      ],
+      "assumption_dependencies": [
+        {
+          "ref_id": "ASSUMPTION::UNIFIED_PLATFORM_SHARED_IDENTITY",
+          "ref_type": "WORKING_ASSUMPTION"
+        },
+        {
+          "ref_id": "ASSUMPTION::EXISTING_MASTER_DATA_INTEGRATION",
+          "ref_type": "WORKING_ASSUMPTION"
+        },
+        {
+          "ref_id": "ASSUMPTION::ROLE_AND_ORGANIZATION_SCOPED_ACCESS",
+          "ref_type": "WORKING_ASSUMPTION"
+        },
+        {
+          "ref_id": "ASSUMPTION::PUBLICATION_REQUIRES_GOVERNANCE",
+          "ref_type": "WORKING_ASSUMPTION"
+        }
+      ],
+      "capability_dependencies": [],
+      "modifications": [],
+      "removals": [],
+      "scope": {
+        "change_type": "PRODUCT_INTENT_SYNTHESIS",
+        "covers": [
+          "统一用户与外部主体管理",
+          "创业项目全周期管理",
+          "竞赛、空间及历史参赛数据管理",
+          "成果转化与创业项目推广",
+          "校企合作、导师及投资人管理",
+          "创新创业教育资源、学分及培训认定",
+          "就业门户、企业招聘及学生就业管理"
+        ],
+        "stage": "PRE_Q1"
+      }
+    },
+    "canonical_target": "AIPE_PRODUCT_CANDIDATE_DELTA_V1",
+    "contract_version": "AIPE_M2_HOST_PRODUCT_DELTA_V1",
+    "loss_assessment": "NO_MATERIAL_FIELD_DROPPED",
+    "normalization_hash": "795662b139a58c2c80b27626708ffa495ab5bf3fc7e3119409226f34c69718e4",
+    "normalization_policy": "DETERMINISTIC_EXACT_PASSTHROUGH_ONLY",
+    "raw_proposal_hash": "b5b60466ea36d87b120cf5705b6fe44baf6efefbe10611b2f24d94f0c9c8412b",
+    "stage": "PRE_Q1",
+    "traceability": [
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "ROLE::STUDENT",
+        "raw_entry_hash": "1924c9eb96b9442ed625402cd91af6cec341957511ac8930e8a0ec91879230e6",
+        "raw_entry_path": "additions[0]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "ROLE::INTERNAL_FACULTY",
+        "raw_entry_hash": "46a94f9d74cb603c86eed14583cce3bdcf9f59cf1efdfcac04e712b29e3d75ae",
+        "raw_entry_path": "additions[1]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "ROLE::EXTERNAL_PERSON",
+        "raw_entry_hash": "d5bc71bcec81ef115b4b80509c73e261246e2c65930e85a74a79b932b817eea9",
+        "raw_entry_path": "additions[2]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "ROLE::PLATFORM_ADMIN",
+        "raw_entry_hash": "d47fe9fa2dd74d36c16c882d554dbd65bee1a4f68c809d222af02719466e3d98",
+        "raw_entry_path": "additions[3]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "ROLE::COLLEGE_ADMIN",
+        "raw_entry_hash": "3b1e44aeaf7bb8312564944419c505f7f4a09c8194da88c5b2e8d42e4ba255fb",
+        "raw_entry_path": "additions[4]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "ROLE::REVIEW_EXPERT",
+        "raw_entry_hash": "f3228a463c875599871e4b78d36b95f920c820bc538493bae6709539dd995d9b",
+        "raw_entry_path": "additions[5]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "ROLE::ENTERPRISE",
+        "raw_entry_hash": "286101ea43c817c2c723e6bf314fc254e7ed57503239a3fd31944433b5814b66",
+        "raw_entry_path": "additions[6]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "ROLE::PUBLIC_VISITOR",
+        "raw_entry_hash": "dba716de2dbbe9ee2fe556109771d015fb1d545c3f37c0973610079448be1a0d",
+        "raw_entry_path": "additions[7]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "ROLE::MENTOR_OR_INVESTOR",
+        "raw_entry_hash": "ebf84b05090d4c1beaa0cf88f844672924f34772a94b7c6345bfdcdf67e0d2a3",
+        "raw_entry_path": "additions[8]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "BUSINESS_OBJECT::PERSON_PROFILE",
+        "raw_entry_hash": "ffa67d5e69d5a6769eee221684c9a9261370a63804dada07d259ec874c498359",
+        "raw_entry_path": "additions[9]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "BUSINESS_OBJECT::ENTREPRENEURSHIP_PROJECT",
+        "raw_entry_hash": "185c11e88a2923c921eb1b2ca3616c4b5c7ffc96f584d6272d30608b0c4c80cf",
+        "raw_entry_path": "additions[10]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "BUSINESS_OBJECT::COMPETITION_ENTRY",
+        "raw_entry_hash": "4fa355e9557ae6beff1b582bd11b50641528986694d21b4c5604a11cee2da2db",
+        "raw_entry_path": "additions[11]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "BUSINESS_OBJECT::MAKER_SPACE_RESOURCE",
+        "raw_entry_hash": "cac48af4e3aef675276c55694f407da9b08326ba79710e6007affe19a1fc0ee1",
+        "raw_entry_path": "additions[12]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "BUSINESS_OBJECT::ECOSYSTEM_PARTICIPANT",
+        "raw_entry_hash": "791dfe9ea714ffa80ecb249b2150965571641936f253779f1d8a15ad56ae5a0c",
+        "raw_entry_path": "additions[13]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "BUSINESS_OBJECT::EDUCATION_AND_RECOGNITION_RECORD",
+        "raw_entry_hash": "dd07f3289c27cc6d32a9e16f01c2afe3756c6c31c65c30ddb03f679a4d3163f6",
+        "raw_entry_path": "additions[14]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "BUSINESS_OBJECT::EMPLOYMENT_RECORD",
+        "raw_entry_hash": "e7e332ba8bdf8dc24d354743515cbfedf1d595223ab720a0e2c0e11f7bc72c3c",
+        "raw_entry_path": "additions[15]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::USER_INFORMATION_MANAGEMENT",
+        "raw_entry_hash": "1edea5e74a066364dd8badd8513a45d3442e1115bfd08342bcfb27aa2071001f",
+        "raw_entry_path": "additions[16]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::ENTREPRENEURSHIP_PROJECT_LIFECYCLE",
+        "raw_entry_hash": "5855ee2900db123c29ef277e5fdc9931b114e17e422686348fd8ab15a58570c7",
+        "raw_entry_path": "additions[17]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::PROJECT_COMPETITION_MANAGEMENT",
+        "raw_entry_hash": "e5c661179abb121e20b8ceca98cb0d228e5335cf1dfefa7a04bb2ec2435668ed",
+        "raw_entry_path": "additions[18]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::MAKER_SPACE_MANAGEMENT",
+        "raw_entry_hash": "84fac3005be8ff5a981106c17f5d7280f6b9541eadbc8ed52874eab61d8e3fcf",
+        "raw_entry_path": "additions[19]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::HISTORICAL_COMPETITION_REPOSITORY",
+        "raw_entry_hash": "f09b226cc708c2a75520a2150229b4cc9dd2f83f82957f904068a35f146e9cfb",
+        "raw_entry_path": "additions[20]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::TECHNOLOGY_TRANSFER",
+        "raw_entry_hash": "5fd60aa8e8f0dcc450f9b2adb3375df00611ea51798e50b8de483e547bfcb234",
+        "raw_entry_path": "additions[21]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::PROJECT_PROMOTION",
+        "raw_entry_hash": "01320005c9a1c4885a27bfc8daedae181858bf6247d16ed899b7cd707fc9ef50",
+        "raw_entry_path": "additions[22]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::SCHOOL_ENTERPRISE_COOPERATION",
+        "raw_entry_hash": "3a5797ca996c6b2842a3ab840c14c50cec312e549f6ad29c5f333f0af4766f8b",
+        "raw_entry_path": "additions[23]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::MENTOR_INFORMATION_MANAGEMENT",
+        "raw_entry_hash": "b23bd2e9686b9b0f814ca833f63bad8fa309e58ece4a2dd2d19ced948cdec3f1",
+        "raw_entry_path": "additions[24]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::INVESTOR_INFORMATION_MANAGEMENT",
+        "raw_entry_hash": "3440c83905c077f11e1cdaf39bbd593e1ed9a3aed7834b57236707b1f5e5e4f8",
+        "raw_entry_path": "additions[25]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::INNOVATION_EDUCATION_RESOURCES",
+        "raw_entry_hash": "5c02fdd0b36cbd177ff26c008602206cde2114173fcd8622725113ebdcd8e61a",
+        "raw_entry_path": "additions[26]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::INNOVATION_CREDIT_RECOGNITION",
+        "raw_entry_hash": "58d3e65bde122f4932d8604093f4bf769075963592f001923d195b86a78175ba",
+        "raw_entry_path": "additions[27]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::TRAINING_COURSE_RECOGNITION",
+        "raw_entry_hash": "2cca9c24a32704313205a9a5fa4fb1ab081cf874561978f4c3482de1f214eb0a",
+        "raw_entry_path": "additions[28]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "CAPABILITY::EMPLOYMENT_MANAGEMENT",
+        "raw_entry_hash": "fa4aab43ca35118724c67e59ffe58bced4604af9d9420a3e55e1d99366a8239c",
+        "raw_entry_path": "additions[29]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "JOURNEY::SUBMIT_REVIEW_AND_DECIDE",
+        "raw_entry_hash": "58d10c97041edaca165ca8b3ceb5d62ab9738f55a369983b1893926b469665df",
+        "raw_entry_path": "additions[30]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "JOURNEY::PROJECT_FULL_LIFECYCLE",
+        "raw_entry_hash": "bd890abaa89a3e16fc5090d4b7402ad7660c52f6d65c452bf9a6b46acbb42640",
+        "raw_entry_path": "additions[31]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "JOURNEY::COMPETITION_PARTICIPATION_AND_SCORING",
+        "raw_entry_hash": "446e7d003d532dbe0443b888d09e5e485d3f95f3a9e49280a95ce5f10b23d675",
+        "raw_entry_path": "additions[32]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "JOURNEY::PROJECT_PUBLICATION_AND_ENGAGEMENT",
+        "raw_entry_hash": "4b0b37861783d2df3a8062ca074dd92707582c3048633bf982221e88ff837d7f",
+        "raw_entry_path": "additions[33]"
+      },
+      {
+        "disposition": "CANONICALLY_NORMALIZED",
+        "normalization_rule": "EXACT_CANONICAL_OPERATION_PASSTHROUGH",
+        "normalized_entry_identity": "JOURNEY::EMPLOYMENT_SERVICE",
+        "raw_entry_hash": "53b16c38e1068d0190940058c3246d724841f2f9c6fabb8e86511e41fc15c25b",
+        "raw_entry_path": "additions[34]"
+      }
+    ]
+  }
+}

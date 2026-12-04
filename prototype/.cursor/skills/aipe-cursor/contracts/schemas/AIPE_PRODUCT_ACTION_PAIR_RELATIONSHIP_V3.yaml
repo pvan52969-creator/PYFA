@@ -1,0 +1,56 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_PAIR_RELATIONSHIP_V3
+type: object
+required:
+  - schema_version
+  - pair_ref
+  - member_refs
+  - source_cohort_ref
+  - source_structure
+  - pair_evidence
+  - transaction_identity
+  - capability_coverage_A_to_B
+  - capability_coverage_B_to_A
+  - pair_relationship
+  - promotion_eligibility
+  - authority_refs
+  - confidence
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_PAIR_RELATIONSHIP_V3}
+  pair_ref: {type: string, minLength: 1}
+  member_refs: {type: array, items: {type: string}, minItems: 2, maxItems: 2, uniqueItems: true}
+  source_cohort_ref: {type: string, minLength: 1}
+  source_structure:
+    enum: [SINGLE_OPERATION_SOURCE, COMPOUND_SOURCE, ALTERNATIVE_SOURCE, SEQUENTIAL_SOURCE, MIXED_SOURCE]
+  pair_evidence:
+    type: object
+    required: [schema_version, member_A, member_B, operation_units_A, operation_units_B]
+    properties:
+      schema_version: {const: AIPE_PRODUCT_ACTION_PAIR_EVIDENCE_V1}
+      member_A: {type: string}
+      member_B: {type: string}
+      operation_units_A: {type: array, items: {type: string}}
+      operation_units_B: {type: array, items: {type: string}}
+    additionalProperties: true
+  transaction_identity: {type: object}
+  capability_coverage_A_to_B: {$ref: '#/$defs/coverage'}
+  capability_coverage_B_to_A: {$ref: '#/$defs/coverage'}
+  pair_relationship:
+    enum: [EXACT_DUPLICATE_CONFIRMED, SEMANTIC_ALIAS_CONFIRMED, SEMANTIC_SUBSUMPTION_CONFIRMED, PARTIAL_SEMANTIC_OVERLAP, COMPOUND_SOURCE_DISTINCT_CAPABILITIES, DISTINCT_CONFIRMED, TRANSACTION_BOUNDARY_UNRESOLVED, SOURCE_SCOPE_UNRESOLVED, NOT_COMPARABLE]
+  canonical_survivor_ref: {type: [string, 'null']}
+  supersession_eligibility: {enum: [AUTO_PROMOTABLE_NEW_SUPERSESSION, NOT_ELIGIBLE]}
+  promotion_eligibility: {enum: [AUTO_PROMOTABLE, AUTO_PROMOTABLE_WITH_DOWNSTREAM_REBUILD, KEEP_DISTINCT, HUMAN_DECISION_REQUIRED, SOURCE_REMEDIATION_REQUIRED, REJECTED_CORRECTION]}
+  human_decision_family_ref: {type: [string, 'null']}
+  authority_refs: {type: array, items: {type: string}}
+  independent_revalidation: {type: string}
+  confidence: {enum: [HIGH, MEDIUM, LOW]}
+$defs:
+  coverage:
+    type: object
+    required: [member_ref, alleged_cover_ref, verdict]
+    properties:
+      member_ref: {type: string}
+      alleged_cover_ref: {type: string}
+      verdict: {enum: [FULL_COVERAGE, PARTIAL_COVERAGE, NO_COVERAGE, UNRESOLVED]}
+    additionalProperties: true
+additionalProperties: true

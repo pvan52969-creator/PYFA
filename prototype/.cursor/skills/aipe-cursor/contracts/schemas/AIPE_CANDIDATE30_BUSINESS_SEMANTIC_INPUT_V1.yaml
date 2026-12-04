@@ -1,0 +1,25 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_CANDIDATE30_BUSINESS_SEMANTIC_INPUT_V1
+type: object
+required: [schema_version, action_ref, normalized_business_semantic_ref, source_provenance_refs, source_unit_refs, upstream_semantic_refs, business_name, actor, trigger, target, result, transaction_meaning, authority_refs, machine_codes, authority_safe, authority_safe_status, readiness_blocker]
+properties:
+  schema_version: {const: AIPE_CANDIDATE30_BUSINESS_SEMANTIC_INPUT_V1}
+  action_ref: {type: string, minLength: 1}
+  normalized_business_semantic_ref: {type: string, minLength: 1}
+  source_provenance_refs: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  source_unit_refs: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  upstream_semantic_refs: {type: array, items: {type: string}, uniqueItems: true}
+  business_name: {type: string, minLength: 1}
+  actor: {type: array, items: {type: string}, uniqueItems: true}
+  trigger: {type: array, items: {type: string}, uniqueItems: true}
+  target: {type: array, items: {type: string}, uniqueItems: true}
+  result: {type: string}
+  transaction_meaning: {type: string}
+  permission_meaning: {type: array, items: {type: string}, uniqueItems: true}
+  data_scope_meaning: {type: array, items: {type: string}, uniqueItems: true}
+  authority_refs: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  machine_codes: {type: object}
+  authority_safe: {type: boolean}
+  authority_safe_status: {enum: [AUTHORITY_SAFE, SOURCE_FIDELITY_FAILED, PROVENANCE_OPEN, NORMALIZATION_UNSAFE, MACHINE_AUTHORITY_INVERSION, CANONICAL_CONFLICT, NOT_APPLICABLE]}
+  readiness_blocker: {type: [string, 'null']}
+additionalProperties: true

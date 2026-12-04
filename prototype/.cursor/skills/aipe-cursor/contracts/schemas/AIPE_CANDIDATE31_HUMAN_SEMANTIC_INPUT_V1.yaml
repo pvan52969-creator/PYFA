@@ -1,0 +1,26 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_CANDIDATE31_HUMAN_SEMANTIC_INPUT_V1
+type: object
+required: [schema_version, semantic_ref, human_projection_language, human_business_name, human_business_meaning, source_text, source_language, source_refs, machine_metadata_refs, source_unit_refs, upstream_semantic_refs, authority_safe, authority_safe_status, readiness_blocker]
+properties:
+  schema_version: {const: AIPE_CANDIDATE31_HUMAN_SEMANTIC_INPUT_V1}
+  semantic_ref: {type: string, minLength: 1}
+  human_projection_language: {enum: [zh-CN, en, MIXED, UNKNOWN]}
+  human_business_name: {type: string, minLength: 1}
+  human_business_meaning: {type: string, minLength: 1}
+  source_text: {type: [string, 'null']}
+  source_language: {enum: [zh-CN, en, MIXED, UNKNOWN]}
+  business_actor: {type: array, items: {type: string}, uniqueItems: true}
+  business_action_result: {type: string}
+  business_rule: {type: array, items: {type: string}, uniqueItems: true}
+  transaction_meaning: {type: string}
+  permission_meaning: {type: array, items: {type: string}, uniqueItems: true}
+  data_scope_meaning: {type: array, items: {type: string}, uniqueItems: true}
+  source_refs: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  machine_metadata_refs: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  source_unit_refs: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  upstream_semantic_refs: {type: array, items: {type: string}, uniqueItems: true}
+  authority_safe: {type: boolean}
+  authority_safe_status: {enum: [AUTHORITY_SAFE, SOURCE_FIDELITY_FAILED, PROVENANCE_OPEN, NORMALIZATION_UNSAFE, MACHINE_AUTHORITY_INVERSION, CANONICAL_CONFLICT, NOT_APPLICABLE]}
+  readiness_blocker: {type: [string, 'null']}
+additionalProperties: true

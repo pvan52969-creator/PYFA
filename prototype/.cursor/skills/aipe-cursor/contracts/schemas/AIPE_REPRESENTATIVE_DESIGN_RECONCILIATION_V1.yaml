@@ -1,0 +1,20 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_REPRESENTATIVE_DESIGN_RECONCILIATION_V1
+type: object
+additionalProperties: false
+required: [schema_version, status, pattern_break, route, items, findings]
+properties:
+  schema_version: {const: AIPE_REPRESENTATIVE_DESIGN_RECONCILIATION_V1}
+  status: {enum: [PASS, FAIL]}
+  pattern_break: {type: boolean}
+  route: {enum: [HG_Q2_REVISION, REVISION_QUEUE_BEFORE_BATCH]}
+  items:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [page_id, classification]
+      properties:
+        page_id: {type: string}
+        classification: {enum: [NO_CHANGE, NON_MATERIAL_FIELD_DELTA, MATERIAL_PAGE_CONTRACT_DELTA, PATTERN_BREAK]}
+  findings: {type: array, items: {type: string}}

@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
-  <meta name="portal-build" content="ca3605b">
+  <meta name="portal-build" content="33eb2c1">
 </head>
 <body>
 <div id="sch-detail-boot-loading" class="sch-detail-boot-loading" aria-live="polite" aria-busy="true">
@@ -253,7 +253,7 @@
               <div class="portal-app-grid" id="portal-app-grid"></div>
             </div> --> <!-- 原单区块展示全部应用，改 Basic Service / 教学运行 分组 -->
           </div>
-          <div class="portal-build-version" aria-label="原型版本" title="git ca3605b">1207排课</div>
+          <div class="portal-build-version" aria-label="原型版本" title="git 33eb2c1">1208排课</div>
         </div>
       </div>
     </section>
@@ -2399,7 +2399,8 @@
       <div class="page-header">
         <div>
           <h1>课表节次维护</h1>
-          <p class="subtitle">按学期维护课表节次数量、起止时间与节次备注（早班授课 / 晚班授课）</p>
+          <!-- 弃用「节次备注」表述。原因：列表/筛选/弹窗统一为「节次类型」 -->
+          <p class="subtitle">按学期维护课表节次数量、起止时间与节次类型（早班授课 / 晚班授课）</p>
         </div>
       </div>
       <div class="card schedule-query-card">
@@ -3502,8 +3503,9 @@
               <select class="input input-sm" id="schedule-teacher-filter-term" onchange="queryScheduleArrangeList('teacher')"></select>
             </div>
             <div class="schedule-query-field">
-              <label for="schedule-teacher-filter-id">教工号</label>
-              <input class="input input-sm" id="schedule-teacher-filter-id" placeholder="教工号">
+              <!-- 弃用「教工号」。原因：与列表表头「教师工号」对齐 -->
+              <label for="schedule-teacher-filter-id">教师工号</label>
+              <input class="input input-sm" id="schedule-teacher-filter-id" placeholder="教师工号">
             </div>
             <div class="schedule-query-field">
               <label for="schedule-teacher-filter-name">教师姓名</label>
@@ -5218,6 +5220,8 @@
         <div class="schedule-density-hint adj-density-hint" id="schedule-student-density-hint"></div>
         <div class="card schedule-timetable-wrap">
           <div class="schedule-tt-export-actions schedule-tt-export-bar">
+            <!-- 弃用下拉「按选择项/按查询条件」：密度表无行勾选列，导出即按当前查询结果 -->
+            <!--
             <div class="list-export-dropdown">
               <button class="btn btn-outline btn-sm" type="button" onclick="toggleListExportMenu(event, 'density-student')">导出</button>
               <div class="list-export-menu" id="list-export-menu-density-student" hidden>
@@ -5225,13 +5229,20 @@
                 <button type="button" onclick="exportScheduleDensityByMode('student', 'query')">按查询条件导出</button>
               </div>
             </div>
+            -->
+            <button class="btn btn-outline btn-sm" type="button" onclick="exportScheduleDensityByMode('student', 'query')">导出</button>
           </div>
-          <div class="table-scroll adj-density-table-wrap schedule-density-table-wrap">
-            <table class="data-table compact adj-density-table" id="schedule-student-density-table">
-              <thead id="schedule-student-density-thead"></thead>
-              <tbody id="schedule-student-density-tbody"></tbody>
-            </table>
+          <!-- frame：圆角裁切在外层；滚动在内层，避免滚动条吃掉一侧留白 -->
+          <div class="schedule-density-table-frame">
+            <div class="table-scroll adj-density-table-wrap schedule-density-table-wrap">
+              <table class="data-table compact adj-density-table" id="schedule-student-density-table">
+                <thead id="schedule-student-density-thead"></thead>
+                <tbody id="schedule-student-density-tbody"></tbody>
+              </table>
+            </div>
           </div>
+          <!-- 比率口径脚注：100% 对应当前筛选范围内的人数基数 -->
+          <div class="schedule-density-scale" id="schedule-student-density-scale" hidden>100% = — 人</div>
         </div>
       </div>
 
@@ -5242,20 +5253,18 @@
         <div class="schedule-density-hint adj-density-hint" id="schedule-teacher-density-hint"></div>
         <div class="card schedule-timetable-wrap">
           <div class="schedule-tt-export-actions schedule-tt-export-bar">
-            <div class="list-export-dropdown">
-              <button class="btn btn-outline btn-sm" type="button" onclick="toggleListExportMenu(event, 'density-teacher')">导出</button>
-              <div class="list-export-menu" id="list-export-menu-density-teacher" hidden>
-                <button type="button" onclick="exportScheduleDensityByMode('teacher', 'selected')">按选择项导出</button>
-                <button type="button" onclick="exportScheduleDensityByMode('teacher', 'query')">按查询条件导出</button>
-              </div>
+            <!-- 弃用下拉「按选择项导出」：与学生密度一致，无勾选列 -->
+            <button class="btn btn-outline btn-sm" type="button" onclick="exportScheduleDensityByMode('teacher', 'query')">导出</button>
+          </div>
+          <div class="schedule-density-table-frame">
+            <div class="table-scroll adj-density-table-wrap schedule-density-table-wrap">
+              <table class="data-table compact adj-density-table" id="schedule-teacher-density-table">
+                <thead id="schedule-teacher-density-thead"></thead>
+                <tbody id="schedule-teacher-density-tbody"></tbody>
+              </table>
             </div>
           </div>
-          <div class="table-scroll adj-density-table-wrap schedule-density-table-wrap">
-            <table class="data-table compact adj-density-table" id="schedule-teacher-density-table">
-              <thead id="schedule-teacher-density-thead"></thead>
-              <tbody id="schedule-teacher-density-tbody"></tbody>
-            </table>
-          </div>
+          <div class="schedule-density-scale" id="schedule-teacher-density-scale" hidden>100% = — 人</div>
         </div>
       </div>
     </section>
@@ -6039,7 +6048,7 @@
       <div class="card schedule-card">
         <div class="schedule-tt-export-actions schedule-tt-export-bar adjustment-apply-actions">
           <button class="btn btn-primary btn-sm" type="button" id="adjustment-room-open-create-btn" onclick="openAdjustmentRoomOpenCreateModal();event.stopPropagation();">新增</button>
-          <button class="btn btn-outline btn-sm" type="button" id="adjustment-room-open-batch-btn" onclick="openAdjustmentRoomOpenBatchModal();event.stopPropagation();">批量修改</button>
+          <button class="btn btn-outline btn-sm" type="button" id="adjustment-room-open-batch-btn" disabled title="请先勾选要修改的教室" onclick="openAdjustmentRoomOpenBatchModal();event.stopPropagation();">批量修改</button>
         </div>
         <div class="table-scroll"><table class="data-table adj-room-open-table">
         <!-- 表头由 renderAdjustmentRoomOpenListThead 重绘：开放时间合并四子列 -->
@@ -10351,7 +10360,8 @@
         <div class="form-item"><label class="req">开始时间</label><input type="time" class="input" id="schedule-modal-period-start"></div>
         <div class="form-item"><label class="req">结束时间</label><input type="time" class="input" id="schedule-modal-period-end"></div>
         <div class="form-item"><label class="req">排序</label><input type="number" min="1" class="input" id="schedule-modal-period-sort" placeholder="如 1"></div>
-        <div class="form-item full"><label>节次备注</label><select class="input" id="schedule-modal-period-remark"></select></div>
+        <!-- 弃用标签「节次备注」。原因：与列表/筛选「节次类型」对齐；控件仍为枚举下拉，id 保持 period-remark 免迁数据 -->
+        <div class="form-item full"><label>节次类型</label><select class="input" id="schedule-modal-period-remark"></select></div>
       </div>
     </div>
     <div class="modal-foot">
@@ -11104,30 +11114,37 @@
   </div>
 </div>
 
-<!-- 抽屉：学生课表密度 -->
+<!-- 抽屉：学生课表密度（纯查询：只按周次查矩阵；日期/星期仅展示触发行信息，不可点选回填） -->
 <div class="modal-overlay modal-drawer modal-nested" id="modal-adjustment-density">
   <div class="modal modal-xl adj-density-drawer-modal">
     <div class="modal-head"><h3>学生课表密度</h3><button class="modal-close" type="button" onclick="closeModal('modal-adjustment-density')">×</button></div>
     <div class="modal-body">
       <div class="schedule-room-filter-grid adj-density-filter-grid">
-        <div class="srf-item"><label>学期</label><select class="input input-sm" id="adf-term"></select></div>
-        <div class="srf-item"><label>学生学号</label><input class="input input-sm" id="adf-student-id" type="text" placeholder="请输入学号"></div>
-        <div class="srf-item"><label>学生姓名</label><input class="input input-sm" id="adf-student-name" type="text" placeholder="请输入姓名"></div>
+        <!-- 第一行凑满 4 条件：学期 / 周次 / 学号 / 姓名；周次从展开区提到首行，默认读申请行 Week -->
+        <div class="srf-item"><label for="adf-term">学期</label><select class="input input-sm" id="adf-term"></select></div>
+        <div class="srf-item"><label for="adf-week">周次</label><select class="input input-sm no-search" id="adf-week" onchange="onAdjustmentDensityWeekChange()"></select></div>
+        <div class="srf-item"><label for="adf-student-id">学生学号</label><input class="input input-sm" id="adf-student-id" type="text" placeholder="请输入学号"></div>
+        <div class="srf-item"><label for="adf-student-name">学生姓名</label><input class="input input-sm" id="adf-student-name" type="text" placeholder="请输入姓名"></div>
         <div class="srf-actions">
           <button class="btn btn-primary btn-sm" type="button" onclick="queryAdjustmentDensity()">查询</button>
           <button class="btn btn-ghost btn-sm" type="button" onclick="resetAdjustmentDensityQuery()">重置</button>
           <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)"><span class="schedule-query-fold-caret" aria-hidden="true"></span></button>
-          </div>
+        </div>
         <div class="srf-item" data-query-more="1"><label>专业</label><select class="input input-sm" id="adf-programme"></select></div>
         <div class="srf-item" data-query-more="1"><label>批次</label><select class="input input-sm" id="adf-batch"></select></div>
         <div class="srf-item" data-query-more="1"><label>性别</label><select class="input input-sm no-search" id="adf-gender"><option value="">全部</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
-        <div class="srf-item" data-query-more="1"><label>周数</label><select class="input input-sm no-search" id="adf-week" onchange="onAdjustmentDensityWeekChange()"></select></div>
+        <!-- 弃用：周数放在展开区。原因：产品要求周次为查询主条件，须在首行可见 -->
+        <!-- <div class="srf-item" data-query-more="1"><label>周数</label><select ... id="adf-week">...</select></div> -->
         <div class="srf-item" data-query-more="1"><label>教师工号</label><input class="input input-sm" id="adf-teacher-id" type="text" placeholder="请输入工号"></div>
         <div class="srf-item" data-query-more="1"><label>教师姓名</label><input class="input input-sm" id="adf-teacher-name" type="text" placeholder="请输入姓名"></div>
         <div class="srf-item" data-query-more="1"><label>密度维度</label><select class="input input-sm no-search" id="adf-dimension" onchange="renderAdjustmentDensityTable()"><option value="ratio" selected>比率</option><option value="count">人数</option></select></div>
       </div>
-      <div class="adj-density-hint">查询优先级：学生姓名条件、教师姓名条件、其他条件。<br>选中节次确定调课则默认为忽略冲突调课。</div>
-      <div class="adj-density-selected" id="adjustment-density-selected">请点击表格单元格选择目标星期与节次</div>
+      <!-- 弃用：点选回填 / 忽略冲突提示。原因：密度改为纯查询，学生冲突不可忽略 -->
+      <!-- <div class="adj-density-hint">查询优先级：…选中节次确定调课则默认为忽略冲突调课。</div> -->
+      <!-- <div class="adj-density-selected" id="adjustment-density-selected">请点击表格单元格选择目标星期与节次</div> -->
+      <div class="adj-density-hint">仅按周次查询学生占用密度；矩阵单元格不可选择。查询优先级：学生姓名条件、教师姓名条件、其他条件。</div>
+      <!-- 只读：展示触发行目标 Date / Day，不参与查询 -->
+      <div class="adj-density-context-info" id="adjustment-density-context-info" aria-live="polite">对应日期：—　对应星期：—</div>
       <div class="table-scroll adj-density-table-wrap">
         <table class="data-table compact adj-density-table" id="adjustment-density-table">
           <thead id="adjustment-density-thead"></thead>
@@ -11137,7 +11154,8 @@
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" type="button" onclick="closeModal('modal-adjustment-density')">关闭</button>
-      <button class="btn btn-primary" type="button" onclick="confirmAdjustmentDensitySelection()">确定</button>
+      <!-- 弃用：确定回填目标节次。原因：纯查询不再点选落点 -->
+      <!-- <button class="btn btn-primary" type="button" onclick="confirmAdjustmentDensitySelection()">确定</button> -->
     </div>
   </div>
 </div>
@@ -11327,6 +11345,8 @@
     <div class="modal-head"><h3 id="adjustment-room-open-modal-title">新增开放时间</h3><button class="modal-close" type="button" onclick="closeModal('modal-adjustment-room-open')">×</button></div>
     <div class="modal-body">
       <input type="hidden" id="adjustment-room-open-edit-id">
+      <!-- 弃用「修改范围」按勾选/按查询：批量改仅针对列表已勾选行，未勾选时「批量修改」按钮禁用 -->
+      <!--
       <div class="form-item full" id="adjustment-room-open-batch-scope-wrap" hidden>
         <label class="req">修改范围</label>
         <div class="adj-room-open-batch-scope">
@@ -11335,6 +11355,7 @@
         </div>
         <p class="form-hint" id="adjustment-room-open-batch-scope-hint">请选择修改范围</p>
       </div>
+      -->
       <div id="adjustment-room-open-picker-wrap">
         <div class="adj-room-open-picker-query">
           <div class="schedule-query-row">
@@ -11451,36 +11472,42 @@
         </div>
       </div>
       <div class="form-grid adj-room-open-form">
+        <!-- 字段名对齐列表「开放时间」四子列：开放日期范围 / 开放周次 / 开放星期 / 开放时段 -->
         <div class="form-item">
-          <label class="req">开始日期</label>
+          <!-- 弃用「开始日期」。原因：与列表「开放日期范围」对齐 -->
+          <label class="req">开放开始日期</label>
           <input type="hidden" id="adjustment-room-open-date-from">
-          <button type="button" class="input adj-pick-btn" id="adjustment-room-open-date-from-btn" onclick="openAdjustmentRoomOpenDatePicker('from', event)">请选择开始日期</button>
+          <button type="button" class="input adj-pick-btn" id="adjustment-room-open-date-from-btn" onclick="openAdjustmentRoomOpenDatePicker('from', event)">请选择开放开始日期</button>
         </div>
         <div class="form-item">
-          <label class="req">截止日期</label>
+          <!-- 弃用「截止日期」。原因：同上，对应开放日期范围终点 -->
+          <label class="req">开放截止日期</label>
           <input type="hidden" id="adjustment-room-open-date-to">
-          <button type="button" class="input adj-pick-btn" id="adjustment-room-open-date-to-btn" onclick="openAdjustmentRoomOpenDatePicker('to', event)">请选择截止日期</button>
+          <button type="button" class="input adj-pick-btn" id="adjustment-room-open-date-to-btn" onclick="openAdjustmentRoomOpenDatePicker('to', event)">请选择开放截止日期</button>
         </div>
-        <!-- 弃用表单项展示周次。原因：产品要求弹窗不显示；仍保留隐藏 input 供起止日期自动带出与保存。文案由「涉及周次」改为「周次」 -->
+        <!-- 弃用表单项展示周次。原因：产品要求弹窗不显示；仍保留隐藏 input 供起止日期自动带出与保存。文案对齐列表「开放周次」 -->
         <div class="form-item full" hidden aria-hidden="true">
-          <label for="adjustment-room-open-weeks">周次</label>
-          <input class="input" type="text" id="adjustment-room-open-weeks" readonly placeholder="根据起止日期自动带出">
+          <label for="adjustment-room-open-weeks">开放周次</label>
+          <input class="input" type="text" id="adjustment-room-open-weeks" readonly placeholder="根据开放日期范围自动带出">
         </div>
         <div class="form-item full">
-          <label>Day</label>
+          <!-- 弃用「Day」。原因：与列表「开放星期」对齐 -->
+          <label>开放星期</label>
           <div class="adj-room-open-weekdays" id="adjustment-room-open-weekdays"></div>
-          <p class="form-hint">默认不选。不选或全选，均表示起止日期内的全部星期</p>
+          <p class="form-hint">默认不选。不选或全选，均表示开放日期范围内的全部星期</p>
         </div>
         <div class="form-item">
-          <!-- 弃用「开始时间」。原因：产品改回节次文案；下拉仍展示钟点时段，早于开始的结束节次禁选 -->
+          <!-- 弃用「开始时间」「开始节次」。原因：列表子列名为「开放时段」 -->
           <!-- <label class="req" for="adjustment-room-open-period-from">开始时间</label> -->
-          <label class="req" for="adjustment-room-open-period-from">开始节次</label>
+          <!-- <label class="req" for="adjustment-room-open-period-from">开始节次</label> -->
+          <label class="req" for="adjustment-room-open-period-from">开放开始时段</label>
           <select class="input" id="adjustment-room-open-period-from" onchange="onAdjustmentRoomOpenPeriodFromChange()"></select>
         </div>
         <div class="form-item">
-          <!-- 弃用「结束时间」。原因：与开始节次成对 -->
+          <!-- 弃用「结束时间」「结束节次」。原因：与开放开始时段成对，对齐列表「开放时段」 -->
           <!-- <label class="req" for="adjustment-room-open-period-to">结束时间</label> -->
-          <label class="req" for="adjustment-room-open-period-to">结束节次</label>
+          <!-- <label class="req" for="adjustment-room-open-period-to">结束节次</label> -->
+          <label class="req" for="adjustment-room-open-period-to">开放结束时段</label>
           <select class="input" id="adjustment-room-open-period-to"></select>
         </div>
         <div class="form-item full">

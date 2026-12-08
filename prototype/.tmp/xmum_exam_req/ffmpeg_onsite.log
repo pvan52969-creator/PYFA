@@ -1,0 +1,42 @@
+ffmpeg version 8.1.2 Copyright (c) 2000-2026 the FFmpeg developers
+  built with Apple clang version 21.0.0 (clang-2100.0.123.102)
+  configuration: --prefix=/opt/homebrew/Cellar/ffmpeg/8.1.2 --enable-shared --enable-pthreads --enable-version3 --cc=clang --host-cflags= --host-ldflags= --enable-ffplay --enable-gpl --enable-libsvtav1 --enable-libopus --enable-libx264 --enable-libmp3lame --enable-libdav1d --enable-libvmaf --enable-libvpx --enable-libx265 --enable-openssl --enable-videotoolbox --enable-audiotoolbox --enable-neon
+  libavutil      60. 26.102 / 60. 26.102
+  libavcodec     62. 28.102 / 62. 28.102
+  libavformat    62. 12.102 / 62. 12.102
+  libavdevice    62.  3.102 / 62.  3.102
+  libavfilter    11. 14.102 / 11. 14.102
+  libswscale      9.  5.102 /  9.  5.102
+  libswresample   6.  3.102 /  6.  3.102
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/Users/peter/Desktop/XMUM/2、调研视频音频（缺第5次）/本科教务第6次调研0911（考试）.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    creation_time   : 2025-09-11T01:37:58.000000Z
+    encoder         : Lavf61.1.100
+  Duration: 02:49:41.72, start: 0.000000, bitrate: 348 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuvj420p(pc, progressive), 1920x1080, 217 kb/s, 15 fps, 15.17 tbr, 30k tbn (default)
+    Metadata:
+      creation_time   : 2025-09-11T01:37:58.000000Z
+      handler_name    : H.264/AVC video
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 32000 Hz, mono, fltp, 126 kb/s (default)
+    Metadata:
+      creation_time   : 2025-09-11T01:37:58.000000Z
+      handler_name    : AAC audio
+Stream mapping:
+  Stream #0:1 -> #0:0 (aac (native) -> pcm_s16le (native))
+Press [q] to stop, [?] for help
+Output #0, wav, to '/Users/peter/Desktop/ly/ly/pyfa/prototype/.tmp/xmum_exam_req/onsite_exam_full.wav':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    ISFT            : Lavf62.12.102
+  Stream #0:0(und): Audio: pcm_s16le ([1][0][0][0] / 0x0001), 16000 Hz, mono, s16, 256 kb/s (default)
+    Metadata:
+      encoder         : Lavc62.28.102 pcm_s16le
+      creation_time   : 2025-09-11T01:37:58.000000Z
+      handler_name    : AAC audio
+size=   42496KiB time=00:22:48.09 bitrate= 254.5kbits/s speed=2.71e+03x elapsed=0:00:00.50    size=   62976KiB time=00:33:41.21 bitrate= 255.2kbits/s speed=2.01e+03x elapsed=0:00:01.00    size=  106240KiB time=00:56:45.36 bitrate= 255.6kbits/s speed=2.25e+03x elapsed=0:00:01.51    size=  149760KiB time=01:19:52.98 bitrate= 256.0kbits/s speed=2.38e+03x elapsed=0:00:02.01    size=  195072KiB time=01:44:06.07 bitrate= 255.8kbits/s speed=2.48e+03x elapsed=0:00:02.51    size=  238848KiB time=02:07:29.11 bitrate= 255.8kbits/s speed=2.53e+03x elapsed=0:00:03.02    size=  283392KiB time=02:31:14.61 bitrate= 255.8kbits/s speed=2.57e+03x elapsed=0:00:03.52    [out#0/wav @ 0x74ecc0c840] video:0KiB audio:318175KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.000024%
+size=  318175KiB time=02:49:41.72 bitrate= 256.0kbits/s speed=2.61e+03x elapsed=0:00:03.90    

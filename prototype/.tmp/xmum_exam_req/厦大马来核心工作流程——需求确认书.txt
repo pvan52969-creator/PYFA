@@ -1,0 +1,4591 @@
+
+ACADEMIC AFFAIRS OFFICE (AAO)
+UNDERGRADUATE
+CONTENTS
+目录
+ABBREVIATION OF PROPER  NOUNS	4
+ FORMAT	4
+OVERALL  FLOW	5
+A	8
+PROGRAMME INFO	8
+A-001                 PROGRAMME  LIST	8
+A-002	11
+PROGRAMME STRUCTURE	11
+A-002/01                                   CURRICULUM CONTENT AND STRUCTURE	11
+A-002/02                                   COURSE LIST	17
+A-002/03                                      HANDBOOK	24
+ B            PROGRAMME  MAINTENANCE	27
+B-001               STANDARD STUDY  PLAN	27
+B-002                  COURSE  OFFER  PLAN  (BY  SEMESTER)	32
+B-002/01 COURSE ASSIGNMENT	32
+B-002/02                                      TIMETABLE  ARRANGEMENT	40
+B-003                 EXAM  UNIT	47
+B-003/01                                   EXAM PAPER SUBMISSION	47
+B-003/02                                      EXAM ARRANGEMENT	54
+B-003/03                                      EXAM  MAINTENANCE	60
+B-003/04                                   EXAM RESULT	67
+B-003/05                                   EXAM APPEAL APPLICATION	70
+B-004             COURSE PORTFOLIO	74
+C	82
+CLASSROOM  INFO	82
+C-001	82
+VENUE  INFO	82
+C-002	86
+CLASSROOM	86
+BOOKING	86
+C-002/01                                   COURSE VENUE	86
+C-002/02                                   EVENT BOOKING	92
+C-002/03                                      EXAM VENUE	96
+ D          STUDENT  INFO	98
+ D-001               STUDENT  LIST	98
+D-001/01                                   STUDENT PROFILE	98
+D-001/02                             STUDENT STATUS INFO	108
+D-001/03                                      PAYMENT  INFO	114
+D-001/04                                      PTPTN	120
+D-001/05                                     ACCOMMODATION	121
+D-002                 STUDY  PLAN	123
+D-003           COURSE REGISTRATION	132
+D-003/01                                 COURSE REGISTRATION	132
+D-003/02                                           INTERNSHIP	137
+D-004                 STUDENT  EVALUATION	140
+D-005               GRADUATION	143
+D-005/01                                           GRADUATION  INFO	143
+D-005/02                                          TRANSCRIPT	147
+D-005/03                                           CONVOCATION  CEREMONY	151
+ E           LECTURER  INFO	155
+ E-001                BASIC  INFO	155
+ E-002	157
+TEACHING  RECORD	157
+E-002/01                                          TEACHING  LOAD	157
+E-002/02                                             LECTURER  TIMETABLE	160
+E-002/03                                            TEACHING  OBSERVATION	165
+E-003                 ATTENDANCE	167
+E-003/01                                              COURSE  STUDENT  LIST	167
+E-003/02                                             ATTENDANCE  REPORT	168
+ F           MONITOR	173
+F-001                  STUDENT STUDY STATUS	173
+IF-002                STUDENT  ACADEMIC  PERFORMANCE  MONITORING	175
+IF-003                 LEARNING  OUTCOME  (LO) ATTAINMENT	177
+G	180
+ENQUIRY&REPORT	180
+G-001	180
+LETTER	180
+G-001/01                                STUDENT APPLICATION	180
+G-001/02                                           REMINDER/WARNING  LETTER	182
+G-002                 REPORT	184
+G-003	186
+ENQUIRY	186
+ H         EVENT & PROPOSAL	187
+H-001           PROPOSAL	187
+ H-002               EVENT	189
+
+
+
+D-001/05       Accommodation	 82
+D-002       Study Plan	 83
+D-003       Course Registration 	 89
+D-003/01       Course Registration 	 89
+D-003/02       Internship	 93
+D-004       Student Evaluation	 95
+D-005       Graduation 	 97
+D-005/01       Graduation Info	 97
+D-005/02       Transcript	 99
+D-005/03       Convocation Ceremony	 101
+E      Lecturer Info 	 104
+E-001       Basic Info	 104
+E-002       Teaching Record	 105
+E-002/01       Teaching Load 	 105
+E-002/02       Lecturer Timetable 	 107
+E-002/03       Teaching Observation 	 110
+E-003       Attendance 	 112
+E-003/01       Course Student List 	 112
+E-003/02       Attendance Report 	 113
+F      Monitor 	 117
+F-001       Student Study Status	 117
+F-002       student academic performance monitoring 	 118
+F-003        Learning Outcome (LO) Attainment 	 119
+G     Enquiry&Report 	 121
+G-001       Letter	 121
+G-001/01       Student Application 	 121
+G-001/02       Reminder/Warning Letter	 122
+G-002       Report 	 123
+G-003       Enquiry	 124
+H     Event & Proposal	 125
+H-001       Proposal 	 125
+H-002       Event 	 126
+
+
+
+ABBREVIATION OF PROPER  NOUNS（专有名词缩写）
+•     AC System: Current System for Academic record（成绩管理系统）
+•     Barracuda: System for Admission/ Finance / Accommodation record（原有招生、财务、住宿管理系统）
+•     E-service: another System for some application（用于某些申请流程的系统）
+•     AC: Academic Coordinator（教务处）
+•     HOD: Head of Department (school)（院系负责人）
+•     HOP: Head of Programme（专业负责人）
+•     BOA: Board of Academic（学术委员会）
+•     IO: International Office（国际事务办公室）
+•     QA: Quality Assurance（课程质量保证处）
+•     PEO: Programme Educational Objective（专业建设目标）
+•    LO: Learning Outcome（学习成果）
+•     PLO: Programme Learning Outcome（专业学习成果）
+•     CLO: Course Learning Outcome（课程学习成果）
+•     ME: Major Elective（专业选修课）
+•     GE: General Elective（公共选修课）
+•     LOC: Letter of Completion（学业完成证书）
+
+Threshold（成绩评定阈值规则）:跟MPA相关，也就是高教部，针对每门课程具体ca和fa构成比例可能不同，但每个专业的下的课程都是同一个合格分数，专业的threshold可能会随时间改变，需要对应入学intake，例如：中医系CA（过程考试：论文、考试）要达到50分，FA（期末考试）要达到50分，Overall（总成绩）要达到55分才算pass
+
+Syllabus:课程大纲，修改的话需要课程所属部门/学院去做
+
+Programme handbook：专业课程学习计划及课程先修条件，但是不包含课程大纲，是定下来的一个专业课程学习计划
+
+Course offer plan(学期开课计划）：一般提前3-4个月预备，如9月学期会在4月学期，提前3-4个月制定下个学期的计划（包括学期课程、授课教师、教学班分班）；由教务处抓出学期课程，由学院去安排（授课教师和合拆班），再返回教务处去排课及通知老师
+
+Part time claim:兼职教师按月申请工资
+
+
+
+
+
+ FORMAT
+
+
+Background/ Purpose
+
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+
+
+
+PAIN POINT
+•    XXX
+•    XXX
+TO BE
+
+•    XXXX
+•    XXXXX
+OVERALL  FLOW
+
+
+
+LANGUAGE SUPPORT
+
+
+•      System supports multiple languages (e.g., English, Mandarin).
+‏- 系统支持多种语言（如英语、普通话）。
+•      If not multilingual, default language is English. If Chinese is supported, some terms require custom translation.
+‏- 如果不支持多语言，默认语言为英语。如果支持中文，某些术语需要自定义翻译。
+
+CALENDAR校历
+
+•      Academic calendar is auto-assigned based on programme level.
+‏- 教学日历根据课程级别自动分配。
+https://www.xmu.edu.my/14702/list.htm
+•     Calendar Functionality
+‏- 日历功能
+The calendar provides role-based functions for students, lecturers, and administrators:
+日历为学生、讲师和管理员提供基于角色的功能：
+‏     Students& Lecturers: View daily class schedules.
+学生和讲师： 查看每日课程表。
+     Lecturers: Set assignment deadlines for students.
+讲师： 为学生设置作业截止日期。
+     School HOP: Assign deadlines or key dates to school lecturers.
+学校 HOP：为学校讲师指定截止日期或关键日期。
+
+Admin管理员：
+o Set deadlines for lecturers (e.g., exam paper submission, course offering confirmation).
+o 为讲师设定截止日期（如提交试卷、确认课程开设）。
+o Set dates for students (e.g., course registration, applications, graduation photo).
+o 为学生设定日期（如课程注册、申请、毕业照）。
+o Receive task schedules from HODs.
+o 为学校 HOP 设定 BOA 日期。
+o Set BOA dates for School HOP.
+o 接收来自 HOD 的任务时间表。
+https://www.xmu.edu.my/14702/list.htm
+   
+PROGRAMME LEVEL
+   The university currently has foundation, undergraduate, and postgraduate (MBA) programmes. Since some lecturers teach across different programme level, data
+needs to be integrated to avoid timetable conflicts and to ensure accurate teaching load tracking.
+   该大学目前有基础课程、本科课程和研究生课程（MBA）。由于一些讲师在不同的课程层次授课，因此需要整合数据，以避免课程表冲突，并确保准确跟踪教学工作量。
+
+
+
+A   PROGRAMME INFO
+
+
+A-001                 PROGRAMME  LIST
+
+Background/ Purpose
+Each programme has different requirements and effective dates. This information is linked to all subsequent elements, such as the course list, study plan, and
+student profile data.
+每个项目都有不同的要求和生效日期。这些信息与课程表、学习计划和学生档案数据等所有后续要素相关联。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+
+Approval Details批准详情
+•      MQA Info: Approval Effective Date, Expiry Date, Reference No. of the Approval, etc.
+- MQA信息： 批准生效日期、失效日期、批准编号等。
+•      Programme Info: Programme Name (Full Name and Abbreviation), Programme Code, Programme Level (Bachelor/Master), Year, etc.
+- 项目信息： 项目名称（全称和缩写）、项目代码、项目级别（学士/硕士）、年份等。
+•      Actual Enrollment Status: Starting Batch, Ending Batch, Intake Closure, etc.
+- 实际注册状态： 开始批次、结束批次、招生结束等。
+•     etc.
+- 等。
+
+Entry Qualifications 入学资格
+•      English level required for international students
+- 国际学生的英语水平要求
+•      Accepted exam results
+- 认可的考试成绩等。
+•     etc.
+
+
+Threshold Marks临界分数
+•     Total Continuous Assessment, - 持续评估总分
+‏•     Total Final Assessment
+‏- 最终评估总分
+•     Overall Score
+- 总分
+
+
+PAIN POINT
+1.    Currently, only the Programme Info & Actual Enrollment Status is maintained in the system. All other information exists only in hardcopy documents and must be manually verified.
+For example, to check whether a student meets the entry requirements.
+目前，系统中只保留了计划信息和实际注册状态。所有其他信息都只存在于硬拷贝文件中，必须手动核实。例如，检查学生是否符合入学要求。
+	•	   If the requirements change, notifications are sent via email, and staff must manually search their inboxes to locate the updated policies.
+如果要求发生变化，系统会通过电子邮件发送通知，工作人员必须手动搜索收件箱以查找更新的政策。
+
+TO BE
+
+	•	   All relevant information can be entered into the system, and any updates can be saved as different versions for record-keeping.
+	•	所有相关信息都可输入系统，任何更新都可保存为不同版本，以便记录。
+	•	   Once the new student submits the application form, the system can automatically capture the data and verify whether they meet the standard entry qualifications.
+新生提交申请表后，系统可自动获取数据，并验证其是否符合标准入学资格。
+3.    For existing students applying to programme transfer, the system can perform an initial check whether they meet the basic requirements of the new programme.
+对于申请项目转换的现有学生，系统可初步检查他们是否符合新项目的基本要求。
+
+
+
+ A-002  PROGRAMME STRUCTURE
+
+
+A-002/01                                   CURRICULUM CONTENT AND STRUCTURE
+Background/ Purpose
+Each programme, based on the MQA-approved structure, is assigned specific PEOs and PLOs. Courses must be aligned to achieve these outcomes. As such, different   programmes consist of different course components with varying credit
+weightages. Some courses have prerequisites; others are restricted to specific groups. Students must complete the required course types and credits in
+sequence each semester.
+根据 MQA 批准的结构，每个项目都有具体的 PEO 和 PLO。课程必须与这些成果相一致。因此，不同的项目由不同的课程组成，其学分权重也各不相同。有些课程有先决条件，有些课程仅限于特定群体。学生必须在每个学期按顺序完成所需的课程类型和学分。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+
+	•	   Each programme defines its own PEOs and PLOs, and maps them to specific LOs.
+	•	每个项目确定自己的 PEO 和 PLO，并将其映射到具体的 LO。
+	•	Each CLO must be aligned with a designated PLO.
+	•	每个 CLO 必须与指定的 PLO 相一致。
+	•	Course Syllabus must map each teaching content to relevant CLOs.
+	•	课程大纲必须将每个教学内容与相关的 CLO 对接起来。
+	•	Every assessment question must be linked to specific CLOs.
+	•	每个评估问题都必须与具体的 CLO 相联系。
+	•	OBE evaluation is based on whether individual students achieve the CLOs/PLOs, and how the class performs in terms of PLO attainment。
+OBE 评价的依据是学生个人是否达到 CLO/PLO，以及班级在达到 PLO 方面的表现。
+
+
+
+
+2.   Course Classification课程分类:
+•     Course Classification distribution varies by programme. Please refer to the below table: Table 1: Components of the Programme and its Value
+‏课程分类分布因项目而异。请参考下表：表1：项目组成部分及其分值
+
+
+Course Classification
+Credit
+Value
+Percentage
+(%)
+1
+Compulsory courses/modules公共必修课程
+10
+8.1%
+
+
+2
+Core/Major(s)/Specialisation/核心课程/主修课程/专业课程
+
+
+
+- Major Core主要核心课程
+66
+53.7%
+
+-  Major Elective专业选修课
+15
+12.2%
+
+-  Projects/thesis /dissertation项目/论文/毕业论文
+6
+4.9%
+
+
+3
+Optional/elective courses选修/选修课程
+
+
+
+- General Elective通用选修课程
+15
+12.2%
+
+- Open Elective开放选修课
+3
+2.4%
+4
+Minor courses (if applicable)辅修课程（如适用）
+
+
+5
+Industrial training/Practicum工业培训/实习
+8
+6.5%
+6
+Others (specify)其他（请注明）
+
+
+
+Total Credit Value
+123
+100.0%
+
+3.    Programme Structure 课程结构:
+•      There are 3 semesters for each academic year: 2 long semesters and 1 short semester. 
+‏- 每一学年含3个学期：2个长学期与1个短学期。
+•      The sequence of taking the courses for each of the intakes:
+- 各入学批次的课程修习顺序：
+- February intake        : Short Semester > 1st Long Semester > 2nd Long Semester
+- 2月入学批次：短学期＞第1长学期＞第2长学期
+- April intake                  : 1st Long Semester > 2nd Long Semester > Short Semester
+- 4月入学批次：第1长学期＞第2长学期＞短学期
+- September intake          : 1st Long Semester > Short Semester > 2nd Long Semester
+- 9月入学批次：第1长学期＞短学期＞第2长学期
+Table 2: List of Courses Offered in the Programme 该课程项目开设的课程列表
+
+
+No.
+Semester/
+Year
+Offered
+
+Name of Course/ Subject
+Code of
+Course
+
+Classification
+Credit
+Value
+1.
+
+
+Semester 1
+Year 1
+(14 weeks)
+Principles of Economics
+SEM111
+Common Core
+3
+2.
+
+Quantitative Methods and Data Analysis
+SEM112
+Common Core
+3
+3.
+
+Principles of Accounting
+SEM113
+Common Core
+3
+4.
+
+Principles of Management
+SEM114
+Common Core
+3
+5.
+
+Principles of Marketing
+SEM115
+Common Core
+3
+
+No.
+Semester/
+Year
+Offered
+
+Name of Course/ Subject
+Code of
+Course
+
+Classification
+Credit
+Value
+
+6.
+
+Bahasa Melayu Komunikasi 2 /
+Penghayatan Etika dan Perabadan (Appreciation of Ethics and
+Civilization)
+
+MPU1.1-I/
+MPU3182
+
+Compulsory
+
+2
+7.
+
+Select from Table 1b
+Gxxxx
+General Elective
+3
+
+Sub-Total:
+20
+8.
+
+
+
+
+Semester 2
+Year 1
+(14 weeks)
+Business Statistics
+SEM116
+Common Core
+3
+9.
+
+Principles of Finance
+SEM117
+Common Core
+3
+10.
+
+Financial Accounting I
+ACC121
+Major Core
+3
+11.
+
+Cost Accounting
+ACC112
+Major Core
+3
+12.
+
+Taxation 1
+ACC113
+Major Core
+3
+13.
+
+Business and the Economy of China
+ACC114
+Major Core
+3
+14.
+
+Falsafah dan Isu Semasa
+(Philosophy and Current Issues)
+
+MPU3192
+Compulsory
+2
+
+Sub-Total:
+20
+
+15.
+Semester 3
+Year 1
+(5 weeks)
+
+Select from Table 1b
+
+Gxxxx
+
+General Elective
+
+6
+
+Sub-Total:
+6
+16.
+
+
+
+Semester 1
+Year 2
+(14 weeks)
+Human Resource Management
+SEM211
+Common Core
+3
+17.
+
+Financial Accounting II
+ACC223
+Major Core
+3
+18.
+
+Analysis of Financial Statements
+ACC212
+Major Core
+3
+19.
+
+Management Accounting
+ACC213
+Major Core
+3
+20.
+
+Audit and Assurance
+ACC214
+Major Core
+3
+21.
+
+Public Sector Accounting
+ACC215
+Major Core
+3
+22.
+
+Taxation 2
+ACC216
+Major Core
+3
+
+Sub-Total:
+21
+23.
+
+Semester 2
+Year 2
+(14 weeks)
+Research Methodoogy
+SEM212
+Common Core
+3
+24.
+
+Advanced Financial Accounting
+ACC224
+Major Core
+3
+25.
+
+International Accounting
+ACC218
+Major Core
+3
+26.
+
+Corporate Finance
+ACC219
+Major Core
+3
+27.
+
+Advanced Audit and Assurance
+ACC220
+Major Core
+3
+
+No.
+Semester/
+Year
+Offered
+
+Name of Course/ Subject
+Code of
+Course
+
+Classification
+Credit
+Value
+28.
+
+Corporate Governance
+ACC221
+Major Core
+3
+29.
+
+Professional Values and Ethics
+ACC222
+Major Core
+3
+
+Sub-Total:
+21
+30.
+Semester 3
+Year 2
+(5 weeks)
+Select from Table 1b
+Gxxxx
+General Elective
+2
+31.
+
+Bahasa Kebangsaan A/ Writing for Professional Purposes
+MPU2.1 /
+MPU2.2
+Compulsory
+2
+32.
+
+Integrity and Anti-Corruption
+MPU3322
+Compulsory
+2
+
+Sub-Total:
+6
+33.
+
+
+
+
+Semester 1
+Year 3
+(14 weeks)
+Accounting Information System
+ACC312
+Major Core
+3
+34.
+
+Thesis
+ACC310
+Major Core
+3
+35.
+
+Student to choose 4 courses:
+36.
+
+Commercial Law
+SEM312
+Elective
+3
+37.
+
+Investment
+SEM314
+Elective
+3
+38.
+
+Basic Econometrics
+SEM311
+Elective
+3
+39.
+
+Organizational Behavior
+SEM315
+Elective
+3
+40.
+
+International Economics
+SEM313
+Elective
+3
+
+Sub-Total:
+18
+
+41.
+Semester 2
+Year 3
+(14 weeks)
+
+Industrial Training
+
+ACC311
+
+Ind. Training
+
+8
+
+Sub-Total:
+8
+42.
+Semester 3
+Year 3
+(5 weeks)
+Select from Table 1b
+Gxxxx
+General Elective
+4
+43.
+
+
+Community Service
+
+MPU4.1
+
+Compulsory
+
+2
+
+Sub-Total:
+6
+
+Total Credit Value:
+126
+
+
+
+
+
+
+
+
+PAIN POINT
+
+
+•     PLOs and CLOs are recorded in separate Word/Excel files. OBE calculations require manually retrieving and entering this data into Excel, including matching each assessment question to a CLO.
+PLO和CLO分别存储于不同的Word/Excel文档中。进行OBE计算时，需手动提取这些数据并录入Excel，包括将每道考核题目与相应CLO逐一匹配。
+•     After exams, student results must be copied and pasted into OBE Excel sheets.
+考试结束后，须将学生成绩复制并粘贴至OBE专用Excel表格中。
+
+TO BE
+•     Centralize all PEO/PLO/CLO and course assessment data with version control.
+集中管理所有PEO/PLO/CLO及课程评估数据，并支持版本控制。
+•     Digitally map all programme structures, course types, and prerequisites.
+以数字化方式呈现所有课程体系结构、课程类型与先修条件。
+•     Automate study plan generation and tracking based on programme, intake, and student status.
+根据专业、招生批次和学生状态，自动生成学习计划并实现进度追踪。
+•     Enable accurate, integrated OBE tracking at both individual and programme levels.
+在个人与专业层面实现精准、一体化的OBE成果追踪。
+
+A-002/02                                   COURSE LIST
+
+Background/ Purpose
+CLOs directly influence the development of the course syllabus. Teaching and assessments must be based on the officially approved syllabus.
+课程学习成果直接影响课程大纲的制定。教学与评估必须依据经正式批准的大纲开展。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+
+•     Each course syllabus is developed based on CLOs and must be approved by the BOA.
+每门课程的教学大纲均依据课程学习成果（CLO）制定，且须经学术事务委员会（BOA）批准。
+Sample1: Course syllabus (Basic Info) 课程大纲（基本信息）
+
+•     Teaching hours per week are determined by course credit hours and teaching mode (Lecture / Lecture + Tutorial / Lecture + Lab).
+每周授课时数由课程学分和授课模式（纯讲授/讲授+辅导课/讲授+实验课）共同决定。
+•     Teaching plans and assessment methods are based on the course syllabus. 
+ 教学计划与考核方式均依据课程大纲制定。
+
+
+
+
+
+
+
+
+
+
+Sample2: Course syllabus - teaching mode 课程大纲 - 教学模式
+
+
+Sample3: Course syllabus - teaching mode 课程大纲 - 教学模式
+
+*tutorial辅导；practical实践
+Sample4: Course syllabus - Student Learning Time (SLT) 课程大纲 - 学生学习时间（SLT）
+
+
+
+
+
+‏•     Assessments must clearly distinguish between Continuous Assessment (CA) and Final
+‏Assessment (FA), with percentage distribution aligned with MQA requirements.
+‏评估必须明确区分形成性评估（CA）和终结性评估（FA），且成绩比例分配应符合马来西亚资格认证机构（MQA）的要求。
+•     Assessment results must be measured against defined thresholds to determine if CA and FA outcomes are achieved.
+评估结果需对照既定阈值进行衡量，以判定是否达成CA与FA目标。
+Sample5: Course syllabus - Assessment 课程大纲 - 评估
+
+
+•     Lecturers must include required reference and further readings in the course syllabus and update them as needed. The library will verify the listed titles before proceeding with any purchase requests.
+讲师须在课程大纲中列入必备参考文献与拓展阅读书目，并及时更新相关内容。图书馆将在处理采购申请前核对所列书目信息。
+Sample6: Course syllabus - required reference and further readings 课程大纲 - 必读书目与拓展阅读
+
+
+
+
+
+
+
+‏PAIN POINT
+
+•     Course syllabus must be entered manually into the system after BOA approval.
+课程大纲须经BOA批准后，方可手动录入系统。
+
+Sample: Agenda for Academic Board Meeting （BOA）学术委员会会议议程（BOA）
+
+
+
+•    The system cannot auto-generate course combinations (e.g., Lecture + Tutorial); manual setup creates two courses, doubling credits in the system, requiring manual correction   before result entry.
+系统无法自动生成课程（teaching method）组合（例如讲授课+辅导课）；手动设置将创建两门独立课程，导致学分在系统中被重复计算，需在成绩录入前进行人工修。
+Sample: doubling credits in the system 系统中的双倍学分
+
+
+•    The system does not validate CA/FA weightage against MQA requirements.
+系统未根据MQA要求验证CA/FA权重。
+
+TO BE
+
+
+•    Allow course syllabus to be created and approved directly in the system, with a full approval flow (Lecturer → HOP → School IQA → QA → BOA); upon approval, version updates
+automatically, with notifications sent to relevant staff.
+支持在系统中直接创建并审批课程大纲，提供完整审批流程（讲师→系主任→学院质保处→质保部→学术委员会）；审批通过后，版本自动更新，并向相关人员发送通知。
+•     Enable system validation of CA/FA distribution and set threshold checks by programme/course.
+支持系统对形成性评价与终结性评价的分配进行自动校验，并可针对不同项目/课程设置阈值检查。
+•    Allow configuration of which courses and programmes require threshold monitoring.
+允许配置需进行阈值监控的课程和项目。
+
+
+A-002/03                                      HANDBOOK
+
+Background/ Purpose
+Based on the latest programme information, each intake and programme should have a corresponding handbook. The information in the handbook will remain
+applicable throughout the student's study period.
+根据最新课程安排，每个招生批次与课程项目均需配备对应的手册。手册所载信息在学生整个学习期间持续适用。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+□ 1st  Phase (Urgent and Important)       ☒ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+
+
+
+
+
+
+
+
+
+‏PAIN POINT
+
+
+•     Study plan order must be manually adjusted for each intake, which is time-consuming and formatting-intensive.
+每届招生时，学习计划的排序都需人工手动调整，过程耗时且涉及大量格式整理工作。
+•     If programme info changes before intake, staff must recompile and re-upload the latest version to XM Drive.
+若招生开始前课程信息有更新，工作人员需重新整理最新版本手册，并再次上传至XM云端硬盘。
+•     Printed materials often exceed actual needs, resulting in waste.
+印刷材料的数量常常超出实际需求，造成不必要的浪费。
+•     Students frequently lose access to the handbook and email enquiries about its contents.
+学生时常丢失手册的访问权限，因而通过邮件咨询手册相关内容。
+
+TO BE
+•     The system allows creation of handbook templates that support version updates.
+系统支持创建可更新版本的手册模板。
+•     Programme info and study plans can be auto-pulled into the system.
+项目信息与学习计划可自动同步至系统。
+•     Each version is mapped to relevant programmes.
+每个版本均关联对应项目。
+•     Students can access the handbook anytime via their app.
+学生可通过应用程序随时查阅手册。
+
+ B            PROGRAMME  MAINTENANCE
+
+B-001               STANDARD STUDY  PLAN
+
+Background/ Purpose
+Programme information maintenance needs to be confirmed every semester. Any  updates will impact various areas, including the study plan, programme handbook, class schedule, assessments, and credit transfer. Therefore, it is very important.
+每学期都需要对课程信息进行维护确认。任何更新都将影响多个方面，包括学习计划、课程手册、课程安排、考核方式及学分转换。因此，这项工作至关重要。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+
+
+
+PAIN POINT
+
+1. The form is in Excel format, and the layout may shift when converted to PDF. Manual formatting adjustments are often required.
+该表格为Excel格式，转换为PDF时布局易发生偏移，通常需手动调整格式。
+Sample: Course Changes Form 课程变更表
+
+
+
+
+
+
+
+
+
+2. Before BOA, it’s necessary to confirm whether the submitted version has been reviewed by QA.
+执行BOA前，需确认提交版本是否已完成QA审核。
+
+
+3.    After BOA, the Academic Coordinator (AC) needs to copy and paste the Excel
+information into the system. An email must be sent to inform the school and lecturers of the new version. The programme handbook must also be updated accordingly. This
+process involves repetitive copy-pasting and formatting, which may lead to omissions.
+在BOA会议后，学术协调员（AC）需将Excel信息复制粘贴至系统，并发送邮件通知学校及讲师新版本的上线。此外，课程手册也需同步更新。该过程涉及大量重复的复制粘贴和格式调整工作，容易导致疏漏。
+4.    In the system, only the latest course syllabus is kept for each course code. Historical versions must be retrieved from Excel files.
+系统中每个课程代码仅保留最新版大纲，历史版本需从Excel文件中提取。
+5.    QA is required to save version records in the shared folder. Different programmes are handled by different QA staff, and the update times vary.
+ QA 需将版本记录保存在共享文件夹中。不同项目由对应的质量保证人员负责，更新时间也各不相同。
+
+TO BE
+
+1.    The system allows importing the academic calendar, including semester start dates, exam
+periods, and holidays. If there is any update to the calendar, the system notifies users of the latest version.
+该系统支持导入包含学期开始日期、考试周和假期的校历。若校历有更新，系统会向用户通知最新版本。
+2.    Users with specific permissions can set tasks and deadlines for designated groups or
+individuals (e.g., lecturers, HOP, AA staff, other department staff). Tasks from previous semesters can be duplicated and deadlines reset.
+拥有特定权限的用户可为指定群体或个人（如讲师、HOP、行政助理及其他部门工作人员）设置任务与截止日期，并支持复制往学期任务及重新设定截止时间。
+3.    Six months before the semester starts, the system asks Dean/HOP whether there are any changes to the Programme Structure or Course Syllabus. They must choose Yes / No.
+学期开始前六个月，系统将询问院长/系主任项目结构或课程大纲是否有变更，并要求其选择“是”或“否”进行确认。
+4.    If "Yes" is selected, the faculty selects the part to be changed in the system and specifies whether it's a Minor or Major Change.
+若选择“是”，学院需在系统中选定待修改部分，并明确变更类型为次要变更或主要变更。
+5.    The system auto-generates a Change Form and a draft of new version.
+系统将自动生成变更单及新版本草案。
+6.    QA clicks "Update Required/Review", and the system generates a report.
+QA点击“需要更新/审核”，系统生成报告。
+7.    Once BOA approves, AA HOP clicks "Approve" in the system, generating the new version of the Course Syllabus and Programme Structure with a reference code, effective batch &
+semester.
+BOA批准后，AA HOP将在系统中点击“批准”按钮，系统随即生成附带参考编码、生效批次及适用学期信息的新版课程大纲与项目结构。
+8.    The system sends notifications to Faculty, QA, AC, and lecturers assigned for the new semester.
+系统会向新学期的授课教师、质量保证团队、学术委员会及讲师发送通知。
+
+B-002                  COURSE  OFFER  PLAN  (BY  SEMESTER)
+B-002/01 COURSE ASSIGNMENT
+Background/ Purpose
+Before each semester, AC must extract the list of courses scheduled in the
+upcoming study plan and provide the expected student numbers. This information is submitted to the School HOP to confirm course assignments for lecturers. The
+timetable will be arranged based on the final version of the course offer plan.
+每学期开始前，学术委员会需从即将实施的培养计划中提取课程清单，并预估学生人数。该信息将提交至学院教务长，用于确认讲师的课程安排。课表将依据最终确定的课程开设方案进行排定。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+Phase 1: Data Collection & Course Compilation 数据收集与课程编撰
+AC compiles course list, student numbers and special requests, submits to Dean/HOD and saves in shared folder.
+*Each faculty may have multiple programmes. Each AC prepares the course list for their own
+programme, and the lead AC consolidates all course lists into one master list for the Faculty Dean.
+AC负责整理课程列表、学生人数及特殊要求，提交至院长/系主任，并保存至共享文件夹。  
+*各学院可能下设多个项目。每位AC需整理其所属项目的课程列表，由牵头AC汇总所有课程列表，形成学院总表并提交至学院院长。
+  Student numbers 学生人数 :
+o  by programme and intake    按项目和入学批次划分
+o  Local/international student numbers 本地 / 国际学生人数
+  Course list 课程列表 :
+o  Identify required courses from standard study plan: by programme and intake
+根据专业和入学批次，从标准学习计划中识别必修课程。
+o  Pending Last Offer Course List: When programme structures change, courses not  offered in the new structure are marked with last offer semester. If students have not completed last offer courses after that semester, they appear in the pending   retake list.
+待重修的末次开设课程列表：若专业结构发生调整，新课程体系中不再开设的课程将标注末次开设学期。学生在相应学期后仍未修完这些课程的，将列入待重修清单。
+  Categorize courses 课程分类:
+o  MPU / GE - Cross programme class 通识教育/跨学科课程 - 跨项目班级
+o  Support course - Other programme lecturer 辅助课程 - 其他项目讲师授课
+o  Core / ME - Same programme lecturer 核心课程/专业主干课 - 本项目讲师授课
+o  Internship - Service 实习 - 服务类
+o  Thesis - Service / lecture + Service 毕业论文 - 授课+服务类 / 纯服务类
+   Specify teaching mode 指定教学模式:
+‏o  lecture / lecture + tutorial / lecture+ lab. 讲座 / 讲座+辅导课 / 讲座+实验课。
+‏  Course Merging 课程合并:
+o  Same course code - Directly merged 课程代码相同 - 直接合并
+o  Different course codes, same credits & content - Merge allowed
+
+课程代码不同，但学分与内容相同 - 可合并
+o  Special case: course replacement (new course = old course + 1 credit) - Merge with adjustment
+特殊情况：课程替换（新课程 = 旧课程 + 1学分） - 调整后合并
+   venue capacities 场地容量
+o  Note venue types and room capacities for group planning.
+ 注意场地类型与房间容量，以便统筹团体活动规划。
+
+
+*No. of class
+
+Phase 2: Planning & Allocation
+    MPU: Consolidated and assigned by MPU HOD.
+MPU：由MPU部门主管统一整合并分配。
+   GE: PIC calculates required groups and identifies supporting programme.
+GE：PIC计算所需群组并识别支持项目。
+    Dean/HOD confirms 系主任/部门主管确认:
+o  Number of groups (Set class size limits) 小组数量（设定班级人数上限）
+o  ME offerings 专业选修课开设计划
+o  Core: Confirm if need other programme lecturer Support 核心课程：确认是否需要其他项目讲师支援
+o  Tentative lecturer assignments or hiring needs 暂定的讲师分配或招聘需求
+o  Draft group list with lecturers and teaching schedules  附讲师与授课时间的分组草案 :
+Status: Confirmed / TBC / Hiring 状态：已确认 / 待定 / 招聘中
+o  Assign course lead / coordinator (default: first lecturer; exceptions marked).
+指定课程负责人/协调人（默认由首位讲师担任；例外需标注）
+   Track teaching loads ( hours ) (current + past two semesters).
+跟踪教学工作量（当前+过去两个学期）。
+
+
+
+
+Phase 3: Final Confirmation 最终确认
+•      Finalize the list of assigned lecturers.确定分配的讲师名单。
+
+
+
+*No. of Lecture Group:                         *No. of Tutorial/Lab/Practical Group:
+*weekly working hours: 周学时            *Remark:
+*Coordinator:
+•      Send course confirmation letters to lecturers, including teaching load, course code, course name, course lead / coordinator, and course syllabus.
+•      向讲师发送课程确认函，内容涵盖教学任务量、课程代码、课程名称、课程负责人 / 协调人及课程大纲。
+
+
+
+
+
+PAIN  POINT
+
+‏•     Manual extraction and compilation of course list from study plans.
+‏从学习计划中手动提取和编制课程列表。
+‏•     Manual teaching load calculation.
+‏人工教学负荷计算。
+‏•     Course confirmation requires separate emails and follow-ups. Course syllabus must be manually attached.
+‏课程确认函需单独发送邮件并跟进，且必须手动附上课程大纲。
+‏•     Revision courses can't be added to the system; teaching load is calculated manually.
+‏复习课程无法录入系统，教学工作量需人工核算。
+‏•    Thesis supervision includes various roles. Some lecturers are involved only in service roles, which are not counted towards teaching load.
+‏论文指导涵盖多种角色。部分讲师仅承担服务性职责，此类工作不计入教学工作量。
+
+TO BE
+
+‏•    All 3 phases are systemized with auto-calculation of teaching load.
+‏所有3个阶段均实现系统化，并自动计算教学工作量。
+‏•     Lecturers accept course assignments in the app and can view upcoming teaching schedules and syllabus. Updates in Phase 3 will trigger re-confirmation.
+‏讲师可在应用中接受课程安排，查看后续的教学日程和课程大纲。第三阶段的更新将触发重新确认流程。
+‏•     Calendar tool supports role-based deadlines (AC, Dean, etc.), with exception handling for submission extensions.
+‏日历工具支持基于角色的截止日期设置（如AC、院长等），并可对提交延期的情况进行异常处理。
+‏•    Admins can lock course offer plans; post-lock changes require class replacement procedures.
+‏管理员可锁定课程开设计划；锁定后的任何变更需通过课程替换流程完成。
+‏•     Lecturers can propose revision courses → approved by HOD → classroom scheduled → student informed.
+‏讲师可申请开设复习课程→经系主任审批→安排教室→通知学生。
+‏•    Admins can manually add courses in special cases.
+‏管理员可在特殊情况下手动添加课程。
+‏•    System allows defining lecturer roles in thesis supervision and whether each role counts towards teaching load.
+‏系统支持定义论文指导中的讲师角色，并可设定各角色是否计入教学工作量。
+‏•     Lecturers teaching both UG and PG should have their full teaching load and course list displayed in the system, with clear programme-level labels.
+‏同时教授本科与研究生课程的讲师，其全部教学任务与课程列表应在系统中清晰展示，并明确标注项目级别标签。
+
+B-002/02                                      TIMETABLE  ARRANGEMENT
+
+Background/ Purpose
+Generate conflict-free course schedules based on the course list, lecturer  availability, student intake, classroom availability, and special constraints.
+‏根据课程列表、讲师可排课时间、学生人数、教室可用时段及特殊限制条件，生成无时间冲突的课程表方案。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+
+‏Course Timetable:
+‏•      Ensure no time conflicts between courses, lecturer schedules, and special venue requirements. Prioritize timetable slots for:
+‏根据课程列表、讲师可排课时间、学生人数、教室可用时段及特殊限制条件，生成无时间冲突的课程表方案。
+‏1.   MPU, GE, support courses
+‏2.   Part-time lecturers（提前排或者设置偏好）
+‏3.    Special venue constraints： Reserve special venues in advance (e.g., computer labs, science labs).
+‏特殊场地要求：请提前预订专用场地（如计算机实验室、科学实验室）。
+‏4.    Final-year students (within 3 semesters of graduation), for retake needs and avoid timetable conflicts to support on-time graduation.
+‏毕业班学生（距毕业三学期内），可以在避免课程时间冲突的情况下申请重修，从而保障按时毕业。
+‏支持学生剩余学期数筛选。
+‏5.   Full-time lecturers
+‏•     Input confirmed timetable into the system. Indicate course capacity (include buffer for 5–10 retake, transfer, or mobility students).
+‏将确认好的课表录入系统。注明课程容量（需预留5–10个名额，供重修、转专业或交流学生使用）。
+‏•     Few considerations during class arrangement:
+‏1.  Maximum study hours for a student per day is 6 hours, unless for retake student (no continuous class for more than 5 hours).
+‏学生每日学习时间上限为6小时（连续上课不得超过5小时），重修学生除外。
+‏2.   Each class session should not exceed 3 hours. Any exceptions must be reported.
+‏每次课时长不应超过三小时。如有特殊情况，须及时上报。
+‏3.   Break time for lecturers and students (i.e. 1-2 hours for lunch).
+‏讲师与学生的休息时间（例如1-2小时的午餐时间）。
+‏4.   From  Monday to Thursday,  evening classes can  be scheduled until 8  PM. However, avoid assigning early morning classes the next day. Each lecturer should have no more than one evening class per week.
+‏周一至周四可安排晚间课程至晚上9点，但应避免次日再为讲师安排早班课程。每位讲师每周最多只安排一次晚间授课。
+‏5.  Each semester, one afternoon after 3 PM should be reserved for student activities; no classes should be scheduled during this time.
+‏每学期应预留一个下午三点后的时间段用于学生活动，此时段不得安排任何课程。
+‏6.  If the class consists of Lecture + Tutorial, the Lecture must be conducted before the  Tutorial.
+‏若课程包含讲座和辅导课两部分，则讲座须安排在辅导课之前进行。
+‏7.  周学时为6小时的课程，可以设置一周分2次上课，即在教学任务可以设置每周上课几次。因为学生一般不可连续上同一门课3小时。
+‏•     Import student lists.导入学生名单。
+‏如果有先修必修课程的学生未通过不可自动生成。
+
+‏先修课程特殊情况：学生如果是最后四个学期内了，那么可允许学生申请同时修读先修和后修课程，是否通过由人工判断。
+
+‏o  Import students per standard study plans.
+‏按标准学习计划导入学生。
+‏o  Validate prerequisites; remove students who haven’t met requirements.
+‏验证先决条件；移除未满足要求的学生。
+‏o  External / Internal Credits Transferred courses must be manually removed.
+‏外部 / 内部学分转换课程必须手动移除。
+
+
+
+‏•    Timetable checking should be available 应可进行时间表检查 :
+‏o  By intake按入学批次
+‏o  By student – especially in cases where the study plan has changed.
+‏按学生——尤其适用于学习计划发生变动的情况。
+
+
+
+
+‏o  By lecturer  讲师
+
+
+
+‏•     Specify venue and whether the class is shared with other course codes or scheduled back-to- back in the same block.
+‏请注明授课地点，并说明该班级是否与其他课程代码共享，或在同一时间段内被安排为连续授课。
+
+‏同一个授课码的教学班可以忽略冲突进行排课。
+
+‏老师有连续上课不同课程时尽量保持在同一个教室、或者同一层楼、或者同一个楼栋。
+
+
+
+
+
+
+‏•     Once timing is fixed, match classes to suitable venues.
+‏时间安排确定后，将课程匹配至合适的教室。
+‏•     Release timetable to lecturers and allow a few days for feedback/adjustments.
+‏向讲师发布课表，并预留几天时间收集反馈或进行调整。
+‏•     If changes are requested, reassign classrooms accordingly.
+‏若收到调整请求，则相应重新分配教室。
+
+‏•     Venue Arrangement:
+‏1. Calculate classroom usage and assess whether existing capacity meets new semester demand.
+‏计算教室使用情况，并评估现有容量是否满足新学期需求。
+‏2. If insufficient, submit a proposal to PAMO to increase classroom capacity.
+‏若容量不足，则向PAMO提交增加教室容量的申请。
+‏3. During semester break, student helpers check if actual classroom chair & table matches recorded capacity.
+‏学期间歇期间，学生助理需核对实际教室桌椅数量是否与登记容量一致。
+‏4. Report discrepancies to OM and restore chair & table count if needed.
+‏如存在差异，应向OM汇报，并在必要时恢复桌椅数量。
+‏5. Assign classrooms based on course requirements, venue type, and class size.
+‏根据课程要求、场地类型及班级规模分配教室。
+‏6. Priority is given to large classes when assigning larger rooms.
+‏分配较大教室时，应优先安排人数较多的班级。
+‏7. If rooms are insufficient, communicate with AC to check whether the lecturer can change the time slot.
+‏若教室资源不足，需与AC沟通，确认授课教师是否可调整上课时间。
+‏8.    Finalize and publish classroom booking sheets to reserve rooms and blocks.
+‏最终确定并发布教室预约表，完成教室和区域预留。
+
+
+
+
+
+
+
+
+
+
+
+‏PAIN POIN
+
+‏•     Timetabling is time-consuming due to many variables; clashes may require major rescheduling.
+‏排课工作因变量众多而耗时费力，一旦出现时间冲突，可能还需大幅调整排期。
+‏•     Classroom remarks are manually input; the system cannot detect shared courses.
+‏课堂考勤记录依赖人工录入，系统无法自动识别共享课程。
+‏•     If classroom booking needs to change later, weekly booking sheets must be manually updated.
+‏如需变更教室预约，必须手动更新每周的预约登记表。
+‏•     System cannot download course registration and student timetable. This is required by MOE to file in student profile. The documents are prepared manually at the moment. However, if the student number increases in future, then it will take time to prepare such document.
+‏系统无法下载课程注册信息及学生课表，而根据教育部要求，这些材料须归档至学生档案。目前相关文档均靠人工整理，若未来学生人数增加，制备工作量将显著上升。
+TO BE
+
+‏•     The system automatically detects approved credit transfer courses and courses that do not meet prerequisite requirements, and excludes them from enrolment.
+‏系统自动识别已批准的学分转移课程及未满足先修条件的课程，并将其排除在可选范围之外。
+‏•     Auto-generate timetables based on course and constraint inputs.
+‏根据输入的课程信息与约束条件，自动生成课程表。
+‏•     Auto-assign classrooms with priority given to special requirements, merged classes, and large groups matched to suitable venues.
+‏自动进行教室分配，优先满足特殊教学需求、合班课程及与场地相匹配的大班授课安排。
+‏•     Admin can lock satisfactory classroom assignments; system reallocates only the remaining ones (e.g., switch A2#G01 class on Tuesday due to air-con issues).
+‏管理员可锁定满意的教室分配结果；系统仅对未锁定的部分进行重新分配（例如：因空调故障，将周二A2#G01班级调至其他教室）。
+‏•     System auto-generates classroom booking lists; ACs can pre-book or reserve study rooms as needed.
+‏系统自动生成教室预约列表；AC管理员可根据需要提前预订或预留自习室。
+
+B-003                 EXAM  UNIT
+
+B-003/01                                   EXAM PAPER SUBMISSION
+Background/ Purpose
+Ensure all exam processes—from preparation and timely submission of exam
+materials, accurate printing, to post-exam result submissions—are completed on schedule and accurately.
+确保所有考试流程——从备考与考试材料的及时提交、准确印刷，到考后成绩的上报——均按时、准确地完成。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+□ 1st  Phase (Urgent and Important)       ☒ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS）
+
+‏1.    Confirm Exam Materials确认考试材料
+‏•      Check and order necessary exam materials (e.g., answer books, envelopes for question paper submission).
+‏检查并订购所需考试材料（如：答题册、试卷提交信封）。
+‏•      Verify exam venues and email PAMO to reserve B1 Old Library and LY3 Ground Floor for mid-term and final exams.
+‏核实考场安排，并通过邮件联系PAMO（资产），预留B1老图书馆和LY3底层作为期中与期末考试场地。
+‏•      Confirm assessment methods for all courses regarding mid-term and final exams.
+‏确认所有课程期中及期末考试的考核方式。
+‏2.    Notify Exam Arrangements通知考试安排
+‏•      Email lecturers instructions for mid-term (Weeks 7-10) and final exams (Weeks 15-18), including links to:
+‏通过邮件向讲师发送期中（第7-10周）与期末（第15-18周）考试的安排说明，并提供以下链接：
+‏• Question paper & marking scheme templates
+‏试卷与评分方案模板
+‏• Vetting and marking moderation forms
+‏审核与标记审核表单
+‏• Mark sheet previews
+‏成绩单预览
+‏•      Communicate deadlines for result entry and exam materials submission.
+‏通报结果录入与考试材料提交的截止时间。
+‏3.    Exam Paper Submission试卷提交
+‏•     Submission of Question Paper, Marking Scheme, Vetting Form and Table of Specification.
+‏提交试卷、评分标准、审核表及命题细目表。
+‏•      Lecturers submit exam materials in provided envelopes and sign on submission and collection.
+‏讲师须将考试材料装入指定信封提交，并在提交与领取时签字确认。
+‏•      Follow up via email if materials are not submitted by deadline.
+‏若材料未在截止日期前提交，请通过电子邮件跟进。
+
+
+
+
+Vetting Process
+
+
+‏Step 1 The School /Department Management appoints a vetter forquestion paper and marking scheme of each course.
+‏学院/系管理部门为每门课程的试题及评分方案指定一名审阅人。
+
+‏Step 2 Examiner submit 1 set(mid-term exam)/2 sets(final exam)of question paper including marking scheme /rubric to the vetter for vetting.After vetting,examiner may amend the question paper and markingscheme/rubric according to the vetter's advice.
+‏命题教师向审阅人提交1套（期中考试）/2套（期末考试）含评分方案或量规的试题。审阅后，命题教师应根据审阅人的意见对试题及评分方案进行修改。
+
+‏Step 3 Examiner obtains approval for the final version of question paper and marking scheme/rubric from the School/Department Management.
+‏命题教师就试题及评分方案的最终版本报请学院/系管理部门批准。
+
+‏Step 4 Examiner needs to keep the final version of question paper,marking scheme /rubric,the copy of approved vetting form and table of specification in the course portfolio.
+‏命题教师须将试题最终版、评分方案、已批准的审阅表副本及命题规范表存入课程档案。
+
+‏Step 5
+‏Mid-Term Exam
+‏Submit the question paper to Exam Unit at least FIVE(5)working days before the mid-term exam date ONLY IF need Exam Unit to assist in printing.
+‏如需考试单位协助印刷，最迟须于期中考试日期前五个工作日提交试题。
+‏Final Exam
+‏Question papers,marking schemes,the approved vetting forms andtable of specifications shall be submitted to Exam Unit before thestipulated date.
+‏试题、评分方案、已批准的审阅表及命题规范表应于规定日期前提交至考试单位。
+
+‏4.    Exam Timetable Arrangement
+‏•   Arrange Final Exam Timetable. Priority should be given in the following order:
+‏安排期末考试时间表。优先级应遵循以下顺序：
+‏o  GE & MPU courses
+‏o  MATH support courses
+‏o  Major Core & Elective courses (graduating and non-graduating students)
+‏o  通识教育与专业预修课程  
+‏o  数学支持课程  
+‏o  专业核心与选修课程（含毕业生及非毕业生）。
+‏•      Review timetable in system and amend if needed.
+‏审阅系统中的时间表，必要时进行修改。
+‏•      Send timetable to lecturers for duration, venue, and exam type checks; remind not to disclose to students as it is tentative.
+‏将时间表发送给讲师核对考试时长、考场地点和考试类型；因时间表为暂定版本，需提醒讲师勿向学生透露。
+‏•      Arrange and circulate invigilation timetable; adjust per feedback.
+‏安排并分发监考时间表；根据反馈意见进行调整。
+‏•      Conduct invigilation and mark entry briefing.
+‏开展监考工作及成绩录入说明会。 
+
+‏5.    Prepare Exam Materials
+‏•      Prepare draft papers, extra answer sheets, exam documents, stationery packs, sticker labels, and seat numbers.
+‏准备草稿纸、备用答题纸、考试文件、文具包、贴纸标签和座位号。
+‏•      Check question paper printing and answer book preparation.
+‏检查试卷印刷与答题册准备工作。
+‏•      Check and pack all exam materials thoroughly.
+‏全面检查并打包所有考试材料。
+‏•      Prepare invigilation attendance records.
+‏准备监考考勤记录表。
+
+‏6.    Prepare Exam Venues准备考场
+‏•      Ensure venues are ready and fix any issues.
+‏确保所有场地准备就绪，并处理各类问题。
+‏•      Set up venues including LY3, B1, and classrooms.
+‏完成场地布置，包括LY3、B1及各类教室。 
+
+‏7.    Notify Students
+‏•      Email students exam reminders and misconduct policies.
+‏向学生发送考试提醒与学术不端政策邮件。
+
+‏8.    Post-Exam Procedures
+‏•      Recover classroom arrangements.
+‏恢复教室的原有布局安排。
+‏•      Monitor mark entry deadlines.
+‏监督成绩录入截止期限。
+‏•      Collect final results and scripts from lecturers.	
+‏向教师收取最终成绩与答卷。
+‏•      Conduct Board of Examiners meetings (for graduating and non-graduating students).
+‏召开考试委员会会议（面向毕业班及非毕业班学生）。
+‏•      Follow up with lecturers who miss deadlines.
+‏对未按时提交材料的教师进行跟进督促。  
+
+PAIN POINT
+
+‏•     Need to check which courses have mid-term or final exams.
+‏需要确认哪些课程设有期中或期末考试。
+‏•     Frequent follow-ups needed for lecturers who miss paper submissions. Long timeline leads to lecturers forgetting deadlines.
+‏需定期跟进未按时提交试卷的讲师——时间跨度太长容易导致讲师忘记截止日期。
+‏•     For shared courses, only one exam paper needs to be prepared.
+‏共享课程只需准备一份考试试卷。  
+
+TO BE
+
+‏•      System automatically identifies courses with mid-term and final exams, generates lists, and tracks each course’s status precisely.
+‏系统自动识别包含期中与期末考试的课程，生成清单并精准追踪每门课程的状态。
+‏•      Exam timelines are added to calendars by the Exam Unit; lecturers can filter by exam type for clarity.
+‏考试时间表由考试部门统一添加至日历；教师可按考试类型筛选，方便查看。
+‏•      Courses sharing the same exam paper will be automatically scheduled by the system to begin at the same time.
+‏使用相同试卷的课程，系统将自动安排在同一时间开始考试。
+‏•      Tracks lecturer exam paper submissions and deadlines; sends automated reminders to lecturers and Dean/HOD for follow-up.
+‏跟踪教师试卷提交状态与截止时间，并自动向教师及系主任/部门主管发送提醒以便跟进。
+‏•      Similarly tracks unsubmitted results and sends automatic notifications for timely follow-up.
+‏同时跟踪未提交的考试成绩，并自动发送通知，确保及时跟进。
+‏•      The Table of Specifications (TOS), which includes mapping between PLO, CLO, and final OBE assessments, should be directly entered into the system.
+‏包含PLO、CLO与最终OBE评估对应关系的规范表（TOS）应直接录入系统。
+‏Lecturers can then export the TOS from the system and submit it to the Exam Unit.
+‏教师可从系统导出TOS，并提交至考试部门。
+‏This setup allows OBE calculations to be automatically matched based on the recorded TOS, reducing manual work and ensuring accuracy.
+‏该设置使OBE计算能够依据已录入的TOS自动匹配，减少人工操作，确保准确性。
+
+B-003/02                                      EXAM ARRANGEMENT
+
+Background/ Purpose
+To optimize exam scheduling and invigilation arrangements based on students' course enrollment, graduation status, and lecturers' availability.
+根据学生选课情况、毕业状态及讲师时间安排，优化考试日程与监考资源配置。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+
+‏1. Prepare Final Exam Course List准备期末考试课程列表
+‏•      Identify courses with final exams based on the assessment method.
+‏根据考核方式确定包含期末考试的课程。
+‏•      Extract exam requirements (e.g., open/closed book, duration) from the course syllabus.
+‏从课程大纲中提取考试要求（例如开卷/闭卷、考试时长）。  
+‏2. Graduating Students Prioritization预毕业生优先政策
+‏•      Identify courses with graduating students (final semester).
+‏识别有毕业班学生（最后一学期）的课程。
+‏•      Prioritize exam scheduling for courses with higher proportions of graduating students.
+‏优先安排毕业班学生比例较高课程的考试。
+‏•      Aim to complete exams for these courses in the first 1–2 weeks to allow early result processing.
+‏争取在前1–2周内完成这些课程的考试，以便提前处理成绩。  
+‏3. Identify Merged Exams
+‏•      Courses with multiple groups or shared delivery (same or different course codes) using the same exam paper should be scheduled together.
+‏•      使用相同试卷的多组或共享授课课程（课程代码相同或不同）应安排在同一时段进行。
+‏•      Where a lecturer teaches multiple courses with no student overlap, schedule exams on the same day where possible.
+‏•      若讲师教授的多门课程没有学生重叠，应尽可能将考试安排在同一天。
+
+
+
+‏4. Exam Time Slot Allocation考试时间段分配
+‏•      Exams run in 3 time slots per day.
+‏每日考试设三个时间段。（周一到周四9点-11点，13点-15点，17点-19点（不安排三个小时的考试，不安排需要机房考试），周五9点-11点，17点-19点）
+‏•      Avoid scheduling two exams back-to-back for a student, except for retake cases.
+‏除补考情况外，应避免为同一学生同一天连续安排两场考试。（重修学生除外）
+‏•      Part-time lecturers may request specific time slots, subject to approval.
+‏兼职讲师可申请特定时间段，但需经批准。线下审批，线上录入结果。
+
+‏考试人数多的优先排考。
+
+Guidelines for 2025/04 Final Exam Timetable Arrangement 2025/04 期末考试时间安排指南
+
+
+Deadline to key in the final exam time
+期末考试时间录入截止期限
+table  in  the  AC  system  is  28/5/2024,Week  9,12.00pm.
+AC系统中的表格日期为2024年5月28日，第9周，中午12:00。
+
+
+Description
+Details
+Final Exam Timetable Input
+期末考试时间表录入
+only enter the courses with lecture groups in the AC system.Do not include tutorial groups or lab groups.
+仅录入AC 系统中包含讲座组的课程，请勿添加辅导组或实验组。
+Special Request
+special request reference
+特殊请求参考
+Refer to the "ETT Special Request"sheet for specific requests regarding the final exam arrangement.
+有关期末考试安排的具体要求，请参见“ETT特殊需求”表格。
+
+Courses with final examination that need to be scheduled in the same session
+需要安排在同一场次进行期末考试的课程
+Courses filled with the same color.同色课程。
+
+
+Courses with old and new course codes (different course codes,but same course name)and having the same lecturer and lecture time.
+课程代码新旧不同（课程名称相同但代码不同）、且讲师与授课时间均相同的课程。
+
+
+Courses with the same course code but different course lecturers and lecture time.
+课程代码相同，但授课讲师和上课时间不同的课程。
+
+
+Courses with the same course code,with or without an asterisk(*).
+课程代码相同的课程，无论是否带星号(*)。
+
+
+All lecture groups for the same course. 同一课程的所有讲座组。
+
+Assessment method(考核方式) Classroom type(教室类型)
+The default setting in the AC system is "Closed Book".Change to "Open Book"if lecturers request for open book exam.
+AC 系统的默认设置为“闭卷考试”。若授课教师要求开卷考试，请将其切换为“开卷考试”。
+
+
+For exams conducted in a regular exam venue,select"Multimedia(多媒体)"as the Classroom Type.
+对于在常规考场举行的考试，请选择“多媒体”作为教室类型。
+
+
+If a lecturer requests to conduct the exam in a computer lab,select "Engine room(机房)"as the Classroom Type.
+如果讲师要求在计算机实验室进行考试，请选择“机房”作为教室类型。
+
+Special requirements (特殊要求)
+if a lecturer requests to play audio during the exam or has any other special requests during the exam,mention them in this column.
+如讲师需在考试期间播放音频或有其他特殊要求，请在此栏中注明。
+
+Part-Time Lecturers
+Part-time lecturers must invigilate their own courses in the exam venue on the assigned day.As such,ensure that they are available during the exam time slot which you have arranged for them.
+兼职讲师须于指定日期在考场监考本人所授课程。因此，请确保您为其安排的考试时间段内，他们能够按时到场。
+Mobility Students 交换生
+→Avoid scheduling clashes in their final exam timetable to ensure they can take all the exams.
+避免期末考试时间安排出现冲突，以确保所有考试都能如期参加。
+Lecturer and Student Constraints
+讲师与学生约束条件
+Avoid scheduling three sessions of final exams per day for the same lecturer.
+避免为同一位讲师每日安排三场期末考试。
+
+Avoid scheduling three sessions of final exams per day for students based on their original study plan.
+避免按学生原定学习计划每日安排三场期末考试。
+
+Ensure that students have at least one gap between two exams.
+确保学生在两场考试之间至少有一个间隔。
+
+Try to arrange exams for courses with a large number of students earlier,allowing lecturers sufficient time for marking.
+尽量将选课人数较多的课程考试安排得早一些，以便授课教师有充足时间阅卷。
+
+
+‏5. System Entry and Conflict Checks系统录入与冲突检查
+‏•      AC enters exam data; the system checks for student timetable clashes.
+‏•      Once confirmed, Exam Unit finalizes venues and invigilation.
+‏• AC录入考试数据；系统核查学生课程表冲突情况。
+‏• 确认后，考试单元敲定考场及监考安排。
+‏6. Exam Venue Allocation考试场地分配
+‏•      Confirm Exam Venue capacities (note: if classrooms are used as Exam Venue, their exam capacities will be lower)。
+‏确认考场容量（注意：若将教室用作考场，其实际考试容量会有所降低）；
+‏•      Auto-generate seating plans.
+‏自动生成座位安排；
+‏•      For large merged exams needing multiple rooms, keep rooms on the same block/floor so lecturers can respond to student queries.
+‏ 针对需多个考场的大型合并考试，尽量将考场安排在同一楼栋或楼层，以便讲师及时回应学生疑问。 
+
+
+
+‏7. Invigilation Role Categorization & Allocation监考角色分类与分配
+‏•      Maintain a master list of all lecturers and admin staff, indicating their roles: FULL-TIME / PART-TIME / LAB OFFICER / AC / ADMIN STAFF.
+‏维护全体讲师与行政人员的总名单，并标注其任职类型：
+‏全职/兼职/实验员/AC/行政人员。
+
+‏•      Define invigilation categories:定义监考类别：
+‏o  Only invigilate their own course仅负责本人课程的监考
+‏o  Invigilate own course + support other courses负责本人课程监考并协助其他课程
+‏o  No invigilation required无需参与监考
+‏o  Only support other courses仅支持其他课程
+‏o  Patrol Invigilator only仅限巡考监考员 
+
+‏•     Rules:
+‏   Lead lecturers are required to invigilate their own courses.
+‏主讲教师需负责本人所授课程的监考工作。
+‏   Part-time lecturers who are lead lecturers only invigilate their own courses and are not assigned to support others.
+‏担任主讲教师的兼职教师仅需监考本人所授课程，不另行安排协助其他课程监考。
+‏   AC and admin staff will only serve as patrol invigilators.
+‏AC与行政人员仅担任巡考员。  
+
+‏8. Invigilator Arrangement监考人员安排
+‏•      For classroom-type exam venues: Each venue must have at least two invigilators.
+‏对于教室类考场：每个考场须至少安排两名监考人员。
+‏o  If the exam is a combined course with two or more lecturers, then all lecturers involved will be invigilators.
+‏若考试为两名及以上讲师联合授课的课程，则所有相关讲师均须参与监考。  
+‏o  If there is only one course lecturer, an additional lecturer will be randomly assigned to provide support.
+‏若课程仅有一名讲师，将随机增派一名讲师协助监考。
+‏•      For exam hall-type venues: Multiple courses may be scheduled in the same hall.
+‏对于考场类场地：同一考场内可能安排多门课程。
+‏o  Generally, one lecturer is assigned per 40–50 students.
+‏通常每40至50名学生配备一名讲师。 
+‏o  If the course lecturers are insufficient to cover all students, additional lecturers will be assigned as invigilators.
+‏若课程讲师数量不足，将增派其他讲师担任监考员。
+ 
+‏9. Support Invigilator Allocation Process支持监考人员分配流程 
+‏•      Calculate the total number of support invigilators required.
+‏计算所需支持监考人员的总数。
+‏•      Identify eligible lecturer for support roles, including: Their current invigilation count/Availability
+‏确定符合支持角色的合格讲师，包括：其当前监考次数及可支配时间
+‏•      Distribute support duties evenly, prioritizing those with fewer assigned sessions.
+‏均匀分配支持职责，优先安排已分配监考场次较少的人员
+‏•      Schedule support invigilation to fall安排支持监考时间:
+‏o  Before the lecturer’s own exam(s), or- 安排在讲师自身考试之前，或
+‏o  at least 3 days after their own exam (to reserve marking time for lecturers)至少在其自身主监考考试结束后3天才能安排主监考（为讲师预留评分时间）  
+
+‏10.Patrol Invigilators巡查监考员:
+‏•      Each exam block/hall will have two patrol invigilators assigned.
+‏每个考试场次/考场配备两名巡查监考员。
+‏•      Responsibilities include职责包括:
+‏o  Ensuring exam papers and answer booklets are distributed and collected properly.
+‏确保试卷及答题册依规分发与回收。
+‏o  Checking that all invigilators report on time.
+‏核查所有监考员准时到岗。
+‏o  Providing assistance in special or unexpected situations during the examination.
+‏于考试期间的特殊或突发状况下提供支援。
+
+‏11. Notification to Lecturers/Admin on Invigilation Arrangement监考安排通知讲师/管理人员
+‏•      The final invigilation schedule will be sent via email to all lecturers and admin staff.
+‏最终监考安排将通过电子邮件发送给所有讲师及管理人员。
+‏•      If anyone is unable to invigilate due to special circumstances, they are required to find a replacement and inform the Exam Unit accordingly.
+‏若有人因特殊情况无法监考，需找到替代人员并向考试单元报备。
+
+‏Remark注意事项:
+‏If a student has special circumstances such as poor attendance, the lecturer may request to bar the student from taking the exam. The student may submit an appeal within the specified deadline to   request permission to sit for the exam.
+‏若学生存在特殊情况，例如出勤率低，讲师可能会要求禁止其参加考试。学生可在规定截止日期内提交申诉，申请获准参加考试。
+
+
+
+
+
+
+‏Graduation ratio calculation is inaccurate due to mixed-level groups.
+‏因层级混合分组，毕业生率（目前为80%）计算不准确。
+
+‏ACs manually check each student’s schedule; retakes and added courses may cause conflicts.
+‏助教手动核查每位学生的课程表；重修及新增课程可能引发冲突。
+‏ Manual room and invigilator assignments are complex.
+‏手动安排考场及监考人员工作繁杂。
+‏Changes to invigilator lists require repeated updates.
+‏监考人员名单变更需反复更新。
+‏Student withdrawal or deferment disrupts the exam seating plan.
+‏学生退学或延期会打乱考试座位安排。
+
+
+TO BE
+
+‏•      Automated exam timetable and venue scheduling.
+‏自动生成考试时间表与场地安排
+‏•      Automatic conflict detection.
+‏自动冲突检测
+‏•      Invigilation schedules are synced to the lecturer/admin app.
+‏监考安排与讲师/管理员应用同步
+‏•      Invigilation changes can be initiated via the app, approved by the replacement lecturer, and finalized by the Exam Unit with automatic schedule updates.
+‏监考人员变动可通过应用程序发起，经替换的讲师批准后，由考试单元最终确定，同时自动更新日程安排
+‏•      The seating plan will not be re-arranged due to student withdrawals or deferments.
+‏若因学生退学或缓学，座位安排不会重新调整。
+
+
+‏一个考场的座位号是连续的即时是同一个考场同时进行多门课程的考试，如果是同一个主监考老师的多门课程在同一个场地考试时座位号连续。
+
+
+B-003/03                                      EXAM  MAINTENANCE
+
+Background/ Purpose
+Ensure smooth exam execution for both students and invigilators, with systematic handling and documentation of special cases.
+确保学生和监考人员考试顺利进行，系统处理并记录特殊情况。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS) 
+
+
+
+
+
+
+
+
+
+Deferment Application考试延期申请（缓考申请）
+1.   Application Window应用窗口 :
+Students with valid reasons must submit a deferment request with supporting documents at least 3 working days before the exam week.
+有正当理由的学生需在考试周前至少3个工作日提交延期申请并附上相关证明文件
+o  AA releases approval status before the exam if submitted on time.
+若按时提交，AA会在考试前公布审批状态。
+o  Late applications (during exam week) require 3 working days to process and may not be approved in time.
+逾期申请（考试周期间）需3个工作日处理，可能无法及时获批。
+o  No applications accepted after exam week ends.
+成绩公布后不再受理任何申请。 
+ 
+2.   Approval Criteria批准标准 : 
+Evaluate the validity of the supporting documents. If valid, students are categorized into two batches:
+评估支持性文件的有效性。  若有效，学生分为两批：
+•      1st Batch: Graduating students, students taking prerequisite courses, or those in their final semester. Their Alternative exams will be scheduled in the final days of the exam week
+(Paper B).
+第一批次：毕业生、修读先修课程的学生、处于最后一学期的学生、下学期为实习并且下学期为最后一个学期。其补考将安排在考试周的最后几天（B卷）。
+•      2nd Batch: All other students. Their Alternative exams will be arranged in Week 1 of the following semester.
+第二批次：其他所有学生。其补考将安排在下一学期的第1周。  
+
+
+
+
+
+
+
+PAIN POINT
+•     Invigilators sometimes miss invigilation duties for courses they are not teaching.
+监考人员有时会疏于负责自己未教授课程的监考工作。
+•     Some invigilators fail to check in 30 minutes before the exam and are unreachable directly; Patrol invigilator has to contact them through the Programme AC.
+部分监考人员考试前30分钟未签到且无法直接联系；巡考监考人员需通过课程AC与之取得联系。
+•     Some invigilators arrive at the exam venue but forget to sign in.
+有些监考人员到达考场却忘了签到。
+•     Some lecturers are not in the designated WhatsApp group and therefore miss reminder messages.
+一些讲师未加入指定的WhatsApp群组，因而错过提醒消息。
+•     Attendance records are manually filled in by invigilators and later keyed into the system by the Exam Unit to mark absentees.
+考勤记录由监考人员手动填写，随后由考试单元录入系统以标记缺勤情况。
+•     Some student ID photos are unclear, making identity verification difficult; invigilators must contact the Exam Unit.
+部分学生身份证照片不清晰，致使身份验证困难；监考人员需联系考试单元。
+•     If students forget to bring their student ID, invigilators record it manually in Examination Record Sheet.
+若学生忘带学生证，监考人员在考试记录表中手动记录。
+•     Exam Deferment Applications are submitted via email; approved cases require manual data entry.
+缓考申请通过电子邮件提交；获批的情况需手动录入数据。
+•     Email-based requests must be manually compiled into a list for tracking and progress monitoring.
+基于电子邮件的请求得手动整理成列表，以便跟踪和监控进度。  
+
+TO BE
+•     Invigilators can check in directly via the app. Patrol invigilators will verify check-in status. If an invigilator is late, they can be contacted through the app for immediate follow-up.
+监考人员可通过应用直接签到，巡逻监考将核查签到情况。若监考迟到，可通过应用联系并立即跟进处理。
+•     Invigilators can view the list of students (with seating plan) directly in the app. If a student has not arrived within 30 minutes after the exam starts, the invigilator can mark them
+absent directly in the app.
+监考人员可在应用内直接查看学生名单（含座位表）。考试开始30分钟后仍未到场的学生，监考可在应用中直接标记为缺席。
+•     If a student forgets their ID, the invigilator can tap to view the student’s photo in the app to verify identity and note the issue.
+学生若忘带身份证件，监考人员可点击查看应用内的学生照片进行身份核验并记录问题。
+•     Students submit exam deferment requests through the system
+学生通过系统提交考试延期申请。
+•     After online approval, both students and lecturers receive the decision and tentative Alternative Exam schedule, with remarks reflected in the exam result system.
+在线审批完成后，学生和讲师将同步收到审批结果及暂定的补考安排，相关备注将显示在考试成绩系统中。
+•     The system auto-identifies student eligibility (1st/2nd batch) and schedules accordingly.
+系统会自动识别学生的补考资格（第一批/第二批）并完成相应排期。
+
+B-003/04                                   EXAM RESULT
+
+Background/ Purpose
+Ensure that all grades are entered into the system on time and meet the required thresholds.
+确保所有成绩按时录入系统且达到规定阈值
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+
+
+
+
+
+
+
+For student:
+If your result is shown as “To be checked” or “To be confirmed” in the system, it means your result is still pending due to unforeseen circumstances. We will update the result in due course.
+如果你的结果在系统中显示为“待检查”或“待确认”，表明因意外情况你的结果仍处于待定状态。我们会适时更新结果。
+Note: Students who missed either the Mid-Term or End-of-Term Student Evaluation can check the result later.
+附注：错过期中或期末学生评价的学生可稍后查看结果。
+PAIN POINT
+•     The system cannot detect threshold issues. Some lecturers are unaware of incorrect grades until reviewed by AC or during the School BOE meeting.
+系统无法检测阈值问题。部分讲师直到经AC审核或在校董会会议时才发现成绩有误。
+•     Lecturers can only input final grades after the final exam timetable is confirmed; continuous assessment grades cannot be entered earlier.
+讲师仅能在期末考试时间表确定后录入最终成绩；持续性评估成绩不可提前录入。
+•     For postgraduate students, CGPA is currently calculated manually because the system supports only one grading scheme.
+研究生的平均绩点（CGPA）目前手动计算，因系统仅支持一种评分方案。
+
+TO BE
+
+•     The system allows multiple grading schemes based on programme level, intake, or programme type.
+该系统支持基于课程级别、入学情况或课程类型的多种评分方案。
+•     The system automatically flags scores that do not meet thresholds and prompts lecturers to revise before submission.
+该系统会自动标记未达阈值的分数，并提醒讲师提交前进行修正。
+•     A standard list of reasons (e.g., absence, deferred exam) is available for 0 marks, with deferred/absent cases automatically captured by the system.
+对于0分，有标准原因列表（如缺席、延期考试），延期/缺席情况会被该系统自动捕捉。
+•     The system can auto-generate School and University BOE reports.
+该系统可自动生成学院及大学的BOE报表。
+•     Once grades are entered, the system will auto-calculate OBE results.
+成绩录入后，该系统将自动计算成果导向教育的结果。
+
+B-003/05                                   EXAM APPEAL APPLICATION
+
+Background/ Purpose
+Students are allowed to appeal only for Final Exam results. Appeals will be
+processed according to the standard procedure, and successful appeals will result in updated grades.
+学生仅可对期末考试成绩提出申诉。申诉将按标准程序处理，成功申诉会使成绩更新
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+□ 1st  Phase (Urgent and Important)       ☒ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+
+   Appeals are applicable to Final Exams only. Other assessments (e.g., coursework, midterm) are not eligible.
+上诉仅适用于期末考试。其他考核（如课程作业、期中考试）不适用
+   The appeal is open twice per semester：该申请每学期开放两次：
+o  After release of regular Final Exam results常规期末考试成绩公布后
+o  After release of Alternative Exam results替代考试（缓考的）成绩公布后
+Step 1: Student Submits Appeal Form学生提交上诉表格
+•      Download and complete the Final Examination Appeal Form.
+下载并填写期末考申诉表
+•      Email the completed form to Exam Unit.
+将填好的表格邮件发送至考试单元 
+Step 2: Exam Unit Forwards Info to Finance考试单位将信息转发给财务部门
+•      Exam Unit verifies the form. If complete, Exam Unit requests Finance Department to generate invoice in XMUM ePayment Portal.
+考试部门验证格式。若格式完整，考试部门便要求财务部在XMUM电子支付门户生成发票。
+Step 3: Student Makes Payment学生付款
+•      Student logs into XMUM ePayment Portal and pays RM50.00 per course.
+学生登录XMUM电子缴费门户，每门课程缴费50.00林吉特。
+•      After payment, student emails payment receipt to Exam Unit.
+付款后，学生将付款收据邮件发送至考试部门。
+Step 4: Appeal Processing付款后，学生需将付款收据邮件发送至考试部门
+•      Once receipt is received, Exam Unit processes the appeal. Attach student’s answer book with the application form and handover to PC for segregation to the respective 2nd  marker for review. 2nd  reviewer shall review the answer book and comment. 
+• 一旦收到回执，考试部门便处理申诉。将学生的答题册与申请表一并附上，交由评分委员会，由其分发给相应的第二评阅人进行复查。第二评阅人需复查答题册并给出评论。
+
+
+
+
+
+
+Step 5: Outcome Notification结果通知
+•      Exam Unit emails appeal result to the student.	考试单元 向学生发送上诉结果邮件
+•      If appeal is successful, fee will be waived.若上诉成功，免收费
+•      If unsuccessful, the fee is non-refundable.若上诉失败，费用不退还 
+PAIN POINT
+•      Exam Unit need manually check whether the course had a Final Exam before processing the appeal.
+‏考务部门处理上诉前需手动核查该课程是否有期末考试。
+•      Information must be compiled and sent to Finance before students can pay.
+学生缴费前，需整理信息并发送至财务部门。
+•      If a grade is revised, Exam Unit need re-enter the new grade manually in the system.
+若成绩被修改，考试单元需在系统中手动重新录入新成绩。
+TO BE
+	•	  The system provides a pre-filtered list of courses with Final Exams eligible for appeal.
+	•	系统提供已预先筛选出的可申请申诉的期末考试课程列表。
+	•	  Students select courses for appeal directly in the system → an automated payment order is generated.
+	•	学生直接在系统中选定要申诉的课程→随即生成自动付款订单。
+	•	  Once payment is made, notifications are sent automatically to the Exam Unit, faculty, and course lecturer.
+付款完成后，系统会自动向考试单元、教师及课程讲师发送通知。
+4.  Appeal results are approved within the system, with申诉结果在系统内获批，包含:
+o  Required justification所需的理由阐述
+o  Supporting documents attached附带支持性文件
+5.   If the grade is revised, the system updates the new result automatically, and recalculates OBE outcomes accordingly.
+若成绩被修改，系统会自动更新新的成绩结果，并相应重新计算成果导向教育的相关成果。  
+B-004             COURSE PORTFOLIO
+
+Background/ Purpose
+Ensure continuous teaching improvement, fulfil audit requirements (MQA/Professional Bodies), and maintain proper documentation.
+确保持续改进教学，满足审计要求（MQA /专业机构），并维护适当的文件。
+Current
+Process
+☒ AC System   ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)    □ 2nd Phase (To be developed)
+WORKFLOW (AS IS)
+1. Portfolio Preparation课程文件夹准备
+  Mandatory for each course taught this semester.本学期教授的每门课程的必修课。
+  Use the official Course Portfolio Templates from XMDrive. Download Link使用 XMDrive 官方课程作品集模板。下载链接:
+https://box.xmu.edu.my/share/c5016e6bc9c0288b86344b45c2
+  Included Templates包含的模板
+2. Special Instructions特别说明
+  Multiple Programme Intake多个项目招生
+Courses shared across programmes must include 9 samples per programme
+跨项目共享的课程必须包含每个项目9 个样本
+(EXEMPTED: MPU & GENERAL ELECTIVES 除外：公共必修课和通识选修课)
+	•	G., IF STUDENTS FROM IBU, ACC & FIN JOIN, SUBMIT 27 SAMPLES. 如果 IBU、ACC 和 FIN 的学生加入，请提交 27 份样本。
+ Shared Courses (Multiple Lecturers or Groups) 共享课程（多位讲师或小组）
+o  Same teaching content教学内容相同
+o  Same pace and level of difficulty相同的教学节奏和难度
+o  Identical assignments/assessments相同的作业/评估
+→ Submit only ONE compiled portfolio.仅提交一份已编制的作品集。
+3 Final Month Claim Requirement 最后一个月的课酬申请
+Part-time lecturers must complete and submit the Course Portfolio in order to be eligible to claim their final month’s payment.
+兼职讲师必须完成并提交课程文件夹才有资格领取最后一个月的工资。
+A.  SUBMISSION FLOWCHART提交流程图
+*Dean/ Deputy Dean/Assistant Dean/ Head of Department/ Head of Programme/ Programme Coordinator
+院长/副院长/助理院长/系主任/项目主管/项目协调员
+
+Lecturer shall prepare and arrange the documents in SOFTCOPY according to
+the checklist of course portfolio.
+
+
+Lecturer shall follow the order of naming course portfolio
+(refer to Section B)
+
+
+Lecturer shall save the course portfolio into the his/ her OneDrive.
+
+
+Lecturer shall share the course portfolio in OneDrive to School/ Department Management* for checking.
+
+
+School Management shall ensure and acknowledge the completeness of the course portfolio.
+
+
+Lecturer shall share the completed course portfolio to respective person-in-charge from Quality Assurance
+(QA)
+
+
+QA shall send reminder to lecturer and School/ Department Management* if did not receive the course
+portfolio by the stipulated submission due date.
+
+B. NAMING OF COURSE PORTFOLIO课程文件夹命名
+Academic Session_COURSE CODE[space] Course Name (Example)
+学期_课程代码[空格] 课程名称（示例）
+
+
+
+
+C. DESCRIPTIONS FOR COURSE PORTFOLIO课程文件夹描述
+
+No.
+Item
+Description
+
+
+
+Checklist of Course Portfolio
+• Please fill-in 0.0 Checklist of Course Portfolio. 
+请填写0.0课程文件集清单。
+• To be checked and acknowledged by School/ Department Management before final submission to QA.
+在最终提交给质量保证部门之前，需经学院/部门管理层检查并确认。
+• Please   provide   the    copy   with    completed   necessary approvals.
+请提供已完成必要审批的副本。
+1.0
+Curriculum Vitae of Lecturer
+讲师简历
+
+1.1
+Curriculum Vitae简历
+(please refer to the template)
+• Please fill-in attachment 1.1 as in the respective folder.
+请按照相应文件夹填写附件 1.1。
+2.0
+Course Information
+课程信息
+
+
+2.1
+
+Academic Calendar
+学术日历
+• Can       be       downloaded       from       XMUM       website (http://www.xmu.edu.my/14702/list.htm).
+可从XMUM网站（http://www.xmu.edu.my/14702/list.htm）下载。
+• Please ensure the right version to be used.
+请确保使用正确的版本。
+2.2
+Timetable
+• Can  be  downloaded  from  the  XMUM  Academic Affairs Online System (http://ac.xmu.edu.my/).
+可从厦门大学马来西亚分校教务处网上系统（http://ac.xmu.edu.my/）下载。
+2.3
+Course Syllabus
+• As  provided  during the  confirmation on  course  offered before the semester starts.
+按照学期开始前确认的课程内容提供。
+2.4
+Teaching Plan
+(please refer to the template)
+• Please fill-in attachment 2.4 as in the respective folder.
+请按照相应文件夹填写附件 2.4。
+
+2.5
+
+Student Attendance Sheet
+学生出勤表
+• Please   provide   the   completed   E-Attendance   Records from Week 1 till end of the semester.
+请提供从第一周到学期结束的完整电子出勤记录。
+• Please key-in the attendance in attachment 2.5 as in the respective folder.
+请在相应文件夹中的附件 2.5 中输入出勤情况。
+3.0
+Teaching Materials
+教学材料
+
+
+3.1
+Lecture Notes/ Teaching Materials
+讲义/教学材料
+• Please avoid any copyright materials.
+请避免上传任何版权材料。
+• To avoid insufficient Drive storage, please do not upload teaching video.
+为避免云端硬盘存储空间不足，请勿上传教学视频。
+3.2
+Additional References
+其他参考
+• Additional information for student to refer.
+供学生参考的附加信息。
+4.0
+Table of Specifications
+规格表
+
+
+4.1
+Table of Specifications
+规格表
+(please refer to the template)
+• Please fill-in attachment 4.1 as in the respective folder.
+请按照相应文件夹填写附件 4.1。
+• Please   provide   the    copy   with    completed   necessary approvals.
+请提供已完成必要批准的副本。
+
+
+
+
+4.2
+
+
+Constructive Alignment Plan (if applicable)
+(please refer to the template)
+• Please fill-in attachment 4.2 as in the respective folder.
+请按照相应文件夹的说明填写附件 4.2。
+• Please   provide   the    copy   with    completed   necessary approvals.
+请提供已完成必要审批的副本。
+• Presently CAP is not mandatory for non-EAC programme but lecturers are encouraged to apply and fill up CAP for their courses as CAP could assist to ensure students are experiencing structured  learning  activities  that  develop skills and knowledge throughout the courses.
+目前，非 EAC 课程不强制要求参加 CAP，但鼓励讲师为其课程申请并填写 CAP，因为 CAP 有助于确保学生在整个课程过程中体验到结构化的学习活动，从而培养技能和知识。
+5.0
+Continuous Assessment
+持续评估
+
+
+5.1
+Description of Coursework 课程描述
+(Assignment/ Report/
+• Please fill-in attachment 5.1 as in the respective folder to describe the task content of continuous assessment with its marking rubrics
+请填写附件5.1，如相应文件夹所示，描述持续评估的任务内容及其评分标准
+
+
+
+No.
+Item
+Description
+
+Laboratory/ Presentation/ Etc.)
+
+5.2
+Test/ Quiz (Question Paper)
+测试/测验（试卷）
+• Please provide the final version of question paper and its marking scheme.
+请提供试卷的最终版本及其评分方案。
+
+Test/ Quiz (Marking Scheme)
+测试/测验（评分方案）
+
+
+
+
+5.3
+Mid Term Examination (Vetting Form)
+期中考试（审核表）
+• Please    provide   the    scanned    copy    with    completed necessary approvals.
+请提供已完成必要批准的扫描件。
+
+Mid Term Examination (Question Paper)
+期中考试（试卷）
+• Please provide the final approved question papers.
+请提供最终批准的试卷。
+
+Mid Term Examination (Marking Scheme)
+期中考试（评分标准）
+• Please provide the final approved marking schemes.
+请提供最终批准的评分方案。
+6.0
+Final Assessment
+
+
+
+
+6.1
+Final Examination Set A (Vetting Form) 期末考试 A 套（审核表）
+• Please    provide   the    scanned    copy   with   completed necessary approvals.
+请提供已完成必要审批的扫描件。
+
+Final Examination Set A (Question Paper)
+期末考试 A 套（试卷）
+• Please provide the final approved question papers.
+请提供最终批准的试卷。
+
+Final Examination Set A (Marking Scheme)
+期末考试 A 套（评分方案）
+• Please provide the final approved marking schemes.
+请提供最终批准的评分方案。
+
+
+
+6.2
+Final Examination Set B (Vetting Form)
+• Please    provide   the    scanned    copy    with    completed necessary approvals.
+
+Final Examination Set B (Question Paper)
+• Please provide the final approved question papers.
+
+Final Examination Set B (Marking Scheme)
+• Please provide the final approved marking schemes
+6.3
+Description of Coursework
+(Final Project/ Report/ Etc.)
+课程作业描述（期末项目/报告/等）
+• Please fill-in attachment 5.1 请填写附件5.1
+7.0
+Result
+
+7.1
+Mark Sheet 成绩单
+• Please    provide   the    scanned    copy    with    completed necessary approvals. 
+• 请提供已完成必要批准的扫描件。
+7.2
+Result Analysis Report
+结果分析报告
+• Please    provide   the    scanned    copy    with    completed necessary approvals.
+请提供已完成必要批准的扫描件。
+7.3
+Marking Moderation Form
+• Please    provide   the    scanned    copy    with    completed necessary approvals.
+请提供已完成必要批准的扫描件。
+8.0
+Course Review/ Evaluation
+课程回顾/评估
+
+
+
+8.1
+
+Course Review &
+Recommendation Report
+课程评审及推荐报告
+(please refer to the template)
+• Please  fill-in  the   attachment  8.1  as  in  the   respective folder. For EAC programmes, please refer to attachment 8.1 (EAC)
+请按照相应文件夹内的内容填写附件 8.1。EAC 项目，请参阅附件 8.1 (EAC)。
+• Please   provide   the    copy   with    completed   necessary approvals.
+请提供已完成所有必要批准的复印件。
+
+
+8.2
+
+Learning Outcomes
+Attainment 
+学习成果成就
+(if applicable)
+• Please   provide   the    copy   with    completed   necessary approvals.
+请提供已完成必要批准的副本。
+• The OBE tool is not required for GE courses as generally the attainment of GE course will not be calculated in the attainment of PLOs.
+GE 课程不需要 OBE 工具，因为 GE 课程的成绩通常不会计入 PLO 的成绩中。
+
+
+
+No.
+Item
+Description
+
+8.3
+Management
+(provided by Office of Academic Affairs)
+
+N/A
+
+8.4
+Students
+(provided by Office of Academic Affairs)
+
+N/A
+
+Appendix
+
+
+
+A
+9 Samples of Marked
+Continuous Assessment
+(Excellent × 3, Average × 3, Poor × 3)
+9份已评分的持续评估样本
+（优秀 × 3，一般 × 3，差 × 3）
+• Please   name   the   softcopy   samples   by   category   and student ID.
+请按类别和学生ID命名电子版样本。
+• Please  ensure  the  standard  cover   page  and  marking rubrics are attached in every assessment.
+请确保每次评估都附上标准封面和评分标准。
+• Lecturer may return the original works to students.
+讲师可能会将原作退还给学生。
+
+
+B
+9 Samples of Marked Final Assessment
+(Excellent × 3, Average × 3, Poor × 3)
+9份已评分的期末评估样本
+（优秀 × 3，一般 × 3，差 × 3）
+• Please   name   the   softcopy   samples   by   category   and student ID.
+请按类别和学生 ID 命名电子版样本。
+• Please  ensure  the  standard  cover   page  and  marking rubrics are attached in every assessment.
+请确保每次评估都附上标准封面和评分标准。
+
+
+
+PAIN POINT
+
+•     Some of the required content already exists in the system, but lecturers still need to reformat and re-edit it for submission.
+部分必需内容已存在于系统中，但讲师仍需重新格式化并重新编辑后才能提交。
+•     Some lecturers submit late because certain sections are time-consuming to prepare. However, most of the content is usually completed during exam paper preparation.
+部分讲师提交较晚，因为某些部分准备时间较长。然而，大部分内容通常在准备试卷时完成。
+•     Manual checking is needed to track which course portfolios have not been submitted.
+需要人工检查以追踪哪些课程作品集尚未提交。
+
+
+TO BE
+•     The system should allow merging of courses that only require one course portfolio and generate a submission tracking list.
+系统应允许合并仅需一个课程组合的课程，并生成提交跟踪列表。
+•     It should also send automatic reminders to lecturers and Schools according to the submission timeline.
+系统还应根据提交时间表自动向讲师和学院发送提醒。
+•     The following sections should be keyed in directly into the system or auto-fetched, with uploaded files matching MQA-required formats 
+以下部分应直接输入系统或自动获取，上传的文件应符合MQA要求的格式：:
+o  Academic Staff’s CV (lecturers must verify/update it every semester)
+教职员工简历（讲师必须每学期验证/更新）
+o  2.4 Teaching Plan
+2.4 教学计划
+o  2.5 Attendance Record
+2.5 出勤记录
+o  4.1 Table of Specifications (TOS)
+4.1 规范表 (TOS)
+o 4.2 Constructive Alignment Plan
+4.2 建设性协调计划
+
+
+
+ 
+
+
+
+
+
+
+
+C CLASSROOM  INFO
+
+
+
+ C-001 VENUE  INFO
+
+
+Background/ Purpose
+Maintain up-to-date classroom information for MQA audits and course allocation, with automated classroom usage statistics.
+通过自动化的课堂使用情况统计，维护最新的课堂信息，以进行 MQA 审核和课程分配。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+
+System records basic classroom information系统记录教室基本信息:
+
+•      Building & Classroom info (in System) 系统记录教室基本信息：
+
+
+
+
+•      Building & Classroom info (in Excel) 建筑物和教室信息（Excel 格式）
+
+
+
+•      Capacity (in System) 容量（系统内）
+
+
+
+•     Capacity (in Excel) 容量（Excel 格式）
+
+
+
+
+
+
+
+
+
+pian
+
+PAIN POINT
+
+•      System labels are in Chinese, but actual use is in English.
+系统标签为中文，但实际使用为英文。
+•      Desk type is not recorded, but is essential for course allocation.
+课桌类型不记录，但课桌类型对于课程分配至关重要。
+•      Only undergraduate usage is recorded in system; no data for other programme levels or shared bookings.
+系统仅记录本科生使用情况；不记录其他课程级别或共享预订的数据。
+•      For combined classes, usage hours are double-counted.
+对于合并课程（忽略冲突排课的不同课程号课程），使用时长将被重复计算。
+•      Changes in desk numbers overwrite past data — no historical comparison across semesters.
+课桌编号的变更将覆盖历史数据——无法进行跨学期历史比较。（不保留）
+
+
+
+
+TO BE
+
+•      All classrooms can be registered, with management rights assigned by department. Cross- department bookings can be requested through the system.
+所有教室均可注册，并按部门分配管理权限。可通过系统申请跨部门预订
+•      Desk type can be recorded in the system.
+课桌类型可记录在系统中。
+•      Users can view usage by room or by room type.
+用户可以按房间或房间类型查看使用情况。
+•      The system provides a summary view of the number of classrooms by type.
+系统提供按类型划分的教室数量汇总视图。
+•      System retains history of changes.
+系统保留变更历史记录。
+•      Maintenance records (e.g., air conditioning, IT repair) are tracked per room for usage trend analysis.
+跟踪每个房间的维护记录（例如空调、IT 维修），以便分析使用趋势。
+
+
+
+C-002 CLASSROOM BOOKING
+
+C-002/01                                   COURSE VENUE 
+Background/ Purpose
+Effective classroom management requires prioritizing course venues and   replacement classes. In case of equipment issues, the system should allow seamless reassignment to appropriate available rooms.
+有效的课堂管理需要优先安排课程场地和替代课程。如果出现设备问题，系统应支持无缝地重新分配到合适的可用教室。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+
+•     Timetable Arrangement 课表安排
+o  After course scheduling, the timetable is exported to Excel.
+课程安排完成后，课表将导出至 Excel。
+o  Class times are manually marked daily.
+每日手动标记课程时间。
+o  Changes (e.g., rescheduling) must be manually updated.
+如有更改（例如重新安排），必须手动更新。
+•      Classroom Change (e.g., air-conditioning or IT issues) When issues are reported, OM/IT   assesses if repairs can be done before class.
+教室更换（例如，空调或 IT 问题）收到问题报告后，OM/IT 会评估是否可以在课前完成维修。
+
+    If yes, repairs are made and updates shared via group chat.
+如果可以，则会进行维修并通过群聊分享更新信息。
+    If not, repair time is estimated and classroom needs to be changed.AC checks available rooms, updates manually, and informs lecturers/students via email.
+如果无法维修，则会估算维修时间并更换教室。AC 会检查可用的教室，手动更新信息，并通过电子邮件通知讲师/学生。
+•      Replacement Class 调课
+o  lecturers discuss with students for an alternative time. 讲师与学生讨论其他上课时间
+o  A class replacement form is submitted. 提交调课申请表
+o  Once approved by the HOP, AC books the room and informs the lecturer, who then informs students. 获得HOP批准之后，AC预定教室并通知讲师，讲师随后通知学生。
+
+
+
+•      Reasons for replacement classes include调课原因包括： :
+   Public holiday → fill in the Lecturer Class Replacement Form → no HOP signature needed
+公共假期 → 填写讲师补课申请表 → 无需 HOP 签名
+   Lecturer's personal leave (Only 1 replacement per course is permissible for class(es)
+missed due to personal reason in the semester) → fill in the Lecturer Class Replacement Form → supporting document & HOP approval
+讲师事假（每学期因个人原因缺课，每门课程限补1次）→ 填写讲师补课申请表 → 提供证明文件及 HOP 批准
+  Academic-related Leave (Conference, training, workshop, etc.) → fill in the Academic- related Leave /Travel Application Form and Lecturer Class Replacement Form →
+supporting document → requires HOP & AA approval (submit it for approval upon verification)
+学术相关休假（会议、培训、研讨会等）→ 填写学术相关休假/旅行申请表和讲师补课申请表 → 提供证明文件 → 需 HOP 和 AA 批准（审核通过后提交审批）
+Research-Related Leave Application Procedure研究相关休假申请程序
+
+
+
+
+
+
+
+
+
+PAIN POINT
+•     The system can’t generate classroom usage status report. Need to create excel sheet for classroom booking purpose.
+系统无法生成教室使用情况报告。需要创建 Excel 表格用于教室预订。
+•      Inconsistent information is generated by using excel sheet due to wrong information or not updated information were referred and causes clashing of classroom booking.
+由于引用的信息有误或未更新，使用 Excel 表格生成的信息不一致，导致教室预订冲突。
+•      If replacement classes are not updated in the system, it’s hard to verify if students' absences are valid.
+如果系统中未更新补课信息，则很难验证学生缺课是否有效。
+TO BE
+•    A Classroom Booking System will be introduced to manage all room bookings.
+将引入教室预订系统来管理所有教室预订。
+•    Admins can check real-time classroom availability in the system.
+管理员可以在系统中查看教室的实时可用情况。
+•     Booking features will include预订功能包括:
+o  One-time events (e.g., meetings, talks) 一次性活动（例如，会议、讲座）
+o  Repeating schedules (e.g., every Friday at 3 PM between Week 1–5)
+重复安排（例如，第1至5周期间，每周五下午3点）
+•     User access rights: AA can control release timing (e.g., only allow Week 1 bookings during Week 1).
+用户访问权限：AA可以控制发布时间（例如，在第1周期间仅允许第1周的预订）。
+•     Replacement Class Enhancement 调课功能优化: 
+1.   Replacement classes can be requested directly in the system.可直接在系统中申请调课。
+o  Approval flows vary based on replacement reason.审批流程因调课原因而异。
+o  Upon approval, the system matches an available room and auto-notifies both lecturer and students. 
+批准后，系统会匹配可用的教室，并自动通知讲师和学生。
+o  Updates are reflected on the timetable automatically. 更新会自动反映在课表上。
+2.   Replacement content types 调课类型:
+o  Change of lecturer only → update teaching load & timetable. 
+仅更换讲师 → 更新教学工作量和课表
+o  Change of venue only → e.g., equipment issue; lecturer can apply directly, update timetable.
+仅更换场地 → 例如，设备问题；讲师可直接申请，更新课表。
+o  Change of time → approval depends on reason, update timetable.
+更改时间 → 根据原因审批，更新课表。
+3.   Replacement reasons 调课原因:
+o  Public Holiday → system auto-detects and adds to pending list; lecturer applies after confirming with students.
+公共假期 → 系统自动检测并添加到待处理列表中；讲师与学生确认后申请。
+o  Personal Leave (1x/semester) → supporting document & HOP approval
+事假（每学期1次）→ 证明文件及HOP审批
+o  Research-related leave → linked to Academic Leave/Travel system; does not consume personal leave quota.
+研究相关假期 → 与学术假期/旅行系统关联；不占用事假配额。
+C-002/02                                   EVENT BOOKING
+
+Background/ Purpose
+To allow approved events to reserve classrooms outside of teaching hours, and ensure the reservation updates classroom usage records accordingly.
+允许经批准的活动在教学时间之外预订教室，并确保预订相应地更新教室使用记录
+Current
+Process
+□ AC System    ☒ Manual Process (Form, Excel, etc.) ☒ Other System: E-service
+Priority
+□ 1st  Phase (Urgent and Important)       ☒ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+1. Proposal Submission 提案提交
+‏Procedure for Obtaining Approval for Academic and Research Event/Activity Proposal
+‏学术及研究活动提案审批程序
+
+
+
+
+
+
+
+
+
+2. Post-Approval Booking 批准后预订
+•      Once the proposal is approved, the organizer books the classroom via E-Service.
+提案获得批准后，组织者将通过电子服务预订教室。
+•      AAO reviews the request and manually records it in an Excel sheet.
+AAO 审核申请，并手动将其记录在 Excel 表格中。
+•      System approval is then sent to students.
+系统批准后，将发送给学生。
+
+PAIN POINT
+•      Proposal approval takes time, during which the preferred classroom may be booked by another event. If so, the event must change its time or venue.
+申请审批需要时间，在此期间，首选教室可能已被其他活动预订。如果出现这种情况，活动必须更改时间或地点。
+•      Classroom bookings are recorded in Excel and not synced with the system.
+教室预订信息以 Excel 格式记录，不会与系统同步。
+
+
+
+
+
+TO BE
+•      AA can configure the availability of different classroom types and open specific time slots for booking.
+AA 可以配置不同类型的教室，并开放特定时间段供预订。
+•      Proposal submission and approval are fully digitized. During proposal submission, users can tentatively select a classroom (pre-reserve).
+提案提交和审批完全数字化。在提交提案期间，用户可以初步选择教室（预预订）。
+•      If the proposal is approved, the system confirms the reservation and syncs it with the venue management system. If not approved, the room is released for others.
+如果提案获得批准，系统将确认预订并将其同步到场地管理系统。如果未获得批准，则该房间将开放给其他人使用。
+
+C-002/03                                      EXAM VENUE
+
+Background/ Purpose
+Ensure that the exam hall / classrooms with desk sets are properly allocated as exam venues during exam periods.
+确保考试期间，配备课桌的考场/教室被适当分配为考试场地。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS ) ：
+Exam venue arrangement does not require a proposal. The person in charge from the Exam Unit books the exam hall /classrooms according to the exam schedule.
+确保考试期间，配备课桌的考场/教室被适当分配为考试场地。
+1.    Midterm Exams期中考试
+o  If the class size is large, exam venues can be booked through the Exam Unit. Others can book directly through the Academic Coordinator.
+如果班级人数较多，可以通过考试部门预订考场。其他班级人数较多的考生可以直接通过学术协调员预订。
+o  There is no requirement for a seating plan.无需座位表。
+o  The Exam Unit books available LY 3 exam hall / desk-set classrooms (if no classes are scheduled) and informs the lecturers.
+如果没有安排课程，考试部门会预订 LY 3 考场/课桌教室的可用座位，并通知讲师。
+2.   Final Exams 期末考试
+o  On the Thursday before the exam week, all desk-set classrooms must be booked in advance to arrange desks and chairs.
+考试周前的周四，所有带课桌的教室必须提前预订，以便安排桌椅。
+o  During exam week, bookings in blocks with exams (A1, A2, A4) are strictly for exam purposes and not open for other activities.
+考试周期间，A1、A2、A4 等考试时间段的预订仅限用于考试，不得用于其他活动。
+o  A random seating plan is required. 座位安排需随机安排。
+o  The final exam timetable is set by the Exam Unit and released to lecturers and students within a specified timeframe. 
+期末考试时间表由考试部门制定，并在规定时间内发布给教师和学生。
+3.   Alternative Exams 替代考试
+o  In the first week of the next semester, the number of exam venues needed is estimated and booked accordingly.
+下学期第一周，我们将估算并预订所需的考场数量。
+o  There is no requirement for a seating plan. 无需安排座位表。
+
+PAIN POINT
+•      Midterm exam venues are not reflected in the system and are only communicated via email  by the lecturer. If there is a change in schedule, students may miss the updated information.
+期中考试地点信息不包含在系统中，仅由讲师通过电子邮件通知。如果考试安排有变，学生可能会错过更新信息。
+•      Invigilation for alternative exams is also not recorded in the system.
+替代考试的监考信息也不会记录在系统中。
+
+TO BE
+•      The system should allow admin to select the exam venue as 3 category and specify whether a random seating plan is needed for that category.
+系统应允许管理员选择考试场地作为第 3 类，并指定该类别是否需要随机座位安排。
+•      Once the time and venue for midterm or alternative exams are booked, they should be displayed in the system.
+期中考试或替代考试的时间和场地预订完成后，应显示在系统中。
+
+ D          STUDENT  INFO
+ D-001               STUDENT  LIST
+D-001/01                                   STUDENT PROFILE
+
+Background/ Purpose
+Consolidate all student personal and visa information from application to graduation on a single page. Support batch data export for MOE reports,  graduation records, etc.
+整合学生从申请到毕业的所有个人信息及签证信息，并整合至一页。支持批量导出数据，用于教育部报告、毕业记录等。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.) ☒ Other System: Barracuda
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+1.    Pre-Admission (Application Stage) 入学前（申请阶段）:
+o Students fill out Application Form. 学生填写申请表。
+o Admission inputs data into Barracuda; sends to AC PIC, who enters it into the AC system.
+招生办公室将数据录入 Barracuda 系统；发送给招生办公室负责人 (PIC)，PIC 将数据录入招生办公室系统。
+o Different programme ACs assign timetables to students.
+不同项目的招生办公室会为学生分配课程表。
+
+
+
+
+2.    Registration Day 注册日:
+o  Students report at the new student hall. 学生在新学生宿舍报到。
+o  Admission verifies documents and activates student status. 
+招生办公室核实文件并激活学生身份。
+o  Student complete department registrations, submit photos to IT for student card, and activate campus email & AC system.
+学生完成院系注册，向IT部门提交照片申请学生证，并激活校园电子邮件和AC系统。
+o  Students view timetable, register for courses, check into hostel, etc.
+学生查看课程表、注册课程、入住宿舍等。
+
+
+3.    Late Registration 延迟注册:
+o  Admission updates student info daily; AC inputs into the system.
+招生办公室每日更新学生信息；招生办公室将信息录入系统。
+o  Students visit departments individually.
+学生单独到访各部门。
+o  If students don’t report by Week 4, Admission marks them as “unregistered”; AC drops courses, notifies school, lecturer updates attendance list.
+如果学生在第四周前未到校报到，招生办公室将标记为“未注册”；招生办公室将取消课程，通知学校，讲师将更新出勤名单。
+4.    International Student Visa 国际学生签证:
+o  Submit documents and payment for visa; wait eVAL proceed to 70% completion in EMGS website
+提交文件并支付签证费；等待 eVAL 在 EMGS 网站上完成 70%
+
+https://visa.educationmalaysia.gov.my/emgs/application/searchForm/?___SID=S
+
+
+o  Apply for e-Visa, fill out form with e-Visa, MCDA, flight info.
+申请电子签证，填写包含电子签证、MCDA 和航班信息的表格。
+o  Assigned ZGXS staff consolidates and informs IO 3 days before arrival.
+指定的 ZGXS 工作人员会在学生抵达前 3 天进行整合并通知学生指导老师 (IO)。
+o  IO notifies EMGS; students pass immigration, are picked up by bus.
+学生指导老师通知 EMGS；学生通过移民局审核后，学校会安排巴士接送学生。
+o  After arrival: submit passport to IO, do medical check-up, apply for Student Pass.
+抵达后：向学生指导老师提交护照，进行体检，申请学生准证。
+o  IO updates visa and iKad validity in Excel, returns passport to student.
+学生指导老师在 Excel 中更新签证和 iKad 的有效期，并将护照返还给学生。
+o  3 months before expiry, IO reminds students to renew and requests academic records and documents.
+签证到期前 3 个月，学生指导老师会提醒学生续签，并要求学生提供学业记录和相关文件。
+5.    Profile Updates 个人资料更新:
+o  Contact/email changes: student emails Admission/AC, who update Barracuda and AC system.
+联系方式/邮箱变更：学生需向招生办公室/招生顾问发送电子邮件，以便其更新 Barracuda 和招生顾问系统。
+o  Name/passport no. changes: submit supporting documents, notify Admission/AC for system update.
+姓名/护照号码变更：提交证明文件，并通知招生办公室/招生顾问进行系统更新。
+6.    Programme Change 换项目（转专业）:
+o  Programme info updated in system from the start of the new semester.
+新学期开始，系统中的项目信息已更新。
+7.   Data Export 数据导出 :
+o  The student information stored in the system is very minimal and incomplete.
+系统中存储的学生信息非常少且不完整。
+
+Student information from AC system 来自 AC 系统的学生信息:
+
+Student information from barracuda system 来自barracuda系统的学生信息:
+
+
+
+o Student information required by MOE 教育部要求的学生信息
+
+
+
+PAIN POINT
+1.    Phone numbers or email addresses provided on the application form cannot be verified, often resulting in errors when contacting students.
+申请表上提供的电话号码或电子邮件地址无法验证，经常导致联系学生时出错。
+2.    Data is shared via Excel; system sync issues when info/status changes.
+数据通过 Excel 共享；信息/状态发生变化时系统同步出现问题。
+3.    Visa progress must be checked manually on EMGS site.
+必须在 EMGS 网站上手动查看签证进度。
+4.    Visa documents submitted by email and stored separately on XMdrive.
+签证文件通过电子邮件提交，并单独存储在 XMdrive 上。
+5.    Visa/iKad dates are manually entered in Excel
+签证/iKad 日期需在 Excel 中手动输入。
+6.    Medical checks may clash with class; leave approval requires screenshots.
+体检日期可能与课程日期冲突；请假审批需要提供屏幕截图。
+7.    The information that required by MOE is done manually by add in additional information    extract from student file. This process takes longer time to prepare so a lot of manpower is needed to prepare it.
+教育部要求的信息是通过从学生档案中提取附加信息手动添加完成的。此流程准备时间较长，因此需要大量人力。
+
+TO BE
+1.    Online Application在线申请:
+o  Students apply through an online form with phone/email verification and upload documents.
+学生通过在线表格申请，并进行电话/邮件验证和上传文件。
+o  Admission reviews and offers admission; auto-generates and sends offer letter.
+招生办公室审核并发出录取通知书；自动生成并发送录取通知书。
+o  Upon acceptance, status is set to “Pending Registration.”
+录取后，状态设置为“待注册”。
+o  Academic Office sees expected intake and system auto-generates timetable.
+教务处查看预计招生人数，系统自动生成时间表。
+2.    Registration Day 注册日:
+o  Admission verifies documents, activates student in system. Then students can log in APP using student ID and password.
+招生办公室验证文件，在系统中激活学生。然后学生可以使用学生ID和密码登录APP。
+o  App shows register counters and checklist progress.
+APP显示注册计数器和核对清单进度。
+3.    Late Registration 延迟注册:
+o  Students follow app instructions to complete registration.
+学生按照APP说明完成注册。
+o  After 4 weeks, system allows Admission to mark as “Unregistered” or “Pending Next Intake.”
+4周后，系统允许招生办公室将状态标记为“未注册”或“待下次招生”。
+o  System auto-drops courses, notifies AC, faculty, lecturers.
+系统自动删除课程，并通知AC、教职员工和讲师。
+
+4.    International Visa Info 国际签证信息:
+o  Students upload visa docs directly; IO gets real-time updates. 
+学生直接上传签证文件；IO获取实时更新。
+o  The system can interface with EMGS to automatically retrieve data; notifies admin/student at 70% progress.
+系统可与EMGS接口自动检索数据；进度达到 70% 时通知管理员/学生。
+o  Medical check-up schedules entered into system, cross-checked with class time, auto-generates leave application record.
+体检时间表录入系统，与上课时间核对后，自动生成休假申请记录。
+o  The system records the time when students submit their passports. When the visa progress reaches 100%, the system can notify the IO to collect the passport.
+系统记录学生提交护照的时间。签证进度达到 100% 时，系统会通知招生办公室 (IO) 领取护照。
+o  IO updates visa/iKad expiry in system—visible to students and AC.
+招生办公室 (IO) 会在系统中更新签证/iKad 到期日期，学生和招生办公室 (AC) 均可查看。
+o  4 months before expiry, the system notifies the Academic Office (AC) with a student list to review for any special cases and prepare supporting documents if needed.
+到期前 4 个月，系统会将学生名单通知教务处 (AC)，以便审核特殊情况并准备必要的证明文件。
+o  3 months before expiry, the system can send notifications to inform students about visa renewal or cancellation procedures.
+到期前 3 个月，系统会发送通知，告知学生签证续签或取消的流程。
+5.    Profile Updates 个人资料更新:
+o  Students submit changes with documents via system. 学生通过系统提交文件变更。
+o  After review by the Admissions Office, the system updates the information and logs each update.
+经招生办公室审核后，系统更新信息并记录每次更新。
+6.    Programme Change 换项目（转专业）:
+o  After final results, system updates programme info and enables credit transfer application.
+最终成绩公布后，系统更新课程信息并启用学分转换申请。
+o  Course registration follows new programme schedule.
+课程注册将按照新的课程安排进行。
+7.   Data Export 数据导出:
+o  System can generate personal info reports required by MOE.
+系统可以生成教育部要求的个人信息报告。
+
+D-001/02                             STUDENT STATUS INFO
+Background/ Purpose
+Track and update each student’s academic status in the system. Students apply for status changes online; once approved, status updates are reflected system-wide.
+在系统中跟踪并更新每位学生的学业状态。学生可在线申请更改学业状态；一旦获得批准，状态更新将反映在整个系统中。
+Current
+Process
+☒ AC System   ☒ Manual Process (Form, Excel, etc.) ☒ Other System: Barracuda
+Priority
+☒ 1st  Phase (Urgent and Important)    □ 2nd Phase (To be developed)
+WORKFLOW (AS IS)
+1. Enrollment注册
+  PRE-REGISTER → ACTIVE 预注册 → 在校:
+o  Student accepts offer and reports to campus within 4 weeks before intake.
+学生接受录取并在入学前4周内到校报到。
+o  International students must reach 70% visa progress (EMGS) within this time.
+国际学生必须在此期限内达到70%的签证进度（EMGS）。
+  PRE-REGISTER → UNREGISTERED 预注册 → 未注册:
+o  If not reported within 4 weeks after intake, status changes to unregistered.
+如果在入学后4周内未报到，状态将更改为未注册。
+  PRE-REGISTER → KIV 预注册 → KIV:
+o  If pending offer to next intake: Admission revise the offer letter for the next intake.
+如果等待下一届入学的录取通知书：招生办公室将修改下一届入学的录取通知书。
+2. Inbound Mobility （外校）交换生项目
+  INBOUND MOBILITY → ACTIVE (INBOUND MOBILITY) 交换生 → 在校：
+o  Students from other universities apply via the Global Engagement and Partnerships Office.
+其他大学的学生通过全球参与与合作办公室申请。
+o  Submit forms, payment, visa docs; choose study duration.
+提交表格、付款和签证文件；选择学习期限。
+o  System restricts course access (e.g., thesis/internship not allowed).
+系统限制课程访问（例如，不允许论文/实习）。
+o  Mobility grades excluded from class performance analytics.
+交换生成绩不计入课堂表现分析。
+o  3 months before term ends, students are notified to proceed visa cancelation procedure.
+学期结束前3个月，学生将收到通知，要求办理签证取消手续。
+  ACTIVE (INBOUND MOBILITY) → COMPLETION (INBOUND MOBILITY)在校→完成学业:
+o After completing visa cancellation, accommodation clearance, and fees, students receive transcripts and certificates. Status changes accordingly.
+完成签证取消、住宿安排和费用后，学生将收到成绩单和证书。身份将相应更改。
+  Refer to Application Form 01 请参阅申请表01
+3. Outbound Mobility （本校）交换生
+  ACTIVE → ACTIVE (OUTBOUND MOBILITY)在校 → 在校（本校交换生）:
+o XMUM students apply through the system with the Outbound Mobility Form, offer letter, and Mobility details.
+XMUM 学生通过系统提交出站流动表、录取通知书和流动详细信息进行申请。
+o  AC & AC HOD verifies and updates semester status.
+AC 和 AC HOD 验证并更新学期状态。
+  ACTIVE (OUTBOUND MOBILITY) → RESUMPTION在校（本校交换生）→恢复：:
+o  Upon return, student submits completion documents.
+返校后，学生提交完成文件。
+o  AC verifies and reverts status to active.
+AC 验证并将状态恢复为活跃状态。
+
+
+4. Programme Transfer 转学
+  ACTIVE → PROGRAMME TRANSFER 在校 → 转专业:
+o  Based on nationality, intake, and visa, different transfer categories (3–9).
+根据国籍、招生情况和签证，转学类别分为 3-9 类。
+o  Students submit transfer forms and consent letter within deadlines.
+学生须在规定时间内提交转学申请表和同意书。
+o After department and VP approval, approval letter sent to student and departments for arrangement (offer, visa, fees, etc.).
+经院系和副院长批准后，批准书将发送给学生和院系，以便安排相关事宜（例如录取通知、签证、学费等）。
+  Refer to Application Form 02 请参阅申请表 02
+
+
+5. Deferment / Resumption休学/复学
+  ACTIVE / PROGRAMME TRANSFER → DEFERMENT 在校/转专业生  → 休学:
+o  Submit deferment form with supporting docs.
+提交休学申请表及相关证明文件。
+o  International students: 1 semester only. Local students: up to 1 year.
+国际学生：仅限1个学期。本地学生：最多1年。
+o  If deferring current semester: drop current courses, notify departments & school.
+如果选择本学期休学：请退修现有课程，并通知相关院系和学院。
+o  If deferring next semester: wait for current results, then remove next semester timetable.
+如果选择下学期休学：请等待当前成绩公布，然后删除下学期的课程表。
+  DEFERMENT → RESUMPTION 休学 → 复学:
+o  If visa expires within 3 months before return, notify for renewal. 
+如果签证在返校前3个月内到期，请通知学校续签。
+o  Outstanding fees must be cleared before resuming.
+必须结清所有未缴费用后方可复学。
+  Refer to Application Form 03请参阅申请表03
+
+
+6. Withdrawal / Incomplete 退学/未完成学业
+  ACTIVE / PROGRAMME TRANSFER / RESUMPTION → WITHDRAWAL 有效/转专业生/复学生→ 退学:
+o  Submit withdrawal form, consent letter, supporting docs.
+提交退学申请表、同意书及其他证明文件。
+o  Notify all departments. Drop all courses.通知所有院系，取消所有课程。
+  WITHDRAWAL → INCOMPLETE 退学生→ 未完成学业:
+o  If within 6 months, students can apply for "Certificate of Completion" (completed 1 year + 8 credits). 
+如果在6个月内完成学业，学生可以申请“结业证书”（完成1年并且获得8个学分）。
+o  Submit form and photo.提交表格和照片。
+  Refer to Application Form 04请参阅申请表04
+
+
+7. MIA (Missing In Action) MIA（失踪）
+  ACTIVE / PROGRAMME TRANSFER / DEFERMENT / RESUMPTION → WITHDRAWAL (MIA) 在校/转学/休学/复学 → 失踪（MIA）:
+o  Student unreachable for 2 terms or 0% attendance; No withdrawal form submitted.
+o AC sends Initial Withdrawal Notice to campus email/personal email/parent email (includes address info).
+o  If no response in 5 working days, Withdrawal Notice is sent.
+  WITHDRAWAL (MIA) → WITHDRAWAL:
+o  Once student submits withdrawal form and completes procedures, status updates to withdrawal.
+  Refer to Letter 05
+
+
+8. Graduation毕业
+8.1 Within Max Study Period 在最长学习期限内
+  ACTIVE / PROGRAMME TRANSFER / RESUMPTION → COMPLETION 在校 / 转专业生 / 复学生 → 完成学业:
+o  Student completes credits. After BOE, identify graduation batch and change status to completion. 
+学生修满学分。毕业评估 (BOE) 结束后，确认毕业批次并将状态更改为完成。
+o Issue LOC. 签发毕业证书 (LOC)
+  COMPLETION → GRADUATED 完成学业 → 毕业:
+o After Degree Awarding Committee approval, update status to graduated.
+经学位授予委员会批准后，将状态更新为毕业。
+
+
+
+Graduation
+Batch 
+毕业批次
+Date of LOC 
+毕业日期
+Date of Graduation Certificate
+毕业证书日期
+Date of Degree Certificate
+学位证书日期
+Remark
+备注
+2501
+2501 Uni BOE Date
+2501 Uni BOE Date
+2506 Degree Awarding
+Committee endorsement date
+
+2503
+2503 Uni BOE Date
+2503 Uni BOE Date
+2506 Degree Awarding
+Committee endorsement date
+
+
+
+2506
+
+
+2408/2501/2503 Uni BOE Date
+
+
+2506 Degree Awarding
+Committee endorsement date
+
+
+2506 Degree Awarding
+Committee endorsement date
+Chinese students
+enrolled in 3-year
+programme and complete the
+required credits
+within a period of 3 to 4 years.
+2508
+2508 Uni BOE Date
+2508 Uni BOE Date
+2508 Degree Awarding
+Committee endorsement date
+
+
+8.2 Exceed Max Study Period (≥90% credits) 超过最长学习期限（获得学分≥90%学分）
+  ACTIVE / PROGRAMME TRANSFER / RESUMPTION → COMPLETION WITHOUT GRADUATION* 在校 / 转专业 / 复学 → 完成但不毕业*::
+o  If 90%+ credits completed within max duration (6 years for 3- or 4-year programmes, and 7 years for 5-year programmes), can apply for "Completion without
+Graduation."
+如果在最长学习年限内（3年制或4年制项目6年，5年制项目7年）修满90%以上学分，可申请“结业不毕业”。
+o  Submit application form. (Chinese students count from registration date.)
+提交申请表。（中国学生从注册日期起计算。）
+  COMPLETION WITHOUT GRADUATION* → COMPLETION 完成学业但不可毕业* → 完成学业:
+o  In 7th/8th year, if all credits are completed, apply to convert to graduation. 
+在第7/8年，如修满所有学分，可申请转为毕业。
+  COMPLETION → GRADUATED 完成学业 → 毕业 : 
+o  Upon Degree Committee approval, status becomes graduated.
+经学位委员会批准，即可毕业。
+  COMPLETION WITHOUT GRADUATION* → COMPLETION WITHOUT GRADUATION 完成学业但不可毕业* → 完成学业但不可毕业:
+o  If still incomplete in 7th/8th year, must submit withdrawal form. If not, initiate withdrawal. 
+如第7/8年，仍未完成学业，必须提交退学申请。否则，可申请退学。
+  Refer to Application Form 06 请参阅申请表06
+
+Completion without
+Graduation Batch
+（6th years)
+Graduation
+Batch
+（7th Year）
+Date of LOC
+Date of Graduation Certificate
+Date of Degree Certificate
+
+
+2408 Uni BOE Date
+2501
+2501 Uni BOE Date
+2501 Uni BOE Date
+2506 Degree Awarding
+Committee endorsement date
+
+2503
+2503 Uni BOE Date
+2503 Uni BOE Date
+2506 Degree Awarding
+Committee endorsement date
+
+2508
+2508 Uni BOE Date
+2508 Uni BOE Date
+2508 Degree Awarding
+Committee endorsement date
+
+
+2501 Uni BOE Date
+2503
+2503 Uni BOE Date
+2503 Uni BOE Date
+2506 Degree Awarding
+Committee endorsement date
+
+2508
+2508 Uni BOE Date
+2508 Uni BOE Date
+2508 Degree Awarding
+Committee endorsement date
+
+2601
+2601 Uni BOE Date
+2601 Uni BOE Date
+2606 Degree Awarding
+Committee endorsement date
+
+
+2503 Uni BOE Date
+2508
+2508 Uni BOE Date
+2508 Uni BOE Date
+2508 Degree Awarding
+Committee endorsement date
+
+2601
+2601 Uni BOE Date
+2601 Uni BOE Date
+2606 Degree Awarding
+Committee endorsement date
+
+2603
+2603 Uni BOE Date
+2603 Uni BOE Date
+2606 Degree Awarding
+Committee endorsement date
+
+8.3 Exceed Max Study Period (<90% credits) 超过最长学习期限（<90% 学分）
+  ACTIVE / PROGRAMME TRANSFER / RESUMPTION → INCOMPLETE 在校 / 转专业 / 复学 → 未完成学业:
+o  Less than 90% credits completed in max period = incomplete status.
+最长期限内完成的学分少于 90% = 未完成状态。
+o  No form required.
+无需填写表格。
+
+PAIN POINT
+•   Different officers manage different statuses; manual updates required across multiple platforms.
+不同的主管负责不同的状态；需要跨多个平台手动更新。
+•   Cross-department approvals may stall; high volume leads to poor tracking.
+跨部门审批可能会停滞；审批量大会导致追踪不畅。
+•   Manual course drops and notification to departments after status changes.
+状态变更后，手动取消课程并通知各部门。
+TO BE
+•    All applications are submitted via student app.
+所有申请均通过学生应用程序提交。
+•    System routes requests to relevant departments for online approval.
+系统将请求转发至相关部门进行在线审批。
+•     Once approved, status auto-updates, and system notifies AC, faculties, and students.
+申请获批后，状态将自动更新，系统会通知招生办公室 (AC)、教职员工和学生。
+•    Status changes auto-link with timetables, exam arrangements, and visa tracking.
+状态变更将自动与课程表、考试安排和签证追踪关联。
+•     Students can track progress, get reminders for pending cases, and upload missing documents.
+学生可以追踪进度、接收待审案件提醒并上传缺失文件。
+
+D-001/03                                      PAYMENT  INFO
+
+Background/ Purpose
+Ensure students are informed of the required fees before or during course
+registration period, and that registration and course commencement can only proceed after payment is completed.
+确保学生在课程注册前或注册期间了解所需费用，并且只有在付款完成后才能进行注册和课程开始。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.) ☒ Other System: Barracuda
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+
+
+
+WORKFLOW (AS IS)
+1. Outstanding Fee 未缴费用
+•      During course registration for a new semester, if a student has unpaid fees from the   previous semester, the system blocks access to registration. Students must clear their outstanding payments before they can register and view their timetables.
+新学期注册课程时，如果学生有上学期未缴费用，系统将冻结注册权限。学生必须先结清未缴费用，才能注册并查看课程表。
+o  The Finance Department shares a list of students with outstanding payments from the previous semester.
+财务部会分享上学期未缴费用的学生名单。
+o  If a student inquiry about being unable to log into the system, they are advised to contact the IT department. IT will inform them of the outstanding fees and direct  them to Finance.
+如果学生咨询无法登录系统，建议联系IT部门。IT部门会告知学生未缴费用，并引导学生联系财务部门。
+o  Once payment is completed, Finance notifies the relevant department to unblock the student account.
+付款完成后，财务部会通知相关部门解除学生账户冻结。
+•      If a student applies for resumption or programme transfer but has outstanding payments, their application cannot be approved.
+果学生申请复课或转学，但有未缴费用，则无法批准其申请。
+o  The student submits application form
+学生提交申请表
+o  The outstanding amount is marked on the form and updated as “cleared” once payment is verified.
+未缴费用将在申请表上标记，并在付款核实后更新为“已结清”。
+2. Retake Fee & Extra Credit Fee 重修费及额外学分费
+•      Students retaking courses or registering for credits exceed their study plan must pay the relevant fees within the first 1–2 weeks of the semester.
+重修课程或注册超出学习计划学分的学生必须在学期开始后的1-2周内缴纳相关费用。
+•      An email is sent a week before the semester starts to announce course registration.
+学期开始前一周，学校会发送电子邮件通知课程注册。
+•      Students submit an online Course Retake/Add/Drop Form (Sample1), which AC reviews
+daily. If payment is required and no timetable conflict, AC updates an online Excel file (Sample2) share to Finance.
+学生提交在线课程重修/添加/删除表格（样例1），课程顾问会每日审核。如果需要付款且课程安排没有冲突，课程顾问会更新一个在线Excel文件（样例2）并分享给财务部。
+•      Finance generates bills by 4pm daily and update in excel file. After payment, students submit official receipts, which AC verifies before manually adding the course and notifying the
+student.
+财务部每天下午4点前生成账单，并以Excel文件的形式更新。付款后，学生提交正式收据，课程顾问会核实收据，然后手动添加课程并通知学生。
+•      If students do not pay within course registration period, AC sends reminders. If students cancel the course, AC email Finance to cancel the bill.
+如果学生未在课程注册期限内付款，课程顾问会发送提醒邮件。如果学生取消课程，课程顾问会通过电子邮件通知财务部取消账单。
+
+Sample1: Course Retake/Add/Drop Form 重修/添加/退出课程表格
+
+
+
+
+
+
+
+
+
+
+Sample2: Payment Required_Course Retake Application 需付款_课程重修申请
+
+
+
+
+
+
+PAIN POINT
+
+•      A high volume of student inquiries at the beginning of the semester.
+学期开始时学生咨询量很大。
+•      Cross-department coordination and time required for billing delay the course registration process.
+跨部门协调和计费时间较长，导致课程注册流程延误。
+•      After payment, students sometimes fail to provide the official receipt. AC must follow up multiple times to confirm fee payment before adding the course.
+付款后，学生有时无法提供正式收据。学生管理委员会必须多次跟进，确认已付款后才能添加课程。
+
+TO BE
+1. Outstanding Fees: Auto-Reminder 未缴费用：自动提醒
+•      Students can view outstanding fees conveniently on the app. Reminders are automatically sent 2 months/ 1 month/ 2 weeks before the semester begins, prompting students to
+complete payment before the semester starts.
+学生可在应用程序上便捷地查看未缴费用。系统会在学期开始前2个月/1个月/2周自动发送提醒，提醒学生，在学期开始前完成付款。
+•      If students are unable to log into the student system due to unpaid fees, the system provides a direct link to complete the payment and reactivate access.
+如果学生因未缴费用而无法登录学生系统，系统会提供直接链接，方便学生完成付款并重新激活访问权限。
+•      When students with outstanding fees apply for resumption or programme transfer, the system automatically detects the unpaid amount and inform them to settle.
+当有未缴费用的学生申请复课或转学时，系统会自动检测未缴费用并通知其结清。
+2. Course Registration with Automated Billing 课程注册与自动计费
+•      Within the course registration period, students can use the app to add/drop/retake courses. The system checks for schedule conflicts.
+在课程注册期间，学生可以使用应用程序添加/退课/重修课程。系统会检查课程安排是否冲突。
+•      Once submitted, AC reviews the request: approve, reject, or request changes (e.g., based on available quota, prerequisites, or impact on graduation timeline).
+提交申请后，学生助理 (AC) 会审核申请：批准、拒绝或请求更改（例如，根据可用名额、先修课程要求或对毕业时间表的影响）。
+•      If approved and no payment is required, the course is automatically added, and both student and lecturer are notified.
+如果申请获得批准且无需付款，则课程将自动添加，学生和讲师都会收到通知。
+•      If payment is required (retake/extra credit), the system generates the bill automatically to inform student. Once payment is completed, the course is added directly, and both
+instructor and AC are notified.
+如果需要付款（重修/额外学分），系统会自动生成账单通知学生。付款完成后，课程将直接添加，讲师和学生助理 (AC) 都会收到通知。
+4. Retake Cancellation 取消重考
+•      If the student decides not to retake a course/ take extra credit course within the registration period, they can click "Cancel" with the reason.
+如果学生决定在注册期限内不重修课程/选修额外学分课程，可以点击“取消”并说明原因。
+•      AC reviews the cancellation request and approves/rejects it. Finance will then cancel or refund the bill accordingly.
+财务部门审核取消申请并批准/拒绝。财务部门将根据情况取消或退还账单。
+
+D-001/04                                      PTPTN
+Background/ Purpose
+To manage PTPTN-related status of local students from application until graduation or withdrawal.
+管理本地学生的 PTPTN 相关身份，从申请到毕业或退学。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+□ 1st  Phase (Urgent and Important)       ☒ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+•      Local students applying for PTPTN must submit an application form.
+申请 PTPTN 的本地学生必须提交申请表。
+•      At designated times each semester, student results from the previous semester must be submitted according to the PTPTN list.
+每学期指定时间，学生必须根据 PTPTN 名单提交上一学期的成绩。
+•      If a student has no results for the previous semester, a reason must be provided.
+如果学生没有上一学期的成绩，必须提供理由。
+•      PTPTN-related updates are needed if a student withdraws or changes programme.
+如果学生退学或更改课程，则需要提供 PTPTN 相关的更新信息。
+PAIN POINT
+•     Staff must manually trace and verify student status based on PTPTN data.
+工作人员必须根据 PTPTN 数据手动追踪和验证学生身份。
+•     If a student withdraws or programme transfer, it is necessary to check whether they have applied for PTPTN.
+如果学生退学或转学，必须检查他们是否已申请 PTPTN。
+TO BE
+•      Once a student is approved for PTPTN, the marks their status and period in system.
+学生一旦获得 PTPTN 的批准，系统就会记录其状态和学制。
+•      For students marked as “PTPTN”, their semester CGPA records can be exported in one click.
+对于标记为“PTPTN”的学生，可以一键导出其学期 CGPA 记录。
+•      If a student defers studies, the system will indicate that no results are available for the semester, with reasons specified.
+如果学生休学，系统将显示该学期没有成绩，并说明原因。
+•      If a student under PTPTN applies for withdrawal or programme transfer, the system will notify the PTPTN department.
+如果 PTPTN 的学生申请退学或转学，系统将通知 PTPTN 部门。
+D-001/05                                     ACCOMMODATION
+
+Background/ Purpose
+To ensure accurate accommodation checkout, the Accommodation Office will verify a student’s academic status before approval.
+为确保准确办理住宿手续，住宿办公室将在批准前核实学生的学业状况。
+Current
+Process
+☒ AC System     □ Manual Process (Form, Excel, etc.) ☒ Other System: Barracuda
+Priority
+□ 1st  Phase (Urgent and Important)       ☒ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+•     The Barracuda system records each student’s enrolment and expected graduation date.
+Barracuda 系统记录每位学生的入学情况和预计毕业日期。
+•     The Accommodation Office needs to confirm the list of graduating students in advance, as room allocation for new intakes depends on the number of expected graduates.
+住宿办公室需要提前确认毕业生名单，因为新生的房间分配取决于预计毕业人数。
+•      If a student applies for early checkout or stays beyond graduation, the Accommodation Office must verify the status with Academic Affairs Office. (1 month notice is required for checkout)
+如果学生申请提前退房或毕业后继续留校，住宿办公室必须与教务处核实情况。（退房需提前 1 个月通知）
+A. Early Checkout 提前退房
+•     Early Graduation/Withdrawal 提前毕业/退学
+o Some students graduate early due to credit transfers (internal/external).
+部分学生因学分转移（校内/校外）而提前毕业。
+o Withdrawal may also happen mid-semester.
+学期中期也可能退学。
+•     Deferment & Resumption 休学与复学
+o Students must choose to either remain their accommodation (with fees) or check out.
+学生必须选择继续住宿（需支付费用）或退学。
+o If they check out, they must reapply for accommodation upon resumption.
+如果退学，复学后必须重新申请住宿。
+•     Internship 实习
+o Internship arrangements vary by programme. 实习安排因课程而异。
+o International students may intern in their home countries. 国际学生可以在本国实习。
+o Some students choose to check out during their internship semester. 
+部分学生选择在实习学期期间退学。
+o Accommodation Office must verify if the student is interning and whether it is their final semester.
+住宿办公室必须核实学生是否实习以及这是否是他们的最后一个学期。
+	•	Extended Stay: Students who failed courses / Deferment & Resumption 
+延长逗留时间：课程不及格的学生/延期和复课
+PAIN POINT
+•     The Accommodation Office cannot track real-time status for deferment or withdrawal applications
+住宿办公室无法实时追踪延期或退学申请的状态。
+•      Expected graduation date / Internship semester changes are not automatically updated— Accommodation Office need check with AA one by one case.
+预计毕业日期/实习学期变更不会自动更新——住宿办公室需要逐一与AA核实。
+•      Manual confirmation takes several days and delays the checkout process.
+手动确认需要几天时间，并会延迟退房流程。
+•      if the internship is the final semester, early checkout and visa cancellation (for international students) are required before 1 month.
+如果实习是最后一个学期，则需要在1个月前提前退房并取消签证（针对国际学生）。
+
+TO BE
+•     2-3 Months Before New Semester: Students, faculty, and AA confirm internship status in next  semester and whether it is the final semester. Finalized list to be shared with the AO and IO.
+新学期开始前2-3个月：学生、教师和助理（AA）确认下学期实习情况以及是否为最后一个学期。最终名单将与助理（AO）和学生事务官（IO）共享。
+•     After Results Released: The system generates a list of students expected to be in their final semester based on credit completion. After AC’s verification, the AO and IO can make early arrangements for    visa cancellation and checkout.
+成绩公布后：系统将根据学分完成情况生成预计进入最后一个学期的学生名单。经学生事务官（AC）审核后，助理（AO）和学生事务官（IO）可提前安排签证取消和退房事宜。
+•     Online Leave/Withdrawal Application 在线休假/退学申请:
+Accommodation Office can view real-time application status through the system for immediate verification.
+住宿办公室可通过系统实时查看申请状态，并立即进行核实。
+
+
+
+D-002                 STUDY  PLAN
+
+
+Background/ Purpose
+Based on the student’s intake and programme, the system should generate a corresponding Standard Study Plan. According to the credits completed each semester, generate the student’s Actual Study Plan. This allows the student,  school, AC, IO to stay updated.
+系统应根据学生的入学情况和课程设置，生成相应的标准学习计划。并根据学生每学期完成的学分，生成学生的实际学习计划。这样，学生、学院、AC 和 IO 都可以及时了解最新情况。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+
+Based on the Standard Study Plan, the AC needs to verify credit completion each semester according to the student’s exam result.
+根据标准学习计划，AC 需要根据学生每学期的考试成绩来验证学分完成情况。
+•      To prepare the next semester’s Course Offer Plan
+制定下学期的课程安排计划
+•      To check for possible programme extension, maximum study duration, internship semester arrangements, and FYP/Thesis progress.
+查询课程延期的可能性、最长学习年限、实习学期安排以及FYP/论文进度。
+•      To assist IO renew the Study Plan for visa purposes.
+协助IO更新学习计划以用于签证申请。
+•      Graduation checks: Courses are categorised into different types. Students must meet the requirements for each category to graduate.
+毕业审核：课程分为不同类型。学生必须达到每个类别的要求才能毕业。
+
+
+
+
+
+•     The credits are mainly classified into 4 main categories 学分主要分为四类
+	•	   Completed Credits: Credits earned and passed. 已修学分：已获得并已通过的学分。
+2.    Pending Credits: Planned to be taken but not yet started. 待修学分：计划修读但尚未开始的学分。
+3.    Extra Credits: Additional GE/ME credits taken beyond the study plan, at the student’s own cost. 额外学分：学生自费修读学习计划以外的额外 GE/ME 学分。
+4.    Unfulfilled Credits: Failed to obtain the required credits due to failing courses, dropping courses, etc 未修学分：因课程不及格、退课等原因未能获得所需学分。
+
+
+
+
+1. Credit of Completed Credits 已修学分
+1) Complete Course 完成课程
+•      Credits passed each semester; used for GPA and CGPA calculation.
+每学期通过的学分；用于计算 GPA 和 CGPA。
+•      Grading systems vary by programme level; passing grade points must match the student’s programme, intake, and level.
+评分系统因课程级别而异；及格绩点必须与学生的课程、入学时间和级别相匹配。
+•      For internships: only Pass/Fail is shown; no grade points are calculated.
+实习：仅显示通过/不通过；不计算绩点。
+
+2) Credit Transfer 学分转换
+•      Internal: for students changing programmes within the university. Once transferred, the new course code under the new programme.
+校内：适用于在校内更换课程的学生。转学后，新课程下的新课程代码将生效。
+‏o Before the new programme starts, students submit a credit transfer application to AAO.
+新课程开始前，学生需向AAO提交学分转换申请。
+o AAO categorises and forwards to the new programme’s HOP for approval.
+AAO进行分类并转发至新课程的HOP审批。
+o If course codes are the same → credits can be transferred.
+如果课程代码相同，则可转换学分。
+o If course codes differ but content overlaps ≥80% (e.g., GE to major course, or major to GE) → credits can be transferred.
+如果课程代码不同，但内容重叠度≥80%（例如，普通教育课程转为主修课程，或主修课程转为普通教育课程），则可转换学分。
+o Two or three old courses can be combined if they match 80% of a single new course → credits can be transferred.
+如果两门或三门旧课程与一门新课程的80%内容相似，则可以合并，从而转换学分。
+‏•      External: for credits obtained from other institutions. Once transferred, the new course code under the new programme.
+校外：适用于从其他院校获得的学分。转学后，新课程下的新课程代码将生效
+‏o Special check required for MPU2.1/2.2: Local students must complete both;
+‏MPU2.1/2.2需要特殊核对：本地学生必须完成两门课程
+o e.g., if MPU2.1 is done in a diploma, MPU2.2 must still be completed at XMUM.
+例如，如果MPU2.1是在文凭课程中完成的，则MPU2.2仍必须在XMUM完成。
+
+2 Pending Credits 待修学分
+•      Courses planned but not yet taken. AA not allow students to take future semester courses in advance. 
+‏已计划但尚未修读的课程。AA 不允许学生提前修读未来学期的课程。
+•      Each semester has a maximum and minimum credit limit.
+每个学期都有最高和最低学分限制。
+o  If a student’s credits are below the minimum due to Credit Transfer, they can apply to Add Pending Courses.
+如果学生的学分因学分转换而低于最低学分要求，可以申请添加待修课程。
+o  If their credits are below the normal plan, they can also apply to add Pending Courses.
+如果学生的学分低于正常计划，也可以申请添加待修课程。
+•     AC must check for excess credits, prerequisites, and timetable conflicts before approving adding courses.
+AC 必须在批准添加课程之前检查是否存在超额学分、先修课程要求以及课程表冲突。
+•      For special cases, students may apply for a Special Support Study Plan, subject to approval by the faculty, AC, and BOA: 特殊情况，学生可申请特殊支持学习计划，但需经教师、AC 和 BOA 批准
+o  Support for graduating students: they may exceed the maximum credit limit or take prerequisite courses concurrently.
+对毕业生的支持：他们可以超过最高学分限制或同时修读先修课程。
+o  If only 1–2 courses remain, students may take fewer than the minimum credit requirement.
+如果只剩下 1-2 门课程，学生可以修读低于最低学分要求的课程。
+
+3 Extra Credits 额外学分
+•     Additional GE/ME courses taken beyond the study plan at the student’s own cost. 
+‏学生自费修读学习计划以外的额外 GE/ME 课程。
+•     These do not count towards the required credits for graduation to prevent them from masking credit deficiencies in other categories.
+这些课程不计入毕业所需学分，以防止掩盖其他类别的学分不足。
+•     Students may apply for extra courses if they have completed the GE/ME requirements and there is no credit or timetable conflict.
+如果学生已完成 GE/ME 要求且不存在学分或课程表冲突，则可以申请额外课程。
+o  Student submits application → AC checks → verifies payment requirement → generates invoice → credits added upon payment → student notified.
+学生提交申请 → AC 审核 → 验证付款要求 → 生成发票 → 付款后添加学分 → 通知学生。
+
+o  Example: If 2 GE credits remain but a 3-credit course is chosen, 1 extra credit must be paid for. 
+例如：如果剩余 2 个 GE 学分，但选择了 3 个学分的课程，则必须支付 1 个额外学分。
+o  ME courses :
+     Some programmes require a total ME credit; if 2 ME credits remain but a 3- credit course is chosen, pay for 1 extra credit.
+有些课程要求总 ME 学分；如果剩余 2 个 ME 学分，但选择了 3 个学分的课程，则必须支付 1 个额外学分。
+     Some MEs have a flexible range (e.g., 14–16 credits); the main rule is
+fulfilling the required number of courses per group (e.g., choose 3 out of 5 in a group).
+有些 ME 课程的学分范围比较灵活（例如，14-16 个学分）；主要规则是每组课程必须达到要求的课程数量（例如，每组 5 门课程中选择 3 门）。
+
+4 Unfulfilled Credits 未完成学分
+•      Credits not earned due to failure, dropping the course, etc.
+因不及格、退课等原因未获得学分。
+•      The student must make up for the missing credits by adjusting the study plan; AC must review and approve.
+学生必须通过调整学习计划来弥补缺失的学分；AC 必须审核并批准。
+o  Some courses cannot be retaken in the same semester (e.g., internships or courses with prerequisites).
+某些课程不能在同一学期重修（例如，实习或有先修课程要求的课程）。
+1.   Failed Courses 不及格课程
+o  Prerequisite Courses: Varies by programme. Failing a prerequisite affects subsequent courses.
+先修课程：因课程而异。未通过先修课程会影响后续课程。
+     If a key prerequisite is failed, AC must ensure the student retakes it the following semester.
+如果未通过关键先修课程，AC 必须确保学生在下学期重修。
+     If a failed prerequisite affects other courses, AC must manually drop those from the timetable.
+如果未通过的先修课程影响其他课程，AC 必须手动将这些课程从课程表中删除。
+
+
+
+o  Non-Prerequisite Courses 非先修课程:
+     Students can choose which semester to retake. 学生可选择重修哪个学期。
+     For international students with CGPA below 2.0, it is recommended to retake immediately to raise credits and avoid visa renewal issues.
+对于 CGPA 低于 2.0 的国际学生，建议立即重修以提高学分并避免签证续签问题。
+   Major Courses: Must retake the same course or a designated equivalent.
+主修课程：必须重修同一门课程或指定的同等课程。
+   Electives (GE/ME): Can choose a different course code of the same type to fulfill the requirement.
+选修课（GE/ME）：可以选择相同类型的不同课程代码来满足要求。
+2.    Dropped Courses 退课
+o  If retaking would exceed the semester’s maximum credits or cause a timetable
+conflict, the student must drop other courses — requires AC approval and study plan update.
+如果重修会超过本学期的最高学分或导致课程表冲突，学生必须退出其他课程——需要获得AC批准并更新学习计划。
+o  If a student wants to take fewer courses due to special circumstances, AC approval is required, and the study plan must be updated and the student notified.
+如果学生因特殊情况希望减少选修课程，则需要获得AC批准，并且必须更新学习计划并通知学生。
+o  The system must check minimum credits; if below, the student must submit a reason, AC reviews, then BOA approves before changes are made.
+系统必须检查最低学分；如果低于最低学分，学生必须提交理由，AC审核，然后BOA批准后才能进行更改。
+o  Students must choose when to add back the dropped course, ensuring it does not exceed credit limits or conflict with prerequisites.
+学生必须选择何时重新添加已退出的课程，确保其不超过学分限制或与先修课程冲突
+o  Adding courses dropped earlier does not require extra payment.
+添加之前已退出的课程无需额外付费。
+
+PAIN POINT
+	•	   The current AC system is hard to detect potential programme extension.
+	•	目前的AC系统难以检测潜在的课程延期。
+	•	   The AC system cannot handle “retake M” or “retake F” with other courses, so the calculated completed credits are inaccurate.
+	•	AC系统无法处理“重修M”或“重修F”与其他课程的重修，因此计算出的已完成学分不准确。
+	•	   Each intake has a different study plan; the system cannot bulk-export credit completion by student — filtering must be done by programme and plan.
+	•	每次招生都有不同的学习计划；系统无法批量导出学生的学分完成情况——必须按课程和计划进行筛选。
+	•	   Students have a prerequisite course list but cannot easily see which ones are critical. Failing these causes multiple semesters of plan changes and potential delays.
+	•	学生有必修课程列表，但无法轻松确定哪些课程是关键的。未完成这些课程会导致多个学期的计划变更和潜在的学分延迟。
+	•	   The system cannot recognise when students retake failed courses using different course codes; confirmation is only done manually before graduation.
+	•	系统无法识别学生使用不同课程代码重修未通过课程的情况；只能在毕业前手动确认。
+	•	   For students with extended graduation time or CGPA below 2.0, AC must manually prepare a study plan for IO visa renewal and manually estimate minimum grades to reach CGPA 2.0.
+对于毕业时间延长或CGPA低于2.0的学生，AC必须手动制定IO签证续签的学习计划，并手动估算达到CGPA 2.0的最低成绩。
+7.    Special study plan changes requiring BOA approval cannot be bulk tracked; each faculty submits requests individually.
+需要BOA批准的特殊学习计划变更无法批量跟踪；每个学院单独提交申请。
+
+TO BE
+1.  Study Plan 学习计划
+o  The system should automatically update the study plan based on student progress and flag possible programme extensions.
+系统应根据学生进度自动更新学习计划，并标记可能延长的课程。
+o  Mark Unfulfilled Credits on the study plan with alerts for possible timetable conflicts.
+在学习计划中标记未修学分，并提醒学生可能出现的课程表冲突。
+2.   Special Cases & BOA Approval 特殊情况及学生学分委员会 (BOA) 审批
+o  Students can submit BOA applications through the system. Once approved, the
+system can automatically update the study plan for the selected students.
+学生可以通过系统提交 BOA 申请。申请获批后，系统将自动更新所选学生的学习计划。
+3.   Credit Completion Tracking 学分完成情况跟踪
+o  At the end of each semester, the system evaluates the student’s progress against the planned credits for that programme. 
+每学期末，系统会根据该课程的计划学分评估学生的学习进度。
+o  Shows precise credit progress per category, including Unfulfilled Credits, helping AC plan the next semester’s course offerings and verify graduation eligibility.
+显示每个类别的精确学分进度，包括未修学分，帮助学生委员会 (AC) 规划下学期的课程设置并验证学生的毕业资格。
+4.   Retake by Different Course Code 按不同课程代码重修
+o  When students apply, the system matches the correct retake course.
+学生申请时，系统会匹配正确的重修课程。
+o  For CGPA calculation, the system keeps the higher grade.
+系统将保留较高的 CGPA 成绩作为 CGPA 计算的依据。
+o  *Admin can handle special cases: e.g., if “retake M” course was discarded but the student requests it back, admin can restore the record upon approval.
+*管理员可处理特殊情况：例如，如果“重修M”课程被丢弃，但学生申请补修，管理员可在批准后恢复记录。
+5.   Credit Transfer 学分转换
+o  Internal: System has built-in rules for direct credit transfer.
+内部：系统内置直接学分转移规则。
+	•	Same course code and credits → direct transfer.
+课程代码和学分相同→直接认定。
+	•	  Previously approved different course code transfers are allowed (if syllabus changes, the faculty must review again).
+	•	允许先前已批准的不同课程代码转移（若教学大纲变更，须由学院重新审核）。
+	•	  Once programme change is approved and final results are available, students select courses to transfer in the system.
+	•	项目变更获批且最终成绩公布后，学生在系统中选择拟转入课程。
+	•	  The system matches the new intake’s course list and “Others”.
+	•	系统将匹配新生课程清单及“其他”类别。
+	•	  For “Others”, the student must select a matching course in the new plan — flagged as Subject to School Review.
+	•	“其他”类别课程，学生须在新培养方案中选择匹配课程——标记为“待学院审核”。
+	•	  Students must sign a consent form.
+	•	学生须签署同意书。
+	•	  Courses within the list → automatic approval, approval letter generated, student and faculty notified.
+清单内课程→自动审批，生成批准函并通知学生与学院。
+The new programme’s study plan automatically categorises these as Completed Credits — no need to re-enrol.
+新项目培养方案自动将此类课程归类为已修学分——无需重新选课。
+“Others” go through AAO for initial review and then HOP for final approval; students get notified afterward.
+“其他”类别课程先由AAO初审，再由HOP终审；审批结果将随后通知学生。 
+
+
+D-003           COURSE REGISTRATION
+
+D-003/01                                 COURSE REGISTRATION
+Background/ Purpose
+Different course category requires different course registration methods. The timetable for each student must be confirmed within the specified period before the new semester
+starts. For students whose timetable is not confirmed, the AC need follow up.
+不同课程类别对应不同的课程注册方式。每个学生的课程表需在新学期开始前的规定时间内确认。对于课程表未确认的学生，AC需进行跟进。
+Current
+Process
+☒ AC System   ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)    □ 2nd Phase (To be developed)
+WORKFLOW (AS IS)
+Time line 时间线：
+·The designated time frame for adding or dropping courses is TWO weeks ( for a long semester ) or ONE week (for a short semester from the start date of each semester.
+添加或退选课程的指定时间范围为：长学期两周，短学期从每学期开始之日起一周。
+Note: Students facing certain circumstances(eg:health problems,study difficulties,etc),may apply to drop a course before week 5(long semester)or week 2(short semester),and late applications will not be entertained.It should be noted that dropping required courses of the semester will result in an extension of the study duration.
+注意：面临特定情况（例如健康问题、学习困难等）的学生，可在长学期第5周或短学期第2周前申请退选课程，逾期申请不予受理。需注意，退选本学期必修课程会导致学制延长。 
+*Using the long semester as an example 以长学期为例 
+1. Two weeks before semester starts 学期开始前两周 :
+•     Standard Study Plan: AC enrolls students in core subjects according to the study plan before semester starts; students do not need to register these themselves.
+标准学习计划：AC会在学期开始前依据学习计划为学生注册核心课程，学生无需自行注册这些课程。
+•     AAO sends an email informing student of the registration period and instructions.
+教务处会发送邮件，告知学生课程注册时间及相关说明。
+•      Refer to email 01-03
+可查阅邮件01 - 03  
+2. One week before semester starts & Week 1-2 学期开始前一周&第1-2周 :
+•     Change Study Plan 更改学习计划 :
+For unfulfilled credits/ improving grades 对于未修满学分或想提高成绩的情况 :
+student submits add/drop/retake form → AC check → if approved → paid (retake fee/extra fee) → course is added/drop →student notified.
+学生提交添加（study plan内并且该上而未上的才能加/退（减）课（重修减课/超过学分上限的/个人原因退课）/重修表格→AC审核→若获批→支付（重修费或额外费用）→课程完成添加或退选→学生收到通知。
+•   Elective Course Registration 选修课注册 :
+New students select electives in Week 1; Seniors select before the semester starts.
+新生在第1周选选修课；高年级学生在学期开始前选择。
+During the add/drop period, students may drop unsuitable GE courses and choose others.
+在添加/退课期间，学生可退掉不合适的通识教育课程并另选其他课程。
+GE (General Elective) 通识选修课:
+
+
+o System sets which intakes/programmes need GE this semester, with credit limits.
+系统确定本学期哪些入学项目或课程需要通用教育学分及学分限制。
+o Registration occurs in 3 rounds; if a preferred course is not selected, students may try again in later rounds.
+注册分为3轮；若未选上首选课程，学生可在后续轮次再试。
+
+
+o GE info and restrictions are sent to students.
+通识教育相关信息及限制会传达给学生。
+o Students choose GE credits based on remaining requirements in each field.
+学生依据各领域的剩余要求来选取通识教育学分。
+o Example：
+For general elective courses students in Arts field can choose courses they are
+interested in from Group II (Business) and Group III (Science). Students in English   Language and Literature shall achieve at least a total of 15 credits with each group meets the minimum requirement of 6 credits.
+文科领域的学生在选择通识选修课之时，可从第二组（商业）和第三组（科学）里挑选自己感兴趣的课程。英语语言与文学专业的学生需累计至少15学分，且每个组都要达到至少6学分的最低要求。  
+ME (Major Elective) 专业选修课（ME）:
+o Each programme defines a list of ME courses and credit requirements.
+每个专业项目都明确了主修选修课的课程列表及学分要求。
+o Example: If 3 ME courses are offered, students may need to pick 2 (max 6 credits).
+示例：若有3门专业选修课可供选择，学生可能需选2门（最多6学分）。
+o If need retake others course, the student may have fewer choices of ME and may need to complete remaining credits in future semesters.
+若需重修其他课程，学生可选的专业选修课可能减少，且剩余学分需在后续学期修完。
+o Prerequisites are enforced: if unmet, unavailable courses are hidden.
+先修课程要求须执行：若不满足，不可选课程将被隐藏。
+o Total credit limits and offered courses vary by semester.
+总学分限制和开设课程随学期不同而变化。
+o Example：Components of the Major Elective Courses and its Value in ENG Programme
+示例：专业选修课的构成及其在ENG课程项目中的价值  
+
+No.
+Name of Course
+Course Code
+Credit Value
+Remarks
+
+Group 1
+
+
+
+1
+Beginning French
+LGS001*
+4
+
+Choose 1
+language, i.e.
+French or
+German with
+3 levels
+(12 credits)
+选择1门语言，即法语或德语，共3个等级（12学分）  
+2
+Intermediate French
+LGS002*
+4
+
+3
+Advanced French
+LGS003*
+4
+
+4
+Beginning German
+LGS004*
+4
+
+5
+Intermediate German
+LGS005*
+4
+
+6
+Advanced German
+LGS006*
+4
+
+
+Group 2
+
+
+
+7
+Bilingualism
+ENG001*
+3
+
+
+Choose 1
+(3 credits)
+8
+Linguistics and Its Theories
+ENG002*
+3
+
+9
+Second Language Acquisition
+ENG003*
+3
+
+10
+Language and Social Interaction
+ENG010*
+3
+
+Total Credit Value (Major Elective Courses)
+15
+
+3. When registration progress reaches 50% 注册进度达50%时 :
+•      AC checks for credit issues and follows up student AC核查学分问题并跟进学生 :
+o  Credits below minimum 学分低于最低标准
+o  Missing ME/GE selections 通识/主修课程选择缺失
+o  Wrong GE category or excess ME courses 通识类别有误或主修课程超量  
+4. Week 3 第3周 :
+•      At the end of registration, AC re-checks credit issues.
+注册结束后，AC复查学分相关问题。
+•      Manual add/drop/retake possible if needed.
+必要时可手动进行添加、退选或重修操作  
+5. Before Week 5 第5周前 :
+•      If students wish to drop a course after attending, they must submit a drop form before Week 5. After that, drop course is not allowed.
+学生若已参加课程后想退选，须在第5周前提交退选表格。之后，就不允许退选课程了 。
+
+PAIN POINT
+
+	•	   The system cannot fully enforce valid GE/ME course selections; it only provides lists. AC must manually verify compliance.
+系统无法完全强制有效的通用教育/主修课程选择，仅提供列表。AC需手动验证合规性。
+2.    For ME selection rules (e.g., 3 choose 2), transfer credits or prior completions can cause
+conflicts. The system allows max credits, so students may over-select; AC must check and ask them to drop extra courses.
+对于主修课程选择规则（如3选2），转学学分或先前已修课程可能引发冲突。系统允许最高学分，学生可能多选，AC需检查并要求其退掉多余课程。  
+
+TO BE
+
+	•	   Students can register courses and request study plan changes directly in the app. Once AC verifies, the system will auto-generate bills, add courses, and send notifications.
+	•	学生可直接在应用中注册课程并申请调整学习计划。AC审核通过后，系统将自动生成账单、添加课程并发送通知。
+	•	   If a study plan change is approved, the system automatically notifies the student.
+	•	学习计划变更获批后，系统会自动通知学生。
+	•	   After changes, the system generates a new study plan preview, estimates possible graduation delays, and provides updated info for IO to handle visa renewals.
+	•	计划变更后，系统将生成新的学习计划预览，预估可能的毕业延期，并提供更新信息供IO办理签证续签。
+	•	   System will show students the progress of GE credits by category and prevent choices that would cause deficiencies.
+ 系统向学生展示各分类通识教育（GE）学分的完成进度，避免学生选择可能导致学分不足的课程。
+5.   GE selection 通识教育（GE）选课 :
+o System will import GE restrictions. If the student does not meet criteria, courses are hidden or locked.
+系统将导入通识教育（GE）课程的选修限制。若学生不符合条件，相关课程将被隐藏或锁定。
+o For language courses, lecturers can view students’ basic information to prevent unsuitable course selections. (When students enrol in the programme, they are required to complete a self-declaration of their language proficiency)
+语言课程方面，讲师可查看学生基本信息，以避免不合适的选课。（学生注册课程时需完成语言能力自我声明）
+6.    ME selection logic will handle special cases 专业选修课（ME）选择逻辑支持特殊情况处理 :
+o   If the ME group is “3 choose 2” and the student already completed 1, the system shows only “2 choose 1” .
+若专业选修课（ME）组别为“3选2”且学生已完成1门，系统将仅显示“2选1”选项。
+o   If an ME is dropped and later re-added, only valid options appear, clearly showing availability.
+若某门专业选修课（ME）退选后重新添加，系统将仅显示有效选项并清晰标注课程是否可选。
+7.    At 50% registration progress and Week 3, the system flags credit anomalies for AC to follow up and auto-notifies affected students.
+在注册进度达50%及第3周时，系统会标记学分异常情况，供AC跟进，并自动通知受影响学生。
+8.    After the registration period, for special cases, AC can send a course add/drop link with a deadline; after adding courses, students must inform lecturers.
+注册期结束后，如有特殊情况，AC可发送附带截止日期的课程加退选链接；学生完成加课后，须通知授课讲师。
+9.    For students whose credits are below the minimum requirement, the AC can directly record  the reason in the system (there is a drop-down list and a remark field). BOA meeting agenda can be generated accordingly.
+对于学分未达最低要求的学生，AC可直接在系统中记录原因（系统提供下拉列表及备注字段），并据此生成BOA会议议程。 
+
+10. ME和GE课程的加减课必须在选课的第二轮之后才能提交申请。
+
+11.休学复学回来的学生study plan需要自动按长短学期自动更新，会跟着学弟学妹的课程教学班上课。
+
+12. 转专业和转校生可以通过转学分的方式更新study plan ，有可能可以跟着学长学姐的课程教学班上课。
+
+13. 选课教学班容量的席位可以按照intake+program进行配置。
+
+D-003/02                                           INTERNSHIP
+
+Background/ Purpose
+Confirm the internship preview list one semester in advance and track internship status in  real time. If a student is unable to intern, ensure timely follow-up on their semester status and coordinate updates with all relevant departments.
+提前一个学期确认实习预安排名单，实时跟踪实习状态。若学生无法参与实习，需及时跟进其学期状况，并与所有相关部门协调更新。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+
+1. Internship Requirements 实习要求 :
+•      Different programmes have different prerequisites (e.g. certain courses completed, 65%– 90% credits earned, CGPA ≥ 2.0).
+不同专业项目有不同的先修课程要求（例如，完成特定课程、获得 65% 至 90% 的学分、CGPA ≥2.0。
+•      Some programmes require internships in the final semester; others continue courses after internship.
+部分专业项目要求在最后一个学期进行实习；其他课程则要求实习结束后继续学习其他课程。
+2. Preview List Preparation 预览清单准备 :
+•      One semester in advance, AC compiles a preview list by matching study plans and shares it with the School’s internship coordinator.
+提前一个学期，AC 通过匹配学习计划编制预览清单，并与学院实习协调员共享。
+o  Students who meet all requirements are marked “fulfilled” .
+符合所有要求的学生将被标记为“已完成”。
+o  Students pending current semester results are marked “pending” .
+待公布本学期成绩的学生将被标记为“待定”。
+o  Students with unfulfilled credits (failed internship, dropped internship) are included.
+未完成学分（实习失败、放弃实习）的学生也将被纳入。
+•      The online preview list is shared with the Career Office, IO, and Accommodation:
+在线预览清单将与就业指导办公室、IO 和住宿部门共享
+o  Career Office emails students about required documents once confirm internship
+就业指导办公室在确认实习后通过电子邮件向学生发送所需文件。
+o  For final semester interns, IO and Accommodation use the list to handle visa cancellation and hostel check-out.
+对于最后一个学期的实习生，IO 和住宿部门将使用该清单办理签证取消和宿舍退房事宜。
+3. Result Update 成绩更新 :
+•      After results are released, the preview list is updated 成绩公布后，预览名单将更新 :
+o  Eligible students proceed with internship. 符合条件的学生将进入实习阶段。
+o  Ineligible students and their School are informed immediately; students must retake courses and defer internship.
+不符合条件的学生及其所在学院将立即收到通知；学生必须重修课程并推迟实习。
+4. Course Registration 课程注册 :
+•      If the internship list changes, it must be updated promptly.
+‏如果实习名单发生变化，必须及时更新。
+o  During registration, students may retake or drop the internship course.
+注册期间，学生可以重修或退出实习课程。
+o  Withdrawn or deferred students will drop the internship course.
+退学或延期的学生将退出实习课程。
+5. Internship Progress Confirmation 实习进度确认 :
+•      Internship weeks vary by programme (e.g. 12–18 weeks). Some students may start early to match duration.
+‏实习周数因课程而异（例如 12-18 周）。部分学生可能会提前开始实习以配合实习时长。
+•      Students secure their own internships and submit offer letters to the Career Office and School for record.
+‏学生自行争取实习机会，并向职业办公室和学院提交录取通知书备案。
+•      Schools set an internship confirmation deadline. If a student fails to submit info by then, the School follows up and decides whether to grant an extension.
+学校会设定实习确认截止日期。如学生未能于截止日期前提交信息，学校将进行跟进并决定是否批准延期。
+6. Unable to Intern This Semester 本学期无法实习 :
+•      If the student cannot intern this semester 如果学生本学期无法实习:
+o  If no other courses remain, the student defers studies (submit deferment form) and graduation is delayed.
+如果没有其他课程，学生可以延期学习（提交延期申请表），并延迟毕业。
+o  If other courses are available and the visa is valid (Week 2-4), the student can submit a course add form and return to classes.
+如果有其他课程可选，且签证有效（第2-4周），学生可以提交课程添加申请表并返回课堂。
+o  If after Week 4 or if the visa has been cancelled, the student must defer studies.
+如果在第4周之后或签证被取消，学生必须延期学习。
+
+PAIN POINT
+
+	•	   Frequent updates to the internship list must be emailed to the Career Office, increasing risk of version errors.
+	•	实习名单的更新必须通过电子邮件频繁发送至职业办公室，这会增加版本错误的风险。
+	•	   Delays in students reporting failure to secure an internship may cause missed course registration opportunities.
+	•	学生延迟报告未能获得实习机会可能会导致错过课程注册机会。
+	•	   Final semester students or those with failed courses must be checked case-by-case by IO and Hostel, as the internship list alone may not reflect changes.
+最后一学期的学生或课程不及格的学生必须由IO和宿舍管理部门逐一检查，因为实习名单本身可能无法反映变化。
+
+TO BE
+
+1. Automated Requirement Check:System defines internship prerequisites and auto-generates the  preview list 自动审核实习要求：系统定义实习前提条件并自动生成预览列表 :
+•    Status: FULFILLED / PENDING THIS SEMESTER’S  RESULTS / PENDING  INTERNSHIP LIST.
+状态：已完成 / 待本学期结果 / 待完成实习列表。
+•    AC verifies pending cases.
+AC 验证待完成的案例。
+•    After results release, statuses auto-update to FULFILLED or UNFULFILLED.
+结果发布后，状态自动更新为“已完成”或“未完成”。
+•    Preview Iist shows how many credits remain aside from internship to judge if it’s Iast semester.
+预览列表显示实习结束后剩余学分，以判断是否为最后一个学期。
+2. Notifications: System sends alerts to preview list students to remind for internship arrangements and prepare in advance.
+通知：系统向预览列表中的学生发送提醒，提醒他们安排实习并提前做好准备。
+3. Coordinator Deadline: System allows the internship coordinator to set a confirmation deadline.
+协调员截止日期：系统允许实习协调员设置确认截止日期。
+4. Status Tracking: Within 2 weeks before semester starts, the system confirms actual internship status and shares it with all departments. Status options:
+状态跟踪：学期开始前两周内，系统确认实际实习状态并与所有部门共享。状态选项：
+•      Y (Yes): Student uploads required documents to Career Office and confirms internship in the system.
+Y（是）：学生将所需文件上传至职业办公室，并在系统中确认实习。
+•      Pending: If the deadline approaches, the system auto-reminds the student and School. After the deadline, the School can set a one-time extension; the system tracks and reminds again.
+待定：如果截止日期临近，系统会自动提醒学生和学院。截止日期过后，学院可以设置一次性延期；系统会跟踪并再次提醒。
+•      N (No): If a student changes study plan and drops internship, the status changes to N
+automatically. If AC manually sets to N (e.g. after missed deadlines), they must log the next steps:
+N（否）：如果学生更改学习计划并退出实习，状态将自动更改为 N。如果职业办公室手动设置为 N（例如，在错过截止日期后），则必须记录后续步骤：
+Deferment — system sends deferment form, student submits, and internship course is auto- dropped.
+延期——系统发送延期申请表，学生提交申请，实习课程自动退出。
+Return to Class — system sends course add/drop/retake form to drop internship and add other courses as needed.
+返回课堂——系统发送课程添加/退出/重修申请表，学生可选择退出实习并根据需要添加其他课程。
+
+D-004                 STUDENT  EVALUATION
+
+Background/ Purpose
+Each semester, student evaluations are collected twice to provide lecturers and Schools with up-to-date feedback on the actual teaching and learning situation.
+每个学期都会收集两次学生评价，为讲师和学院提供有关实际教学和学习情况的最新反馈。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+1. Confirm Evaluation name List 确认评估名单 :
+•      Each long semester: 2 rounds (mid-semester & before final exams)
+每长学期：2轮（学期中期末考试前）
+•      Short semester: 1 round (before final exams)
+每短学期：1轮（期末考试前）
+•      The person in charge works with AC to confirm the list of classes and lecturers to be evaluated.
+负责人与AC确认待评估的课程和讲师名单。
+•      Note: Some lecturers teach only the first or second half, or teaching assignments may change due to special cases.
+注意：部分讲师只教授上半学期或下半学期，或教学任务可能因特殊情况而有所调整。
+2. Student Notification 学生通知 :
+•      AAO sends emails to students reminding them to complete the evaluation in AC system.
+AAO 会向学生发送电子邮件，提醒他们在 AC 系统中完成评估。
+•      Late submission impacts their ability to view the final exam timetable (released later than others) to encourage timely participation.
+逾期提交会影响学生查看期末考试时间表（较其他考试发布时间晚），以鼓励学生及时参与。
+
+
+
+3. Compilation 汇编 :
+•      After submission, each AC compiles their programme’s results and shares them with the HOP.
+‏提交后，各 AC 汇编其项目结果并与 HOP 分享。
+
+
+4. Lecturer Access 讲师访问:
+•      Admin emails lecturers to inform them when and how to view their evaluation results.
+‏管理员将向讲师发送电子邮件，告知他们何时以及如何查看评估结果。
+
+PAIN POINT
+
+	•	   Extra time is needed each round to verify and confirm the correct evaluation list.
+	•	每轮需要额外的时间来验证和确认正确的评估名单。
+	•	   Reports must be downloaded and manually compiled into School-specific summaries.
+必须下载报告并手动汇编成学校特定的摘要。
+
+TO BE
+
+1.    Class Replacement Tracking 补课追踪:
+o  Any class replacement is recorded in the system to keep the teaching info accurate.
+任何补课信息均记录在系统中，确保教学信息准确无误。
+o  AC only needs to verify, no manual tracking needed.
+AC 只需核实，无需人工追踪。
+2.    Auto-Generated Reports 自动生成报告 :
+o  The system generates evaluation reports by School and sends them automatically.
+系统自动生成学校评估报告并发送。
+3.    Lecturer Notification 讲师通知 :
+o  Once results are released, the system automatically notifies lecturers.
+成绩公布后，系统自动通知讲师。
+
+D-005               GRADUATION
+
+D-005/01                                           GRADUATION  INFO
+Background/ Purpose
+Ensure all required graduation information is collected and retained accurately and on time, including thesis details, graduation photo, and graduation verification.
+‏确保准确、及时地收集和保留所有必需的毕业信息，包括论文详细信息、毕业照片和毕业验证。
+Current
+Process
+□ AC System    ☒ Manual Process (Form, Excel, etc.) ☒ Other System: AskA
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+1 Thesis Information论文信息
+•      Each programme has different timelines for Thesis/FYP submission.
+‏每个专业项目的论文/FYP提交时间表各不相同。
+•      Students must fill in basic thesis details as required.
+学生必须按要求填写论文的基本信息。
+•      Once the thesis result is “Pass”, this data is used for the graduation audit.
+论文结果为“通过”后，这些信息将用于毕业审核。
+•      Each semester, students submit their thesis to the School. The School compiles and verifies the information.
+每学期，学生需向学院提交论文。学院将汇总并核实信息。
+•     The School then sends it to AAO.
+学院随后将论文发送给AAO。
+•     AAO double-checks thesis groups and details. If discrepancies are found (e.g., title mismatch, word
+count over limit, or high similarity index), feedback is given to the School for correction until all data is accurate.
+AAO将仔细检查论文分组和细节。如发现差异（例如，标题不符、字数超限或相似度过高），将反馈给学院进行修改，直至所有数据准确无误。
+•     The final thesis info is linked to the confirmed graduate list.
+最终论文信息将与已确认的毕业生名单关联。
+
+
+
+2 Photo Submission 照片提交
+•     Students must upload a photo that meets requirements for certificate printing and pay the certificate fee.
+‏学生必须上传符合证书打印要求的照片并支付证书费用。
+•      For Chinese graduates, the photo must be uploaded to the XueXin Wang and cross-checked with the enrollment photo to ensure it’s the same person.
+中国毕业生需将照片上传至学信网，并与入学照片核对，确保照片为同一人。
+•      For other students, the photo is uploaded to AskA; the system only checks photo standards but cannot verify identity.
+其他学生需将照片上传至 AskA；系统仅检查照片质量，无法验证身份。
+•     Submitted photos are renamed using student ID (e.g., student ID.jpg), compiled, and sent to the Main Campus for certificate production and graduation ceremony materials.
+提交的照片将使用学生证号重命名（例如，student ID.jpg），并整理后发送至主校区，用于制作证书和毕业典礼材料。
+3 Graduation Verification 毕业验证
+•     A pre-graduation list is sent to students by email for self-checking 毕业前名单将通过电子邮件发送给学生，供学生自行核对 :
+	•	    Verify personal info (name, ID number, date of birth); international students must verify using a passport to avoid surname/given name errors.
+	•	核实个人信息（姓名、身份证号码、出生日期）；国际学生必须使用护照进行验证，以避免姓氏/名字错误。
+	•	    Confirm contact info (phone number, personal email) to ensure smooth communication for graduation ceremony arrangements.
+确认联系方式（电话号码、个人邮箱），以确保顺利沟通毕业典礼安排。
+
+
+
+PAIN POINT
+•     Thesis information collection is tedious and done manually via Excel each time.
+论文信息收集繁琐，每次都需要手动通过 Excel 完成。
+•      Photo submission follow-up is time-consuming; after the deadline, AC must check submissions daily and remind students.
+照片提交的跟进非常耗时；截止日期过后，AC 必须每天检查提交情况并提醒学生。
+•      Graduation verification is done via email; tracking who has replied requires manual checks.
+毕业验证通过电子邮件进行；追踪回复者需要手动检查。
+‏•      If there are corrections, each School must compile updates in folders and Excel files.
+如有更正，各学院必须将更新内容汇总到文件夹和 Excel 文件中。
+
+TO  BE
+•     The system should automatically open thesis and graduation info submission sections in the student’s profile during their thesis/pre-graduation semester.
+系统应在学生论文/毕业预科学期自动在学生个人资料中开放论文和毕业信息提交部分。
+•      Students can complete all tasks via the app or a direct link.
+学生可以通过应用程序或直接链接完成所有任务。
+•      If the deadline passes and a student has not submitted, the system automatically reminds the student and notifies AC to follow up.
+如果截止日期已过，学生仍未提交，系统会自动提醒学生并通知学生指导老师 (AC) 进行跟进。
+•      When AC reviews thesis info and finds issues, they can return only the problematic records to the School for rechecking and correction.
+当学生指导老师 (AC) 审核论文信息并发现问题时，他们只需将有问题的记录返回给学院进行重新检查和更正。
+
+D-005/02                                          TRANSCRIPT
+Background/ Purpose
+Each graduate must receive a Transcript once they have fulfilled the credit requirements. The final Transcript should be provided to students after the graduation ceremony.
+‏每位毕业生在完成学分要求后，必须获得一份成绩单。最终成绩单应在毕业典礼后提供给学生。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+1 Prepare the Pre-Graduation List 准备毕业前名单
+•      AC checks whether each student meets the graduation credit requirements.
+AC 检查每位学生是否符合毕业学分要求。
+•      If any of the following apply, AC must email the student for confirmation:
+如果出现以下任何情况，AC 必须通过电子邮件向学生确认：
+	•	    The student has retaken a course using a different course code to improve their grade.
+学生使用其他课程代码重修课程以提高成绩。
+2.    The student has extra credits.
+学生获得额外学分。
+ If the student chooses to keep the extra credits, they are included directly.
+如果学生选择保留额外学分，则直接计入。
+ If the student chooses to remove them, the grades must be deleted and CGPA recalculated.
+如果学生选择删除额外学分，则必须删除成绩并重新计算 CGPA。
+
+
+2 Verify Information 核实信息
+•     Course Codes (Credit Transfer) 课程代码（学分转移）:
+Different programmes use different course codes. The system retains the original student ID but requires the course codes to match the new programme.
+不同的课程使用不同的课程代码。系统会保留原有的学生证，但要求课程代码与新课程相匹配。
+•     Personal Information 个人信息 :
+If a student updates their name or ID number for graduation, the Transcript must reflect this update.
+如果学生更新了毕业时的姓名或学号，成绩单必须反映此更新。
+3 Add E-signature 添加电子签名
+•      The AAO e-signature must be added at the designated place on each Transcript.
+‏必须在每份成绩单的指定位置添加 AAO 电子签名。
+4 Prepare for Printing & Naming 准备打印和命名
+•      After printing, Transcripts are scanned and renamed. They must be organised as 打印后，成绩单将被扫描并重命名。成绩单必须按以下方式组织:
+o  1-page vs. 2-page 单页 vs. 双页
+o  Local Chinese students vs. international students 中国本地学生 vs. 国际学生
+o  Different graduation batches 不同的毕业批次
+•      To facilitate quick renaming, printed files must match the export list order. 为方便快速重命名，打印文件必须与导出列表顺序一致。
+‏o  Identify the number of pages and organise into separate folders. 
+‏确定页数并将其整理到单独的文件夹中。
+‏o  Rename according to list order, grouped by student type and graduation batch.
+‏根据列表顺序重命名，并按学生类型和毕业批次分组。
+
+PAIN POINT
+
+	•	   The system cannot currently export fully verified information; manual adjustment and e- signature addition are required. 
+	•	系统目前无法导出完全验证过的信息，需要手动调整并添加电子签名。
+	•	   Considerable time is needed to rename files and check page counts for correct sorting.
+重命名文件和检查页数以确保正确排序需要花费大量时间。
+
+TO BE
+
+•      When students retake a course using a different course code, they should specify the replacement code at the time of retake.
+学生使用其他课程代码重修课程时，应在重修时指定替换代码。
+•      Transferred credits should automatically display using the new programme’s course code.
+转入的学分应自动显示为新课程的课程代码。
+•      The system should automatically flag students with extra credits and prompt them to confirm whether to keep or remove these credits.
+系统应自动标记获得额外学分的学生，并提示他们确认是否保留或删除这些学分。
+•      The system should allow Transcript export by page count and graduation order.
+系统应允许按页数和毕业顺序导出成绩单。
+•      Export options must include setting file naming format and selecting the designated e- signature.
+导出选项必须包括设置文件命名格式和选择指定的电子签名。
+•      Responsible officers approve the signature in the system.
+负责人员在系统中批准签名。
+•      The exported Transcript should be ready for direct printing without further manual edits.
+导出的成绩单应可直接打印，无需进一步手动编辑。
+
+D-005/03                                           CONVOCATION  CEREMONY
+
+Background/ Purpose
+To confirm the list of graduates participating in the Convocation Ceremony in advance, prepare checklists, and produce the on-stage PPT according to the actual student
+attendance and order.
+提前确认参加毕业典礼的毕业生名单，准备清单，并根据学生实际到场情况和顺序制作现场PPT.
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+□ 1st  Phase (Urgent and Important)       ☒ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+1 Collect Participation Intention Form 收集参与意向表
+•      Graduates are required to submit a form indicating 毕业生需提交一份表格，注明 :
+1.    Whether they will attend the ceremony 是否出席毕业典礼
+2.    Whether they will bring guests (maximum of 2) 是否携带嘉宾（最多2人）
+•      After the registration deadline, students can only be added to a waiting list and will be admitted if extra slots are available.
+报名截止日期后，学生只能加入候补名单，如有空位，方可入场。
+2 Assign Ceremony Sessions 分配毕业典礼环节
+•      Due to venue capacity limits, the ceremony is divided into 4一6 sessions. 
+由于场地容量限制，毕业典礼将分为4至6个环节。
+•      Sessions are arranged based on the number of students collected in the intention form.
+环节将根据意向表中收集的学生人数进行安排。
+
+3 Send Notifications 发送通知
+•      Email graduates about their assigned ceremony session, date, and instructions.
+通过电子邮件告知毕业生其指定的毕业典礼环节、日期和说明。
+•      Key reminders include settling any outstanding fees and collecting the graduation robe.
+重要提醒事项包括结清所有未缴费用以及领取毕业袍。
+
+
+4 Prepare Ceremony PPT 准备典礼PPT
+•      After seating is finalised, an on-stage PPT is created in the order of the seat arrangement.
+确定座位后，将按照座位顺序制作舞台PPT。
+•      PPT incIudes each student’s photo, personal details, and graduation information.
+PPT包含每位学生的照片、个人信息和毕业信息。
+5  Checklists & Pre-Ceremony Tasks 清单和仪式前任务
+•      Before or on the day of the ceremony, graduates must complete required steps as per the checklist.
+毕业典礼之前或当天，毕业生必须按照清单完成所需步骤。
+
+
+6  Attendance Confirmation 出席确认
+•      On the day, graduates must register at the venue.
+毕业典礼当天，毕业生必须到场报到。
+•      If a student has not arrived 30 minutes before start time, staff must call to confirm attendance.
+如果学生在开始前30分钟未到场，工作人员必须致电确认。
+•      After the ceremony starts, the actual attendance list must be synced to the relevant staff to ensure name calling and PPT match the actual students on stage.
+典礼开始后，必须将实际出席名单同步给相关工作人员，以确保点名和PPT与台上实际上台的学生人数相符。
+
+
+7  Certificate Collection 领取证书
+•      After the ceremony, graduates collect their certificate from AAO.
+毕业典礼结束后，毕业生可前往AAO领取证书。
+•      Students must clear any outstanding fees first; otherwise, the certificate will not be released.
+学生必须先缴清所有未缴费用，否则证书将无法发放。
+•      Identity verification and signature are required upon collection.
+领取证书时需进行身份验证并签名。
+•      If a student cannot collect in person, they must email an authorisation letter to AAO, and the authorised person must bring their own ID to collect it.
+如果学生无法亲自领取，必须通过电子邮件向AAO发送授权书，授权人必须携带本人身份证件前往领取。
+•      One month after the ceremony, uncollected certificates must be followed up via email reminders.
+毕业典礼结束后一个月，未领取的证书必须通过电子邮件提醒进行跟进。
+
+
+
+
+
+
+
+
+
+
+PAIN POINT
+
+	•	   Graduates often do not check their campus email after graduation, missing the intention form deadline and repeatedly requesting to be added later.
+	•	毕业生毕业后往往不查看校园邮箱，导致错过提交意向书的截止日期，并多次要求稍后再加入。
+	•	   Graduates are unaware of outstanding fees until robe collection on the ceremony day, leaving little time to resolve payment.
+	•	毕业生直到毕业典礼当天领取毕业袍时才知道有未缴的费用，几乎没有时间解决付款问题。
+	•	   Seat arrangements are done manually; if the order changes, the PPT must be manually updated to match.
+	•	座位安排需要手动完成；如果顺序发生变化，PPT 必须手动更新。
+	•	   Certificate collection requires continuous follow-up.
+证书领取需要持续跟进。
+
+TO BE
+
+•      The system should automatically track which students have not submitted the intention form and send reminders until submission is complete.
+系统应自动追踪尚未提交意向书的学生，并发送提醒，直至提交完成。
+•      The system should notify graduates of any outstanding fees and remind them to clear payments before the ceremony.
+系统应通知毕业生任何未缴费用，并提醒他们在毕业典礼前结清所有款项。
+•      Admin can set seat orders in the system; the system will automatically arrange the order based on the attendance list and generate the PPT ready for export.
+管理员可以在系统中设置座位顺序；系统将根据出席名单自动排列座位顺序，并生成可导出的PPT。
+•      If a graduate has not checked in before the ceremony starts, the system will auto-send reminders asking them to confirm attendance and expected arrival time.
+如果毕业生在毕业典礼开始前未签到，系统将自动发送提醒，要求其确认出席情况和预计到达时间。
+•      After the certificate is collected, the system should switch the student’s access to the alumni app or portal.
+领取证书后，系统应将学生的访问权限切换到校友应用程序或门户网站。
+•      The system should send periodic reminders to graduates who have not yet collected their certificates.
+系统应定期向尚未领取证书的毕业生发送提醒
+
+
+ E           LECTURER  INFO
+ E-001                BASIC  INFO
+
+Background/ Purpose
+The system should accurately record lecturers’ information for use in course portfolios, part-time claims, timetable arrangements, and other academic     planning needs.
+该系统应准确记录讲师的信息，以用于课程组合、兼职申请、时间表安排和其他学术规划需求。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+1 Academic Staff Profile (CV) 学术人员简介（简历）
+•   Each semester, lecturers must upload their course portfolio using a fixed template.
+每学期，讲师必须使用固定模板上传其课程作品集。
+•   If a lecturer’s title or employment status changes (for example, from Dr. to Associate
+Professor, or Associate Professor to Professor), HR need inform AAO, and AAO needs to update the system record accordingly.
+如果讲师的职称或工作状态发生变化（例如，从博士变为副教授，或从副教授变为教授，人力资源部需要通知AAO，AAO需要相应地更新系统记录。
+2 Verify Lecturer Status 核实讲师身份
+•      For part-time lecturers: actual teaching hours must be verified for payment claims. Preferred teaching time slots can be noted before arranging courses.
+兼职讲师：申请付款时，必须核实实际教学时长。安排课程前，请注明您偏好的教学时间段。
+•      Full-time lecturers:  not involved in the above claim process.
+全职讲师：不参与上述申请流程。
+•      For China-seconded lecturers: their teaching load must be collected and fixed each  semester.
+中国借调讲师：每学期必须统计并确定其教学负荷。
+3 Academic Staff Briefing PPT 学术人员简报PPT
+•      Before each semester starts, a PPT is prepared for briefing purposes. It includes lecturers’ photos, names, titles, and specialisations.
+每学期开始前，我们会准备一份PPT用于简报。PPT内容包括讲师的照片、姓名、职称和专业方向。
+•      It should highlight newly joined lecturers and any status or departmental changes.
+PPTP应重点介绍新加入的讲师以及任何职位或部门变动。
+
+
+PAIN POINT
+
+•      There can be delays between HR updates and the AC system update, AC staff need to update records into AC system.
+人力资源部门更新和教务处系统更新之间可能会有延迟，教务处工作人员需要将记录更新到教务处系统中。
+•      For new lecturers, AC need wait until the contract is signed before updating records for timetable scheduling.
+对于新讲师，教务处需要等到合同签订后才能更新课程安排记录。
+•      For part-time lecturers, AC need compile the teaching load and course offer list for HR to prepare contracts each semester.
+对于兼职讲师，教务处需要汇总教学负荷和课程安排清单，以便人力资源部门每学期准备合同。
+•      Manually filled CVs often require time to reformat into the standard template.
+手动填写的简历通常需要时间重新格式化为标准模板。
+
+
+TO BE
+
+•	Lecturers must complete their CV information directly in the app when joining. HR can set the employment status, title, and contract period in the system.
+讲师加入时必须直接在应用程序中填写简历信息。HR 可以在系统中设置其在职状态、职称和合同期限。
+•	Once the contract is signed, HR will update the status, and AAO will receive the updated information automatically.
+合同签订后，HR 将更新状态，AAO 将自动收到更新后的信息。
+•	For part-time lecturers, once course offer letters are sent, the system will automatically send the offer details by faculty to HR for contract preparation.
+对于兼职讲师，一旦课程录取通知书发出，系统将自动将各学院的录取通知书详细信息发送给 HR，以便其准备合同。
+•	Each semester, lecturers must confirm whether their CV needs to be updated. If changes are needed, they must provide supporting documents.
+每学期，讲师必须确认其简历是否需要更新。如果需要更改，必须提供支持性文件。
+•	Once confirmed, the system should generate a PDF in the required course portfolio format, ready for lecturers to download directly.
+确认后，系统将生成所需课程作品集格式的 PDF 文件，供讲师直接下载。
+
+ E-002	TEACHING  RECORD
+
+E-002/01                                          TEACHING  LOAD
+Background/ Purpose
+To ensure the teaching load can be calculated accurately and updated when the timetable changes.
+确保能够准确计算教学负荷，并在课程表发生变化时进行更新。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+1.    When preparing the timetable for the next semester, the faculty must calculate each
+lecturer’s teaching load and check previous semesters to ensure the total annual teaching hours are sufficient.
+学院在编制下一学期的课程表时，必须计算每位讲师的教学负荷，并核对前几学期的教学负荷，以确保全年教学总时长充足。
+2.    Each year, the teaching load for all three semesters must be compiled and provided to the faculty and HR for appraisal purposes.
+学院每年必须汇总三个学期的教学负荷，并提交给学院和人力资源部门进行评估。
+3.    For China-seconded lecturers, the teaching load must be reported to HR each semester.
+对于借调至中国的讲师，必须每学期向人力资源部门报告教学负荷。
+
+
+
+4.    If a lecturer teaches both undergraduate and postgraduate courses, the loads must be compiled separately and categorized.
+如果一位讲师同时教授本科生和研究生课程，则必须分别编制教学负荷并进行分类。
+5.    Near the end of each semester, the final version of the timetable must be used to update the teaching load again to ensure it is correct.
+每学期末，必须使用最终版本的课程表再次更新教学负荷，以确保其准确性。
+
+6.    Internship supervision or service courses should not be counted as teaching load. For
+Thesis/FYP with multiple supervisors, only the main teaching lecturer’s load is recorded; others are counted as service.
+实习指导或服务性课程不应计入教学负荷。对于有多位指导老师的论文/毕业设计（FYP），仅记录主讲讲师的负荷；其他讲师的负荷计入服务性课程。
+
+
+PAIN POINT
+
+1.    Every timetable change requires the teaching load to be updated manually, leading to multiple versions and the risk of missing or outdated information.
+每次课程表变更都需要手动更新教学负荷，导致版本过多，存在信息缺失或过时的风险。
+2.    For lecturers teaching different programme levels, teaching load data must be collected and categorized manually.
+对于教授不同级别课程的讲师，必须手动收集和分类教学负荷数据。
+
+TO BE
+
+1.    The system will automatically calculate the teaching load. Whenever the timetable is
+updated (link to replacement class applications), the system will automatically capture the changes and keep version history for tracking.
+系统将自动计算教学负荷。每当课程表更新时（链接至补课申请），系统将自动记录更改并保存版本历史记录以供跟踪。
+2.    AC staff can verify the system’s teaching load records at the end of each semester.
+教务处工作人员可以在每学期末核实系统的教学负荷记录。
+3.    Faculties HOP/Dean will have access to view each lecturer’s teaching load for every semester.
+院系主任/院长将有权查看每位讲师每学期的教学负荷。
+4.    HR will have real-time access to up-to-date teaching load data.
+人力资源部将实时访问最新的教学负荷数据。
+5.    The system will display teaching load details by programme level and by category, making it clear which parts are undergraduate, postgraduate, or service.
+系统将按课程级别和类别显示教学负荷详情，清晰显示哪些部分是本科、研究生或服务性课程。
+6.     The system will allow configuration of the course type 系统支持配置课程类型:
+•      Teaching — included in the teaching load calculation.
+‏教学 - 包含在教学负荷计算中
+•      Service — not included in the teaching load.
+服务 - 不包含在教学负荷中
+
+•      Teaching + Service — part of the course is counted as teaching, and part as service (e.g., for Thesis/FYP with multiple supervisors).
+教学+服务 - 课程的一部分计入教学，一部分计入服务（例如，对于有多位导师指导的论文/FYP项目）。
+7.    For courses with multiple lecturers or special arrangements, the system will allow assigning which lecturer(s) count toward the teaching load and which are service only.
+对于有多位讲师或有特殊安排的课程，系统将允许指定哪些讲师计入教学负荷，哪些讲师仅提供服务。
+
+
+
+E-002/02                                             LECTURER  TIMETABLE
+
+Background/ Purpose
+Lecturers can view their up-to-date timetable. Part-time lecturers must be able to claim teaching hours based on actual class delivery.
+讲师可以查看其最新的课程表。兼职讲师必须能够根据实际授课情况申请教学时长。
+Current
+Process
+□ AC System    ☒ Manual Process (Form, Excel, etc.) ☒ Other System: e-office
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+1.   Lecturer Timetable 讲师课程表
+o  The current semester timetable is recorded in the system. Lecturers can view their teaching schedule in the system.
+当前学期的课程表已记录在系统中。讲师可以在系统中查看自己的教学安排。
+o  If a lecturer needs to reschedule a class, they must submit a REPLACEMENT CLASS FORM.
+如果讲师需要重新安排课程，必须提交补课申请表。
+2.   Part Time Claim 兼职课时费申请	 
+1)     Each month, part-time lecturers submit claim documents through the E-OFFICE,
+including details of teaching time, location, duration, amount claimed, and student attendance sheets.
+兼职讲师每月通过 E-OFFICE 提交申请文件，包括教学时间、地点、时长、申请金额和学生出勤表等详细信息。
+2)     The responsible staff downloads the documents from E-OFFICE and saves them in a shared folder for verification by different programme ACs.
+负责的工作人员从 E-OFFICE 下载文件，并将其保存在共享文件夹中，以供不同课程的课程助理 (AC) 核对。
+3)     ACs check the claim details against the official timetable, approved replacement classes, and attendance records. They must also verify if the claim is for the current month or a   previous month.
+课程助理 (AC) 会根据官方时间表、已批准的替代课程和出勤记录，核对申请详情。他们还必须核实申请是针对当月还是上个月。
+4)     For LAST  MONTH’S CLAIMS, lecturers can claim hours except for the last week. Claims for the last week must wait until the course portfolio is submitted. Lecturers must
+submit an additional form for the last week’s claim.
+对于上个月的申请，讲师可以申请除最后一周以外的课程时长。最后一周的申请必须等到课程档案提交后才能进行。讲师必须为最后一周的申请提交一份额外的表格。
+5)     Once verified, ACs update an online form to record each lecturer’s claim details and whether it is a part-time claim.
+核实无误后，课程助理 (AC) 会更新一份在线表格，记录每位讲师的申请详情以及是否为兼职申请。
+6)     The responsible staff consolidates the verified information and submits it to HR through the E-OFFICE for final approval.
+负责人员将核实后的信息汇总，通过E-OFFICE提交给HR进行最终审批。
+
+
+
+
+
+
+
+
+
+
+PAIN POINT
+
+	•	Due to access restrictions, only one person can log in to the E-OFFICE and handle the download and distribution, which creates bottlenecks.
+	•	由于访问限制，只有一个人可以登录E-OFFICE并处理下载和分发，这造成了瓶颈。
+	•	Part-time lecturers must prepare and submit detailed supporting documents manually; ACs spend extra time verifying accuracy and often need to follow up on corrections.
+	•	兼职讲师必须手动准备和提交详细的支持文件；AC需要花费额外的时间来核实准确性，并且经常需要跟进更正。
+	•	Replacement class information is not synchronised in the system; ACs must manually cross- check.
+	•	补课信息在系统中不同步；AC必须手动进行交叉核对。
+	•	For classes with multiple lecturers, verifying which lecturer actually delivered the lesson can be challenging based on attendance records alone.
+对于有多位讲师的课程，仅凭出勤记录来确认哪位讲师实际授课可能很困难。
+
+
+TO BE
+
+	•	   Once a replacement class application is approved, the system will automatically update the timetable accordingly.
+调课申请获批后，系统将自动更新课程表。
+2.    The system will display a daily timetable for each lecturer.
+系统将显示每位讲师的每日课程表。
+o Only when a class is scheduled for that day, the lecturer can check-in and check-out in the app to log actual teaching time.
+仅当当天安排了课程时，讲师才可以在应用程序中签到和签退，记录实际教学时间。
+o If the lecturer forgets to check-in/out, a correction request must be approved by the HOP.
+如果讲师忘记签到/签退，则必须经 HOP 批准才能提交更正请求。
+3.    Part-time lecturers will tick off their completed teaching hours in the app and submit claims directly. The system will cross-check the claim with the actual daily timetable and student    attendance records.
+兼职讲师将在应用程序中勾选已完成的教学时长，并直接提交报销单。系统会将报销单与实际的每日课程表和学生出勤记录进行交叉核对。
+4.   ACs will verify the accuracy of the submitted claims. Once verified, the system generates a   report. When all claims are verified by the part-time claim PIC, and the system will send the data to HR for payment approval.
+教务长 (AC) 将核实所提交报销单的准确性。核实后，系统将生成报告。当所有报销单都由兼职报销负责人 (PIC) 核实后，系统会将数据发送给人力资源部门进行付款审批。
+	•	   The system will clearly show the lecturer’s planned teaching load at the start of the   semester, how many hours have already been claimed, and how many hours remain unclaimed.
+系统将清晰显示讲师在学期开始时的计划教学负荷、已报销的小时数以及尚未报销的小时数。
+	•	   In the final claim cycle for each semester, if the lecturer has not yet submitted the course    portfolio, the system will prevent claiming the last week’s teaching hours until the portfolio is submitted.
+在每个学期的最后一个申请周期，如果讲师尚未提交课程作品集，系统将阻止申请最后一周的教学时数，直到提交作品集为止。
+7.    When lecturers submit the course portfolio, QA can mark it in the system and system notify part-time lecturers that they can submit their part-time claim.
+当讲师提交课程作品集时，QA 可以在系统中对其进行标记，并且系统会通知兼职讲师他们可以提交兼职申请。
+
+
+
+E-002/03                                            TEACHING  OBSERVATION
+
+Background/ Purpose
+New lecturers must be observed by both the School and Administration during their first semester to evaluate their teaching.
+新讲师必须在第一个学期接受学院和行政部门的观察，以评估他们的教学情况。
+Current
+Process
+□ AC System     ☒ Manual Process (Form, Excel, etc.)
+□ Other System:
+Priority
+□ 1st  Phase (Urgent and Important)       ☒ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+Form1: Lecture Evaluation Form （By school Admin）课堂教学评估表（学校行政人员填写）
+Form2: Teaching Observation Form (By Management) 教学观察表（学校管理层填写）
+
+
+
+
+PAIN POINT
+•      If a new lecturer teaches multiple courses in the first semester, only one course needs to be evaluated.
+如果新讲师在第一学期教授多门课程，则只需评估一门课程。
+•      Two forms must be completed by two different people, and the basic information at the
+beginning of both forms is duplicated. Manual follow-up is required to collect these forms.
+两份表格必须由两个不同的人填写，且两份表格开头的基本信息重复。需要人工跟进以收集这些表格。
+
+
+
+
+
+TO BE
+
+•      The system will detect new lecturers in their first semester and automatically remind the School and Administration to assign staff to attend and observe the class.
+系统将检测新任讲师的第一学期情况，并自动提醒学院和行政部门指派人员参加和观察课堂。
+•      Observation results can be submitted, reviewed, and signed directly in the system.
+观察结果可直接在系统中提交、审核和签名。
+
+E-003                 ATTENDANCE
+
+E-003/01                                              COURSE  STUDENT  LIST
+Background/ Purpose
+Keep lecturers’ student lists up-to-date with any enrolment or status changes, ensuring accurate attendance, assignment planning, and group work arrangements.
+保持讲师的学生名单与任何注册或状态变化保持同步，确保准确的出勤率、作业规划和小组工作安排。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+•      After the add/drop week, lecturers export student lists from the system for attendance    tracking. If a student adds a course in Week 3, AC notifies the lecturer by email to update the list manually.
+加/退课周结束后，讲师会从系统中导出学生名单，以便跟踪出勤情况。如果学生在第 3 周加课，AC 会通过电子邮件通知讲师手动更新名单。
+•      If a student defers, withdraws, or drops a course before Week 5, AC updates the system and notifies the lecturer by email.
+如果学生在第 5 周之前延期、退课或退课，AC 会更新系统并通过电子邮件通知讲师。
+•      Lecturers use the student list to assign group work based on current enrolment.
+讲师会根据学生名单，根据当前注册情况布置小组作业。
+•      If a student repeatedly misses class, assignments, or exams, lecturers report it to AC to check for special cases.
+如果学生反复缺课、缺作业或缺考试，讲师会向 AC 报告，以核实是否存在特殊情况。
+
+PAIN POINT
+1.    Lecturers must frequently update lists manually.
+讲师必须频繁手动更新名单。
+2.    Late add/drop course changes are sometimes not reflected in time, affecting attendance records.
+后期添加/删除课程的变更有时无法及时反映，从而影响出勤记录。
+3.    Lecturers have no clear visibility if a student has submitted a deferment or withdrawal request that is still being processed.
+讲师无法清楚地了解学生是否已提交仍在处理的延期或退学申请。
+
+TO BE
+1.    The system handles attendance digitally — no need for printed sign-in sheets. After Week 2, any student status changes are automatically flagged (ADDED, DROPPED, DEFERRED,
+WITHDRAWN).  系统以数字化方式处理考勤，无需打印签到表。第二周后，任何学生状态变化都会自动标记（新增、退学、延期、撤回）。
+2.    Deferment and withdrawal applications are visible to lecturers in real time, including in- progress requests.
+讲师可实时查看延期和退学申请，包括正在处理的申请。
+
+E-003/02                                             ATTENDANCE  REPORT
+
+Background/ Purpose
+Lecturers need to regularly update AC on students’ attendance. AC consolidates all attendance records and sends reminders or warning letters as needed.
+讲师需要定期向AC汇报学生的出勤情况。AC会汇总所有出勤记录，并根据需要发送提醒或警告信。
+Current
+Process
+□ AC System    ☒ Manual Process (Form, Excel, etc.) ☒ Other System: power automate
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+The attendance collection weeks for the 2504 semester are Weeks 3, 5, 7, 10, 12 and 15.
+1 Process for attendance recording and monitoring
+2504学期的出勤收集周为第3、5、7、10、12和15周。
+1 出勤记录和监控流程
+
+
+
+
+
+
+
+
+
+
+
+2 Process for issuance of warning notice 发出警告通知的流程
+
+
+
+3) Process for absence reporting (suspicion of student missing in action) 缺勤报告流程（怀疑学生失踪）
+
+
+
+
+PAIN POINT
+
+1.    Attendance records are usually updated every two weeks, but consolidation is delayed until all lecturers submit their reports.
+出勤记录通常每两周更新一次，但汇总会延迟到所有讲师提交报告后进行。
+2.    Attendance summaries often lag by about two weeks, making it difficult to monitor students’ return to campus in real time.
+出勤汇总通常会滞后约两周，因此难以实时监控学生返校情况。
+3.    The current process is manual and time-consuming, requiring staff to check and compile multiple Excel files.
+目前的流程需要人工操作，耗时耗力，需要工作人员检查并编制多个 Excel 文件。
+4.    Late course additions affect the accuracy of attendance calculations.
+课程添加过晚会影响出勤率计算的准确性。
+
+TO BE
+
+1.    Students can view their up-to-date timetable in the app, and mark attendance during class. Lecturers confirm attendance in real time.
+学生可以在应用程序中查看最新的课程表，并在课堂上标记出勤情况。讲师实时确认出勤情况。
+2.    If a student misses check-in, they can request the lecturer to update the record. Approved leave will automatically link to the attendance system.
+如果学生错过签到，可以请求讲师更新记录。已批准的请假将自动链接到考勤系统。
+3.    The system automatically calculates attendance rates based on course enrollment and check-in data.
+系统根据课程注册和签到数据自动计算出勤率。
+4.    Attendance reports are sent to students automatically at specified intervals.
+出勤报告会按指定时间间隔自动发送给学生。
+
+
+ F           MONITOR
+
+F-001                  STUDENT STUDY STATUS
+
+Background/ Purpose
+Students and the Academic Office can monitor learning progress in real time for better supervision.
+学生和教务处可以实时监控学习进度，以便更好地监督。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+1.   Attendance 出勤
+Students can view their attendance records in real time.
+学生可以实时查看自己的出勤记录。
+2.    Leave Application 请假申请
+Students can apply for leave accurately, specifying the exact class sessions on a given day. If a leave request covers a public holiday, the system can detect it and exclude the holiday from the leave count.
+学生可以准确申请请假，并指定当天的具体课程。如果请假申请涵盖公共假日，系统可以检测到，并将该假日从请假计数中排除。
+3.   Assignment Submission 作业提交
+If lecturers set assignments in Moodle, the system can capture students’ assignment submission status.
+如果讲师在 Moodle 中布置作业，系统可以记录学生的作业提交状态。
+4.    Credit Completion 学分完成
+Students can check their credit completion status based on their standard study plan.
+学生可以根据自己的标准学习计划查看学分完成情况。
+5.   Visa Renewal 签证续签
+International students can see visa requirements, check if they meet them, and track visa expiry and passport submission deadlines.
+国际学生可以查看签证要求，检查自己是否符合要求，并跟踪签证到期日期和护照提交截止日期。
+PAIN POINT
+1.    Students currently need to check this information via email or across multiple platforms.
+学生目前需要通过电子邮件或跨多个平台查看这些信息。
+2.    Leave applications cannot specify exact class sessions precisely; attendance data is not fully accurate.
+请假申请无法准确指定具体的课程；出勤数据并不完全准确。
+
+
+
+
+TO BE
+
+1.    A Student Study Status section will be available on the student portal, allowing students to clearly see their current academic status.
+‏学生门户网站上将新增“学生学习状态”板块，方便学生清晰了解当前的学习状态。
+2.    The Academic Office (AC) can check this status to identify students who may need additional support or intervention.
+‏教务处 (AC) 可以查看学生学习状态，以识别可能需要额外支持或干预的学生。
+
+F-002                STUDENT  ACADEMIC  PERFORMANCE  MONITORING
+
+Background/ Purpose
+The School can monitor and intervene in real time to support students who face academic challenges.
+学校可以实时监控和干预，为面临学业挑战的学生提供支持。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+
+
+PAIN POINT
+1.    Once the School assigns an advisor to each student, an email must be sent to both the advisor and the student. At the end of the semester, the advisor must submit the
+‏communication record with the student to the AC.
+‏学院为每位学生指定导师后，必须向导师和学生本人发送电子邮件。学期末，导师必须将与学生的沟通记录提交给学生交流委员会 (AC)。
+
+
+
+
+TO BE
+
+1.    HOP can assign advisors directly in the system. The related forms and records can be completed and stored in the system.
+‏HOP 可直接在系统中指派导师，相关表格及记录可在系统中填写并保存。
+
+
+
+
+
+
+
+
+F-003                 LEARNING  OUTCOME  (LO) ATTAINMENT
+
+F-003/01
+CLO Attainment
+F-003/02
+PLO Attainment
+F-003/03
+Course Review & Recommendation Report 课程回顾及推荐报告
+Background/ Purpose
+Lecturers define teaching objectives and exam questions according to the course portfolio requirements. Once the results are released, the OBE form can be used to calculate each   student’s CLO and PLO attainment.
+讲师根据课程文件集的要求制定教学目标和考试题目。成绩公布后，OBE表格可用于计算每位学生的CLO和PLO成绩。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+□ 1st  Phase (Urgent and Important)       ☒ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+After entering students’ marks and the scores for each question, the system can generate the CLO Attainment, PLO Attainment, and the Course Review & Recommendation Report.
+输入学生成绩和每道题的分数后，系统会生成课程学习成绩 (CLO Attainment)、课程学习成绩 (PLO Attainment) 以及课程评估与推荐报告。
+It is possible to search by student or by intake to review the teaching effectiveness.
+您可以按学生或按入学人数进行搜索，以查看教学效果。
+
+
+
+
+
+PAIN POINT
+•      Lecturers need to accurately input data into an Excel file to generate this information. Some lecturers are not proficient in Excel, so filling in the OBE form can be difficult.
+‏讲师需要将数据准确地输入到 Excel 文件中才能生成这些信息。有些讲师不熟练使用 Excel，因此填写 OBE 表格可能会比较困难。
+TO BE
+
+•     The system can automatically generate above report, starting from the course syllabus
+setup, aligning with TOS (Table of Specification), and finally capturing the marks to produce the OBE form.
+‏• 系统可以自动生成上述报告，从课程大纲设置开始，与 TOS（规范表）对齐，最终获取分数并生成 OBE 表格。
+
+
+
+
+G  ENQUIRY&REPORT
+
+ G-001    LETTER
+
+G-001/01                                STUDENT APPLICATION
+
+Background/ Purpose
+Students meeting certain criteria can apply for the relevant documents.
+符合一定条件的学生可以申请相关文件。
+Current
+Process
+☒ AC System   ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+□ 1st Phase (Urgent and Important)    ☒ 2nd Phase (To be developed)
+
+WORKFLOW (AS IS)
+1.   Document Types 文件类型
+o  Enrollment Letter: Eligible if the student is currently enrolled. 
+入学通知书：如果学生目前已入学，则符合申请资格。
+o  LOC: Eligible after the student’s final semester Uni BOE is released.
+入学证明：在学生最后一个学期的大学入学通知发布后，符合申请资格。
+o  Official Result Slip: Eligible if required by another university during application.
+正式成绩单：如果其他大学在申请期间要求，则符合申请资格。
+2.   Softcopy / Hardcopy 电子版/纸质版
+o  Softcopy (Online) 电子版（在线）:
+Student emails request → AC verifies info → Fills in template → Saves as PDF with password protection → Uploads to XMdrive → Shares link and password (student ID) with student for self-download.
+学生通过电子邮件发送申请 → 学生助理 (AC) 验证信息 → 填写模板 → 保存为带密码保护的 PDF 格式 → 上传至 XMdrive → 与学生分享链接和密码（学生 ID）以供自行下载。
+o  Hardcopy (Courier) 纸质版（快递）:
+Student submits Miscellaneous Form with delivery details → AC coordinates with Finance to issue bill → Student pays and submits official receipt → AC arranges
+delivery and emails tracking number to student.
+学生提交包含递送详情的杂项表格 → 学生助理 (AC) 与财务部门协调开具账单 → 学生付款并提交正式收据 → 学生助理 (AC) 安排递送并通过电子邮件将追踪号发送给学生。
+PAIN POINT
+1.   Hardcopy delivery involves inter-department emails; if missed, progress is untraceable.
+纸质版文件递送需要跨部门邮件沟通；如果错过，进度将无法追踪。
+2.   Online document processing takes 3–5 working days.
+在线文件处理需要 3-5 个工作日。
+3.   Templates require manual copy-paste of student details.
+模板需要手动复制粘贴学生详细信息。
+
+
+TO BE
+1.   Admin can customize templates, contents, required info, and conditions in the system.
+管理员可在系统中自定义模板、内容、所需信息和条件。
+2.   Once eligible, students can apply directly. Some documents can auto-generate PDFs for self- printing; others require AC verification.
+符合条件的学生可直接申请。部分文件可自动生成PDF文件供自行打印；部分文件需经AC验证。
+3.   Hardcopy delivery fees are payable online; once payment is made, AC is automatically notified to arrange delivery and upload the tracking number in the system.
+纸质版邮寄费用可在线支付；付款后，AC将自动收到通知，安排邮寄并在系统中上传追踪号码。
+
+G-001/02                                           REMINDER/WARNING  LETTER
+
+Background/ Purpose
+Generate appropriate Reminder/Warning Letters based on each student’s situation, with a consolidated report for reviewing student records.
+根据每个学生的情况生成适当的提醒/警告信，并提供综合报告以供审查学生记录。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+1.   SDBC
+o  If a student has a misconduct record, a Warning Letter is issued after confirmation.
+如果学生有不当行为记录，确认后会发出警告信。
+o  Each record is kept in a summary table.
+每条记录都会保存在汇总表中。
+o  When students apply for certain matters (e.g. programme transfer, China recommendation, scholarship), PIC need check if any misconduct record.
+当学生申请某些事项（例如转学、中国推荐、奖学金）时，PIC 需要检查是否有任何不当行为记录。
+2.   Attendance
+o  If within a specified number of weeks, a student’s attendance drops below 80% or they are absent for two consecutive classes, AC must send a Reminder/Warning    email to students in their programme.
+如果在指定的几周内，学生的出勤率低于 80% 或连续两节课缺课，AC 必须向其所在课程的学生发送提醒/警告邮件。
+o  A list of all students who received reminders is compiled; the PIC emails other
+departments to update them. The China Student Office will send an SMS to parents. For other international students, the respective recruitment officer will follow up
+with students whose attendance below 20%.
+汇总所有收到提醒的学生名单；PIC 会通过电子邮件通知其他部门更新信息。中国学生办公室会向家长发送短信。对于其他国际学生，相应的招生官员将跟进出勤率低于 20% 的学生。
+
+PAIN POINT
+1.    During certain application review periods (spanning six months), newly added misconduct records might be overlooked by reviewers
+在某些申请审核期间（跨度为六个月），新增的不当行为记录可能会被审核人员忽略。
+2.    Preparing attendance reminder lists every two weeks is time-consuming.
+每两周准备一次出勤提醒清单非常耗时。
+3.    The summary report can only be shared after all ACs have completed their parts.
+只有在所有 AC 完成各自的部分后，才能共享总结报告。
+4.    After a reminder is sent, students need reply with reasons for absence, but replies cannot be tracked in the system.
+发出提醒后，学生需要回复缺勤原因，但回复信息无法在系统中追踪。
+
+TO BE
+1.    The system records misconduct and automatically alerts reviewers during relevant application processes.
+系统会记录违规行为，并在相关申请流程中自动提醒审核人员。
+2.    Real-time attendance and reminder history can be checked in the system. Students can reply within the system, and all replies are tracked.
+系统可实时查看考勤和提醒历史记录。学生可在系统内回复，所有回复均会受到追踪。
+G-002                 REPORT
+
+
+Background/ Purpose
+To organize and centralize student, staff, and venue data to support effective planning and management.
+组织和集中学生、员工和场地数据，以支持有效的规划和管理。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+□ 1st  Phase (Urgent and Important)       ☒ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+1.    Student Profile 学生概况
+o  MQA regularly requests student data, so a student profile report need be prepared as required.
+MQA 会定期要求提供学生数据，因此需要根据需要准备学生概况报告。
+o  Each semester, data on enrolment, attrition, student status, and graduation must be compiled.
+每学期，必须汇总入学、退学、学生状态和毕业情况的数据。
+o  The PIC exports student lists and uses Excel PivotTables and VLOOKUP to merge and analyze various data.
+PIC 导出学生名单，并使用 Excel 数据透视表和 VLOOKUP 函数合并和分析各种数据。
+2.   Attendance Report 出勤报告
+o  Required for international visa renewals. 国际签证续签所需。
+o  QA staff must open multiple Excel files, compile week 15 attendance data into a master file, and use mail merge to create individual reports. 
+质量保证人员必须打开多个 Excel 文件，将第 15 周的出勤数据汇总到主文件中，并使用邮件合并功能创建单独的报告。
+3.   Venue Utilization 场地利用率
+o  Each semester, venue utilization must be analyzed to forecast whether classrooms can accommodate expected student numbers.
+每学期，必须分析场地利用率，以预测教室是否能容纳预期的学生人数。
+4.    Teaching Load 教学负荷
+o  Teaching load must be summarized by lecturer, school, and lecturer category.
+必须按讲师、学院和讲师类别汇总教学负荷。
+5.    Student LO Attainment 学生学习目标达成情况
+o  Reports are generated by student or intake to evaluate teaching performance and prepare for future course planning.
+报告由学生或新生生成，用于评估教学表现并为未来的课程规划做准备。
+6.   BOE
+o  School BOE: Compiles course indicators to check compliance; schools review if any special cases require score adjustments.
+学校BOE：编制课程指标以检查合规性；学校审查是否有任何特殊情况需要调整分数。
+Uni BOE: After school BOEs, results are cross-checked across all schools; special cases are discussed further and a BOE summary PPT is prepared. 大学BOE：学校BOE结束后，所有学校的成绩将进行交​​叉核对；进一步讨论特殊情况，并准备BOE总结PPT。
+
+PAIN POINT
+•     Student information is stored in multiple systems (e.g., Barracuda, AC system, Excel files) and updated at different stages, requiring cross-checking when compiling reports.
+学生信息存储在多个系统中（例如 Barracuda、AC 系统、Excel 文件），并在不同阶段更新，因此在编制报告时需要进行交叉核对。
+•     Some data processing steps are repetitive and require downloading and consolidating data from multiple source
+某些数据处理步骤重复，需要从多个来源下载和合并数据。
+TO BE
+•      The system can create report templates linked to the required data.
+系统可以创建与所需数据相关的报告模板。
+•      Reports can be generated automatically as needed.
+可以根据需要自动生成报告。
+
+
+
+
+
+G-003  ENQUIRY
+
+Background/ Purpose
+To enable data enquiries based on various criteria.
+实现基于各种标准的数据查询。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+Common enquiries are performed by exporting the queried data into Excel files, such as:
+常见查询通过将查询数据导出到 Excel 文件进行，例如：
+
+•     Course Offer List 课程清单
+•     Course Student List 课程学生名单
+•      Student Timetable 学生课表
+•     Lecturer Timetable 讲师课表
+•     Exam Timetable 考试时间表
+•     Result Report 成绩报告
+•     Ranking 排名
+PAIN POINT
+•      Sometimes, multiple pages must be opened to search for a student ID in order to access different types of information.
+有时，必须打开多个页面来搜索学生 ID，才能访问不同类型的信息。
+TO BE
+•   By searching for a student ID, users can select the information they want to view and see the student’s details at a glance.
+通过搜索学生ID，用户可以选择想要查看的信息，一目了然地了解学生的详细信息
+
+
+ H         EVENT & PROPOSAL
+
+H-001           PROPOSAL
+
+
+Background/ Purpose
+To organise events that involve costs, venues, and attendees, a proposal must be prepared. Approval is required before the event can proceed.
+举办涉及成本、场地和参会人员的活动，必须准备一份提案。活动必须获得批准后才能进行。
+Current
+Process
+☒ AC System   ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+□ 1st Phase (Urgent and Important)    ☒ 2nd Phase (To be developed)
+WORKFLOW (AS IS)
+1.   Events are categorised into three types based on their nature 活动根据性质分为三类:
+o  Student Event: Requires approval from the Student Council Advisor → HOP → AC → VP.
+学生活动：需经学生会顾问 → 学生会主席 → 学生会行政主管 → 副校长审批。
+o  School Event: Requires approval from the School HOP → AC → VP.
+学校活动：需经学校学生会主席 → 学生会行政主管 → 副校长审批。
+o  University Event: Requires approval from the School HOP → AC → VP → President.
+大学活动：需经学校学生会主席 → 学生会行政主管 → 副校长审批。
+2.   The proposal must follow a fixed format. After being approved at the School level, it is printed and submitted to the AC.
+提案必须遵循固定格式。经学校批准后，提案将打印并提交给学生会行政主管。
+3.   The AC conducts an initial review and then forwards it to the AC HOP/VP/President for further approval.
+学生会行政主管进行初步审核，然后将其转发给学生会学生会主席/副校长/校长审批。
+4.   After approval, the AC updates the Excel record and informs the School for execution.
+学生会行政主管批准后，更新Excel记录并通知学校执行。
+PAIN POINT
+1.   Some proposals lack required information or have formatting issues. Once printed, any corrections require reprinting, which wastes paper.
+部分提案缺少必填信息或格式存在问题。打印后，任何修改都需要重新打印，浪费纸张。
+2.   After approval, the proposal must be scanned and saved.
+提案审批通过后，必须扫描并保存。
+3.   If the proposal is updated, a memo must be prepared, and the original proposal must be retrieved and attached again.
+提案如有更新，必须准备备忘录，并重新检索原始提案并附上。
+TO BE
+1.   Proposals can be filled in online according to the template sections and then generated as a PDF, which can be printed only if necessary.
+提案可根据模板部分在线填写，然后生成 PDF 格式，仅在必要时打印。
+2.   Approval can be done online, and all submitted proposals can be tracked in a consolidated list with their status. If approved, the system handles it directly without needing to rescan.
+审批可在线完成，所有已提交的提案均可在一个综合列表中跟踪其状态。如果获得批准，系统将直接处理，无需重新扫描。
+3.   If updates are needed, a memo can be added under the corresponding proposal reference number, allowing proper tracking and management of changes.
+如果需要更新，可在相应的提案参考编号下添加备忘录，以便妥善跟踪和管理变更。
+ H-002               EVENT
+
+Background/ Purpose
+Once a proposal is approved, if it involves venue booking and budget expenses, the relevant bookings and claims must be processed accordingly.
+提案一旦获得批准，如果涉及场地预订和预算费用，则必须相应处理相关的预订和索赔
+Current
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+Process
+□ Other System: please specify
+Priority
+□ 1st  Phase (Urgent and Important)       ☒ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+1.   Venue Booking 场地预订
+The venue must be booked through the E-Service system, and the approved proposal must be attached. 
+必须通过电子服务系统预订场地，并附上已批准的方案。
+2.    Budget & Claim 预算与报销
+Purchases must follow the approved budget, and all receipts must be kept. The claim form must be submitted to the Finance Office along with the approved proposal.
+采购必须遵循已批准的预算，并保留所有收据。报销单必须连同已批准的方案一起提交至财务办公室。
+PAIN POINT
+•     The same proposal may be saved in multiple places.
+同一项提案可能会保存在多个地方。
+TO BE
+1.    Only one copy of the proposal will be stored in the system. Any related memos can be viewed together with the proposal.
+系统中只会保存一份提案。所有相关备忘录均可与提案一并查看。
+2.    After a proposal is approved, if it includes Venue Booking and Budget & Claim, there will be  direct links to the relevant action pages.
+提案获批后，如果包含场地预订和预算及索赔，则会直接提供相关操作页面的链接。
+3.    If multiple claims or venue bookings are made for the same proposal, all related records can be tracked and viewed in one place.
+如果同一份提案有多个索赔或场地预订，所有相关记录均可在同一个地方追踪和查看。
+
+
+

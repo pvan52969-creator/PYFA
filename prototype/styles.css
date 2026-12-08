@@ -9857,7 +9857,8 @@ input#group-assign-recorded-hours {
 #modal-adjustment-room-open .adj-room-open-form { margin-top: 16px; }
 /* form-item 的 display:flex 会盖掉原生 hidden，弹窗内统一强制隐藏 */
 #modal-adjustment-room-open .form-item[hidden],
-#adjustment-room-open-rooms-readonly-wrap[hidden],
+#adjustment-room-open-rooms-readonly-wrap[hidden] { display: none !important; }
+/* 弃用批量「修改范围」样式：弹窗已去掉按勾选/按查询区块
 #adjustment-room-open-batch-scope-wrap[hidden] { display: none !important; }
 #modal-adjustment-room-open .adj-room-open-batch-scope {
   display: flex;
@@ -9872,6 +9873,7 @@ input#group-assign-recorded-hours {
   font-size: 13px;
   cursor: pointer;
 }
+*/
 #modal-adjustment-room-open .adj-pick-btn { text-align: left; cursor: pointer; }
 #modal-adjustment-room-open .adj-pick-btn.is-empty { color: #94a3b8; }
 .adj-room-open-weekdays { display: flex; flex-wrap: wrap; gap: 8px 14px; padding-top: 4px; }
@@ -12134,27 +12136,34 @@ input#group-assign-recorded-hours {
 .adj-density-table tbody tr:nth-child(odd) th.adj-density-period-col {
   background: #fff;
 }
+/* 纯查询只读格：与 schedule-density-cell 数字对齐 */
+#modal-adjustment-density .schedule-density-cell {
+  font-variant-numeric: tabular-nums;
+  min-width: 64px;
+  cursor: default;
+}
+/* 弃用点选态样式仍保留类名，避免旧脚本偶发引用报错；纯查询不再使用 */
 .adj-density-selected {
   margin: 0 0 10px; font-size: 12px; color: var(--text-2);
 }
 .adj-density-selected.is-on { color: var(--blue-700, #1d4ed8); font-weight: 600; }
+/* 触发行目标日期/星期只读说明（不参与周次查询） */
+.adj-density-context-info {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
 .adj-density-cell {
   font-variant-numeric: tabular-nums; min-width: 64px;
-  cursor: pointer; user-select: none;
+  /* 弃用：cursor:pointer。原因：调课密度改为纯查询，单元格不可点选 */
+  cursor: default; user-select: none;
 }
-.adj-density-cell:hover { background: var(--blue-50, #eff6ff) !important; }
-.adj-density-cell.is-selected {
-  background: var(--blue-100, #dbeafe) !important;
-  color: var(--blue-800, #1e40af);
-  font-weight: 600;
-  outline: 2px solid var(--blue-400, #60a5fa);
-  outline-offset: -2px;
-}
+/* 弃用点选 hover / 选中描边。原因：同上 */
+/* .adj-density-cell:hover { background: var(--blue-50, #eff6ff) !important; } */
+/* .adj-density-cell.is-selected { ... } */
 
-/* 课表密度查询 · 学生/教师 Tab */
-#page-schedule-density-query .schedule-density-table-wrap {
-  max-height: min(70vh, 720px);
-}
+/* 课表密度查询 · 学生/教师 Tab — 样式主块在文末「density-inset」处，避免被全局 .schedule-timetable-wrap 覆盖 */
 /* 密度页提示：说明性文案，用浅蓝信息条，不用调课抽屉的琥珀警告底 */
 #page-schedule-density-query .schedule-density-hint {
   margin: 0 0 8px;
@@ -23914,6 +23923,69 @@ select.input:not(.ss-native):disabled {
 
 /* 课表卡片左右内边距略收，有效内容更宽（原 12px 16px 16px） */
 .schedule-timetable-wrap { padding: 12px 10px 16px; }
+
+/*
+ * 课表密度查询结果卡：左右统一 16px（压过上方 .schedule-timetable-wrap 与 tt-query padding:0）。
+ * 表滚动放在 .schedule-density-table-frame 内，外边距对称，滚动条不再吃掉右侧留白。
+ */
+#page-schedule-density-query.schedule-tt-query-page > .tab-panel > .schedule-timetable-wrap {
+  padding: 0 16px 12px;
+  box-sizing: border-box;
+}
+#page-schedule-density-query.schedule-tt-query-page > .tab-panel > .schedule-timetable-wrap > .schedule-tt-export-bar {
+  border-bottom: none;
+  padding: 8px 0;
+}
+#page-schedule-density-query .schedule-density-table-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius, 8px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-sizing: border-box;
+}
+#page-schedule-density-query .schedule-density-table-frame > .schedule-density-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(70vh, 720px);
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  scrollbar-gutter: stable;
+}
+#page-schedule-density-query .schedule-density-table-frame .adj-density-table {
+  width: 100%;
+}
+#page-schedule-density-query .schedule-density-table-frame .adj-density-table thead tr > *:first-child {
+  border-top-left-radius: calc(var(--radius, 8px) - 1px);
+}
+#page-schedule-density-query .schedule-density-table-frame .adj-density-table thead tr > *:last-child {
+  border-top-right-radius: calc(var(--radius, 8px) - 1px);
+}
+#page-schedule-density-query .schedule-density-table-frame .adj-density-table tbody tr:last-child > *:first-child {
+  border-bottom-left-radius: calc(var(--radius, 8px) - 1px);
+}
+#page-schedule-density-query .schedule-density-table-frame .adj-density-table tbody tr:last-child > *:last-child {
+  border-bottom-right-radius: calc(var(--radius, 8px) - 1px);
+}
+#page-schedule-density-query .schedule-density-scale {
+  flex-shrink: 0;
+  padding: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--blue-600, #2563eb);
+  font-variant-numeric: tabular-nums;
+}
+#page-schedule-density-query .schedule-density-hint {
+  margin: 0 0 8px;
+  background: var(--blue-50);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
 .schedule-detail-main .schedule-timetable-wrap {
   margin-top: 0;
   flex: 1;

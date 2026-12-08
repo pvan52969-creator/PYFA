@@ -1,0 +1,644 @@
+‏如需变更教室预约，必须手动更新每周的预约登记表。
+‏•     System cannot download course registration and student timetable. This is required by MOE to file in student profile. The documents are prepared manually at the moment. However, if the student number increases in future, then it will take time to prepare such document.
+‏系统无法下载课程注册信息及学生课表，而根据教育部要求，这些材料须归档至学生档案。目前相关文档均靠人工整理，若未来学生人数增加，制备工作量将显著上升。
+TO BE
+
+‏•     The system automatically detects approved credit transfer courses and courses that do not meet prerequisite requirements, and excludes them from enrolment.
+‏系统自动识别已批准的学分转移课程及未满足先修条件的课程，并将其排除在可选范围之外。
+‏•     Auto-generate timetables based on course and constraint inputs.
+‏根据输入的课程信息与约束条件，自动生成课程表。
+‏•     Auto-assign classrooms with priority given to special requirements, merged classes, and large groups matched to suitable venues.
+‏自动进行教室分配，优先满足特殊教学需求、合班课程及与场地相匹配的大班授课安排。
+‏•     Admin can lock satisfactory classroom assignments; system reallocates only the remaining ones (e.g., switch A2#G01 class on Tuesday due to air-con issues).
+‏管理员可锁定满意的教室分配结果；系统仅对未锁定的部分进行重新分配（例如：因空调故障，将周二A2#G01班级调至其他教室）。
+‏•     System auto-generates classroom booking lists; ACs can pre-book or reserve study rooms as needed.
+‏系统自动生成教室预约列表；AC管理员可根据需要提前预订或预留自习室。
+
+B-003                 EXAM  UNIT
+
+B-003/01                                   EXAM PAPER SUBMISSION
+Background/ Purpose
+Ensure all exam processes—from preparation and timely submission of exam
+materials, accurate printing, to post-exam result submissions—are completed on schedule and accurately.
+确保所有考试流程——从备考与考试材料的及时提交、准确印刷，到考后成绩的上报——均按时、准确地完成。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+□ 1st  Phase (Urgent and Important)       ☒ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS）
+
+‏1.    Confirm Exam Materials确认考试材料
+‏•      Check and order necessary exam materials (e.g., answer books, envelopes for question paper submission).
+‏检查并订购所需考试材料（如：答题册、试卷提交信封）。
+‏•      Verify exam venues and email PAMO to reserve B1 Old Library and LY3 Ground Floor for mid-term and final exams.
+‏核实考场安排，并通过邮件联系PAMO（资产），预留B1老图书馆和LY3底层作为期中与期末考试场地。
+‏•      Confirm assessment methods for all courses regarding mid-term and final exams.
+‏确认所有课程期中及期末考试的考核方式。
+‏2.    Notify Exam Arrangements通知考试安排
+‏•      Email lecturers instructions for mid-term (Weeks 7-10) and final exams (Weeks 15-18), including links to:
+‏通过邮件向讲师发送期中（第7-10周）与期末（第15-18周）考试的安排说明，并提供以下链接：
+‏• Question paper & marking scheme templates
+‏试卷与评分方案模板
+‏• Vetting and marking moderation forms
+‏审核与标记审核表单
+‏• Mark sheet previews
+‏成绩单预览
+‏•      Communicate deadlines for result entry and exam materials submission.
+‏通报结果录入与考试材料提交的截止时间。
+‏3.    Exam Paper Submission试卷提交
+‏•     Submission of Question Paper, Marking Scheme, Vetting Form and Table of Specification.
+‏提交试卷、评分标准、审核表及命题细目表。
+‏•      Lecturers submit exam materials in provided envelopes and sign on submission and collection.
+‏讲师须将考试材料装入指定信封提交，并在提交与领取时签字确认。
+‏•      Follow up via email if materials are not submitted by deadline.
+‏若材料未在截止日期前提交，请通过电子邮件跟进。
+
+
+
+
+Vetting Process
+
+
+‏Step 1 The School /Department Management appoints a vetter forquestion paper and marking scheme of each course.
+‏学院/系管理部门为每门课程的试题及评分方案指定一名审阅人。
+
+‏Step 2 Examiner submit 1 set(mid-term exam)/2 sets(final exam)of question paper including marking scheme /rubric to the vetter for vetting.After vetting,examiner may amend the question paper and markingscheme/rubric according to the vetter's advice.
+‏命题教师向审阅人提交1套（期中考试）/2套（期末考试）含评分方案或量规的试题。审阅后，命题教师应根据审阅人的意见对试题及评分方案进行修改。
+
+‏Step 3 Examiner obtains approval for the final version of question paper and marking scheme/rubric from the School/Department Management.
+‏命题教师就试题及评分方案的最终版本报请学院/系管理部门批准。
+
+‏Step 4 Examiner needs to keep the final version of question paper,marking scheme /rubric,the copy of approved vetting form and table of specification in the course portfolio.
+‏命题教师须将试题最终版、评分方案、已批准的审阅表副本及命题规范表存入课程档案。
+
+‏Step 5
+‏Mid-Term Exam
+‏Submit the question paper to Exam Unit at least FIVE(5)working days before the mid-term exam date ONLY IF need Exam Unit to assist in printing.
+‏如需考试单位协助印刷，最迟须于期中考试日期前五个工作日提交试题。
+‏Final Exam
+‏Question papers,marking schemes,the approved vetting forms andtable of specifications shall be submitted to Exam Unit before thestipulated date.
+‏试题、评分方案、已批准的审阅表及命题规范表应于规定日期前提交至考试单位。
+
+‏4.    Exam Timetable Arrangement
+‏•   Arrange Final Exam Timetable. Priority should be given in the following order:
+‏安排期末考试时间表。优先级应遵循以下顺序：
+‏o  GE & MPU courses
+‏o  MATH support courses
+‏o  Major Core & Elective courses (graduating and non-graduating students)
+‏o  通识教育与专业预修课程  
+‏o  数学支持课程  
+‏o  专业核心与选修课程（含毕业生及非毕业生）。
+‏•      Review timetable in system and amend if needed.
+‏审阅系统中的时间表，必要时进行修改。
+‏•      Send timetable to lecturers for duration, venue, and exam type checks; remind not to disclose to students as it is tentative.
+‏将时间表发送给讲师核对考试时长、考场地点和考试类型；因时间表为暂定版本，需提醒讲师勿向学生透露。
+‏•      Arrange and circulate invigilation timetable; adjust per feedback.
+‏安排并分发监考时间表；根据反馈意见进行调整。
+‏•      Conduct invigilation and mark entry briefing.
+‏开展监考工作及成绩录入说明会。 
+
+‏5.    Prepare Exam Materials
+‏•      Prepare draft papers, extra answer sheets, exam documents, stationery packs, sticker labels, and seat numbers.
+‏准备草稿纸、备用答题纸、考试文件、文具包、贴纸标签和座位号。
+‏•      Check question paper printing and answer book preparation.
+‏检查试卷印刷与答题册准备工作。
+‏•      Check and pack all exam materials thoroughly.
+‏全面检查并打包所有考试材料。
+‏•      Prepare invigilation attendance records.
+‏准备监考考勤记录表。
+
+‏6.    Prepare Exam Venues准备考场
+‏•      Ensure venues are ready and fix any issues.
+‏确保所有场地准备就绪，并处理各类问题。
+‏•      Set up venues including LY3, B1, and classrooms.
+‏完成场地布置，包括LY3、B1及各类教室。 
+
+‏7.    Notify Students
+‏•      Email students exam reminders and misconduct policies.
+‏向学生发送考试提醒与学术不端政策邮件。
+
+‏8.    Post-Exam Procedures
+‏•      Recover classroom arrangements.
+‏恢复教室的原有布局安排。
+‏•      Monitor mark entry deadlines.
+‏监督成绩录入截止期限。
+‏•      Collect final results and scripts from lecturers.	
+‏向教师收取最终成绩与答卷。
+‏•      Conduct Board of Examiners meetings (for graduating and non-graduating students).
+‏召开考试委员会会议（面向毕业班及非毕业班学生）。
+‏•      Follow up with lecturers who miss deadlines.
+‏对未按时提交材料的教师进行跟进督促。  
+
+PAIN POINT
+
+‏•     Need to check which courses have mid-term or final exams.
+‏需要确认哪些课程设有期中或期末考试。
+‏•     Frequent follow-ups needed for lecturers who miss paper submissions. Long timeline leads to lecturers forgetting deadlines.
+‏需定期跟进未按时提交试卷的讲师——时间跨度太长容易导致讲师忘记截止日期。
+‏•     For shared courses, only one exam paper needs to be prepared.
+‏共享课程只需准备一份考试试卷。  
+
+TO BE
+
+‏•      System automatically identifies courses with mid-term and final exams, generates lists, and tracks each course’s status precisely.
+‏系统自动识别包含期中与期末考试的课程，生成清单并精准追踪每门课程的状态。
+‏•      Exam timelines are added to calendars by the Exam Unit; lecturers can filter by exam type for clarity.
+‏考试时间表由考试部门统一添加至日历；教师可按考试类型筛选，方便查看。
+‏•      Courses sharing the same exam paper will be automatically scheduled by the system to begin at the same time.
+‏使用相同试卷的课程，系统将自动安排在同一时间开始考试。
+‏•      Tracks lecturer exam paper submissions and deadlines; sends automated reminders to lecturers and Dean/HOD for follow-up.
+‏跟踪教师试卷提交状态与截止时间，并自动向教师及系主任/部门主管发送提醒以便跟进。
+‏•      Similarly tracks unsubmitted results and sends automatic notifications for timely follow-up.
+‏同时跟踪未提交的考试成绩，并自动发送通知，确保及时跟进。
+‏•      The Table of Specifications (TOS), which includes mapping between PLO, CLO, and final OBE assessments, should be directly entered into the system.
+‏包含PLO、CLO与最终OBE评估对应关系的规范表（TOS）应直接录入系统。
+‏Lecturers can then export the TOS from the system and submit it to the Exam Unit.
+‏教师可从系统导出TOS，并提交至考试部门。
+‏This setup allows OBE calculations to be automatically matched based on the recorded TOS, reducing manual work and ensuring accuracy.
+‏该设置使OBE计算能够依据已录入的TOS自动匹配，减少人工操作，确保准确性。
+
+B-003/02                                      EXAM ARRANGEMENT
+
+Background/ Purpose
+To optimize exam scheduling and invigilation arrangements based on students' course enrollment, graduation status, and lecturers' availability.
+根据学生选课情况、毕业状态及讲师时间安排，优化考试日程与监考资源配置。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+
+WORKFLOW (AS IS)
+
+‏1. Prepare Final Exam Course List准备期末考试课程列表
+‏•      Identify courses with final exams based on the assessment method.
+‏根据考核方式确定包含期末考试的课程。
+‏•      Extract exam requirements (e.g., open/closed book, duration) from the course syllabus.
+‏从课程大纲中提取考试要求（例如开卷/闭卷、考试时长）。  
+‏2. Graduating Students Prioritization预毕业生优先政策
+‏•      Identify courses with graduating students (final semester).
+‏识别有毕业班学生（最后一学期）的课程。
+‏•      Prioritize exam scheduling for courses with higher proportions of graduating students.
+‏优先安排毕业班学生比例较高课程的考试。
+‏•      Aim to complete exams for these courses in the first 1–2 weeks to allow early result processing.
+‏争取在前1–2周内完成这些课程的考试，以便提前处理成绩。  
+‏3. Identify Merged Exams
+‏•      Courses with multiple groups or shared delivery (same or different course codes) using the same exam paper should be scheduled together.
+‏•      使用相同试卷的多组或共享授课课程（课程代码相同或不同）应安排在同一时段进行。
+‏•      Where a lecturer teaches multiple courses with no student overlap, schedule exams on the same day where possible.
+‏•      若讲师教授的多门课程没有学生重叠，应尽可能将考试安排在同一天。
+
+
+
+‏4. Exam Time Slot Allocation考试时间段分配
+‏•      Exams run in 3 time slots per day.
+‏每日考试设三个时间段。（周一到周四9点-11点，13点-15点，17点-19点（不安排三个小时的考试，不安排需要机房考试），周五9点-11点，17点-19点）
+‏•      Avoid scheduling two exams back-to-back for a student, except for retake cases.
+‏除补考情况外，应避免为同一学生同一天连续安排两场考试。（重修学生除外）
+‏•      Part-time lecturers may request specific time slots, subject to approval.
+‏兼职讲师可申请特定时间段，但需经批准。线下审批，线上录入结果。
+
+‏考试人数多的优先排考。
+
+Guidelines for 2025/04 Final Exam Timetable Arrangement 2025/04 期末考试时间安排指南
+
+
+Deadline to key in the final exam time
+期末考试时间录入截止期限
+table  in  the  AC  system  is  28/5/2024,Week  9,12.00pm.
+AC系统中的表格日期为2024年5月28日，第9周，中午12:00。
+
+
+Description
+Details
+Final Exam Timetable Input
+期末考试时间表录入
+only enter the courses with lecture groups in the AC system.Do not include tutorial groups or lab groups.
+仅录入AC 系统中包含讲座组的课程，请勿添加辅导组或实验组。
+Special
+Request
+special request reference
+特殊请求参考
+Refer to the "ETT Special Request"sheet for specific requests regarding the final exam arrangement.
+有关期末考试安排的具体要求，请参见“ETT特殊需求”表格。
+
+Courses with final examination
+that need to be scheduled in
+the same session
+需要安排在同一场次进行期末考试的课程
+Courses filled with the same color.同色课程。
+
+
+Courses with old and new course codes (different course codes,but same course name)and having the same lecturer and lecture time.
+课程代码新旧不同（课程名称相同但代码不同）、且讲师与授课时间均相同的课程。
+
+
+Courses with the same course code but different course lecturers and lecture time.
+课程代码相同，但授课讲师和上课时间不同的课程。
+
+
+Courses with the same course code,with or without an asterisk(*).
+课程代码相同的课程，无论是否带星号(*)。
+
+
+All lecture groups for the same course. 同一课程的所有讲座组。
+
+Assessment method(考核方式)
+Classroom type(教室类型)
+The default setting in the AC system is "Closed Book".Change to "Open Book"if lecturers request for open book exam.
+AC 系统的默认设置为“闭卷考试”。若授课教师要求开卷考试，请将其切换为“开卷考试”。
+
+
+For exams conducted in a regular exam venue,select"Multimedia(多媒体)"as the Classroom Type.
+对于在常规考场举行的考试，请选择“多媒体”作为教室类型。
+
+
+If a lecturer requests to conduct the exam in a computer lab,select "Engine room(机房)"as the Classroom Type.
+如果讲师要求在计算机实验室进行考试，请选择“机房”作为教室类型。
+
+Special requirements
+(特殊要求)
+if a lecturer requests to play audio during the exam or has any other special requests during the exam,mention them in this column.
+如讲师需在考试期间播放音频或有其他特殊要求，请在此栏中注明。
+
+Part-Time Lecturers
+Part-time lecturers must invigilate their own courses in the exam venue on the assigned day.As such,ensure that they are available during the exam time slot which you have arranged for them.
+兼职讲师须于指定日期在考场监考本人所授课程。因此，请确保您为其安排的考试时间段内，他们能够按时到场。
+Mobility Students 交换生
+→Avoid scheduling clashes in their final exam timetable to ensure they can take all the exams.
+避免期末考试时间安排出现冲突，以确保所有考试都能如期参加。
+Lecturer and Student Constraints
+讲师与学生约束条件
+Avoid scheduling three sessions of final exams per day for the same lecturer.
+避免为同一位讲师每日安排三场期末考试。
+
+Avoid scheduling three sessions of final exams per day for students based on their original study plan.
+避免按学生原定学习计划每日安排三场期末考试。
+
+Ensure that students have at least one gap between two exams.
+确保学生在两场考试之间至少有一个间隔。
+
+Try to arrange exams for courses with a large number of students earlier,allowing lecturers sufficient time for marking.
+尽量将选课人数较多的课程考试安排得早一些，以便授课教师有充足时间阅卷。
+
+
+‏5. System Entry and Conflict Checks系统录入与冲突检查
+‏•      AC enters exam data; the system checks for student timetable clashes.
+‏•      Once confirmed, Exam Unit finalizes venues and invigilation.
+‏• AC录入考试数据；系统核查学生课程表冲突情况。
+‏• 确认后，考试单元敲定考场及监考安排。
+‏6. Exam Venue Allocation考试场地分配
+‏•      Confirm Exam Venue capacities (note: if classrooms are used as Exam Venue, their exam capacities will be lower)。
+‏确认考场容量（注意：若将教室用作考场，其实际考试容量会有所降低）；
+‏•      Auto-generate seating plans.
+‏自动生成座位安排；
+‏•      For large merged exams needing multiple rooms, keep rooms on the same block/floor so lecturers can respond to student queries.
+‏ 针对需多个考场的大型合并考试，尽量将考场安排在同一楼栋或楼层，以便讲师及时回应学生疑问。 
+
+
+
+‏7. Invigilation Role Categorization & Allocation监考角色分类与分配
+‏•      Maintain a master list of all lecturers and admin staff, indicating their roles: FULL-TIME / PART-TIME / LAB OFFICER / AC / ADMIN STAFF.
+‏维护全体讲师与行政人员的总名单，并标注其任职类型：
+‏全职/兼职/实验员/AC/行政人员。
+
+‏•      Define invigilation categories:定义监考类别：
+‏o  Only invigilate their own course仅负责本人课程的监考
+‏o  Invigilate own course + support other courses负责本人课程监考并协助其他课程
+‏o  No invigilation required无需参与监考
+‏o  Only support other courses仅支持其他课程
+‏o  Patrol Invigilator only仅限巡考监考员 
+
+‏•     Rules:
+‏   Lead lecturers are required to invigilate their own courses.
+‏主讲教师需负责本人所授课程的监考工作。
+‏   Part-time lecturers who are lead lecturers only invigilate their own courses and are not assigned to support others.
+‏担任主讲教师的兼职教师仅需监考本人所授课程，不另行安排协助其他课程监考。
+‏   AC and admin staff will only serve as patrol invigilators.
+‏AC与行政人员仅担任巡考员。  
+
+‏8. Invigilator Arrangement监考人员安排
+‏•      For classroom-type exam venues: Each venue must have at least two invigilators.
+‏对于教室类考场：每个考场须至少安排两名监考人员。
+‏o  If the exam is a combined course with two or more lecturers, then all lecturers involved will be invigilators.
+‏若考试为两名及以上讲师联合授课的课程，则所有相关讲师均须参与监考。  
+‏o  If there is only one course lecturer, an additional lecturer will be randomly assigned to provide support.
+‏若课程仅有一名讲师，将随机增派一名讲师协助监考。
+‏•      For exam hall-type venues: Multiple courses may be scheduled in the same hall.
+‏对于考场类场地：同一考场内可能安排多门课程。
+‏o  Generally, one lecturer is assigned per 40–50 students.
+‏通常每40至50名学生配备一名讲师。 
+‏o  If the course lecturers are insufficient to cover all students, additional lecturers will be assigned as invigilators.
+‏若课程讲师数量不足，将增派其他讲师担任监考员。
+ 
+‏9. Support Invigilator Allocation Process支持监考人员分配流程 
+‏•      Calculate the total number of support invigilators required.
+‏计算所需支持监考人员的总数。
+‏•      Identify eligible lecturer for support roles, including: Their current invigilation count/Availability
+‏确定符合支持角色的合格讲师，包括：其当前监考次数及可支配时间
+‏•      Distribute support duties evenly, prioritizing those with fewer assigned sessions.
+‏均匀分配支持职责，优先安排已分配监考场次较少的人员
+‏•      Schedule support invigilation to fall安排支持监考时间:
+‏o  Before the lecturer’s own exam(s), or- 安排在讲师自身考试之前，或
+‏o  at least 3 days after their own exam (to reserve marking time for lecturers)至少在其自身主监考考试结束后3天才能安排主监考（为讲师预留评分时间）  
+
+‏10.Patrol Invigilators巡查监考员:
+‏•      Each exam block/hall will have two patrol invigilators assigned.
+‏每个考试场次/考场配备两名巡查监考员。
+‏•      Responsibilities include职责包括:
+‏o  Ensuring exam papers and answer booklets are distributed and collected properly.
+‏确保试卷及答题册依规分发与回收。
+‏o  Checking that all invigilators report on time.
+‏核查所有监考员准时到岗。
+‏o  Providing assistance in special or unexpected situations during the examination.
+‏于考试期间的特殊或突发状况下提供支援。
+
+‏11. Notification to Lecturers/Admin on Invigilation Arrangement监考安排通知讲师/管理人员
+‏•      The final invigilation schedule will be sent via email to all lecturers and admin staff.
+‏最终监考安排将通过电子邮件发送给所有讲师及管理人员。
+‏•      If anyone is unable to invigilate due to special circumstances, they are required to find a replacement and inform the Exam Unit accordingly.
+‏若有人因特殊情况无法监考，需找到替代人员并向考试单元报备。
+
+‏Remark注意事项:
+‏If a student has special circumstances such as poor attendance, the lecturer may request to bar the student from taking the exam. The student may submit an appeal within the specified deadline to   request permission to sit for the exam.
+‏若学生存在特殊情况，例如出勤率低，讲师可能会要求禁止其参加考试。学生可在规定截止日期内提交申诉，申请获准参加考试。
+
+
+
+
+
+
+‏Graduation ratio calculation is inaccurate due to mixed-level groups.
+‏因层级混合分组，毕业生率（目前为80%）计算不准确。
+
+‏ACs manually check each student’s schedule; retakes and added courses may cause conflicts.
+‏助教手动核查每位学生的课程表；重修及新增课程可能引发冲突。
+‏ Manual room and invigilator assignments are complex.
+‏手动安排考场及监考人员工作繁杂。
+‏Changes to invigilator lists require repeated updates.
+‏监考人员名单变更需反复更新。
+‏Student withdrawal or deferment disrupts the exam seating plan.
+‏学生退学或延期会打乱考试座位安排。
+
+
+TO BE
+
+‏•      Automated exam timetable and venue scheduling.
+‏自动生成考试时间表与场地安排
+‏•      Automatic conflict detection.
+‏自动冲突检测
+‏•      Invigilation schedules are synced to the lecturer/admin app.
+‏监考安排与讲师/管理员应用同步
+‏•      Invigilation changes can be initiated via the app, approved by the replacement lecturer, and finalized by the Exam Unit with automatic schedule updates.
+‏监考人员变动可通过应用程序发起，经替换的讲师批准后，由考试单元最终确定，同时自动更新日程安排
+‏•      The seating plan will not be re-arranged due to student withdrawals or deferments.
+‏若因学生退学或缓学，座位安排不会重新调整。
+
+
+‏一个考场的座位号是连续的即时是同一个考场同时进行多门课程的考试，如果是同一个主监考老师的多门课程在同一个场地考试时座位号连续。
+
+
+B-003/03                                      EXAM  MAINTENANCE
+
+Background/ Purpose
+Ensure smooth exam execution for both students and invigilators, with systematic handling and documentation of special cases.
+确保学生和监考人员考试顺利进行，系统处理并记录特殊情况。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS) 
+
+
+
+
+
+
+
+
+
+Deferment Application考试延期申请（缓考申请）
+1.   Application Window应用窗口 :
+Students with valid reasons must submit a deferment request with supporting documents at least 3 working days before the exam week.
+有正当理由的学生需在考试周前至少3个工作日提交延期申请并附上相关证明文件
+o  AA releases approval status before the exam if submitted on time.
+若按时提交，AA会在考试前公布审批状态。
+o  Late applications (during exam week) require 3 working days to process and may not be approved in time.
+逾期申请（考试周期间）需3个工作日处理，可能无法及时获批。
+o  No applications accepted after exam week ends.
+成绩公布后不再受理任何申请。 
+ 
+2.   Approval Criteria批准标准 : 
+Evaluate the validity of the supporting documents. If valid, students are categorized into two batches:
+评估支持性文件的有效性。  若有效，学生分为两批：
+•      1st Batch: Graduating students, students taking prerequisite courses, or those in their final semester. Their Alternative exams will be scheduled in the final days of the exam week
+(Paper B).
+第一批次：毕业生、修读先修课程的学生、处于最后一学期的学生、下学期为实习并且下学期为最后一个学期。其补考将安排在考试周的最后几天（B卷）。
+•      2nd Batch: All other students. Their Alternative exams will be arranged in Week 1 of the following semester.
+第二批次：其他所有学生。其补考将安排在下一学期的第1周。  
+
+
+
+
+
+
+
+PAIN POINT
+•     Invigilators sometimes miss invigilation duties for courses they are not teaching.
+监考人员有时会疏于负责自己未教授课程的监考工作。
+•     Some invigilators fail to check in 30 minutes before the exam and are unreachable directly; Patrol invigilator has to contact them through the Programme AC.
+部分监考人员考试前30分钟未签到且无法直接联系；巡考监考人员需通过课程AC与之取得联系。
+•     Some invigilators arrive at the exam venue but forget to sign in.
+有些监考人员到达考场却忘了签到。
+•     Some lecturers are not in the designated WhatsApp group and therefore miss reminder messages.
+一些讲师未加入指定的WhatsApp群组，因而错过提醒消息。
+•     Attendance records are manually filled in by invigilators and later keyed into the system by the Exam Unit to mark absentees.
+考勤记录由监考人员手动填写，随后由考试单元录入系统以标记缺勤情况。
+•     Some student ID photos are unclear, making identity verification difficult; invigilators must contact the Exam Unit.
+部分学生身份证照片不清晰，致使身份验证困难；监考人员需联系考试单元。
+•     If students forget to bring their student ID, invigilators record it manually in Examination Record Sheet.
+若学生忘带学生证，监考人员在考试记录表中手动记录。
+•     Exam Deferment Applications are submitted via email; approved cases require manual data entry.
+缓考申请通过电子邮件提交；获批的情况需手动录入数据。
+•     Email-based requests must be manually compiled into a list for tracking and progress monitoring.
+基于电子邮件的请求得手动整理成列表，以便跟踪和监控进度。  
+
+TO BE
+•     Invigilators can check in directly via the app. Patrol invigilators will verify check-in status. If an invigilator is late, they can be contacted through the app for immediate follow-up.
+监考人员可通过应用直接签到，巡逻监考将核查签到情况。若监考迟到，可通过应用联系并立即跟进处理。
+•     Invigilators can view the list of students (with seating plan) directly in the app. If a student has not arrived within 30 minutes after the exam starts, the invigilator can mark them
+absent directly in the app.
+监考人员可在应用内直接查看学生名单（含座位表）。考试开始30分钟后仍未到场的学生，监考可在应用中直接标记为缺席。
+•     If a student forgets their ID, the invigilator can tap to view the student’s photo in the app to verify identity and note the issue.
+学生若忘带身份证件，监考人员可点击查看应用内的学生照片进行身份核验并记录问题。
+•     Students submit exam deferment requests through the system
+学生通过系统提交考试延期申请。
+•     After online approval, both students and lecturers receive the decision and tentative Alternative Exam schedule, with remarks reflected in the exam result system.
+在线审批完成后，学生和讲师将同步收到审批结果及暂定的补考安排，相关备注将显示在考试成绩系统中。
+•     The system auto-identifies student eligibility (1st/2nd batch) and schedules accordingly.
+系统会自动识别学生的补考资格（第一批/第二批）并完成相应排期。
+
+B-003/04                                   EXAM RESULT
+
+Background/ Purpose
+Ensure that all grades are entered into the system on time and meet the required thresholds.
+确保所有成绩按时录入系统且达到规定阈值
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+
+
+
+
+
+
+
+For student:
+If your result is shown as “To be checked” or “To be confirmed” in the system, it means your result is still pending due to unforeseen circumstances. We will update the result in due course.
+如果你的结果在系统中显示为“待检查”或“待确认”，表明因意外情况你的结果仍处于待定状态。我们会适时更新结果。
+Note: Students who missed either the Mid-Term or End-of-Term Student Evaluation can check the result later.
+附注：错过期中或期末学生评价的学生可稍后查看结果。
+PAIN POINT
+•     The system cannot detect threshold issues. Some lecturers are unaware of incorrect grades until reviewed by AC or during the School BOE meeting.
+系统无法检测阈值问题。部分讲师直到经AC审核或在校董会会议时才发现成绩有误。
+•     Lecturers can only input final grades after the final exam timetable is confirmed; continuous assessment grades cannot be entered earlier.
+讲师仅能在期末考试时间表确定后录入最终成绩；持续性评估成绩不可提前录入。
+•     For postgraduate students, CGPA is currently calculated manually because the system supports only one grading scheme.
+研究生的平均绩点（CGPA）目前手动计算，因系统仅支持一种评分方案。
+
+TO BE
+
+•     The system allows multiple grading schemes based on programme level, intake, or programme type.
+该系统支持基于课程级别、入学情况或课程类型的多种评分方案。
+•     The system automatically flags scores that do not meet thresholds and prompts lecturers to revise before submission.
+该系统会自动标记未达阈值的分数，并提醒讲师提交前进行修正。
+•     A standard list of reasons (e.g., absence, deferred exam) is available for 0 marks, with deferred/absent cases automatically captured by the system.
+对于0分，有标准原因列表（如缺席、延期考试），延期/缺席情况会被该系统自动捕捉。
+•     The system can auto-generate School and University BOE reports.
+该系统可自动生成学院及大学的BOE报表。
+•     Once grades are entered, the system will auto-calculate OBE results.
+成绩录入后，该系统将自动计算成果导向教育的结果。
+
+B-003/05                                   EXAM APPEAL APPLICATION
+
+Background/ Purpose
+Students are allowed to appeal only for Final Exam results. Appeals will be
+processed according to the standard procedure, and successful appeals will result in updated grades.
+学生仅可对期末考试成绩提出申诉。申诉将按标准程序处理，成功申诉会使成绩更新
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+□ 1st  Phase (Urgent and Important)       ☒ 2nd  Phase (To be developed)
+WORKFLOW (AS IS)
+
+   Appeals are applicable to Final Exams only. Other assessments (e.g., coursework, midterm) are not eligible.
+上诉仅适用于期末考试。其他考核（如课程作业、期中考试）不适用
+   The appeal is open twice per semester：该申请每学期开放两次：
+o  After release of regular Final Exam results常规期末考试成绩公布后
+o  After release of Alternative Exam results替代考试（缓考的）成绩公布后
+Step 1: Student Submits Appeal Form学生提交上诉表格
+•      Download and complete the Final Examination Appeal Form.
+下载并填写期末考申诉表
+•      Email the completed form to Exam Unit.
+将填好的表格邮件发送至考试单元 
+Step 2: Exam Unit Forwards Info to Finance考试单位将信息转发给财务部门
+•      Exam Unit verifies the form. If complete, Exam Unit requests Finance Department to generate invoice in XMUM ePayment Portal.
+考试部门验证格式。若格式完整，考试部门便要求财务部在XMUM电子支付门户生成发票。
+Step 3: Student Makes Payment学生付款
+•      Student logs into XMUM ePayment Portal and pays RM50.00 per course.
+学生登录XMUM电子缴费门户，每门课程缴费50.00林吉特。
+•      After payment, student emails payment receipt to Exam Unit.
+付款后，学生将付款收据邮件发送至考试部门。
+Step 4: Appeal Processing付款后，学生需将付款收据邮件发送至考试部门
+•      Once receipt is received, Exam Unit processes the appeal. Attach student’s answer book with the application form and handover to PC for segregation to the respective 2nd  marker for review. 2nd  reviewer shall review the answer book and comment. 
+• 一旦收到回执，考试部门便处理申诉。将学生的答题册与申请表一并附上，交由评分委员会，由其分发给相应的第二评阅人进行复查。第二评阅人需复查答题册并给出评论。
+
+
+
+
+
+
+Step 5: Outcome Notification结果通知
+•      Exam Unit emails appeal result to the student.	考试单元 向学生发送上诉结果邮件
+•      If appeal is successful, fee will be waived.若上诉成功，免收费
+•      If unsuccessful, the fee is non-refundable.若上诉失败，费用不退还 
+PAIN POINT
+•      Exam Unit need manually check whether the course had a Final Exam before processing the appeal.
+‏考务部门处理上诉前需手动核查该课程是否有期末考试。
+•      Information must be compiled and sent to Finance before students can pay.
+学生缴费前，需整理信息并发送至财务部门。
+•      If a grade is revised, Exam Unit need re-enter the new grade manually in the system.
+若成绩被修改，考试单元需在系统中手动重新录入新成绩。
+TO BE
+	•	  The system provides a pre-filtered list of courses with Final Exams eligible for appeal.
+	•	系统提供已预先筛选出的可申请申诉的期末考试课程列表。
+	•	  Students select courses for appeal directly in the system → an automated payment order is generated.
+	•	学生直接在系统中选定要申诉的课程→随即生成自动付款订单。
+	•	  Once payment is made, notifications are sent automatically to the Exam Unit, faculty, and course lecturer.
+付款完成后，系统会自动向考试单元、教师及课程讲师发送通知。
+4.  Appeal results are approved within the system, with申诉结果在系统内获批，包含:
+o  Required justification所需的理由阐述
+o  Supporting documents attached附带支持性文件
+5.   If the grade is revised, the system updates the new result automatically, and recalculates OBE outcomes accordingly.
+若成绩被修改，系统会自动更新新的成绩结果，并相应重新计算成果导向教育的相关成果。  
+
+
+===== EXAM VENUE =====
+C-002/03                                      EXAM VENUE
+
+Background/ Purpose
+Ensure that the exam hall / classrooms with desk sets are properly allocated as exam venues during exam periods.
+确保考试期间，配备课桌的考场/教室被适当分配为考试场地。
+Current
+Process
+☒ AC System    ☒ Manual Process (Form, Excel, etc.)
+□ Other System: please specify
+Priority
+☒ 1st  Phase (Urgent and Important)       □ 2nd  Phase (To be developed)
+WORKFLOW (AS IS ) ：
+Exam venue arrangement does not require a proposal. The person in charge from the Exam Unit books the exam hall /classrooms according to the exam schedule.
+确保考试期间，配备课桌的考场/教室被适当分配为考试场地。
+1.    Midterm Exams期中考试
+o  If the class size is large, exam venues can be booked through the Exam Unit. Others can book directly through the Academic Coordinator.
+如果班级人数较多，可以通过考试部门预订考场。其他班级人数较多的考生可以直接通过学术协调员预订。
+o  There is no requirement for a seating plan.无需座位表。
+o  The Exam Unit books available LY 3 exam hall / desk-set classrooms (if no classes are scheduled) and informs the lecturers.
+如果没有安排课程，考试部门会预订 LY 3 考场/课桌教室的可用座位，并通知讲师。
+2.   Final Exams 期末考试
+o  On the Thursday before the exam week, all desk-set classrooms must be booked in advance to arrange desks and chairs.
+考试周前的周四，所有带课桌的教室必须提前预订，以便安排桌椅。
+o  During exam week, bookings in blocks with exams (A1, A2, A4) are strictly for exam purposes and not open for other activities.
+考试周期间，A1、A2、A4 等考试时间段的预订仅限用于考试，不得用于其他活动。
+o  A random seating plan is required. 座位安排需随机安排。
+o  The final exam timetable is set by the Exam Unit and released to lecturers and students within a specified timeframe. 
+期末考试时间表由考试部门制定，并在规定时间内发布给教师和学生。
+3.   Alternative Exams 替代考试
+o  In the first week of the next semester, the number of exam venues needed is estimated and booked accordingly.
+下学期第一周，我们将估算并预订所需的考场数量。
+o  There is no requirement for a seating plan. 无需安排座位表。
+
+PAIN POINT
+•      Midterm exam venues are not reflected in the system and are only communicated via email  by the lecturer. If there is a change in schedule, students may miss the updated information.
+期中考试地点信息不包含在系统中，仅由讲师通过电子邮件通知。如果考试安排有变，学生可能会错过更新信息。
+•      Invigilation for alternative exams is also not recorded in the system.
+替代考试的监考信息也不会记录在系统中。
+
+TO BE
+•      The system should allow admin to select the exam venue as 3 category and specify whether a random seating plan is needed for that category.
+系统应允许管理员选择考试场地作为第 3 类，并指定该类别是否需要随机座位安排。
+•      Once the time and venue for midterm or alternative exams are booked, they should be displayed in the system.
+期中考试或替代考试的时间和场地预订完成后，应显示在系统中。
+
+ D          STUDENT  INFO

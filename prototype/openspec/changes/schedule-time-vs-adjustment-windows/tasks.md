@@ -1,23 +1,26 @@
 # Tasks
 
+> 2026-12-09 对齐菜单 PRD V0：同开同关；废止「开放调课强制关时间设置」旧互斥表述。交付真源为 PRD。
+
 ## 1. 文案与模块表头
 
-- [x] 1.1 将 `SCHEDULE_MODULE_SETTING_KEYS` 中 `timeSetting` 的展示 label 改为「排课时间」（key 不变），并在模块设置表头/叶子列确认渲染为新文案
-- [ ] 1.2 更新 `#page-schedule-module-setting` tip：用「时间权限 / 排课权限 / 调课权限」表述（禁止「板块1/2/3」）；写明默认调课关闭；并说明排课时间约束只作用于排课侧、教师/学生门户开放时间独立；打开页面可见 tip 文案
-- [ ] 1.3 在排课时间设置页为「教师使用开放时间」「学生查看开放时间」增加副说明（教师含调/停/补/加课申请；学生仅课表查看），保存页可见
+- [x] 1.1 模块列展示为「排课时间设置」（key 仍 `timeSetting`）
+- [x] 1.2 更新 `#page-schedule-module-setting` tip：同开同关 + 强开排课关调课；废止可并存不联动
+- [ ] 1.3 在排课时间设置页为教师/学生开放时间核副说明（若仍缺）
 
-## 2. 窗口判定 helper
+## 2. 模块闸联动
 
-- [ ] 2.1 新增 `isScheduleTeacherPortalOpen(termId, now)`：按 `teacherViewStart/End` 判断；起止皆空视为未开放；用固定 now 覆盖窗内/窗外/空窗三种情况可断言
-- [ ] 2.2 新增 `isScheduleStudentPortalOpen(termId, now)`：对称处理 `studentView*`；同样可断言空窗与窗外
-- [ ] 2.3 新增 `canTeacherStartAdjustmentApply(termId, now)`：`!isScheduleModuleDisabled('adjustment') && isScheduleTeacherPortalOpen`，且**不**读取 `timeSetting`；用「调课开+窗外」「调课开+窗内」「调课关」三例可断言
+- [x] 2.1 `applyScheduleModuleSettingCascade`：timeSetting ↔ adjustment 同开同关；强开排课关调课
+- [ ] 2.2 手测：改一列另一列同步；强开排课时调课保持关
 
-## 3. 最小接线示意
+## 3. 窗口判定 helper
 
-- [ ] 3.1 在现有教师调课相关入口（若已有申请入口按钮）调用 `canTeacherStartAdjustmentApply`：窗外或调课关时禁用并给出简短提示；窗内可点
-- [ ] 3.2 确认开放调课（互锁强制禁用 `timeSetting`）后，仍可编辑并保存教师/学生开放时间，且 2.3 判定仍随窗口变化，不随 `timeSetting` 变化
+> **另排（2026-12-09）**：本期以菜单 PRD V0（审核中）为交付真源；审核通过后再升 V1。下列 helper **不阻塞文档定稿**，实现另排期。
+
+- [ ] 3.1 `isScheduleTeacherPortalOpen` / `canTeacherStartAdjustmentApply`（不单独依赖 timeSetting；同开同关已保证）— 另排
+- [ ] 3.2 `isScheduleStudentPortalOpen` — 另排
 
 ## 4. 集成核对
 
-- [ ] 4.1 手测：排课阶段（timeSetting 开、adjustment 关）— 排课约束文案正确；教师不能因教师窗开启而发起调课
-- [ ] 4.2 手测：调课阶段（adjustment 开、timeSetting 强制关）— 教师窗内可申请、窗外不可；学生窗不影响教师申请
+- [ ] 4.1 同开 + 窗隔绝：排课窗与调课窗不重合时可各自按窗写入 — 随 helper 另排
+- [ ] 4.2 调课开但窗外：不可申请；学生窗不影响教师申请 — 随 helper 另排

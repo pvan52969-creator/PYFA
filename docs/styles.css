@@ -6050,6 +6050,17 @@ input#group-assign-recorded-hours.group-assign-recorded-over {
   color: #b91c1c;
   background: #fef2f2;
 }
+/* 「继续编辑」等：中性描边，不用红（覆盖上方默认红框） */
+#modal-delete-confirm #delete-confirm-cancel-btn.btn-outline.is-outline-neutral {
+  border-color: var(--border);
+  color: var(--blue-700);
+  background: #fff;
+}
+#modal-delete-confirm #delete-confirm-cancel-btn.btn-outline.is-outline-neutral:hover {
+  border-color: var(--blue-500);
+  color: var(--blue-500);
+  background: #fff;
+}
 .major-task-revert-view-body {
   margin-top: 10px;
   padding: 12px;
@@ -9502,6 +9513,7 @@ input#group-assign-recorded-hours {
   opacity: .45;
 }
 .adj-cal-day.is-sel { background: var(--blue-100, #dbeafe); color: var(--blue-700); font-weight: 600; border-radius: 0; }
+.adj-cal-day.is-in-range { background: var(--blue-100, #dbeafe); color: var(--blue-700); border-radius: 0; }
 .adj-cal-day.is-range-start { background: var(--blue-700); color: #fff; font-weight: 700; border-radius: 6px 0 0 6px; }
 .adj-cal-day.is-range-end { background: var(--blue-700); color: #fff; font-weight: 700; border-radius: 0 6px 6px 0; }
 .adj-cal-day.is-range-start.is-range-end { border-radius: 6px; }
@@ -9806,11 +9818,12 @@ input#group-assign-recorded-hours {
   text-align: center;
 }
 .adj-room-open-rooms-label { font-size: 13px; color: var(--text, #334155); line-height: 1.5; }
-/* 修改开放时间：教室信息栏 */
+/* 修改开放时间：教室信息栏（与上方学年学期保持 14px 间距，用 padding 避免 margin 折叠贴死） */
 #modal-adjustment-room-open .adj-room-open-info-bar {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px 12px;
+  margin-top: 0;
   margin-bottom: 14px;
   padding: 12px 14px;
   background: var(--blue-50, #f0f6ff);
@@ -9835,18 +9848,44 @@ input#group-assign-recorded-hours {
   line-height: 1.35;
   word-break: break-word;
 }
-/* 新增教室弹窗·可新增列表：表内框线（横竖格线） */
-#adjustment-room-open-picker-wrap .adj-room-open-table {
+/* 教室开放时间·选择器：加宽弹窗，列表紧凑铺满、避免横向滚动（列表页仍用 min-width:1280） */
+#modal-adjustment-room-open-picker .modal.modal-xl {
+  width: min(96vw, 1120px);
+  max-width: 1120px;
+}
+#modal-adjustment-room-open-picker .table-scroll {
+  overflow-x: hidden;
+}
+#modal-adjustment-room-open-picker .adj-room-open-table {
+  /* 覆盖全局 .adj-room-open-table { min-width: 1280px }，选择器内按弹窗宽度自适应 */
+  min-width: 0;
+  width: 100%;
+  table-layout: fixed;
   border: 1px solid var(--border);
   border-collapse: collapse;
 }
-#adjustment-room-open-picker-wrap .adj-room-open-table th,
-#adjustment-room-open-picker-wrap .adj-room-open-table td {
+#modal-adjustment-room-open-picker .adj-room-open-table th,
+#modal-adjustment-room-open-picker .adj-room-open-table td {
   border: 1px solid var(--border);
-  /* 可新增教室列表：表头与单元格数值居中 */
   text-align: center;
+  padding: 6px 8px;
+  font-size: 12px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
-#modal-adjustment-room-open .adj-room-open-picker-query {
+/* 勾选 / Block / 楼层收窄；Venue Name、类型列吃剩余宽度（已去掉序号列） */
+#modal-adjustment-room-open-picker .adj-room-open-table .col-check { width: 36px; }
+#modal-adjustment-room-open-picker .adj-room-open-table th:nth-child(2),
+#modal-adjustment-room-open-picker .adj-room-open-table td:nth-child(2) { width: 18%; } /* Venue Type */
+#modal-adjustment-room-open-picker .adj-room-open-table th:nth-child(3),
+#modal-adjustment-room-open-picker .adj-room-open-table td:nth-child(3) { width: 24%; } /* Venue Name */
+#modal-adjustment-room-open-picker .adj-room-open-table th:nth-child(4),
+#modal-adjustment-room-open-picker .adj-room-open-table td:nth-child(4) { width: 12%; } /* Block */
+#modal-adjustment-room-open-picker .adj-room-open-table th:nth-child(5),
+#modal-adjustment-room-open-picker .adj-room-open-table td:nth-child(5) { width: 10%; } /* 楼层 */
+#modal-adjustment-room-open-picker .adj-room-open-table th:nth-child(6),
+#modal-adjustment-room-open-picker .adj-room-open-table td:nth-child(6) { width: 20%; } /* Classroom Type */
+#modal-adjustment-room-open-picker .adj-room-open-picker-query {
   margin-bottom: 10px;
   padding: 0;
   border: none;
@@ -9854,10 +9893,25 @@ input#group-assign-recorded-hours {
   background: transparent;
   border-radius: 0;
 }
-#modal-adjustment-room-open .adj-room-open-form { margin-top: 16px; }
+/* 新增/修改抽屉：学期 → 教室摘要/信息栏 → 主表单，纵向间距对齐 .form-grid（14px）
+ * 用 padding-bottom 而非仅靠 margin，避免与信息栏 margin 折叠导致贴死 */
+#modal-adjustment-room-open #adjustment-room-open-modal-term-wrap {
+  margin-bottom: 0;
+  padding-bottom: 14px;
+}
+#modal-adjustment-room-open #adjustment-room-open-picker-wrap:not([hidden]) {
+  margin-bottom: 14px;
+}
+#modal-adjustment-room-open .adj-room-open-form { margin-top: 14px; }
+/* 教室字段说明贴控件，不额外拉开与下一块的距离 */
+#modal-adjustment-room-open #adjustment-room-open-room-hint {
+  margin-top: 4px;
+  margin-bottom: 0;
+}
 /* form-item 的 display:flex 会盖掉原生 hidden，弹窗内统一强制隐藏 */
 #modal-adjustment-room-open .form-item[hidden],
-#adjustment-room-open-rooms-readonly-wrap[hidden] { display: none !important; }
+#adjustment-room-open-rooms-readonly-wrap[hidden],
+#adjustment-room-open-picker-wrap[hidden] { display: none !important; }
 /* 弃用批量「修改范围」样式：弹窗已去掉按勾选/按查询区块
 #adjustment-room-open-batch-scope-wrap[hidden] { display: none !important; }
 #modal-adjustment-room-open .adj-room-open-batch-scope {
@@ -9876,8 +9930,34 @@ input#group-assign-recorded-hours {
 */
 #modal-adjustment-room-open .adj-pick-btn { text-align: left; cursor: pointer; }
 #modal-adjustment-room-open .adj-pick-btn.is-empty { color: #94a3b8; }
-.adj-room-open-weekdays { display: flex; flex-wrap: wrap; gap: 8px 14px; padding-top: 4px; }
-.adj-room-open-weekdays label { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; cursor: pointer; }
+/* 弃用：一排勾选星期。原因：改为 #adjustment-room-open-weekday-ms 下拉多选（对齐排课教室时段） */
+/* .adj-room-open-weekdays { display: flex; flex-wrap: wrap; gap: 8px 14px; padding-top: 4px; } */
+/* .adj-room-open-weekdays label { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; cursor: pointer; } */
+#modal-adjustment-room-open #adjustment-room-open-weekday-ms,
+#modal-adjustment-room-open #adjustment-room-open-period-ms { width: 100%; }
+/* 日期按钮 / 星期·时段多选触发器 / 学期下拉：统一 34px，避免 padding/line-height 差导致视觉高低不一 */
+#modal-adjustment-room-open .adj-pick-btn.input,
+#modal-adjustment-room-open #adjustment-room-open-date-range-btn,
+#modal-adjustment-room-open #adjustment-room-open-modal-term,
+#modal-adjustment-room-open #adjustment-room-open-weekday-ms .clo-multiselect-trigger,
+#modal-adjustment-room-open #adjustment-room-open-period-ms .clo-multiselect-trigger {
+  width: 100%;
+  height: 34px;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 32px;
+}
+#modal-adjustment-room-open .adj-pick-btn.input {
+  display: flex;
+  align-items: center;
+  line-height: 1.3;
+}
+#modal-adjustment-room-open #adjustment-room-open-weekday-ms .clo-multiselect-trigger,
+#modal-adjustment-room-open #adjustment-room-open-period-ms .clo-multiselect-trigger {
+  line-height: 1.3;
+}
 .adj-room-open-warn {
   margin: 0 0 10px;
   padding: 8px 12px;
@@ -20828,6 +20908,23 @@ select.input:not(.ss-native):disabled {
 .schedule-room-filter-grid .srf-item .ss-wrap.is-clearable > .ss-input {
   padding-right: 44px;
 }
+/* 输入联想（data-ss-suggest）：外观是输入框，不要下拉倒三角；清除钮仍在右侧。
+   放在各 .ss-wrap 规则之后并带祖先选择器，保证覆盖 .srf-item 内的三角与右内边距 */
+.ss-wrap.ss-suggest::after,
+.schedule-room-filter-grid .srf-item .ss-wrap.ss-suggest::after,
+.schedule-room-filter-grid .srf-item .ss-wrap.ss-suggest.is-clearable::after {
+  display: none;
+}
+.ss-wrap.ss-suggest .ss-input,
+.schedule-room-filter-grid .srf-item .ss-wrap.ss-suggest > .ss-input {
+  padding-right: 10px;
+  cursor: text;
+}
+.ss-wrap.ss-suggest.is-clearable .ss-input,
+.schedule-room-filter-grid .srf-item .ss-wrap.ss-suggest.is-clearable > .ss-input {
+  /* 仅留清除钮位置 */
+  padding-right: 30px;
+}
 .schedule-room-filter-grid .srf-item .clo-multiselect-dropdown {
   z-index: 30;
   max-height: 240px;
@@ -23337,6 +23434,23 @@ select.input:not(.ss-native):disabled {
   font-size: 13px;
 }
 .sch-conflict-line-label { display: block; }
+/* 排课时间设置类冲突：第一行冲突名，第二行备注（过长…悬停全文） */
+.sch-conflict-hint-block {
+  display: block;
+  margin: 2px 0 4px;
+}
+.sch-conflict-hint-title {
+  line-height: 1.4;
+}
+.sch-conflict-remark {
+  margin-top: 2px;
+  color: var(--text-muted, #6b7280);
+  line-height: 1.4;
+  font-size: 12px;
+}
+.sch-conflict-remark-tip {
+  cursor: help;
+}
 /* 排课冲突弹窗：加宽以容纳英文周次/星期长文案 */
 #modal-schedule-place-conflict .schedule-place-conflict-modal {
   width: min(94vw, 860px);
@@ -23494,6 +23608,43 @@ select.input:not(.ss-native):disabled {
   flex-wrap: wrap;
   gap: 6px 12px;
   padding: 8px 0;
+}
+
+/* 不排课 / 选修占位：节次下拉多选，避免 modal-body 滚动裁切下拉层 */
+#modal-schedule-blackout .modal,
+#modal-schedule-elective-slot .modal {
+  overflow: visible;
+}
+#modal-schedule-blackout .modal-body,
+#modal-schedule-elective-slot .modal-body {
+  overflow: visible;
+}
+#modal-schedule-blackout .clo-multiselect-dropdown,
+#modal-schedule-elective-slot .clo-multiselect-dropdown {
+  z-index: 40;
+}
+#modal-schedule-elective-slot #schedule-modal-elective-weekdays-ms .clo-multiselect-dropdown {
+  max-height: 260px;
+}
+/* 选修占位：已占用的星期/节次禁选样式 */
+#modal-schedule-elective-slot .clo-multiselect-option.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  color: var(--text-3);
+}
+#modal-schedule-elective-slot .clo-multiselect-option.is-disabled input {
+  cursor: not-allowed;
+}
+
+/* 教师/教室时段条目内星期、节次下拉 */
+.schedule-slot-entry-ms .clo-multiselect-dropdown {
+  z-index: 40;
+}
+
+/* 排课时间设置：周次筛选多选下拉浮层 */
+.schedule-time-week-filter-ms .clo-multiselect-dropdown {
+  z-index: 40;
+  max-height: 280px;
 }
 
 /* ????? */
@@ -24144,8 +24295,126 @@ select.input:not(.ss-native):disabled {
   border-top: 1px solid var(--border-light);
 }
 
-/* 教师排课时间新增：范围筛选 + 多选教师 */
-.schedule-modal-ts-filter-bar {
+/* 教师排课时段抽屉：学年学期 / 教师 / 时段列表 / 备注 区块纵向留白一致 */
+#modal-schedule-teacher-slot .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#modal-schedule-teacher-slot .schedule-teacher-slot-form-section {
+  margin-top: 0; /* 间距改由 modal-body gap 统一控制 */
+}
+
+/* 教室不排课时段抽屉：与教师弹窗同理，学期 / 教室 / 时段 / 备注 统一 16px 间距 */
+#modal-schedule-room-slot .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#modal-schedule-room-slot .schedule-teacher-slot-form-section {
+  margin-top: 0; /* 间距改由 modal-body gap 统一控制 */
+}
+
+/* 教师/教室选择器、教室开放时间选教室：叠在主抽屉之上（主弹窗仍为 drawer） */
+#modal-schedule-teacher-slot-picker.modal-overlay,
+#modal-schedule-room-slot-picker.modal-overlay,
+#modal-adjustment-room-open-picker.modal-overlay { z-index: 1200; }
+
+/* 主弹窗教师/教室摘要：只读展示；有已选时右侧 × 可清空 */
+.schedule-modal-picker-summary-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.schedule-modal-ts-teacher-summary,
+.schedule-modal-rs-room-summary {
+  display: flex;
+  align-items: center;
+  /* 与旁侧「选择」按钮同高（.btn 约 34px）；原 min-height:32 且未统一 box-sizing 时摘要常偏高 */
+  height: 34px;
+  min-height: 34px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 28px;
+  width: 100%;
+  box-sizing: border-box;
+}
+/* 修改教室不排课：教室只读展示，无「选择」/× 时摘要不必为清空钮留右内边距 */
+#schedule-modal-rs-room-wrap.is-room-locked .schedule-modal-rs-room-summary {
+  padding-right: 10px;
+  background: #f8fafc;
+  color: var(--text-3, #64748b);
+  cursor: default;
+}
+/* 教室开放时间·修改态：教室摘要只读锁定（对齐教室不排课，不用五字段信息栏） */
+#adjustment-room-open-picker-wrap.is-room-locked .schedule-modal-rs-room-summary {
+  padding-right: 10px;
+  background: #f8fafc;
+  color: var(--text-3, #64748b);
+  cursor: default;
+}
+/* 修改教师排课时段：教师只读展示（对齐教室锁定） */
+#schedule-modal-ts-teacher-wrap.is-teacher-locked .schedule-modal-ts-teacher-summary {
+  padding-right: 10px;
+  background: #f8fafc;
+  color: var(--text-3, #64748b);
+  cursor: default;
+}
+/* 摘要旁「选择」与摘要统一 34px，避免 padding 差导致高低不一 */
+.input-with-btn:has(> .schedule-modal-picker-summary-wrap) > .btn {
+  height: 34px;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.schedule-modal-picker-summary-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #64748b;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+.schedule-modal-picker-summary-clear:hover {
+  color: #b91c1c;
+  background: #f1f5f9;
+}
+
+/* 教师/教室选择器筛选栏：复用 schedule-query-row（一行 4 等宽 + 按钮列） */
+.schedule-modal-ts-filter-bar.schedule-query-row {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-light, #e8eef5);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+.schedule-modal-ts-filter-bar .schedule-query-field {
+  min-width: 0;
+}
+.schedule-modal-ts-filter-bar .schedule-query-field .input,
+.schedule-modal-ts-filter-bar .schedule-query-field select {
+  width: 100%;
+}
+.schedule-modal-ts-filter-bar .schedule-query-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+/* 兼容旧 flex 写法（教室选择器若仍未改成 schedule-query-row） */
+.schedule-modal-ts-filter-bar:not(.schedule-query-row) {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 12px;
@@ -24156,11 +24425,11 @@ select.input:not(.ss-native):disabled {
   border-radius: 8px;
   background: #f8fafc;
 }
-.schedule-modal-ts-filter-bar .schedule-query-field {
+.schedule-modal-ts-filter-bar:not(.schedule-query-row) .schedule-query-field {
   min-width: 140px;
   flex: 1 1 140px;
 }
-.schedule-modal-ts-filter-bar .schedule-query-actions {
+.schedule-modal-ts-filter-bar:not(.schedule-query-row) .schedule-query-actions {
   display: flex;
   gap: 6px;
   flex: 0 0 auto;
@@ -24180,46 +24449,71 @@ select.input:not(.ss-native):disabled {
   cursor: pointer;
 }
 .schedule-modal-ts-teacher-list {
-  max-height: 240px;
+  max-height: 280px;
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #fff;
   margin-bottom: 8px;
+  padding: 0;
 }
 .schedule-modal-ts-teacher-empty {
   padding: 16px;
   text-align: center;
   font-size: 13px;
 }
+/* 原平铺 label 行已弃用，改表格表头+框线（见 .schedule-modal-ts-teacher-table）
 .schedule-modal-ts-teacher-row {
   display: grid;
   grid-template-columns: 18px minmax(140px, 1.4fr) repeat(4, minmax(72px, 1fr));
-  gap: 8px;
-  align-items: center;
+  ...
+}
+*/
+#schedule-modal-ts-teacher-list {
+  isolation: isolate;
+}
+#schedule-modal-ts-teacher-list .schedule-modal-ts-teacher-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 720px;
+}
+#schedule-modal-ts-teacher-list .schedule-modal-ts-teacher-table th,
+#schedule-modal-ts-teacher-list .schedule-modal-ts-teacher-table td {
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-top: none;
+  border-left: none;
+  text-align: center;
+  vertical-align: middle;
   padding: 8px 10px;
-  border-bottom: 1px solid var(--border-light, #eef2f7);
   font-size: 12px;
-  cursor: pointer;
+  background-clip: padding-box;
 }
-.schedule-modal-ts-teacher-row:last-child { border-bottom: none; }
-.schedule-modal-ts-teacher-row:hover { background: #f8fafc; }
-.schedule-modal-ts-teacher-row.is-selected { background: #eff6ff; }
-.schedule-modal-ts-teacher-main {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+#schedule-modal-ts-teacher-list .schedule-modal-ts-teacher-table th:first-child,
+#schedule-modal-ts-teacher-list .schedule-modal-ts-teacher-table td:first-child {
+  border-left: 1px solid var(--border-light, #e2e8f0);
 }
-.schedule-modal-ts-teacher-main code {
-  font-size: 11px;
-  color: var(--text-3);
+#schedule-modal-ts-teacher-list .schedule-modal-ts-teacher-table tbody td {
+  background: #fff;
 }
-.schedule-modal-ts-teacher-meta {
-  color: var(--text-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+#schedule-modal-ts-teacher-list .schedule-modal-ts-teacher-table thead th {
+  border-top: 1px solid var(--border-light, #e2e8f0);
+  background-color: #f8fafc;
+  font-weight: 600;
+  color: var(--text-1);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-shadow: inset 0 1px 0 #f8fafc, 0 1px 0 var(--border-light, #e2e8f0);
+}
+#schedule-modal-ts-teacher-list .schedule-modal-ts-teacher-tr.is-selected td {
+  background: #eff6ff;
+}
+#schedule-modal-ts-teacher-list .schedule-modal-ts-teacher-table .col-check {
+  width: 36px;
+}
+#schedule-modal-ts-teacher-list .schedule-modal-ts-teacher-table code {
+  font-size: 12px;
 }
 .schedule-modal-ts-selected-panel {
   margin: 8px 0 4px;
@@ -24272,6 +24566,70 @@ select.input:not(.ss-native):disabled {
 .schedule-modal-ts-selected-chip button:hover { color: #b91c1c; }
 .schedule-modal-rs-room-row {
   grid-template-columns: 18px minmax(140px, 1.6fr) repeat(4, minmax(56px, 1fr));
+}
+
+/* 教室排课弹窗：选教室区改为表格（表头 + 框线 + 居中） */
+#schedule-modal-rs-room-list {
+  padding: 0;
+  /* 裁剪滚动内容，避免 sticky 表头上方露出行底色/文字 */
+  overflow: auto;
+  isolation: isolate;
+}
+#schedule-modal-rs-room-list .schedule-modal-rs-room-table {
+  width: 100%;
+  /* collapse + sticky 会导致表体内容从表头缝隙透出；改 separate */
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 640px;
+}
+#schedule-modal-rs-room-list .schedule-modal-rs-room-table th,
+#schedule-modal-rs-room-list .schedule-modal-rs-room-table td {
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-top: none;
+  border-left: none;
+  text-align: center;
+  vertical-align: middle;
+  padding: 8px 10px;
+  font-size: 12px;
+  background-clip: padding-box;
+}
+#schedule-modal-rs-room-list .schedule-modal-rs-room-table th:first-child,
+#schedule-modal-rs-room-list .schedule-modal-rs-room-table td:first-child {
+  border-left: 1px solid var(--border-light, #e2e8f0);
+}
+#schedule-modal-rs-room-list .schedule-modal-rs-room-table tbody td {
+  background: #fff;
+}
+#schedule-modal-rs-room-list .schedule-modal-rs-room-table thead th {
+  border-top: 1px solid var(--border-light, #e2e8f0);
+  background-color: #f8fafc;
+  font-weight: 600;
+  color: var(--text-1);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  /* 盖住下方滚动行，避免表头上方出现半截文字 */
+  box-shadow: inset 0 1px 0 #f8fafc, 0 1px 0 var(--border-light, #e2e8f0);
+}
+#schedule-modal-rs-room-list .schedule-modal-rs-room-tr.is-selected td {
+  background: #eff6ff;
+}
+#schedule-modal-rs-room-list .schedule-modal-rs-room-table .col-check {
+  width: 36px;
+}
+
+/* 排课时间设置：时段拆列父表头（参考教室开放时间） */
+.schedule-time-slot-parts-table th.schedule-slot-parts-group {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.schedule-time-slot-parts-table th.col-center,
+.schedule-time-slot-parts-table td.col-center {
+  text-align: center;
+}
+.schedule-time-slot-parts-table .schedule-slot-cell-line + .schedule-slot-cell-line {
+  margin-top: 4px;
 }
 
 /* 学期排课时间 · 专业时间设置展开子行 */
@@ -24542,16 +24900,58 @@ select.input:not(.ss-native):disabled {
   padding: 10px 12px;
   background: var(--blue-50, #f7f9fc);
 }
+.schedule-slot-entry.is-collapsed {
+  padding: 8px 12px;
+  background: #fff;
+}
 .schedule-slot-entry-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 6px;
+  gap: 8px;
+}
+.schedule-slot-entry.is-collapsed .schedule-slot-entry-head {
+  margin-bottom: 4px;
+}
+.schedule-slot-entry-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 .schedule-slot-entry-index {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-2);
+}
+.schedule-slot-entry-readonly-summary {
+  font-size: 13px;
+  color: var(--text-1);
+  line-height: 1.5;
+}
+.schedule-slot-entry-readonly-remark {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+/* 卡片内保存校验失败：红字提示，避免仅依赖 alert 时「像没反应」 */
+.schedule-slot-entry-error {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+}
+.schedule-slot-entry-error[hidden] {
+  display: none !important;
+}
+.schedule-slot-entry.has-error {
+  border-color: #f87171;
 }
 .schedule-slot-entry-empty {
   font-size: 13px;
@@ -24574,6 +24974,14 @@ select.input:not(.ss-native):disabled {
 }
 .schedule-slot-week-pick {
   width: 100%;
+  min-height: 34px; /* 与类型 select、星期/节次 trigger 对齐 */
+  box-sizing: border-box;
+}
+/* 时段卡片内控件统一 34px，避免 input-sm / 按钮高度不一致 */
+.schedule-slot-entry select.input,
+.schedule-slot-entry .clo-multiselect-trigger.input {
+  min-height: 34px;
+  box-sizing: border-box;
 }
 .schedule-slot-week-cal .adj-cal-wk.is-clickable {
   cursor: pointer;
@@ -25924,10 +26332,10 @@ select.input:not(.ss-native):disabled {
   width: 100%;
   max-width: 160px;
 }
-/* 选课抽屉不分页 */
-#modal-adjustment-batch-course-picker #abcp-picker-pagination {
+/* 弃用「选课抽屉不分页」隐藏分页条。原因：第一步课程班、第二步课表安排列表补分页 */
+/* #modal-adjustment-batch-course-picker #abcp-picker-pagination {
   display: none !important;
-}
+} */
 #modal-adjustment-batch-course-picker .table-scroll {
   max-height: min(52vh, 480px);
 }

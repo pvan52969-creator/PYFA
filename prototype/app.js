@@ -290,6 +290,29 @@ const LIST_SORT_REFRESH = {
   scheduleRoomPicker: () => {
     if (typeof renderScheduleRoomModalRows === 'function') renderScheduleRoomModalRows();
   },
+  // 教师排课时段 · 选择器弹窗列表分页
+  scheduleTeacherSlotPicker: () => {
+    if (typeof renderScheduleTeacherSlotModalTeacherPicker === 'function') renderScheduleTeacherSlotModalTeacherPicker();
+  },
+  // 教师排课时段 · 主列表表头排序后刷新
+  scheduleTeacherSlotProfiles: () => {
+    if (typeof renderScheduleTeacherSlotTable === 'function') renderScheduleTeacherSlotTable();
+  },
+  // 教室不排课时段 · 选择器弹窗列表分页
+  scheduleRoomSlotPicker: () => {
+    if (typeof renderScheduleRoomSlotModalRoomPicker === 'function') renderScheduleRoomSlotModalRoomPicker();
+  },
+  // 教室不排课时段 · 主列表表头排序后刷新
+  scheduleRoomSlotProfiles: () => {
+    if (typeof renderScheduleRoomSlotTable === 'function') renderScheduleRoomSlotTable();
+  },
+  // 不排课 / 选修占位 · 主列表表头排序后刷新
+  scheduleBlackoutList: () => {
+    if (typeof renderScheduleBlackoutTable === 'function') renderScheduleBlackoutTable();
+  },
+  scheduleElectiveSlotList: () => {
+    if (typeof renderScheduleElectiveSlotTable === 'function') renderScheduleElectiveSlotTable();
+  },
   adjustmentRoomOpenPicker: () => {
     if (typeof renderAdjustmentRoomOpenPicker === 'function') renderAdjustmentRoomOpenPicker();
   },
@@ -449,6 +472,14 @@ const LIST_PAGE_REFRESH = {
   majorOfferingTeacherPicker: () => renderMajorOfferingTeacherPickerModal(),
   entityChangeLog: () => renderEntityChangeLogDrawer(),
   adjustmentRoomOpenPicker: () => renderAdjustmentRoomOpenPicker(),
+  // 教室开放时间设置主列表翻页
+  adjustmentRoomOpen: () => {
+    if (typeof renderAdjustmentRoomOpenPage === 'function') renderAdjustmentRoomOpenPage();
+  },
+  // 调课原因类型主列表翻页
+  adjustmentReasonType: () => {
+    if (typeof renderAdjustmentReasonTypePage === 'function') renderAdjustmentReasonTypePage();
+  },
   // 调课申请左侧节次列表翻页
   adjustmentSlotPicker: () => renderAdjustmentSlotPickerRows(),
   // 教务代发起：选择代申请教师
@@ -465,6 +496,36 @@ const LIST_PAGE_REFRESH = {
   },
   adjustmentBatchRecordRoom: () => {
     if (typeof renderAdjustmentBatchRecords === 'function') renderAdjustmentBatchRecords();
+  },
+  // 教师端 Class Adjustment 各列表翻页
+  adjustmentTeacherReplacement: () => {
+    if (typeof renderAdjustmentTeacherReplacementPage === 'function') renderAdjustmentTeacherReplacementPage();
+  },
+  adjustmentTeacherAddition: () => {
+    if (typeof renderAdjustmentTeacherAdditionPage === 'function') renderAdjustmentTeacherAdditionPage();
+  },
+  adjustmentTeacherMakeup: () => {
+    if (typeof renderAdjustmentTeacherMakeupRequestTable === 'function') renderAdjustmentTeacherMakeupRequestTable();
+  },
+  adjustmentTeacherMakeupCancel: () => {
+    if (typeof renderAdjustmentTeacherMakeupCancelTable === 'function') renderAdjustmentTeacherMakeupCancelTable();
+  },
+  // 教务：管理 / 审批 / 记录
+  adjustmentAdmin: () => {
+    if (typeof renderAdjustmentAdminPage === 'function') renderAdjustmentAdminPage();
+  },
+  adjustmentApproval: () => {
+    if (typeof renderAdjustmentApprovalPage === 'function') renderAdjustmentApprovalPage();
+  },
+  adjustmentRecord: () => {
+    if (typeof renderAdjustmentRecordPage === 'function') renderAdjustmentRecordPage();
+  },
+  // 公假日停课：管理 / 记录
+  adjustmentHolidayManage: () => {
+    if (typeof renderAdjustmentHolidayManagePage === 'function') renderAdjustmentHolidayManagePage();
+  },
+  adjustmentHolidayRecord: () => {
+    if (typeof renderAdjustmentHolidayRecordPage === 'function') renderAdjustmentHolidayRecordPage();
   },
   // 排课表时间列表分页
   scheduleTime: () => { if (typeof renderScheduleTimePage === 'function') renderScheduleTimePage(); },
@@ -26585,6 +26646,11 @@ function setPrototypeRole(roleId) {
   } catch (_) { /* ignore */ }
   syncScheduleDemoAdminFromPrototypeRole();
   syncPrototypeRoleChrome();
+  // 调课审批 Tab 按角色分流；切换角色后重绘 Pending/角标
+  if (typeof renderAdjustmentApprovalPage === 'function'
+    && document.getElementById('page-adjustment-approval')?.classList.contains('active')) {
+    renderAdjustmentApprovalPage();
+  }
 }
 
 /** 启动时恢复门户角色并派生排课权限身份 */
@@ -27850,6 +27916,219 @@ function isScheduleTaskPendingForOneClick(task) {
 }
 
 /**
+ * 一键导入 · 学时类型优先秩（越小越优先）。
+ * 口径：总学时 > L 理论 > T 辅导 > P 实践 > O 其它。
+ * @param {string} hourKey
+ * @returns {number}
+ */
+function scheduleOneClickHourTypeRank(hourKey) {
+  const raw = String(hourKey || '');
+  const base = typeof normalizeScheduleHourKey === 'function'
+    ? normalizeScheduleHourKey(
+      typeof splitScheduleUnitKey === 'function' ? splitScheduleUnitKey(raw).hourKey : raw
+    )
+    : raw;
+  if (base === 'merged') return 0;
+  if (base === 'partial' || raw.startsWith('partial')) return 1;
+  if (base === 'theory') return 2;
+  if (base === 'tutor') return 3;
+  if (base === 'practice') return 4;
+  return 5;
+}
+
+/**
+ * 一键导入 · 是否 MPU 课程（课号 MPU* 或开课单位 MPU）。
+ * @param {object} task
+ * @returns {boolean}
+ */
+function scheduleOneClickTaskIsMpu(task) {
+  const code = String(task?.code || '');
+  if (/^MPU/i.test(code)) return true;
+  const sec = typeof getScheduleOfferingSection === 'function' ? getScheduleOfferingSection(task) : null;
+  const unit = String(sec?.offeringUnit || sec?.department || task?.offeringUnit || '').trim();
+  return unit === 'MPU' || /^MPU/i.test(unit);
+}
+
+/**
+ * 一键导入 · 是否 GE / 通识选修课程。
+ * @param {object} task
+ * @returns {boolean}
+ */
+function scheduleOneClickTaskIsGe(task) {
+  const sec = typeof getScheduleOfferingSection === 'function' ? getScheduleOfferingSection(task) : null;
+  if (sec?.offeringType === 'ge') return true;
+  const catalogId = sec?.catalogId || task?.catalogId;
+  return typeof isGeneralElectiveCatalogCourse === 'function'
+    ? !!isGeneralElectiveCatalogCourse(catalogId)
+    : false;
+}
+
+/**
+ * 一键导入 · 是否含兼职老师（PT / Part-time / 兼职）。
+ * @param {object} task
+ * @returns {boolean}
+ */
+function scheduleOneClickTaskHasPartTimeTeacher(task) {
+  const entries = typeof getScheduleTaskTeacherEntries === 'function'
+    ? getScheduleTaskTeacherEntries(task)
+    : [];
+  return entries.some(e => {
+    const t = typeof getScheduleTeacherById === 'function'
+      ? getScheduleTeacherById(e.staffId)
+      : null;
+    const typ = String(t?.staffType || t?.teacherType || '').trim();
+    return /^(PT|Part-time|兼职)$/i.test(typ) || /part[\s-]?time/i.test(typ);
+  });
+}
+
+/**
+ * 组装一键导入时间任务排序键（人数>周学时>总学时>课号>组名>学时类型）。
+ * @param {object} task
+ * @param {string} hourKey
+ * @returns {{ enrollment: number, weekly: number, total: number, code: string, group: string, hourRank: number }}
+ */
+function buildScheduleOneClickTimeSortKey(task, hourKey) {
+  const hk = hourKey || '';
+  const enrollment = (typeof getScheduleTaskGroupHeadcountInfo === 'function'
+    ? (getScheduleTaskGroupHeadcountInfo(task, hk)?.limit || 0)
+    : 0)
+    || (typeof getScheduleTaskEnrollmentForResource === 'function'
+      ? getScheduleTaskEnrollmentForResource(task, null)
+      : 0)
+    || 0;
+  const weekly = typeof getScheduleUnitWeeklyHours === 'function'
+    ? (Number(getScheduleUnitWeeklyHours(task, hk)) || 0)
+    : 0;
+  const total = typeof getScheduleUnitEffectivePlanHours === 'function'
+    ? (Number(getScheduleUnitEffectivePlanHours(task, hk)) || 0)
+    : (typeof getScheduleUnitPlanHours === 'function'
+      ? (Number(getScheduleUnitPlanHours(task, hk)) || 0)
+      : 0);
+  const code = String(task?.code || '').toUpperCase();
+  const group = (
+    (typeof formatScheduleGroupShortNamesWithCount === 'function'
+      ? formatScheduleGroupShortNamesWithCount(task, hk)
+      : '')
+    || (typeof formatScheduleGroupNamesWithCount === 'function'
+      ? formatScheduleGroupNamesWithCount(task, hk)
+      : '')
+    || ''
+  );
+  return {
+    enrollment: Number(enrollment) || 0,
+    weekly,
+    total,
+    code,
+    group: String(group),
+    hourRank: scheduleOneClickHourTypeRank(hk)
+  };
+}
+
+/**
+ * 比较一键导入时间任务优先序（从高到低）。
+ * @returns {number}
+ */
+function compareScheduleOneClickTimeSortKey(a, b) {
+  if (a.enrollment !== b.enrollment) return b.enrollment - a.enrollment;
+  if (a.weekly !== b.weekly) return b.weekly - a.weekly;
+  if (a.total !== b.total) return b.total - a.total;
+  const c = a.code.localeCompare(b.code, 'en', { sensitivity: 'base' });
+  if (c) return c;
+  const g = a.group.localeCompare(b.group, 'zh', { sensitivity: 'base' });
+  if (g) return g;
+  return a.hourRank - b.hourRank;
+}
+
+/**
+ * 排教室一键导入：待派条目是否存在 Back-to-back（同教师相邻节次）。
+ * @param {{ task: object, slot: object }} entry
+ * @param {object[]} [allTasks]
+ * @returns {boolean}
+ */
+function scheduleRoomOneClickEntryHasBackToBack(entry, allTasks) {
+  const task = entry?.task;
+  const slot = entry?.slot;
+  if (!task || !slot) return false;
+  const tasks = allTasks
+    || (typeof getScheduleDetailTasks === 'function' ? getScheduleDetailTasks() : [])
+    || [];
+  for (let i = 0; i < tasks.length; i++) {
+    const t = tasks[i];
+    if (!t) continue;
+    const share = t.id === task.id
+      || (typeof scheduleTasksShareTeacher === 'function' && scheduleTasksShareTeacher(task, t));
+    if (!share) continue;
+    const slots = typeof normalizeTaskTimeSlots === 'function'
+      ? normalizeTaskTimeSlots(t)
+      : (t.timeSlots || []);
+    for (let j = 0; j < slots.length; j++) {
+      const s = slots[j];
+      if (!s || s.id === slot.id) continue;
+      if (typeof scheduleRoomSlotsAreAdjacentPeriods === 'function'
+        && scheduleRoomSlotsAreAdjacentPeriods(s, t, slot, task)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * 排教室一键导入：教室偏好数量（节次偏好优先，否则开课偏好）。
+ * @param {{ task: object, slot: object }} entry
+ * @returns {number}
+ */
+function scheduleRoomOneClickPreferCount(entry) {
+  const slotPrefs = typeof getScheduleSlotPreferredRooms === 'function'
+    ? getScheduleSlotPreferredRooms(entry?.slot)
+    : [];
+  if (slotPrefs.length) return slotPrefs.length;
+  const offering = typeof getScheduleOfferingPreferredRooms === 'function'
+    ? getScheduleOfferingPreferredRooms(entry?.task)
+    : [];
+  return offering.length;
+}
+
+/**
+ * 组装一键导入场地任务排序键。
+ * 口径：人数>MPU>GE>兼职老师>B2B卡片>偏好数>周学时>总学时>课号>组名>学时类型。
+ * @param {object[]} list 同组待派条目
+ * @param {object[]} [allTasks]
+ */
+function buildScheduleOneClickRoomSortKey(list, allTasks) {
+  const sample = list?.[0];
+  const task = sample?.task;
+  const hourKey = sample?.slot && typeof getScheduleSlotHourKey === 'function'
+    ? getScheduleSlotHourKey(task, sample.slot)
+    : (sample?.unitKey || '');
+  const base = buildScheduleOneClickTimeSortKey(task, hourKey);
+  const hasB2b = (list || []).some(e => scheduleRoomOneClickEntryHasBackToBack(e, allTasks));
+  const preferCount = Math.max(0, ...(list || []).map(e => scheduleRoomOneClickPreferCount(e)), 0);
+  return {
+    ...base,
+    isMpu: scheduleOneClickTaskIsMpu(task),
+    isGe: scheduleOneClickTaskIsGe(task),
+    hasPt: scheduleOneClickTaskHasPartTimeTeacher(task),
+    hasB2b: !!hasB2b,
+    preferCount: Number(preferCount) || 0
+  };
+}
+
+/**
+ * 比较一键导入场地任务优先序（从高到低）。
+ * @returns {number}
+ */
+function compareScheduleOneClickRoomSortKey(a, b) {
+  if (a.enrollment !== b.enrollment) return b.enrollment - a.enrollment;
+  if (!!a.isMpu !== !!b.isMpu) return (b.isMpu ? 1 : 0) - (a.isMpu ? 1 : 0);
+  if (!!a.isGe !== !!b.isGe) return (b.isGe ? 1 : 0) - (a.isGe ? 1 : 0);
+  if (!!a.hasPt !== !!b.hasPt) return (b.hasPt ? 1 : 0) - (a.hasPt ? 1 : 0);
+  if (!!a.hasB2b !== !!b.hasB2b) return (b.hasB2b ? 1 : 0) - (a.hasB2b ? 1 : 0);
+  if (a.preferCount !== b.preferCount) return b.preferCount - a.preferCount;
+  return compareScheduleOneClickTimeSortKey(a, b);
+}
+
+/**
  * 排时间一键导入：与左侧「未排完」同口径的待排学时单元。
  * 作用：课程×学时类型（含拆组）各算一条；complete=false 才计入；筛选条件与侧栏一致。
  * 示例：侧栏未排完显示 6 → 本函数返回 length 6（不再按课程压成 3）。
@@ -27928,6 +28207,7 @@ function buildScheduleTimeOneClickConfirmMessage(pendingCount) {
     + `<div class="sch-one-click-confirm-block">`
     + `<div class="sch-one-click-confirm-title">本次遵循的规则</div>`
     + `<ul class="sch-one-click-rules-list">`
+    + `<li>任务优先顺序：人数 &gt; 周学时 &gt; 总学时 &gt; 课号字母 &gt; 组名顺序 &gt; 学时类型（总学时 &gt; L 理论 &gt; T 辅导 &gt; P 实践 &gt; O 其它）</li>`
     + `<li>仅落到无冲突空格，已排学时不覆盖</li>`
     + `<li>午休时段不自动排入</li>`
     + `<li>师生冲突、场地类型售罄/超排不自动排入</li>`
@@ -29074,23 +29354,13 @@ function executeScheduleTimeOneClickImport(strategy) {
     alert('当前没有未排完的学时可导入');
     return;
   }
-  const byEnr = pendingRows.map(row => ({
+  // 弃用：人数最大与最小交错排队。原因：产品改为固定优先序（人数>周学时>总学时>课号>组名>学时类型）
+  // byEnr.sort((a, b) => b.enrollment - a.enrollment); … takeMax 交错 …
+  const ordered = pendingRows.map(row => ({
     row,
     task: row.task,
-    // 人数取该学时单元对应小组上限，与资源占位口径一致
-    enrollment: (typeof getScheduleTaskGroupHeadcountInfo === 'function'
-      ? (getScheduleTaskGroupHeadcountInfo(row.task, row.unit?.key)?.limit || 0)
-      : 0) || getScheduleTaskEnrollmentForResource(row.task, null)
-  }));
-  // 最大与最小交错，与容量占位口径一致（课间序；格内序由策略决定）
-  byEnr.sort((a, b) => b.enrollment - a.enrollment);
-  const ordered = [];
-  const pool = byEnr.slice();
-  let takeMax = true;
-  while (pool.length) {
-    ordered.push(takeMax ? pool.shift() : pool.pop());
-    takeMax = !takeMax;
-  }
+    sortKey: buildScheduleOneClickTimeSortKey(row.task, row.unit?.key)
+  })).sort((a, b) => compareScheduleOneClickTimeSortKey(a.sortKey, b.sortKey));
 
   const allTasks = getScheduleDetailTasks();
   const term = getActiveOfferingTermSetting()?.termCode || getSelectedScheduleTimeSettingTerm();
@@ -29463,7 +29733,7 @@ function formatScheduleRoomOneClickFailReason(conf) {
 }
 
 /**
- * 节次是否与目标在星期/周次上相邻（前一节或后一节），供老师/学生 B2B 找参考教室。
+ * 节次是否与目标在星期/周次上相邻（前一节或后一节），供教师 B2B 找参考教室（一键导入只考虑教师，不考虑学生）。
  * @param {object} slot
  * @param {object} task
  * @param {object} targetSlot
@@ -29586,7 +29856,7 @@ function scheduleRoomOneClickMatchesPrefer(entry, room) {
  * 3) 教室偏好：在老师就近候选中优先符合偏好
  * 4) Back-to-back 就近（学生）：软优先，做不到可忽略（优先度在教室偏好之后）
  * 容量区间只按课的人数定，不与 B2B「同区间」混用
- * 排队：区间4–6人数任务先处理，其中人数最多者优先（见 execute 排序）
+ * 任务排队见 compareScheduleOneClickRoomSortKey（人数>MPU>GE>兼职>B2B>偏好数>…）；本函数只负责单节挑教室。
  * @param {{ task: object, slot: object }} entry
  * @param {object[]} pool 教室池
  * @param {string|{ teacherNearRoom?: string, studentNearRoom?: string }} [nearOrOpts]
@@ -29600,8 +29870,9 @@ function pickScheduleRoomOneClickRoom(entry, pool, nearOrOpts) {
   const allTasks = typeof getScheduleDetailTasks === 'function' ? getScheduleDetailTasks() : [];
   const teacherNear = String(opts.teacherNearRoom || '').trim()
     || findScheduleRoomOneClickTeacherNearRoom(entry, allTasks);
-  const studentNear = String(opts.studentNearRoom || '').trim()
-    || findScheduleRoomOneClickStudentNearRoom(entry, allTasks);
+  // 弃用：学生就近参考教室。原因：学生存在个人情况，一键导入不再按学生 B2B 加权
+  // const studentNear = String(opts.studentNearRoom || '').trim()
+  //   || findScheduleRoomOneClickStudentNearRoom(entry, allTasks);
   const locked = String(entry?.slot?.lockedRoom || '').trim();
   if (locked) {
     // 锁定教室仍走完整门禁（区间+冲突+禁排），失败则记 stuck，不降级强排
@@ -29610,7 +29881,7 @@ function pickScheduleRoomOneClickRoom(entry, pool, nearOrOpts) {
     return { room: '', reason: hit.reason || '锁定教室不可用' };
   }
   // 弃用：挑教室时用 venueType 做「与上一堂同容量区间」加分。
-  // 原因：容量区间只按本课人数定；B2B 仅就近（先老师后学生），不与容量同区间挂钩。
+  // 原因：容量区间只按本课人数定；B2B 仅就近（老师），不与容量同区间挂钩。
   // const venueTypes = typeof resolveScheduleSlotVenueTypes === 'function'
   //   ? resolveScheduleSlotVenueTypes(entry?.slot, entry?.task) : [];
   // const vt = (venueTypes || []).find(t => t && t !== SCHEDULE_VENUE_TYPE_NONE)
@@ -29629,10 +29900,10 @@ function pickScheduleRoomOneClickRoom(entry, pool, nearOrOpts) {
     }
     // ③ 偏好：在老师就近之后优先符合 desk set / whiteboard 等
     if (scheduleRoomOneClickMatchesPrefer(entry, room)) score -= 80;
-    // ④ 学生就近：软权重，做不到也不挡
-    if (studentNear) {
-      score += scoreScheduleRoomBackToBackDistance(studentNear, room) * 8;
-    }
+    // 弃用：④ 学生就近软权重。原因：学生存在个人情况，产品要求一键导入去掉学生就近
+    // if (studentNear) {
+    //   score += scoreScheduleRoomBackToBackDistance(studentNear, room) * 8;
+    // }
     return { room, score, capOk: true };
   }).sort((a, b) => a.score - b.score);
   let lastReason = '无合适教室';
@@ -30059,7 +30330,7 @@ function placeScheduleRoomOneClickGroup(list, pool) {
 
 /**
  * 排教室 · 一键导入场地：确认后异步推进，课表下方进度条 + 结束后冲突结果弹窗。
- * 贯彻：人数多优先；本档优先；老师 B2B→偏好→学生 B2B（软）。
+ * 贯彻：人数多优先；本档优先；只考虑教师 B2B→偏好（不考虑学生就近）。
  * 门禁：有冲突不导入（结果表提示）；不允许强排；不允许排入禁排时段。
  */
 function runScheduleRoomOneClickImport() {
@@ -30124,14 +30395,15 @@ function buildScheduleRoomOneClickConfirmMessage(pendingCount) {
     + `<div class="sch-one-click-confirm-block">`
     + `<div class="sch-one-click-confirm-title">本次遵循的规则</div>`
     + `<ul class="sch-one-click-rules-list">`
-    + `<li>先处理区间4–6（121–305人）的待排任务，其中人数最多的先排，再处理人数更少的课</li>`
+    // 弃用：仅「区间4–6人数先排」。原因：产品改为完整任务优先序（人数>MPU>GE>兼职>B2B>偏好数>…）
+    // + `<li>先处理区间4–6（121–305人）的待排任务，其中人数最多的先排，再处理人数更少的课</li>`
+    + `<li>任务优先顺序：人数 &gt; MPU 课程 &gt; GE 课程 &gt; 兼职老师 &gt; 存在 Back-to-back 的任务卡片 &gt; 教室偏好数量（多优先） &gt; 周学时 &gt; 总学时 &gt; 课号字母 &gt; 组名顺序 &gt; 学时类型（总学时 &gt; L 理论 &gt; T 辅导 &gt; P 实践 &gt; O 其它）</li>`
     + `<li>容量：本区间有合适教室则优先本区间（不是往更大区间硬塞），满再向上，不往更小区间排</li>`
-    // 恢复：教室 Back-to-back（老师）排在教室偏好前。原因：产品要求确认弹窗补回该优先规则
-    + `<li>Back-to-back 就近（老师）：顺序为同教室 &gt; 同楼层 &gt; 同栋 &gt; 跨楼（跨楼有远近顺序）</li>`
-    + `<li>教室偏好（如 desk set / whiteboard）：从教室中优先匹配符合偏好的</li>`
-    // 弃用：确认弹窗「Back-to-back 就近（学生）」条目。原因：产品要求去掉该条展示
+    // 只考虑教师 Back-to-back（排在教室偏好前）；不考虑学生就近。原因：学生存在个人情况
+    + `<li>单节挑教室：只考虑教师 Back-to-back 就近（同教室 &gt; 同楼层 &gt; 同栋 &gt; 跨楼），再匹配教室偏好</li>`
+    // 弃用：确认弹窗「Back-to-back 就近（学生）」条目。原因：产品要求去掉，只考虑教师
     // + `<li>Back-to-back 就近（学生）：顺序同上；做不到可忽略</li>`
-    // 弃用：「先就老师、再就学生」合并成一条且排在偏好前。原因：历史口径，现拆为老师 B2B 在偏好前、学生条已去掉
+    // 弃用：「先就老师、再就学生」合并成一条。原因：现只考虑教师 B2B
     // + `<li>Back-to-back 就近：先就老师、再就学生；顺序为同教室 &gt; 同楼层 &gt; 同栋 &gt; 跨楼（跨楼有远近顺序）</li>`
     + `<li>有冲突或禁排时段的不排入，也不强行排入；已经排好或待定的不改；尽量排满，不保证最优</li>`
     + `</ul></div>`;
@@ -30180,30 +30452,13 @@ function executeScheduleRoomOneClickImport() {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(e);
   });
-  // 客户口径：先处理区间4–6人数的待排任务，组内/整体仍人数多者优先；不是把第4档课硬塞第6档教室。
-  // 弃用「人数从小到大」。原因：与客户「多人优先」相反。
-  const groupEnrollment = (list) => {
-    const e0 = list?.[0];
-    return typeof getScheduleRoomOneClickEnrollment === 'function'
-      ? getScheduleRoomOneClickEnrollment(e0)
-      : 0;
-  };
-  /** 人数是否落在容量第4–6区间（121–305），用于排队先后，不改变本档匹配 */
-  const isLargeBandEnrollment = (enr) => {
-    const n = Number(enr) || 0;
-    return n >= 121 && n <= 305;
-  };
-  const ordered = [...groups.values()].sort((a, b) => {
-    const ea = groupEnrollment(a);
-    const eb = groupEnrollment(b);
-    const la = isLargeBandEnrollment(ea) ? 1 : 0;
-    const lb = isLargeBandEnrollment(eb) ? 1 : 0;
-    if (la !== lb) return lb - la;
-    if (ea !== eb) return eb - ea;
-    const ca = String(a?.[0]?.task?.code || '');
-    const cb = String(b?.[0]?.task?.code || '');
-    return ca.localeCompare(cb, 'en', { sensitivity: 'base' });
-  });
+  // 弃用：仅「区间4–6 + 人数多优先」排队。原因：产品改为完整任务优先序（人数>MPU>GE>兼职>B2B>偏好数>周学时>总学时>课号>组名>学时类型）
+  // const isLargeBandEnrollment = …; ordered.sort 按 la/lb/人数/课号 …
+  const allTasksForSort = typeof getScheduleDetailTasks === 'function' ? getScheduleDetailTasks() : [];
+  const ordered = [...groups.values()].sort((a, b) => compareScheduleOneClickRoomSortKey(
+    buildScheduleOneClickRoomSortKey(a, allTasksForSort),
+    buildScheduleOneClickRoomSortKey(b, allTasksForSort)
+  ));
   const total = ordered.length;
   let assigned = 0;
   /** @type {object[]} */
@@ -30558,7 +30813,7 @@ let schedulePeriodSelectedIds = new Set();
  * scheduleRoom=排课表教室、adjustment=调课管理。
  * Store 仍可保留 autoScheduleTime / adjustmentTimeSetting（兼容旧行），表头不展示。
  * 值 true=禁用（勾选），false=开放（不勾选）。
- * 调课侧：与排课可并存；开放「调课管理」后按学期开放时间窗口生效，关掉则强行不可用。
+ * 调课侧：与「排课时间设置」同开同关；开放「调课管理」后按学期开放时间窗口生效，关掉则强行不可用。
  * 示例：SCHEDULE_MODULE_SETTING_STORE['202502'] = { timeSetting: false, scheduleTime: false, scheduleRoom: false, adjustment: false }
  */
 let SCHEDULE_MODULE_SETTING_STORE = {};
@@ -30852,7 +31107,35 @@ function resolveScheduleTeacherDemoTitle(teacherId) {
   return SCHEDULE_TEACHER_TITLE_CODES[hash % SCHEDULE_TEACHER_TITLE_CODES.length];
 }
 
-function toScheduleTeacherRosterEntry(teacherId, name = '', schoolCode = '', staffType = '') {
+/**
+ * 教师所属专业：只取一个英文代号。示例：mat → MAT；eng → ENG
+ * 原 nameZh 长中文名 / 多专业拼接已弃用。
+ */
+function formatScheduleTeacherProgrammeCode(programmeKey) {
+  if (!programmeKey || typeof PROGRAMMES === 'undefined') return '';
+  const p = PROGRAMMES[programmeKey];
+  if (p?.code) return String(p.code);
+  const raw = String(programmeKey).trim();
+  return raw ? raw.toUpperCase() : '';
+}
+
+/**
+ * 按学院取演示专业代号（无排课任务时的回退）。
+ * 效果：同学院只取第一个专业 code，保证一列只显示一个代号。
+ */
+function resolveScheduleTeacherDemoProgrammeCode(schoolCode) {
+  if (typeof PROGRAMMES === 'undefined') return '';
+  const code = String(schoolCode || '').trim();
+  const hit = Object.keys(PROGRAMMES).find(k => {
+    if (!code) return true;
+    return (typeof getProgrammeSchoolCode === 'function' ? getProgrammeSchoolCode(k) : '') === code
+      || PROGRAMMES[k]?.code === code
+      || PROGRAMMES[k]?.schoolCode === code;
+  });
+  return hit ? formatScheduleTeacherProgrammeCode(hit) : '';
+}
+
+function toScheduleTeacherRosterEntry(teacherId, name = '', schoolCode = '', staffType = '', programmeCode = '') {
   const id = String(teacherId || '').trim();
   if (!id || id === '—') return null;
   const pool = (typeof buildMockTeacherPickerPool === 'function'
@@ -30862,10 +31145,15 @@ function toScheduleTeacherRosterEntry(teacherId, name = '', schoolCode = '', sta
   const staff = staffType && staffType !== '—'
     ? staffType
     : (meta.staffType || pool?.teacherType || '');
+  const school = schoolCode || pool?.departmentCode || pool?.schoolCode || '';
+  const progCode = programmeCode || resolveScheduleTeacherDemoProgrammeCode(school);
   return {
     id,
     name: name || meta.name || pool?.name || id,
-    schoolCode: schoolCode || pool?.departmentCode || pool?.schoolCode || '',
+    schoolCode: school,
+    // 所属专业：单个英文代号（MAT / ENG …）
+    programmeCode: progCode,
+    programmeName: progCode, // 兼容旧字段读取
     staffType: staff,
     gender: pool?.gender || meta.gender || resolveScheduleTeacherDemoGender(id),
     title: pool?.title || meta.title || resolveScheduleTeacherDemoTitle(id)
@@ -30882,10 +31170,12 @@ function collectScheduleTeachersFromTaskRows() {
       const schoolCode = task.schoolCode
         || (typeof getProgrammeSchoolCode === 'function' ? getProgrammeSchoolCode(task.programmeKey) : '')
         || '';
+      const progCode = formatScheduleTeacherProgrammeCode(task.programmeKey);
       getScheduleTaskTeacherEntries(task).forEach(({ staffId, name }) => {
-        const entry = toScheduleTeacherRosterEntry(staffId, name, schoolCode, '');
-        if (!entry || map.has(entry.id)) return;
-        map.set(entry.id, entry);
+        // 教师只保留一个所属专业：先写入的优先，后续任务不再覆盖/拼接
+        if (map.has(staffId)) return;
+        const entry = toScheduleTeacherRosterEntry(staffId, name, schoolCode, '', progCode);
+        if (entry) map.set(entry.id, entry);
       });
     });
   } catch (_) { /* 排课任务尚未就绪时忽略 */ }
@@ -30898,10 +31188,11 @@ function collectScheduleTeachersForTimeSetting() {
   if (fromTasks.length) return fromTasks;
 
   const map = new Map();
-  const push = (teacherId, name, schoolCode, staffType) => {
-    const entry = toScheduleTeacherRosterEntry(teacherId, name, schoolCode, staffType);
-    if (!entry || map.has(entry.id)) return;
-    map.set(entry.id, entry);
+  const push = (teacherId, name, schoolCode, staffType, programmeCode) => {
+    // 同一教师只保留首次写入的专业代号，不拼接
+    if (map.has(teacherId)) return;
+    const entry = toScheduleTeacherRosterEntry(teacherId, name, schoolCode, staffType, programmeCode);
+    if (entry) map.set(entry.id, entry);
   };
 
   const store = typeof COURSE_OFFERING_PLAN_STORE !== 'undefined' ? COURSE_OFFERING_PLAN_STORE : null;
@@ -30909,13 +31200,14 @@ function collectScheduleTeachersForTimeSetting() {
     const schoolCode = sec.offeringUnitAbbr
       || (typeof getProgrammeSchoolCode === 'function' ? getProgrammeSchoolCode(sec.programmeKey) : '')
       || '';
+    const progCode = formatScheduleTeacherProgrammeCode(sec.programmeKey);
     (sec.groupAssignments || []).forEach(a => {
       const ids = String(a.staffId || '').split(/[、,，;/；]+/).map(s => s.trim()).filter(Boolean);
       const names = String(a.teacher || '').split(/[、,，;/；]+/).map(s => s.trim()).filter(Boolean);
-      ids.forEach((id, i) => push(id, names[i] || names[0] || '', schoolCode, ''));
+      ids.forEach((id, i) => push(id, names[i] || names[0] || '', schoolCode, '', progCode));
     });
     if (!(sec.groupAssignments || []).length && sec.teacherId) {
-      push(sec.teacherId, sec.teachers || '', schoolCode, '');
+      push(sec.teacherId, sec.teachers || '', schoolCode, '', progCode);
     }
   });
   if (map.size) return [...map.values()].sort((a, b) => a.id.localeCompare(b.id));
@@ -30982,13 +31274,15 @@ function buildScheduleTeacherSlotDemoProfiles(teachers) {
       teacherId: defaultTeacher.id,
       teacherName: defaultTeacher.name || '',
       schoolCode: defaultTeacher.schoolCode || '',
+      programmeCode: defaultTeacher.programmeCode || '',
       staffType: defaultTeacher.staffType || '',
       onlySlots: [
-        { weekFrom: 1, weekTo: 8, weekdays: [1], periods: [1, 2, 3] },
-        { weekFrom: 9, weekTo: 14, weekdays: [3, 4], periods: [7, 8] }
+        { weekFrom: 1, weekTo: 8, weekdays: [1], periods: [1, 2, 3], remark: '前8周周一第1-3节只排课' },
+        { weekFrom: 9, weekTo: 14, weekdays: [3, 4], periods: [7, 8], remark: '后6周周三周四下午只排课' }
       ],
       blockSlots: [],
-      remark: '前8周周一第1-3节、后6周周三周四下午只排课（只排课与不排课互斥，本条仅维护只排课）'
+      // 档案级 remark 已迁到各时段；保留空串兼容旧读取
+      remark: ''
     }
   ];
   if (altTeacher && altTeacher.id !== defaultTeacher.id) {
@@ -30997,13 +31291,14 @@ function buildScheduleTeacherSlotDemoProfiles(teachers) {
       teacherId: altTeacher.id,
       teacherName: altTeacher.name || '',
       schoolCode: altTeacher.schoolCode || '',
+      programmeCode: altTeacher.programmeCode || '',
       staffType: altTeacher.staffType || '',
       onlySlots: [],
       blockSlots: [
-        { weekFrom: 1, weekTo: 14, weekdays: [5], periods: [4] },
-        { weekFrom: 10, weekTo: 12, weekdays: [2], periods: [7, 8] }
+        { weekFrom: 1, weekTo: 14, weekdays: [5], periods: [4], remark: '周五第4节不排课' },
+        { weekFrom: 10, weekTo: 12, weekdays: [2], periods: [7, 8], remark: '第10-12周周二晚间不排课' }
       ],
-      remark: '周五第4节、第10-12周周二晚间不排课（只排课与不排课互斥，本条仅维护不排课）'
+      remark: ''
     });
   }
   return profiles;
@@ -31014,14 +31309,15 @@ function shouldReseedScheduleTeacherSlotDemoProfiles(profiles) {
   return profiles.every(p => SCHEDULE_TEACHER_SLOT_LEGACY_DEMO_IDS.has(String(p.teacherId || '')));
 }
 
-/** 只排课 / 不排课互斥：历史数据若两类都有，保留只排课并清空不排课 */
+/**
+ * 归一化 only/block 列表。
+ * 原「两类互斥则清空禁排」策略已弃用：现允许同档案并存，重叠由保存校验拦截。
+ */
 function sanitizeScheduleTeacherSlotProfileExclusive(profile) {
   const onlySlots = normalizeScheduleTeacherSlotList(profile?.onlySlots, profile?.onlySlot);
   const blockSlots = normalizeScheduleTeacherSlotList(profile?.blockSlots, profile?.blockSlot);
-  if (onlySlots.length && blockSlots.length) {
-    return { ...profile, onlySlots, blockSlots: [] };
-  }
-  return profile;
+  // 旧逻辑：if (onlySlots.length && blockSlots.length) return { ...profile, onlySlots, blockSlots: [] };
+  return { ...profile, onlySlots, blockSlots };
 }
 
 /** 将旧固定/非排课演示档案替换为当前排课任务中的教师（仅演示种子阶段） */
@@ -31086,7 +31382,17 @@ function buildDefaultScheduleTimeConfig(termCode) {
     blackouts: [buildScheduleBlackoutDemoRow()],
     // 选修课占位：仅周三第9节（设置页示例，非冲突探测课）
     electiveSlots: [
-      { id: nextScheduleElectiveSlotId(), weekday: 3, periods: [9], periodFrom: 9, periodTo: 9, remark: SCHEDULE_ELECTIVE_DEFAULT_REMARK }
+      {
+        id: nextScheduleElectiveSlotId(),
+        weekFrom: 1,
+        weekTo: 14,
+        weekday: 3,
+        weekdays: [3],
+        periods: [9],
+        periodFrom: 9,
+        periodTo: 9,
+        remark: SCHEDULE_ELECTIVE_DEFAULT_REMARK
+      }
     ],
     // teacherSlots 原按条维护已改为 teacherSlotProfiles 按教师汇总；演示教师取自排课任务
     teacherSlotProfiles: buildScheduleTeacherSlotDemoProfiles(teachers),
@@ -31218,7 +31524,9 @@ function formatScheduleSettingPeriodLabel(periodNo, term) {
 
 function getScheduleWeekNoOptions(selected, maxWeek = 20, term) {
   const termStart = term ? getScheduleTermStartDate(term) : '';
-  let html = '';
+  const sel = Number(selected) || 0;
+  // 空卡片：首项「请选择周次」，避免默认落到第 1 周（F034）
+  let html = `<option value=""${sel ? '' : ' selected'}>请选择周次</option>`;
   for (let i = 1; i <= maxWeek; i++) {
     let label = `第 ${i} 周`;
     if (termStart) {
@@ -31226,17 +31534,23 @@ function getScheduleWeekNoOptions(selected, maxWeek = 20, term) {
       const sun = getScheduleDateByTeachingWeek(termStart, i, 7);
       if (mon && sun) label += `（${mon} ~ ${sun}）`;
     }
-    html += `<option value="${i}"${Number(selected) === i ? ' selected' : ''}>${escapeHtml(label)}</option>`;
+    html += `<option value="${i}"${sel === i ? ' selected' : ''}>${escapeHtml(label)}</option>`;
   }
   return html;
 }
 
-function formatScheduleWeekNoDisplay(weekNo, term) {
+/**
+ * 教学周展示文案。示例：第 3 周；带区间时第 3 周（2026-04-20 ~ 2026-04-26）
+ * @param {object} [opts]
+ * @param {boolean} [opts.hideRange] 为 true 时只显示「第 N 周」（教师/教室排课时段周次按钮用）
+ */
+function formatScheduleWeekNoDisplay(weekNo, term, opts = {}) {
   const n = Number(weekNo) || 0;
   if (!n) return '请选择周次';
   const termStart = term ? getScheduleTermStartDate(term) : '';
   let label = `第 ${n} 周`;
-  if (termStart) {
+  // hideRange 时不附带周一～周日日期区间
+  if (!opts.hideRange && termStart) {
     const mon = getScheduleDateByTeachingWeek(termStart, n, 1);
     const sun = getScheduleDateByTeachingWeek(termStart, n, 7);
     if (mon && sun) label += `（${mon} ~ ${sun}）`;
@@ -31244,13 +31558,43 @@ function formatScheduleWeekNoDisplay(weekNo, term) {
   return label;
 }
 
-function renderScheduleSlotWeekPickerField(entryId, role, weekNo, term) {
+function renderScheduleSlotWeekPickerField(entryId, role, weekNo, term, opts = {}) {
   const n = Number(weekNo) || 0;
   const empty = !n;
+  const hideRange = !!opts.hideRange;
+  // data-hide-week-range：日历确定回写按钮文案时沿用同一规则
   return `<div class="schedule-slot-week-pick-wrap">
     <input type="hidden" data-role="${role}" value="${n || ''}">
-    <button type="button" class="input adj-pick-btn schedule-slot-week-pick${empty ? ' is-empty' : ''}" data-role="${role}-btn" onclick="openScheduleSlotWeekCalendar('${entryId}','${role}',event)">${escapeHtml(formatScheduleWeekNoDisplay(n, term))}</button>
+    <button type="button" class="input adj-pick-btn schedule-slot-week-pick${empty ? ' is-empty' : ''}" data-role="${role}-btn"${hideRange ? ' data-hide-week-range="1"' : ''} onclick="openScheduleSlotWeekCalendar('${entryId}','${role}',event)">${escapeHtml(formatScheduleWeekNoDisplay(n, term, { hideRange }))}</button>
   </div>`;
+}
+
+/**
+ * 周次下拉（选教学周序号，不是日历选日期）。
+ * 作用：生成「第 N 周」options；不传 term 给 getScheduleWeekNoOptions，避免选项带日期区间。
+ * 示例：value=3 → 文案「第 3 周」；空 → 「请选择周次」（新增空卡片不预填全周）
+ */
+function renderScheduleSlotWeekSelectField(role, weekNo, term) {
+  const maxWeek = getOfferingTermTeachingWeeks(term) || 14;
+  const raw = Number(weekNo) || 0;
+  // 弃用：空值强制落到第 1 周。原因：F034 新增空卡片不预填起止周
+  // const n = Math.min(Math.max(Number(weekNo) || 1, 1), maxWeek);
+  const n = raw > 0 ? Math.min(raw, maxWeek) : 0;
+  return `<select class="input" data-role="${role}" onchange="onScheduleSlotEntryWeekSelectChange(event)">${getScheduleWeekNoOptions(n, maxWeek)}</select>`;
+}
+
+/**
+ * 起始/截止周次下拉变更：保证截止≥起始；若有日期明细区则刷新。
+ */
+function onScheduleSlotEntryWeekSelectChange(event) {
+  const entryEl = event?.target?.closest?.('.schedule-slot-entry');
+  if (!entryEl) return;
+  const fromSel = entryEl.querySelector('[data-role="week-from"]');
+  const toSel = entryEl.querySelector('[data-role="week-to"]');
+  const from = parseInt(fromSel?.value, 10) || 1;
+  const to = parseInt(toSel?.value, 10) || from;
+  if (toSel && to < from) toSel.value = String(from);
+  refreshScheduleSlotEntryDates(entryEl);
 }
 
 let scheduleSlotWeekCalState = null;
@@ -31356,7 +31700,9 @@ function confirmScheduleSlotWeekCalendar(event) {
   const btn = entryEl?.querySelector?.(`[data-role="${st.role}-btn"]`);
   if (hidden) hidden.value = String(st.draftWeek);
   if (btn) {
-    btn.textContent = formatScheduleWeekNoDisplay(st.draftWeek, st.term);
+    // 按按钮上的 data-hide-week-range 决定是否带日期区间（教室侧为 1）
+    const hideRange = btn.getAttribute('data-hide-week-range') === '1';
+    btn.textContent = formatScheduleWeekNoDisplay(st.draftWeek, st.term, { hideRange });
     btn.classList.toggle('is-empty', false);
   }
   refreshScheduleSlotEntryDates(entryEl);
@@ -31488,27 +31834,177 @@ function enhanceScheduleSlotEntrySelects(root) {
   if (typeof enhanceAllSelects === 'function' && root) enhanceAllSelects(root);
 }
 
-function renderScheduleTimeSlotEntryFields(entry, term) {
-  const weekFrom = Number(entry.weekFrom) || 1;
-  const weekTo = Number(entry.weekTo) || weekFrom;
+/**
+ * 教师/教室时段条目内：星期或节次下拉多选 HTML。
+ * 勾选框仍带 data-role=weekday|period，供 captureDraft / readWeekdays 读取。
+ * 下拉首行「全选」（data-ms-all，不参与草稿取值）。
+ */
+function renderScheduleSlotEntryMultiselect(entryId, role, options, selectedValues, term) {
+  const selected = new Set(uniqueSortedNumbers(selectedValues));
+  const allValues = (options || []).map(o => Number(o.value)).filter(n => n);
+  const allChecked = allValues.length > 0 && allValues.every(v => selected.has(v));
+  // 「全选」行：不写 data-role=weekday|period，避免被 captureDraft 当成选项值
+  const allRow = allValues.length
+    ? `<label class="clo-multiselect-option" onclick="event.stopPropagation()">
+      <input type="checkbox" data-entry="${entryId}" data-ms-all="1"${allChecked ? ' checked' : ''}
+        onchange="onScheduleSlotEntryMsAllCheck(event)">
+      <span>全选</span>
+    </label>`
+    : '';
+  const optsHtml = (options || []).map(o => {
+    const val = Number(o.value);
+    const checked = selected.has(val) ? ' checked' : '';
+    return `<label class="clo-multiselect-option" onclick="event.stopPropagation()">
+      <input type="checkbox" data-entry="${entryId}" data-role="${role}" value="${val}"${checked}
+        onchange="onScheduleSlotEntryMsCheck(event)">
+      <span>${escapeHtml(o.label)}</span>
+    </label>`;
+  }).join('') || '<div class="clo-multiselect-empty">暂无选项</div>';
+  // 已全选时触发器显示「全选」；否则仍用星期名 / 节次钟点合并文案
+  const displayText = allChecked
+    ? '全选'
+    : (role === 'period'
+      ? (formatSchedulePeriodMultiLabel([...selected], term) || '请选择')
+      : (formatScheduleWeekdayMultiLabel([...selected]) || '请选择'));
+  const isPlaceholder = !selected.size;
+  return `<div class="clo-multiselect schedule-slot-entry-ms" data-entry="${entryId}" data-ms-role="${role}">
+    <button type="button" class="clo-multiselect-trigger input" data-role="${role}-ms-btn"
+      onclick="toggleScheduleSlotEntryMs(event)" aria-haspopup="listbox" aria-expanded="false">
+      <span class="clo-multiselect-display${isPlaceholder ? ' placeholder' : ''}" data-role="${role}-ms-display">${escapeHtml(isPlaceholder ? '请选择' : displayText)}</span>
+      <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+    </button>
+    <div class="clo-multiselect-dropdown" data-role="${role}-ms-dropdown" hidden>
+      <div class="clo-multiselect-options">${allRow}${optsHtml}</div>
+    </div>
+  </div>`;
+}
+
+/** 同步时段条目内某一下拉触发器文案（连续节次合并为起止钟点；全选→「全选」） */
+function syncScheduleSlotEntryMsDisplay(entryEl, role) {
+  if (!entryEl || !role) return;
+  const ms = entryEl.querySelector(`.schedule-slot-entry-ms[data-ms-role="${role}"]`);
+  const display = ms?.querySelector(`[data-role="${role}-ms-display"]`);
+  if (!display) return;
+  const term = getScheduleSlotEntryTerm(entryEl);
+  const boxes = [...(ms || entryEl).querySelectorAll(`input[data-role="${role}"]`)];
+  const values = uniqueSortedNumbers(boxes.filter(el => el.checked).map(el => el.value));
+  // 同步首行「全选」勾态：选项全勾则勾上，否则取消
+  const allBox = ms?.querySelector('input[data-ms-all="1"]');
+  if (allBox) allBox.checked = boxes.length > 0 && values.length === boxes.length;
+  if (!values.length) {
+    display.textContent = '请选择';
+    display.classList.add('placeholder');
+    return;
+  }
+  display.classList.remove('placeholder');
+  if (allBox?.checked) {
+    display.textContent = '全选';
+    return;
+  }
+  display.textContent = role === 'period'
+    ? (formatSchedulePeriodMultiLabel(values, term) || `已选 ${values.length} 项`)
+    : (formatScheduleWeekdayMultiLabel(values) || `已选 ${values.length} 项`);
+}
+
+/**
+ * 「全选」勾选：把本下拉全部 weekday/period 选项勾上或清空，再刷新文案。
+ */
+function onScheduleSlotEntryMsAllCheck(event) {
+  const input = event?.target;
+  const ms = input?.closest?.('.schedule-slot-entry-ms');
+  const entryEl = input?.closest?.('.schedule-slot-entry');
+  const role = ms?.getAttribute?.('data-ms-role');
+  if (!ms || !role) return;
+  const checked = !!input.checked;
+  ms.querySelectorAll(`input[data-role="${role}"]`).forEach(el => {
+    el.checked = checked;
+  });
+  syncScheduleSlotEntryMsDisplay(entryEl, role);
+  if (role === 'weekday') onScheduleSlotEntryWeekOrWeekdayChange(event);
+}
+
+function onScheduleSlotEntryMsCheck(event) {
+  const input = event?.target;
+  const entryEl = input?.closest?.('.schedule-slot-entry');
+  const role = input?.getAttribute?.('data-role');
+  syncScheduleSlotEntryMsDisplay(entryEl, role);
+  // 星期变更时刷新「各星期对应日期」提示
+  if (role === 'weekday') onScheduleSlotEntryWeekOrWeekdayChange(event);
+}
+
+function closeAllScheduleSlotEntryMs(exceptMs) {
+  document.querySelectorAll('.schedule-slot-entry-ms .clo-multiselect-dropdown').forEach(dd => {
+    if (exceptMs && exceptMs.contains(dd)) return;
+    dd.hidden = true;
+    const btn = dd.closest('.schedule-slot-entry-ms')?.querySelector('.clo-multiselect-trigger');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function toggleScheduleSlotEntryMs(event) {
+  if (event) event.stopPropagation();
+  const ms = event?.currentTarget?.closest?.('.schedule-slot-entry-ms');
+  const dd = ms?.querySelector('.clo-multiselect-dropdown');
+  const btn = ms?.querySelector('.clo-multiselect-trigger');
+  if (!dd) return;
+  const willOpen = dd.hidden;
+  closeAllScheduleSlotEntryMs(willOpen ? ms : null);
+  dd.hidden = !willOpen;
+  if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
+if (typeof document !== 'undefined' && !window.__scheduleSlotEntryMsDocCloseBound) {
+  document.addEventListener('click', e => {
+    if (e.target?.closest?.('.schedule-slot-entry-ms')) return;
+    closeAllScheduleSlotEntryMs();
+  });
+  window.__scheduleSlotEntryMsDocCloseBound = true;
+}
+
+/**
+ * 时段表单字段：起始/截止周、星期、节次；可选日期提示行。
+ * opts.hideDates=true 时不渲染「周一：日期…」提示（教师弹窗按产品要求去掉）。
+ */
+function renderScheduleTimeSlotEntryFields(entry, term, opts = {}) {
+  // 允许空起止周（新增空卡片）；已填档案仍用原周次
+  const weekFrom = Number(entry.weekFrom) || 0;
+  const weekTo = Number(entry.weekTo) || 0;
   const weekdays = uniqueSortedNumbers(entry.weekdays);
   const periods = uniqueSortedNumbers(entry.periods);
-  const weekdayChecks = SCHEDULE_WEEKDAYS.map(w =>
-    `<label class="schedule-multi-check"><input type="checkbox" data-entry="${entry.id}" data-role="weekday" value="${w.value}"${weekdays.includes(w.value) ? ' checked' : ''} onchange="onScheduleSlotEntryWeekOrWeekdayChange(event)">${w.label}</label>`
-  ).join('');
-  const periodChecks = ensureSchedulePeriods(term).map(p => {
-    const label = formatScheduleSettingPeriodLabel(p.periodNo, term) || `第 ${p.periodNo} 节`;
-    return `<label class="schedule-multi-check"><input type="checkbox" data-entry="${entry.id}" data-role="period" value="${p.periodNo}"${periods.includes(p.periodNo) ? ' checked' : ''}>${escapeHtml(label)}</label>`;
-  }).join('');
-  return `
-      <div class="form-item"><label class="req">起始周次</label>${renderScheduleSlotWeekPickerField(entry.id, 'week-from', weekFrom, term)}</div>
-      <div class="form-item"><label class="req">截止周次</label>${renderScheduleSlotWeekPickerField(entry.id, 'week-to', weekTo, term)}</div>
-      <div class="form-item full">
-        <label class="req">星期（可多选）</label>
-        <div class="schedule-multi-check-group">${weekdayChecks}</div>
+  // 原平铺 schedule-multi-check-group 已改为下拉多选。原因：星期/节次平铺占位过大
+  // const weekdayChecks = ...; const periodChecks = ...;
+  const weekdayOpts = SCHEDULE_WEEKDAYS.map(w => ({ value: w.value, label: w.label }));
+  const periodOpts = ensureSchedulePeriods(term).map(p => ({
+    value: p.periodNo,
+    label: formatScheduleSettingPeriodLabel(p.periodNo, term) || `第 ${p.periodNo} 节`
+  }));
+  // 日期明细行：教室等仍保留；教师统一列表已去掉
+  // const datesHtml = `<div class="form-item full"><div class="form-hint schedule-slot-entry-dates" data-role="dates">${renderScheduleSlotWeekdayDateLines(...)}</div></div>`;
+  const datesHtml = opts.hideDates
+    ? ''
+    : `<div class="form-item full">
         <div class="form-hint schedule-slot-entry-dates" data-role="dates">${renderScheduleSlotWeekdayDateLines(weekFrom, weekTo, weekdays, term)}</div>
+      </div>`;
+  // weekAsSelect：教师侧用「第 N 周」下拉选周次；否则仍走周次日历按钮（可选 hideRange 隐藏日期文案）
+  const weekPickOpts = opts.hideWeekRange ? { hideRange: true } : {};
+  const weekFromField = opts.weekAsSelect
+    ? renderScheduleSlotWeekSelectField('week-from', weekFrom, term)
+    : renderScheduleSlotWeekPickerField(entry.id, 'week-from', weekFrom, term, weekPickOpts);
+  const weekToField = opts.weekAsSelect
+    ? renderScheduleSlotWeekSelectField('week-to', weekTo, term)
+    : renderScheduleSlotWeekPickerField(entry.id, 'week-to', weekTo, term, weekPickOpts);
+  return `
+      <div class="form-item"><label class="req">起始周次</label>${weekFromField}</div>
+      <div class="form-item"><label class="req">截止周次</label>${weekToField}</div>
+      <div class="form-item">
+        <label class="req">星期（可多选）</label>
+        ${renderScheduleSlotEntryMultiselect(entry.id, 'weekday', weekdayOpts, weekdays, term)}
       </div>
-      <div class="form-item full"><label class="req">节次（可多选）</label><div class="schedule-multi-check-group">${periodChecks}</div></div>`;
+      <div class="form-item">
+        <label class="req">节次（可多选）</label>
+        ${renderScheduleSlotEntryMultiselect(entry.id, 'period', periodOpts, periods, term)}
+      </div>
+      ${datesHtml}`;
 }
 
 const SCHEDULE_BLACKOUT_DEMO_PERIODS = [6, 7, 8, 9, 10];
@@ -31517,12 +32013,40 @@ const SCHEDULE_BLACKOUT_DEMO_REMARK = '周五第6-10节不排课';
 function buildScheduleBlackoutDemoRow(id = '') {
   return {
     id: id || nextScheduleBlackoutId(),
+    // 默认整学期周次；无显式周次的旧数据 normalize 时同样回落 1-14
+    weekFrom: 1,
+    weekTo: 14,
+    weekdays: [5],
     weekday: 5,
     periods: [...SCHEDULE_BLACKOUT_DEMO_PERIODS],
     periodFrom: 6,
     periodTo: 10,
     remark: SCHEDULE_BLACKOUT_DEMO_REMARK
   };
+}
+
+/** 不排课/选修占位：周次展示。示例：第 1-14 周；起止相同则「第 3 周」 */
+function formatScheduleConfigWeekRangeLabel(row) {
+  const from = Number(row?.weekFrom) || 1;
+  const to = Number(row?.weekTo) || from;
+  return from === to ? `第 ${from} 周` : `第 ${from}-${to} 周`;
+}
+
+/** 归一化配置类时段的起止周；缺省按 1～14（或传入 maxWeek） */
+function normalizeScheduleConfigWeekRange(row, maxWeek = 14) {
+  const cap = Math.max(1, Number(maxWeek) || 14);
+  let from = Number(row?.weekFrom);
+  let to = Number(row?.weekTo);
+  if (!from || from < 1) from = 1;
+  if (!to || to < 1) to = cap;
+  if (from > cap) from = cap;
+  if (to > cap) to = cap;
+  if (to < from) {
+    const tmp = from;
+    from = to;
+    to = tmp;
+  }
+  return { weekFrom: from, weekTo: to };
 }
 
 /** 旧示例：周五仅第4节午间不排课 → 新示例：周五第6-10节 */
@@ -31534,18 +32058,40 @@ function isLegacyScheduleBlackoutDemoRow(row) {
   return /周五第4节|午间不排课/.test(remark) && periods.every(p => p === 4);
 }
 
+/**
+ * 不排课 / 选修占位星期：优先 weekdays 多选；兼容旧字段 weekday 单值。
+ * 示例：[1,3] → 周一、周三
+ */
+function normalizeScheduleConfigWeekdays(row) {
+  if (Array.isArray(row?.weekdays) && row.weekdays.length) {
+    return uniqueSortedNumbers(row.weekdays);
+  }
+  if (row?.weekday != null && row.weekday !== '') {
+    return uniqueSortedNumbers([row.weekday]);
+  }
+  return [];
+}
+
 function normalizeScheduleBlackoutRow(row, defaultRemark = '') {
   if (!row) {
     return buildScheduleBlackoutDemoRow('');
   }
-  if (row.weekday != null && (row.periodFrom != null || (Array.isArray(row.periods) && row.periods.length))) {
+  const hasDay = row.weekday != null
+    || (Array.isArray(row.weekdays) && row.weekdays.length);
+  if (hasDay && (row.periodFrom != null || (Array.isArray(row.periods) && row.periods.length))) {
     if (isLegacyScheduleBlackoutDemoRow(row)) {
       return buildScheduleBlackoutDemoRow(row.id || '');
     }
     const periods = normalizeScheduleBlackoutPeriods(row);
+    const weeks = normalizeScheduleConfigWeekRange(row, 14);
+    const weekdays = normalizeScheduleConfigWeekdays(row);
     return {
       id: row.id,
-      weekday: row.weekday,
+      weekFrom: weeks.weekFrom,
+      weekTo: weeks.weekTo,
+      weekdays,
+      // 保留 weekday=首日，兼容仍读单值的旧逻辑
+      weekday: weekdays[0] != null ? weekdays[0] : row.weekday,
       periods,
       periodFrom: periods[0] || row.periodFrom || 1,
       periodTo: periods[periods.length - 1] || row.periodTo || periods[0] || 1,
@@ -31559,14 +32105,22 @@ function normalizeScheduleBlackoutRow(row, defaultRemark = '') {
   };
 }
 
+/** @deprecated 请用 normalizeScheduleConfigWeekdays；保留别名避免旧调用断裂 */
+function normalizeScheduleElectiveWeekdays(row) {
+  return normalizeScheduleConfigWeekdays(row);
+}
+
 function normalizeScheduleElectiveSlotRow(row) {
   const normalized = normalizeScheduleBlackoutRow(row, SCHEDULE_ELECTIVE_DEFAULT_REMARK);
+  let weekdays = normalizeScheduleElectiveWeekdays(row?.weekdays?.length ? row : normalized);
   // 旧示例「周三第9-10节」→ 仅第9节
-  if (Number(normalized.weekday) === 3) {
+  if (weekdays.length === 1 && weekdays[0] === 3) {
     const ps = normalizeScheduleBlackoutPeriods(normalized);
     if (ps.length === 2 && ps[0] === 9 && ps[1] === 10) {
       return {
         ...normalized,
+        weekdays: [3],
+        weekday: 3,
         periods: [9],
         periodFrom: 9,
         periodTo: 9,
@@ -31574,7 +32128,13 @@ function normalizeScheduleElectiveSlotRow(row) {
       };
     }
   }
-  return normalized;
+  if (!weekdays.length && normalized.weekday != null) weekdays = [Number(normalized.weekday)];
+  return {
+    ...normalized,
+    weekdays,
+    // 保留 weekday=首日，兼容仍读单值的旧逻辑
+    weekday: weekdays[0] != null ? weekdays[0] : normalized.weekday
+  };
 }
 
 function expandSchedulePeriodRange(from, to) {
@@ -31590,7 +32150,7 @@ function uniqueSortedNumbers(list) {
 }
 
 function normalizeScheduleTeacherSlotRule(rule) {
-  const empty = { weekFrom: 1, weekTo: 14, weekdays: [], periods: [] };
+  const empty = { weekFrom: 1, weekTo: 14, weekdays: [], periods: [], remark: '' };
   if (!rule) return { ...empty };
   return {
     weekFrom: rule.weekFrom ?? 1,
@@ -31600,7 +32160,9 @@ function normalizeScheduleTeacherSlotRule(rule) {
       rule.periods?.length
         ? rule.periods
         : expandSchedulePeriodRange(rule.periodFrom, rule.periodTo ?? rule.periodFrom)
-    )
+    ),
+    // 每条时段自带备注，冲突提示优先用本条；兼容旧档案无字段
+    remark: String(rule.remark || '').trim()
   };
 }
 
@@ -31615,23 +32177,26 @@ function normalizeScheduleTeacherSlotList(list, legacySlot) {
     .filter(s => s.weekdays.length > 0 && s.periods.length > 0);
 }
 
-/** 只排课与不排课时段是否在周次/星期/节次上重叠 */
-function findScheduleTeacherOnlyBlockConflicts(onlySlots, blockSlots) {
+/**
+ * 两组时段在周次/星期/节次上是否重叠。
+ * 示例：A=第1-8周 周三 1-2节，B=第5-10周 周三 2-3节 → 重叠第5-8周 周三 第2节
+ */
+function findScheduleTeacherSlotGroupConflicts(slotsA, slotsB) {
   const conflicts = [];
-  (onlySlots || []).forEach(onlyRaw => {
-    const only = normalizeScheduleTeacherSlotRule(onlyRaw);
-    if (!only.weekdays.length || !only.periods.length) return;
-    (blockSlots || []).forEach(blockRaw => {
-      const block = normalizeScheduleTeacherSlotRule(blockRaw);
-      if (!block.weekdays.length || !block.periods.length) return;
-      if (only.weekTo < block.weekFrom || block.weekTo < only.weekFrom) return;
-      const weekdays = only.weekdays.filter(d => block.weekdays.includes(d));
+  (slotsA || []).forEach(rawA => {
+    const a = normalizeScheduleTeacherSlotRule(rawA);
+    if (!a.weekdays.length || !a.periods.length) return;
+    (slotsB || []).forEach(rawB => {
+      const b = normalizeScheduleTeacherSlotRule(rawB);
+      if (!b.weekdays.length || !b.periods.length) return;
+      if (a.weekTo < b.weekFrom || b.weekTo < a.weekFrom) return;
+      const weekdays = a.weekdays.filter(d => b.weekdays.includes(d));
       if (!weekdays.length) return;
-      const periods = only.periods.filter(p => block.periods.includes(p));
+      const periods = a.periods.filter(p => b.periods.includes(p));
       if (!periods.length) return;
       conflicts.push({
-        weekFrom: Math.max(only.weekFrom, block.weekFrom),
-        weekTo: Math.min(only.weekTo, block.weekTo),
+        weekFrom: Math.max(a.weekFrom, b.weekFrom),
+        weekTo: Math.min(a.weekTo, b.weekTo),
         weekdays,
         periods
       });
@@ -31640,7 +32205,32 @@ function findScheduleTeacherOnlyBlockConflicts(onlySlots, blockSlots) {
   return conflicts;
 }
 
-function formatScheduleTeacherOnlyBlockConflictMsg(conflicts) {
+/** 只排课与禁排时段是否重叠（跨类型） */
+function findScheduleTeacherOnlyBlockConflicts(onlySlots, blockSlots) {
+  return findScheduleTeacherSlotGroupConflicts(onlySlots, blockSlots);
+}
+
+/**
+ * 同类多条时段内部是否互相重叠。
+ * 原因：同一教师已设过的只排（或禁排）周次/星期/节次范围不允许再设一条重合记录
+ */
+function findScheduleTeacherIntraSlotConflicts(slots) {
+  const conflicts = [];
+  const list = slots || [];
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      // 两两比对，复用跨组重叠算法
+      conflicts.push(...findScheduleTeacherSlotGroupConflicts([list[i]], [list[j]]));
+    }
+  }
+  return conflicts;
+}
+
+/**
+ * 教师时段重叠提示。prefix 区分「只排↔禁排」与「同类内部」。
+ * 示例：只排时段之间不能重叠。以下时段冲突：第1-2周 周三 1:00 PM-3:00 PM
+ */
+function formatScheduleTeacherSlotOverlapConflictMsg(conflicts, prefix) {
   if (!conflicts?.length) return '';
   const details = conflicts.slice(0, 3).map(c => {
     const weeks = c.weekFrom === c.weekTo ? `第${c.weekFrom}周` : `第${c.weekFrom}-${c.weekTo}周`;
@@ -31649,7 +32239,11 @@ function formatScheduleTeacherOnlyBlockConflictMsg(conflicts) {
     return `${weeks} ${days} ${periods}`;
   });
   const more = conflicts.length > 3 ? ` 等 ${conflicts.length} 处` : '';
-  return `只排课时段与不排课时段不能重叠。以下时段已维护为只排课，不能再设为不排课：${details.join('；')}${more}`;
+  return `${prefix}。以下时段冲突：${details.join('；')}${more}`;
+}
+
+function formatScheduleTeacherOnlyBlockConflictMsg(conflicts) {
+  return formatScheduleTeacherSlotOverlapConflictMsg(conflicts, '只排时段与禁排时段不能重叠');
 }
 
 function normalizeScheduleTeacherProfile(row) {
@@ -31727,11 +32321,13 @@ function migrateTeacherSlotsToProfiles(slots) {
     }
     const profile = map.get(row.teacherId);
     const targetKey = row.slotType === 'block' ? 'blockSlots' : 'onlySlots';
+    // 旧按条 remark 落到时段条目；档案级 remark 仅作兼容兜底
     profile[targetKey].push({
       weekFrom: row.weekFrom,
       weekTo: row.weekTo,
       weekdays: [row.weekday],
-      periods: expandSchedulePeriodRange(row.periodFrom, row.periodTo)
+      periods: expandSchedulePeriodRange(row.periodFrom, row.periodTo),
+      remark: row.remark || ''
     });
     if (row.remark && !profile.remark) profile.remark = row.remark;
   });
@@ -31744,16 +32340,42 @@ function formatScheduleWeekdayMultiLabel(weekdays) {
   return list.map(v => getScheduleWeekdayLabel(v)).join('、');
 }
 
+/**
+ * 节次多选展示：连续节次合并为一段钟点。
+ * 示例：[1,2] →「8:00 AM-10:00 AM」；[1,2,5] →「8:00 AM-10:00 AM、12:00 PM-1:00 PM」
+ * 原逐节用顿号拼接已弃用，列表与下拉触发器共用本函数。
+ */
 function formatSchedulePeriodMultiLabel(periods, term) {
   const list = uniqueSortedNumbers(periods);
   if (!list.length) return '';
-  return list.map(v => formatScheduleSettingPeriodLabel(v, term) || `第${v}节`).join('、');
+  const ranges = [];
+  let from = list[0];
+  let prev = list[0];
+  for (let i = 1; i < list.length; i++) {
+    if (list[i] === prev + 1) {
+      prev = list[i];
+      continue;
+    }
+    ranges.push([from, prev]);
+    from = list[i];
+    prev = list[i];
+  }
+  ranges.push([from, prev]);
+  return ranges.map(([a, b]) => {
+    // formatAdjustmentPeriodLabel(起,止)：取起始节开始钟点 + 结束节结束钟点
+    if (typeof formatAdjustmentPeriodLabel === 'function') {
+      return formatAdjustmentPeriodLabel(a, b, term) || formatScheduleSettingPeriodLabel(a, term) || `第${a}节`;
+    }
+    return a === b
+      ? (formatScheduleSettingPeriodLabel(a, term) || `第${a}节`)
+      : `第${a}-${b}节`;
+  }).join('、');
 }
 
 function formatScheduleTeacherSlotRuleDisplay(rule, term) {
   const slot = normalizeScheduleTeacherSlotRule(rule);
   if (!slot.weekdays.length && !slot.periods.length) return '—';
-  const parts = [`第 ${slot.weekFrom}-${slot.weekTo} 周`];
+  const parts = [formatScheduleSlotWeekPart(slot)];
   const weekdayText = formatScheduleWeekdayMultiLabel(slot.weekdays);
   const periodText = formatSchedulePeriodMultiLabel(slot.periods, term);
   if (weekdayText) parts.push(weekdayText);
@@ -31761,10 +32383,107 @@ function formatScheduleTeacherSlotRuleDisplay(rule, term) {
   return parts.join(' · ');
 }
 
-function renderScheduleTeacherSlotListCell(list, term) {
-  const slots = (list || [])
+/** 单条时段的周次文案。示例：第 1-14 周；起止相同则「第 3 周」 */
+function formatScheduleSlotWeekPart(slot) {
+  const from = Number(slot?.weekFrom) || 1;
+  const to = Number(slot?.weekTo) || from;
+  return from === to ? `第 ${from} 周` : `第 ${from}-${to} 周`;
+}
+
+function getScheduleNormalizedSlotListForDisplay(list) {
+  return (list || [])
     .map(normalizeScheduleTeacherSlotRule)
     .filter(s => s.weekdays.length > 0 && s.periods.length > 0);
+}
+
+/**
+ * 列表拆列：单条时段 → 周次 / 星期 / 时段 三个 td。
+ * 多条时段不再竖排拼接，由列表拆成多行（见 expandScheduleTeacherProfileDisplayRows）。
+ */
+function renderScheduleSlotSinglePartsTds(slot, term) {
+  if (!slot) {
+    return '<td class="col-center">—</td><td class="col-center">—</td><td class="col-center">—</td>';
+  }
+  return `<td class="col-center">${escapeHtml(formatScheduleSlotWeekPart(slot))}</td>`
+    + `<td class="col-center">${escapeHtml(formatScheduleWeekdayMultiLabel(slot.weekdays) || '—')}</td>`
+    + `<td class="col-center">${escapeHtml(formatSchedulePeriodMultiLabel(slot.periods, term) || '—')}</td>`;
+}
+
+/**
+ * 教师列表：类型 + 周次 / 星期 / 时段。
+ * 示例：禁排时段 | 第 1-8 周 | 周一 | 8:00 AM-11:00 AM
+ */
+function renderScheduleTeacherSlotTypedPartsTds(slotType, slot, term) {
+  const typeLabel = slot ? getScheduleTeacherSlotTypeLabel(slotType) : '—';
+  if (!slot) {
+    return `<td class="col-center">${escapeHtml(typeLabel)}</td>`
+      + '<td class="col-center">—</td><td class="col-center">—</td><td class="col-center">—</td>';
+  }
+  return `<td class="col-center">${escapeHtml(typeLabel)}</td>`
+    + renderScheduleSlotSinglePartsTds(slot, term);
+}
+
+/** @deprecated 多条竖排拼接已弃用；保留供旧调用回退 */
+function renderScheduleSlotPartsTds(list, term) {
+  const slots = getScheduleNormalizedSlotListForDisplay(list);
+  if (!slots.length) return renderScheduleSlotSinglePartsTds(null, term);
+  // 兼容：仅取第一条；多条应走拆行
+  return renderScheduleSlotSinglePartsTds(slots[0], term);
+}
+
+/**
+ * 将教师档案按时段拆成多行展示数据。
+ * 规则：只排 + 禁排依次展开为独立行（带 slotType）；公共列仅首行 rowspan。
+ * 原「左右并排 only[i]/block[i]」已弃用。
+ */
+function expandScheduleTeacherProfileDisplayRows(profiles) {
+  const out = [];
+  (profiles || []).forEach((p, profileIdx) => {
+    const only = getScheduleNormalizedSlotListForDisplay(p.onlySlots);
+    const block = getScheduleNormalizedSlotListForDisplay(p.blockSlots);
+    const slots = [
+      ...only.map(slot => ({ slotType: 'only', slot })),
+      ...block.map(slot => ({ slotType: 'block', slot }))
+    ];
+    const n = Math.max(slots.length, 1);
+    for (let i = 0; i < n; i++) {
+      const item = slots[i] || { slotType: 'only', slot: null };
+      out.push({
+        profile: p,
+        profileIdx,
+        span: i === 0 ? n : 0,
+        slotType: item.slotType,
+        slot: item.slot
+      });
+    }
+  });
+  return out;
+}
+
+/**
+ * 教室不排课档案：多条 blockSlots 拆成多行；公共列仅首行 rowspan。
+ * 效果：两条「第 1-8 周 / 第 9-14 周」各占一行，Venue 等公共信息不重复。
+ */
+function expandScheduleRoomProfileDisplayRows(profiles) {
+  const out = [];
+  (profiles || []).forEach((p, profileIdx) => {
+    const block = getScheduleNormalizedSlotListForDisplay(p.blockSlots);
+    const n = Math.max(block.length, 1);
+    for (let i = 0; i < n; i++) {
+      out.push({
+        profile: p,
+        profileIdx,
+        span: i === 0 ? n : 0,
+        blockSlot: block[i] || null
+      });
+    }
+  });
+  return out;
+}
+
+/** 整段摘要（变更日志等仍用）；列表已改拆列，见 renderScheduleSlotPartsTds */
+function renderScheduleTeacherSlotListCell(list, term) {
+  const slots = getScheduleNormalizedSlotListForDisplay(list);
   if (!slots.length) return '—';
   return slots
     .map(s => `<div class="schedule-slot-cell-line">${escapeHtml(formatScheduleTeacherSlotRuleDisplay(s, term))}</div>`)
@@ -31776,53 +32495,303 @@ function scheduleTeacherProfileHasSlot(rule) {
   return slot.weekdays.length > 0 && slot.periods.length > 0;
 }
 
-/** 弹窗内多时段编辑草稿：{ only: [entry], block: [entry] }，entry 含临时 id */
-let scheduleTeacherSlotDraft = { only: [], block: [] };
+/**
+ * 弹窗内统一时段草稿（含类型）。
+ * 原 { only:[], block:[] } 双列表已弃用，保存时再拆回 onlySlots / blockSlots。
+ */
+let scheduleTeacherSlotDraft = [];
 let scheduleTeacherSlotEntrySeq = 1;
 function nextTeacherSlotEntryId() { return `tse-${scheduleTeacherSlotEntrySeq++}`; }
 
-function renderScheduleTeacherSlotEntryCard(type, entry, idx, term) {
-  return `<div class="schedule-slot-entry" data-entry-id="${entry.id}">
+function renderScheduleTeacherSlotTypeSelect(entry) {
+  const slotType = entry.slotType === 'block' ? 'block' : 'only';
+  // 与同卡片内周次按钮 / 星期·节次下拉统一用标准 .input 高度（不用 input-sm，避免 27 vs 34）
+  return `<select class="input no-search" data-role="slot-type">
+    <option value="only"${slotType === 'only' ? ' selected' : ''}>只排时段</option>
+    <option value="block"${slotType === 'block' ? ' selected' : ''}>禁排时段</option>
+  </select>`;
+}
+
+/**
+ * 教师时段卡片只读摘要。示例：只排时段 · 第 1-8 周 · 周一 · 8:00 AM-11:00 AM
+ */
+function formatScheduleTeacherSlotEntrySummary(entry, term) {
+  const typeLabel = getScheduleTeacherSlotTypeLabel(entry.slotType);
+  const weekPart = formatScheduleSlotWeekPart(entry);
+  const dayPart = formatScheduleWeekdayMultiLabel(entry.weekdays) || '未选星期';
+  const periodPart = formatSchedulePeriodMultiLabel(entry.periods || [], term) || '未选节次';
+  return `${typeLabel} · ${weekPart} · ${dayPart} · ${periodPart}`;
+}
+
+/** 教师时段卡片操作图标（复用专业时间 SVG；样式见 .schedule-prog-time-icon-btn） */
+function buildScheduleTeacherSlotEntryHeadActions(entryId, editing) {
+  const delBtn = `<button type="button" class="schedule-prog-time-icon-btn is-danger" title="删除" aria-label="删除"
+      onclick="removeScheduleTeacherSlotEntry('${entryId}')">${SCHEDULE_PROG_TIME_ICON_DELETE}</button>`;
+  if (editing) {
+    // 编辑态：绿勾保存 · 灰叉取消 · 红垃圾桶删除
+    return `<button type="button" class="schedule-prog-time-icon-btn is-save" title="保存" aria-label="保存"
+        onclick="saveScheduleTeacherSlotEntryDraft('${entryId}')">${SCHEDULE_PROG_TIME_ICON_SAVE}</button>
+      <button type="button" class="schedule-prog-time-icon-btn is-cancel" title="取消" aria-label="取消"
+        onclick="cancelScheduleTeacherSlotEntryDraft('${entryId}')">${SCHEDULE_PROG_TIME_ICON_CANCEL}</button>
+      ${delBtn}`;
+  }
+  // 只读态：编辑 · 删除
+  return `<button type="button" class="schedule-prog-time-icon-btn" title="编辑" aria-label="编辑"
+      onclick="editScheduleTeacherSlotEntryDraft('${entryId}')">${SCHEDULE_PROG_TIME_ICON_EDIT}</button>
+    ${delBtn}`;
+}
+
+/**
+ * 教师时段卡片：类型独占行；起始/截止周次一行；星期/节次一行；备注独占行。
+ * editing=true 展开表单；false 收起为只读摘要（点「编辑」再展开）。
+ */
+function renderScheduleTeacherSlotEntryCard(entry, idx, term) {
+  const editing = entry.editing !== false; // 新建默认展开；已保存条目 editing:false
+  const remark = escapeHtml(entry.remark || '');
+  const headActions = buildScheduleTeacherSlotEntryHeadActions(entry.id, editing);
+  if (!editing) {
+    const summary = escapeHtml(formatScheduleTeacherSlotEntrySummary(entry, term));
+    const remarkLine = entry.remark
+      ? `<div class="schedule-slot-entry-readonly-remark">备注：${escapeHtml(entry.remark)}</div>`
+      : '';
+    return `<div class="schedule-slot-entry is-collapsed" data-entry-id="${entry.id}" data-editing="0">
+      <div class="schedule-slot-entry-head">
+        <span class="schedule-slot-entry-index">时段 ${idx + 1}</span>
+        <div class="schedule-slot-entry-head-actions">${headActions}</div>
+      </div>
+      <p class="schedule-slot-entry-error" role="alert" hidden></p>
+      <div class="schedule-slot-entry-readonly">
+        <div class="schedule-slot-entry-readonly-summary">${summary}</div>
+        ${remarkLine}
+      </div>
+    </div>`;
+  }
+  // 展开编辑：字段布局不与教室侧共享顺序（教室仍走 renderScheduleTimeSlotEntryFields）
+  return `<div class="schedule-slot-entry is-editing" data-entry-id="${entry.id}" data-editing="1">
     <div class="schedule-slot-entry-head">
       <span class="schedule-slot-entry-index">时段 ${idx + 1}</span>
-      <button class="btn btn-ghost btn-sm" type="button" onclick="removeScheduleTeacherSlotEntry('${type}', '${entry.id}')">删除</button>
+      <div class="schedule-slot-entry-head-actions">${headActions}</div>
     </div>
+    <p class="schedule-slot-entry-error" role="alert" hidden></p>
     <div class="form-grid">
-      ${renderScheduleTimeSlotEntryFields(entry, term)}
+      <!-- 类型 | 备注 同一行平分（不再各自 full 占满行） -->
+      <div class="form-item">
+        <label class="req">类型</label>
+        ${renderScheduleTeacherSlotTypeSelect(entry)}
+      </div>
+      <div class="form-item">
+        <label>备注</label>
+        <!-- 去掉字段下方说明文案，避免挤占与类型同行的半宽布局 -->
+        <input type="text" class="input" data-role="slot-remark" value="${remark}" placeholder="备注">
+      </div>
+      <!-- weekAsSelect：起始/截止用「第 N 周」下拉选周次，不用日历选日期 -->
+      ${renderScheduleTimeSlotEntryFields(entry, term, { hideDates: true, hideWeekRange: true, weekAsSelect: true })}
     </div>
   </div>`;
 }
 
-function renderScheduleTeacherSlotEntries(type, term) {
+function renderScheduleTeacherSlotEntries(term) {
   closeScheduleSlotWeekCalendar();
-  const listEl = document.getElementById(`schedule-modal-ts-${type}-list`);
+  const listEl = document.getElementById('schedule-modal-ts-entry-list');
   if (!listEl) return;
-  const entries = scheduleTeacherSlotDraft[type] || [];
+  const entries = scheduleTeacherSlotDraft || [];
   if (!entries.length) {
-    listEl.innerHTML = `<p class="schedule-slot-entry-empty">暂无${getScheduleTeacherSlotTypeLabel(type)}，点击「添加时段」新增</p>`;
+    listEl.innerHTML = '<p class="schedule-slot-entry-empty">暂无排课时段，点击「添加时段」新增</p>';
     return;
   }
-  listEl.innerHTML = entries.map((entry, idx) => renderScheduleTeacherSlotEntryCard(type, entry, idx, term)).join('');
+  listEl.innerHTML = entries.map((entry, idx) => renderScheduleTeacherSlotEntryCard(entry, idx, term)).join('');
   enhanceScheduleSlotEntrySelects(listEl);
 }
 
 function captureScheduleTeacherSlotDraft() {
-  ['only', 'block'].forEach(type => {
-    const listEl = document.getElementById(`schedule-modal-ts-${type}-list`);
-    if (!listEl) return;
-    const entries = [];
-    listEl.querySelectorAll('.schedule-slot-entry').forEach(entryEl => {
-      const id = entryEl.dataset.entryId;
-      const weekFrom = parseInt(entryEl.querySelector('[data-role="week-from"]')?.value, 10) || 1;
-      const weekTo = parseInt(entryEl.querySelector('[data-role="week-to"]')?.value, 10) || weekFrom;
-      const weekdays = readScheduleSlotEntryWeekdays(entryEl);
-      const periods = uniqueSortedNumbers(
-        [...entryEl.querySelectorAll('[data-role="period"]:checked')].map(el => el.value)
-      );
-      entries.push({ id, weekFrom, weekTo, weekdays, periods });
+  const listEl = document.getElementById('schedule-modal-ts-entry-list');
+  if (!listEl) return;
+  const prevById = new Map((scheduleTeacherSlotDraft || []).map(e => [e.id, e]));
+  const entries = [];
+  listEl.querySelectorAll('.schedule-slot-entry').forEach(entryEl => {
+    const id = entryEl.dataset.entryId;
+    const prev = prevById.get(id);
+    // 收起态无表单控件：沿用内存草稿，避免丢字段
+    if (entryEl.dataset.editing !== '1') {
+      if (prev) entries.push({ ...prev, editing: false });
+      return;
+    }
+    const slotType = entryEl.querySelector('[data-role="slot-type"]')?.value === 'block' ? 'block' : 'only';
+    // 空值保持空，勿回填成 1～全学期（空卡片口径）
+    const weekFromRaw = parseInt(entryEl.querySelector('[data-role="week-from"]')?.value, 10);
+    const weekToRaw = parseInt(entryEl.querySelector('[data-role="week-to"]')?.value, 10);
+    const weekFrom = Number.isFinite(weekFromRaw) && weekFromRaw > 0 ? weekFromRaw : '';
+    const weekTo = Number.isFinite(weekToRaw) && weekToRaw > 0 ? weekToRaw : '';
+    const weekdays = readScheduleSlotEntryWeekdays(entryEl);
+    const periods = uniqueSortedNumbers(
+      [...entryEl.querySelectorAll('[data-role="period"]:checked')].map(el => el.value)
+    );
+    const remark = entryEl.querySelector('[data-role="slot-remark"]')?.value.trim() || '';
+    entries.push({
+      id,
+      slotType,
+      weekFrom,
+      weekTo,
+      weekdays,
+      periods,
+      remark,
+      editing: true,
+      // 保留进入编辑时的快照，供灰叉取消还原
+      _editSnapshot: prev?._editSnapshot || null
     });
-    scheduleTeacherSlotDraft[type] = entries;
   });
+  scheduleTeacherSlotDraft = entries;
+}
+
+/** 打编辑快照，供灰叉「取消」还原（不含 editing 本身） */
+function snapshotScheduleTeacherSlotEntryFields(entry) {
+  if (!entry) return null;
+  return {
+    slotType: entry.slotType === 'block' ? 'block' : 'only',
+    weekFrom: entry.weekFrom,
+    weekTo: entry.weekTo,
+    weekdays: (entry.weekdays || []).slice(),
+    periods: (entry.periods || []).slice(),
+    remark: entry.remark || ''
+  };
+}
+
+/** 按时段 id 取卡片 DOM（避免 CSS.escape 兼容问题） */
+function getScheduleTeacherSlotEntryEl(entryId) {
+  const id = String(entryId || '');
+  if (!id) return null;
+  const list = document.getElementById('schedule-modal-ts-entry-list');
+  if (!list) return null;
+  return [...list.querySelectorAll('.schedule-slot-entry')].find(el => el.dataset.entryId === id) || null;
+}
+
+/** 清掉卡片内错误条 */
+function clearScheduleTeacherSlotEntryIssue(entryId) {
+  const entryEl = getScheduleTeacherSlotEntryEl(entryId);
+  if (!entryEl) return;
+  entryEl.classList.remove('has-error');
+  const err = entryEl.querySelector('.schedule-slot-entry-error');
+  if (err) {
+    err.hidden = true;
+    err.textContent = '';
+  }
+}
+
+/**
+ * 校验失败提示：卡片内红字 + alert，避免「点了没反应」。
+ * @param {string} entryId
+ * @param {string} message
+ */
+function notifyScheduleTeacherSlotEntryIssue(entryId, message) {
+  const msg = String(message || '').trim() || '请完善时段信息后再保存';
+  const entryEl = getScheduleTeacherSlotEntryEl(entryId);
+  if (entryEl) {
+    entryEl.classList.add('has-error');
+    let err = entryEl.querySelector('.schedule-slot-entry-error');
+    if (!err) {
+      err = document.createElement('p');
+      err.className = 'schedule-slot-entry-error';
+      err.setAttribute('role', 'alert');
+      const head = entryEl.querySelector('.schedule-slot-entry-head');
+      if (head) head.after(err);
+      else entryEl.prepend(err);
+    }
+    err.hidden = false;
+    err.textContent = msg;
+    // 滚到出错卡片，便于看见提示
+    entryEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  alert(msg);
+}
+
+/**
+ * 卡片内「保存」：校验本条 + 草稿全量重合 → 仅收起只读写入草稿。
+ * 不落库：档案写入只走底部「保存」（与教室弹窗同理）。
+ * 原：persistScheduleTeacherSlotModal({ keepOpen: true }) 会立刻写档案并刷新脏基线。
+ */
+function saveScheduleTeacherSlotEntryDraft(entryId) {
+  try {
+    clearScheduleTeacherSlotEntryIssue(entryId);
+    captureScheduleTeacherSlotDraft();
+    const entry = (scheduleTeacherSlotDraft || []).find(e => e.id === entryId);
+    if (!entry) {
+      notifyScheduleTeacherSlotEntryIssue(entryId, '未找到该时段，请关闭后重试');
+      return;
+    }
+    const typeLabel = getScheduleTeacherSlotTypeLabel(entry.slotType);
+    const weekFrom = Number(entry.weekFrom) || 0;
+    const weekTo = Number(entry.weekTo) || 0;
+    if (!weekFrom || !weekTo) {
+      notifyScheduleTeacherSlotEntryIssue(entryId, `${typeLabel}请选择起始周次与截止周次`);
+      return;
+    }
+    if (weekFrom > weekTo) {
+      notifyScheduleTeacherSlotEntryIssue(entryId, `${typeLabel}起始周次不能晚于截止周次`);
+      return;
+    }
+    const hasWhen = (entry.weekdays || []).length > 0;
+    const hasPeriod = (entry.periods || []).length > 0;
+    if (!hasWhen && !hasPeriod) {
+      notifyScheduleTeacherSlotEntryIssue(entryId, `${typeLabel}请选择星期与节次后再保存`);
+      return;
+    }
+    if (!hasWhen) {
+      notifyScheduleTeacherSlotEntryIssue(entryId, `${typeLabel}请选择星期`);
+      return;
+    }
+    if (!hasPeriod) {
+      notifyScheduleTeacherSlotEntryIssue(entryId, `${typeLabel}请选择节次`);
+      return;
+    }
+    if (![...scheduleTeacherSlotModalSelectedIds].length) {
+      notifyScheduleTeacherSlotEntryIssue(entryId, '请先选择教师后再保存时段');
+      return;
+    }
+    // 全量草稿校验（含只排/禁排重合）；失败映到本卡片，不写档案
+    const validated = buildValidatedScheduleTeacherSlotDraft();
+    if (validated.error) {
+      notifyScheduleTeacherSlotEntryIssue(entryId, validated.error);
+      return;
+    }
+    const saved = (scheduleTeacherSlotDraft || []).find(e => e.id === entryId);
+    if (saved) {
+      saved.editing = false;
+      saved._editSnapshot = null;
+    }
+    renderScheduleTeacherSlotEntries(getScheduleTeacherSlotModalTerm());
+  } catch (err) {
+    console.error('[saveScheduleTeacherSlotEntryDraft]', err);
+    notifyScheduleTeacherSlotEntryIssue(entryId, `保存失败：${err?.message || '未知错误'}`);
+  }
+}
+
+/** 卡片内「编辑」：展开表单，并记下快照供取消还原 */
+function editScheduleTeacherSlotEntryDraft(entryId) {
+  captureScheduleTeacherSlotDraft();
+  const entry = (scheduleTeacherSlotDraft || []).find(e => e.id === entryId);
+  if (!entry) return;
+  entry._editSnapshot = snapshotScheduleTeacherSlotEntryFields(entry);
+  entry.editing = true;
+  renderScheduleTeacherSlotEntries(getScheduleTeacherSlotModalTerm());
+}
+
+/**
+ * 卡片内灰叉「取消」：有快照则还原并收起；无快照（新增未落库）则删除本条
+ */
+function cancelScheduleTeacherSlotEntryDraft(entryId) {
+  captureScheduleTeacherSlotDraft();
+  const entry = (scheduleTeacherSlotDraft || []).find(e => e.id === entryId);
+  if (!entry) return;
+  if (entry._editSnapshot) {
+    Object.assign(entry, entry._editSnapshot);
+    entry._editSnapshot = null;
+    entry.editing = false;
+    renderScheduleTeacherSlotEntries(getScheduleTeacherSlotModalTerm());
+    return;
+  }
+  // 新增未保存过：取消=丢掉本条
+  scheduleTeacherSlotDraft = (scheduleTeacherSlotDraft || []).filter(e => e.id !== entryId);
+  renderScheduleTeacherSlotEntries(getScheduleTeacherSlotModalTerm());
 }
 
 function getScheduleTeacherSlotModalTerm() {
@@ -31831,60 +32800,71 @@ function getScheduleTeacherSlotModalTerm() {
     || getSelectedScheduleTimeSettingTerm();
 }
 
-function addScheduleTeacherSlotEntry(type) {
+function addScheduleTeacherSlotEntry() {
   captureScheduleTeacherSlotDraft();
-  const otherType = type === 'only' ? 'block' : 'only';
-  const otherEntries = scheduleTeacherSlotDraft[otherType] || [];
-  // 只排课 / 不排课二者择一：另一类已有时段时禁止继续添加（用嵌套弹窗，避免原生 alert 被上层弹窗挡住）
-  if (otherEntries.length) {
-    openDeleteConfirm({
-      title: '无法添加',
-      message: `已经维护${getScheduleTeacherSlotTypeLabel(otherType)}，无法再维护${getScheduleTeacherSlotTypeLabel(type)}`,
-      hideCancel: true,
-      confirmLabel: '知道了',
-      onConfirm: () => {}
-    });
-    return;
-  }
   const term = getScheduleTeacherSlotModalTerm();
-  const maxWeek = getOfferingTermTeachingWeeks(term) || 14;
-  scheduleTeacherSlotDraft[type] = scheduleTeacherSlotDraft[type] || [];
-  scheduleTeacherSlotDraft[type].push({
+  // 弃用：weekFrom:1 / weekTo:maxWeek / 默认只排即视为「塞默认卡」。原因：F034 新增空卡片
+  // const maxWeek = getOfferingTermTeachingWeeks(term) || 14;
+  // 新增空卡片：起止周/星期/节次均空；类型仍给「只排」可选改禁排（必选枚举，非时段内容预填）
+  scheduleTeacherSlotDraft.push({
     id: nextTeacherSlotEntryId(),
-    weekFrom: 1,
-    weekTo: maxWeek,
+    slotType: 'only',
+    weekFrom: '',
+    weekTo: '',
     weekdays: [],
-    periods: []
+    periods: [],
+    remark: '',
+    editing: true
   });
-  renderScheduleTeacherSlotEntries(type, term);
+  renderScheduleTeacherSlotEntries(term);
 }
 
-function removeScheduleTeacherSlotEntry(type, entryId) {
-  captureScheduleTeacherSlotDraft();
-  scheduleTeacherSlotDraft[type] = (scheduleTeacherSlotDraft[type] || []).filter(e => e.id !== entryId);
-  renderScheduleTeacherSlotEntries(type, getScheduleTeacherSlotModalTerm());
+function removeScheduleTeacherSlotEntry(entryId) {
+  // 删除二次确认用通用确认弹窗（与教室侧一致）；仅改草稿，需点底部保存才落库
+  openDeleteConfirm({
+    title: '删除排课时段',
+    message: '确定删除该时段吗？',
+    confirmLabel: '删除',
+    confirmDanger: true,
+    onConfirm: () => {
+      captureScheduleTeacherSlotDraft();
+      scheduleTeacherSlotDraft = (scheduleTeacherSlotDraft || []).filter(e => e.id !== entryId);
+      renderScheduleTeacherSlotEntries(getScheduleTeacherSlotModalTerm());
+    }
+  });
 }
 
-function expandScheduleSlotDraftEntries(list) {
+function expandScheduleSlotDraftEntries(list, slotType) {
   return (list || []).map(s => {
     const rule = normalizeScheduleTeacherSlotRule(s);
     return {
+      slotType: slotType === 'block' ? 'block' : 'only',
       weekFrom: rule.weekFrom,
       weekTo: rule.weekTo,
       weekdays: rule.weekdays.slice(),
-      periods: (rule.periods || []).slice()
+      periods: (rule.periods || []).slice(),
+      remark: rule.remark || ''
     };
   });
 }
 
 function initScheduleTeacherSlotDraft(profile, term) {
-  const build = list => expandScheduleSlotDraftEntries(list).map(s => ({ id: nextTeacherSlotEntryId(), ...s }));
-  scheduleTeacherSlotDraft = {
-    only: build(profile?.onlySlots),
-    block: build(profile?.blockSlots)
-  };
-  renderScheduleTeacherSlotEntries('only', term);
-  renderScheduleTeacherSlotEntries('block', term);
+  // 只排、禁排合并进统一草稿；已有条目默认收起只读，点编辑再展开
+  const only = expandScheduleSlotDraftEntries(profile?.onlySlots, 'only')
+    .map(s => ({ id: nextTeacherSlotEntryId(), ...s, editing: false }));
+  const block = expandScheduleSlotDraftEntries(profile?.blockSlots, 'block')
+    .map(s => ({ id: nextTeacherSlotEntryId(), ...s, editing: false }));
+  scheduleTeacherSlotDraft = [...only, ...block];
+  // 旧档案仅有 profile.remark：回填到尚无备注的条目
+  const legacyRemark = String(profile?.remark || '').trim();
+  if (legacyRemark && scheduleTeacherSlotDraft.some(e => !e.remark)) {
+    scheduleTeacherSlotDraft.forEach(e => {
+      if (!e.remark) e.remark = legacyRemark;
+    });
+  }
+  // 新增空档案：不自动塞时段，需点「添加时段」；空列表展示引导文案
+  // if (!scheduleTeacherSlotDraft.length) { ... push 空白 editing 条目 ... }
+  renderScheduleTeacherSlotEntries(term);
 }
 
 function normalizeScheduleTeacherSlotRow(row) {
@@ -32197,12 +33177,45 @@ function getScheduleTimeSettingTermsForList(tab) {
   return [...getScheduleTermCodes()].sort((a, b) => String(b || '').localeCompare(String(a || '')));
 }
 
-/** 其他模块回退用的具体学期（筛选为空时取开课学期/末项） */
+/**
+ * 排课管理「是否默认查询学期」标记的学期码。
+ * 来源：排课时间设置学期列表 `isCurrentScheduleTerm`（界面列「是否默认查询学期」为「是」的那一行；全库至多一个）。
+ * 示例：202604 行开关为是 → 返回 `'202604'`；均未标记 → `''`。
+ * @returns {string}
+ */
+function getDefaultScheduleQueryTermCode() {
+  const terms = typeof getScheduleTermCodes === 'function' ? getScheduleTermCodes() : [];
+  for (let i = 0; i < terms.length; i++) {
+    const code = terms[i];
+    const cfg = typeof ensureScheduleTimeConfig === 'function'
+      ? ensureScheduleTimeConfig(code)
+      : (SCHEDULE_TIME_CONFIG_STORE && SCHEDULE_TIME_CONFIG_STORE[code]);
+    if (cfg?.isCurrentScheduleTerm) return code;
+  }
+  return '';
+}
+
+/**
+ * 排课管理查询入口默认学期（规则008）。
+ * 优先「是否默认查询学期」→ 开课学期 → 学期列表末项。
+ * 示例：默认查询=202604、开课=202509 → 返回 `'202604'`。
+ * @returns {string}
+ */
+function getPreferredScheduleQueryTermCode() {
+  return getDefaultScheduleQueryTermCode()
+    || (typeof getActiveOfferingTermSetting === 'function'
+      ? (getActiveOfferingTermSetting()?.termCode || '')
+      : '')
+    || (typeof getScheduleTermCodes === 'function'
+      ? (getScheduleTermCodes().slice(-1)[0] || '')
+      : '')
+    || '';
+}
+
+/** 其他模块回退用的具体学期（筛选为空时：默认查询学期 → 开课学期 → 末项） */
 function getSelectedScheduleTimeSettingTerm(tab) {
   return getScheduleTimeSettingQueryTerm(tab)
-    || getActiveOfferingTermSetting()?.termCode
-    || getScheduleTermCodes().slice(-1)[0]
-    || '';
+    || getPreferredScheduleQueryTermCode();
 }
 
 /**
@@ -32222,6 +33235,7 @@ function fillScheduleTimeModalTermSelect(selId, selected, tab) {
   const terms = getScheduleTermCodes();
   const prefer = selected
     || getScheduleTimeSettingQueryTerm(tab)
+    || getDefaultScheduleQueryTermCode()
     || getActiveOfferingTermSetting()?.termCode
     || terms[terms.length - 1]
     || '';
@@ -32518,8 +33532,8 @@ function playSchedulePeriodCopyEffect() {
 
 function rebuildScheduleTermSelects() {
   const terms = getScheduleTermCodes();
-  const offering = getActiveOfferingTermSetting();
-  const defaultTerm = offering?.termCode || terms[terms.length - 1] || '';
+  // 弃用仅开课学期。原因：规则008 优先「是否默认查询学期」
+  const defaultTerm = getPreferredScheduleQueryTermCode() || terms[terms.length - 1] || '';
   const termLabel = defaultTerm ? formatCourseTermDisplay(defaultTerm) : '—';
   // 课表节次 + 场地区间复制源：学年学期下拉
   // 弃用：'schedule-venue-band-term' 页头下拉。原因：区间改抽屉，学期取自学期弹窗 / 隐藏字段
@@ -32575,9 +33589,10 @@ function rebuildScheduleTermSelects() {
 }
 
 function resetSchedulePeriodQuery() {
-  const offering = getActiveOfferingTermSetting();
+  const preferred = getPreferredScheduleQueryTermCode();
   const sel = document.getElementById('schedule-period-term');
-  if (sel && offering?.termCode) sel.value = offering.termCode;
+  // 弃用重置到开课学期。原因：与列表默认查询学期对齐
+  if (sel && preferred) sel.value = preferred;
   // 重置节次类型为全部
   const typeSel = document.getElementById('schedule-period-filter-type');
   if (typeSel) typeSel.value = '';
@@ -32586,12 +33601,13 @@ function resetSchedulePeriodQuery() {
 
 function resetScheduleTimeSettingQuery(tab) {
   const t = tab || scheduleTimeSettingActiveTab;
-  const offering = getActiveOfferingTermSetting();
+  const preferred = getPreferredScheduleQueryTermCode();
   const terms = getScheduleTermCodes();
   const sel = document.getElementById(getScheduleTimeSettingTermSelectId(t));
   if (sel) {
     if (isScheduleTimeSettingRequiredTermTab(t)) {
-      sel.value = offering?.termCode || terms[terms.length - 1] || '';
+      // 弃用 offering?.termCode。原因：必选 Tab 默认跟规则008
+      sel.value = preferred || terms[terms.length - 1] || '';
     } else {
       // 学期排课时间：重置为全选（展示全部），不再默认开课学期
       // sel.value = offering?.termCode || '';
@@ -32604,31 +33620,462 @@ function resetScheduleTimeSettingQuery(tab) {
       'schedule-time-setting-teacher-id',
       'schedule-time-setting-teacher-name',
       'schedule-time-setting-teacher-school',
+      'schedule-time-setting-teacher-programme',
       'schedule-time-setting-teacher-staff-type',
-      'schedule-time-setting-teacher-week',
-      'schedule-time-setting-teacher-weekday',
-      'schedule-time-setting-teacher-period'
+      'schedule-time-setting-teacher-week-from',
+      'schedule-time-setting-teacher-week-to'
+      // 'schedule-time-setting-teacher-weekday' // 原单选；现多选走 clearScheduleTimeSettingWeekdayFilter
     ].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
+    clearScheduleTimeSettingWeekdayFilter('teacher-slot');
   }
   if (t === 'room-slot') {
     [
       'schedule-time-setting-room-name',
-      'schedule-time-setting-room-building',
-      'schedule-time-setting-room-floor',
       'schedule-time-setting-room-type',
-      'schedule-time-setting-room-week',
-      'schedule-time-setting-room-weekday',
-      'schedule-time-setting-room-period'
+      'schedule-time-setting-room-week-from',
+      'schedule-time-setting-room-week-to'
     ].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
+    clearScheduleTimeSettingWeekdayFilter('room-slot');
   }
+  if (t === 'blackout') {
+    [
+      'schedule-time-setting-blackout-week-from',
+      'schedule-time-setting-blackout-week-to'
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    clearScheduleTimeSettingWeekdayFilter('blackout');
+  }
+  if (t === 'elective') {
+    [
+      'schedule-time-setting-elective-week-from',
+      'schedule-time-setting-elective-week-to'
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    clearScheduleTimeSettingWeekdayFilter('elective');
+  }
+  // 原周次多选 clearScheduleTimeWeekFilterSelected 已弃用（四页均改起止数字框）
+  // if (t === 'blackout' || t === 'elective' || t === 'teacher-slot') clearScheduleTimeWeekFilterSelected(t);
   syncScheduleTimeSettingTermClearBtn(t);
   queryScheduleTimeSettingTab(t);
+}
+
+/** 周次筛选 DOM 前缀：teacher-slot→teacher，room-slot→room，其余同 tab 名 */
+function getScheduleTimeWeekFilterDomPrefix(tab) {
+  if (tab === 'teacher-slot') return 'teacher';
+  if (tab === 'room-slot') return 'room';
+  return tab;
+}
+
+/** 各 Tab 已选周次（空数组=不过滤）。示例：选 [3,5] 仅保留起止周覆盖第3或第5周的行 */
+const SCHEDULE_TIME_WEEK_FILTER_SELECTED = {
+  blackout: [],
+  elective: [],
+  'teacher-slot': [],
+  'room-slot': []
+};
+
+function getScheduleTimeWeekFilterSelected(tab) {
+  return uniqueSortedNumbers(SCHEDULE_TIME_WEEK_FILTER_SELECTED[tab] || []);
+}
+
+function clearScheduleTimeWeekFilterSelected(tab) {
+  SCHEDULE_TIME_WEEK_FILTER_SELECTED[tab] = [];
+  syncScheduleTimeWeekFilterDisplay(tab);
+  fillScheduleTimeWeekFilterOptions(tab);
+}
+
+/**
+ * 填充周次筛选下拉（含「全选」行）。
+ * 作用：按学期教学周生成 1..N 勾选项；保留已选；刷新触发器文案。
+ */
+function fillScheduleTimeWeekFilterOptions(tab) {
+  const prefix = getScheduleTimeWeekFilterDomPrefix(tab);
+  const host = document.getElementById(`schedule-time-setting-${prefix}-weeks`);
+  if (!host) return;
+  const term = getSelectedScheduleTimeSettingTerm(tab)
+    || getActiveOfferingTermSetting()?.termCode
+    || '';
+  const maxWeek = getOfferingTermTeachingWeeks(term) || 20;
+  const selected = new Set(getScheduleTimeWeekFilterSelected(tab));
+  const allChecked = selected.size > 0 && selected.size >= maxWeek
+    && [...Array(maxWeek)].every((_, i) => selected.has(i + 1));
+  let html = `<label class="clo-multiselect-option" onclick="event.stopPropagation()">
+    <input type="checkbox" data-week-all="1"${allChecked ? ' checked' : ''}
+      onchange="onScheduleTimeWeekFilterAllCheck('${tab}', this.checked)">
+    <span>全选</span>
+  </label>`;
+  for (let w = 1; w <= maxWeek; w++) {
+    html += `<label class="clo-multiselect-option" onclick="event.stopPropagation()">
+      <input type="checkbox" value="${w}"${selected.has(w) ? ' checked' : ''}
+        onchange="onScheduleTimeWeekFilterCheck('${tab}', ${w}, this.checked)">
+      <span>第 ${w} 周</span>
+    </label>`;
+  }
+  host.innerHTML = html;
+  syncScheduleTimeWeekFilterDisplay(tab, maxWeek);
+}
+
+/** 触发器文案：未选→全部；已全选→全选；否则「已选 N 周」或至多两项周号 */
+function syncScheduleTimeWeekFilterDisplay(tab, maxWeekOpt) {
+  const prefix = getScheduleTimeWeekFilterDomPrefix(tab);
+  const display = document.getElementById(`schedule-time-setting-${prefix}-weeks-display`);
+  if (!display) return;
+  const selected = getScheduleTimeWeekFilterSelected(tab);
+  const term = getSelectedScheduleTimeSettingTerm(tab)
+    || getActiveOfferingTermSetting()?.termCode
+    || '';
+  const maxWeek = maxWeekOpt || getOfferingTermTeachingWeeks(term) || 20;
+  if (!selected.length) {
+    display.textContent = '全部';
+    display.classList.add('placeholder');
+    return;
+  }
+  display.classList.remove('placeholder');
+  if (selected.length >= maxWeek && selected[0] === 1 && selected[selected.length - 1] === maxWeek) {
+    display.textContent = '全选';
+    return;
+  }
+  display.textContent = selected.length <= 2
+    ? selected.map(w => `第 ${w} 周`).join('、')
+    : `已选 ${selected.length} 周`;
+}
+
+function onScheduleTimeWeekFilterAllCheck(tab, checked) {
+  const term = getSelectedScheduleTimeSettingTerm(tab)
+    || getActiveOfferingTermSetting()?.termCode
+    || '';
+  const maxWeek = getOfferingTermTeachingWeeks(term) || 20;
+  SCHEDULE_TIME_WEEK_FILTER_SELECTED[tab] = checked
+    ? Array.from({ length: maxWeek }, (_, i) => i + 1)
+    : [];
+  fillScheduleTimeWeekFilterOptions(tab);
+  // 勾选即过滤列表（仍可再点「查询」）
+  queryScheduleTimeSettingTab(tab);
+}
+
+function onScheduleTimeWeekFilterCheck(tab, week, checked) {
+  const next = new Set(getScheduleTimeWeekFilterSelected(tab));
+  if (checked) next.add(Number(week));
+  else next.delete(Number(week));
+  SCHEDULE_TIME_WEEK_FILTER_SELECTED[tab] = [...next].sort((a, b) => a - b);
+  fillScheduleTimeWeekFilterOptions(tab);
+  queryScheduleTimeSettingTab(tab);
+}
+
+function closeScheduleTimeWeekFilterMs(tab) {
+  const prefix = getScheduleTimeWeekFilterDomPrefix(tab);
+  const dd = document.getElementById(`schedule-time-setting-${prefix}-weeks-dropdown`);
+  const btn = document.getElementById(`schedule-time-setting-${prefix}-weeks-btn`);
+  if (dd) dd.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleScheduleTimeWeekFilterMs(tab, event) {
+  if (event) event.stopPropagation();
+  const prefix = getScheduleTimeWeekFilterDomPrefix(tab);
+  const dd = document.getElementById(`schedule-time-setting-${prefix}-weeks-dropdown`);
+  const btn = document.getElementById(`schedule-time-setting-${prefix}-weeks-btn`);
+  if (!dd) return;
+  const willOpen = dd.hidden;
+  ['blackout', 'elective', 'teacher-slot', 'room-slot'].forEach(t => {
+    if (t !== tab) closeScheduleTimeWeekFilterMs(t);
+  });
+  if (willOpen) fillScheduleTimeWeekFilterOptions(tab);
+  dd.hidden = !willOpen;
+  if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
+if (typeof document !== 'undefined' && !window.__scheduleTimeWeekFilterMsDocCloseBound) {
+  document.addEventListener('click', e => {
+    if (e.target?.closest?.('.schedule-time-week-filter-ms')) return;
+    ['blackout', 'elective', 'teacher-slot', 'room-slot'].forEach(closeScheduleTimeWeekFilterMs);
+  });
+  window.__scheduleTimeWeekFilterMsDocCloseBound = true;
+}
+
+/** 行/时段起止周是否与筛选周次相交；筛选为空则放行 */
+function scheduleConfigWeeksMatchFilter(weekFrom, weekTo, selectedWeeks) {
+  const picked = uniqueSortedNumbers(selectedWeeks || []);
+  if (!picked.length) return true;
+  const from = Number(weekFrom) || 1;
+  const to = Number(weekTo) || from;
+  return picked.some(w => w >= from && w <= to);
+}
+
+/**
+ * 排课时间设置各 Tab 周次/Day 筛 DOM id。
+ * teacher-slot→teacher，room-slot→room，blackout/elective 同名。
+ * Day 已改为 clo-multiselect（原 weekday 单选 id 保留注释兼容）。
+ */
+function getScheduleTimeSettingWeekDayFilterIds(tab) {
+  const prefix = tab === 'teacher-slot' ? 'teacher' : tab === 'room-slot' ? 'room' : tab;
+  return {
+    weekFrom: `schedule-time-setting-${prefix}-week-from`,
+    weekTo: `schedule-time-setting-${prefix}-week-to`,
+    // weekday: `schedule-time-setting-${prefix}-weekday`, // 原单选
+    weekdayMs: `schedule-time-setting-${prefix}-weekday-ms`,
+    weekdayOptions: `schedule-time-setting-${prefix}-weekday-options`,
+    weekdayDisplay: `schedule-time-setting-${prefix}-weekday-display`,
+    weekdayDropdown: `schedule-time-setting-${prefix}-weekday-dropdown`,
+    weekdayBtn: `schedule-time-setting-${prefix}-weekday-btn`
+  };
+}
+
+/** 读取某 Tab 已勾选的 Day（1～7）；空数组=不过滤 */
+function readScheduleTimeSettingWeekdayFilterValues(tab) {
+  const ids = getScheduleTimeSettingWeekDayFilterIds(tab);
+  const host = document.getElementById(ids.weekdayOptions);
+  if (!host) return [];
+  return uniqueSortedNumbers(
+    [...host.querySelectorAll('input[type="checkbox"]:checked')].map(el => el.value)
+  );
+}
+
+/** 同步 Day 多选触发器文案：未选=全部；有选=周一、周三… */
+function syncScheduleTimeSettingWeekdayMsDisplay(tab) {
+  const ids = getScheduleTimeSettingWeekDayFilterIds(tab);
+  const display = document.getElementById(ids.weekdayDisplay);
+  if (!display) return;
+  const values = readScheduleTimeSettingWeekdayFilterValues(tab);
+  if (!values.length) {
+    display.textContent = '全部';
+    display.classList.add('placeholder');
+    return;
+  }
+  display.classList.remove('placeholder');
+  display.textContent = formatScheduleWeekdayMultiLabel(values) || `已选 ${values.length} 项`;
+}
+
+function onScheduleTimeSettingWeekdayMsChange(tab) {
+  syncScheduleTimeSettingWeekdayMsDisplay(tab);
+}
+
+function closeAllScheduleTimeSettingWeekdayMs(exceptTab) {
+  ['blackout', 'elective', 'teacher-slot', 'room-slot'].forEach(tab => {
+    if (exceptTab && tab === exceptTab) return;
+    const ids = getScheduleTimeSettingWeekDayFilterIds(tab);
+    const dd = document.getElementById(ids.weekdayDropdown);
+    const btn = document.getElementById(ids.weekdayBtn);
+    if (dd) dd.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function toggleScheduleTimeSettingWeekdayMs(tab, event) {
+  if (event) event.stopPropagation();
+  const ids = getScheduleTimeSettingWeekDayFilterIds(tab);
+  const dd = document.getElementById(ids.weekdayDropdown);
+  const btn = document.getElementById(ids.weekdayBtn);
+  if (!dd) return;
+  const willOpen = dd.hidden;
+  closeAllScheduleTimeSettingWeekdayMs(willOpen ? tab : null);
+  dd.hidden = !willOpen;
+  if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
+if (typeof document !== 'undefined' && !window.__scheduleTimeSettingWeekdayMsDocCloseBound) {
+  document.addEventListener('click', e => {
+    if (e.target?.closest?.('.schedule-time-setting-weekday-ms')) return;
+    closeAllScheduleTimeSettingWeekdayMs();
+  });
+  window.__scheduleTimeSettingWeekdayMsDocCloseBound = true;
+}
+
+/** 清空某 Tab Day 多选勾选并复位文案 */
+function clearScheduleTimeSettingWeekdayFilter(tab) {
+  const ids = getScheduleTimeSettingWeekDayFilterIds(tab);
+  const host = document.getElementById(ids.weekdayOptions);
+  if (host) {
+    host.querySelectorAll('input[type="checkbox"]').forEach(el => { el.checked = false; });
+  }
+  syncScheduleTimeSettingWeekdayMsDisplay(tab);
+}
+
+/** 填充周次开始/结束数字框 max + Day 多选选项 */
+function fillScheduleTimeSettingWeekDayFilterControls(tab) {
+  const term = getSelectedScheduleTimeSettingTerm(tab)
+    || (typeof getScheduleTimeSettingQueryTerm === 'function' ? getScheduleTimeSettingQueryTerm(tab) : '')
+    || '';
+  const maxWeek = getOfferingTermTeachingWeeks(term) || 14;
+  const ids = getScheduleTimeSettingWeekDayFilterIds(tab);
+  const fromEl = document.getElementById(ids.weekFrom);
+  const toEl = document.getElementById(ids.weekTo);
+  if (fromEl) {
+    fromEl.max = String(maxWeek);
+    fromEl.placeholder = '开始';
+    if ((parseInt(fromEl.value, 10) || 0) > maxWeek) fromEl.value = '';
+  }
+  if (toEl) {
+    toEl.max = String(maxWeek);
+    toEl.placeholder = '结束';
+    if ((parseInt(toEl.value, 10) || 0) > maxWeek) toEl.value = '';
+  }
+  // 原单选：weekdaySel.innerHTML = '<option value="">全部</option>' + getScheduleWeekdayOptions(0);
+  const optsHost = document.getElementById(ids.weekdayOptions);
+  if (optsHost) {
+    const selected = new Set(readScheduleTimeSettingWeekdayFilterValues(tab));
+    optsHost.innerHTML = SCHEDULE_WEEKDAYS.map(w => {
+      const checked = selected.has(w.value) ? ' checked' : '';
+      return `<label class="clo-multiselect-option" onclick="event.stopPropagation()">
+        <input type="checkbox" value="${w.value}"${checked} onchange="onScheduleTimeSettingWeekdayMsChange('${tab}')">
+        <span>${escapeHtml(w.label)}</span>
+      </label>`;
+    }).join('');
+    syncScheduleTimeSettingWeekdayMsDisplay(tab);
+  }
+}
+
+/** 周次开始-结束：保证截止≥起始 */
+function onScheduleTimeSettingWeekRangeChange(tab) {
+  const ids = getScheduleTimeSettingWeekDayFilterIds(tab);
+  const fromEl = document.getElementById(ids.weekFrom);
+  const toEl = document.getElementById(ids.weekTo);
+  const from = parseInt(fromEl?.value, 10) || 0;
+  const to = parseInt(toEl?.value, 10) || 0;
+  if (from && to && to < from && toEl) toEl.value = String(from);
+}
+
+/**
+ * 读取周次起止 + Day 多选。
+ * 周次不自动补齐；Day 空数组=不过滤。
+ * @returns {{ weekFrom: number, weekTo: number, weekdays: number[] }}
+ */
+function readScheduleTimeSettingWeekDayFilters(tab) {
+  const ids = getScheduleTimeSettingWeekDayFilterIds(tab);
+  let weekFrom = parseInt(document.getElementById(ids.weekFrom)?.value, 10) || 0;
+  let weekTo = parseInt(document.getElementById(ids.weekTo)?.value, 10) || 0;
+  if (weekFrom && weekTo && weekTo < weekFrom) {
+    const tmp = weekFrom;
+    weekFrom = weekTo;
+    weekTo = tmp;
+  }
+  return {
+    weekFrom,
+    weekTo,
+    weekdays: readScheduleTimeSettingWeekdayFilterValues(tab)
+  };
+}
+
+/**
+ * 行/时段是否命中周次 + Day。
+ * Day：筛选项与条目星期集合有交集即命中（多选 OR）。
+ */
+function scheduleSlotMatchesWeekDayFilters(slotOrRow, filters) {
+  const fFrom = Number(filters?.weekFrom) || 0;
+  const fTo = Number(filters?.weekTo) || 0;
+  const filterDays = uniqueSortedNumbers(
+    filters?.weekdays?.length
+      ? filters.weekdays
+      : (filters?.weekday ? [filters.weekday] : [])
+  );
+  const needWeek = !!(fFrom || fTo);
+  const needDay = filterDays.length > 0;
+  if (!needWeek && !needDay) return true;
+  const weekFrom = Number(slotOrRow?.weekFrom) || 1;
+  const weekTo = Number(slotOrRow?.weekTo) || weekFrom;
+  if (needWeek) {
+    if (fFrom && fTo) {
+      if (weekTo < fFrom || weekFrom > fTo) return false;
+    } else {
+      const w = fFrom || fTo;
+      if (w < weekFrom || w > weekTo) return false;
+    }
+  }
+  if (needDay) {
+    const days = uniqueSortedNumbers(
+      slotOrRow?.weekdays?.length
+        ? slotOrRow.weekdays
+        : (slotOrRow?.weekday != null ? [slotOrRow.weekday] : [])
+    );
+    // 任一所选 Day 落在条目星期内即命中
+    if (!filterDays.some(d => days.includes(d))) return false;
+  }
+  return true;
+}
+
+/**
+ * 填充不排课/选修弹窗起止周下拉。
+ * 作用：按学期教学周生成「第 N 周」选项（不带日期）；默认整学期；保证截止≥起始。
+ */
+function fillScheduleConfigModalWeekSelects(kind, term, weekFrom, weekTo) {
+  const maxWeek = getOfferingTermTeachingWeeks(term) || 14;
+  const weeks = normalizeScheduleConfigWeekRange(
+    { weekFrom: weekFrom ?? 1, weekTo: weekTo ?? maxWeek },
+    maxWeek
+  );
+  const fromSel = document.getElementById(`schedule-modal-${kind}-week-from`);
+  const toSel = document.getElementById(`schedule-modal-${kind}-week-to`);
+  // 不传 term：getScheduleWeekNoOptions 仅输出「第 N 周」，不拼日期区间
+  if (fromSel) {
+    fromSel.innerHTML = getScheduleWeekNoOptions(weeks.weekFrom, maxWeek);
+    fromSel.value = String(weeks.weekFrom);
+  }
+  if (toSel) {
+    toSel.innerHTML = getScheduleWeekNoOptions(weeks.weekTo, maxWeek);
+    toSel.value = String(weeks.weekTo);
+  }
+}
+
+function readScheduleConfigModalWeekRange(kind, term) {
+  const maxWeek = getOfferingTermTeachingWeeks(term) || 14;
+  return normalizeScheduleConfigWeekRange({
+    weekFrom: parseInt(document.getElementById(`schedule-modal-${kind}-week-from`)?.value, 10),
+    weekTo: parseInt(document.getElementById(`schedule-modal-${kind}-week-to`)?.value, 10)
+  }, maxWeek);
+}
+
+// 已去掉弹窗「全选周次」按钮，函数保留注释备查。原因：起止周下拉已可直接选满学期
+// function selectScheduleConfigModalAllWeeks(kind) {
+//   const term = document.getElementById(`schedule-modal-${kind}-term`)?.value
+//     || getSelectedScheduleTimeSettingTerm(kind);
+//   const maxWeek = getOfferingTermTeachingWeeks(term) || 14;
+//   fillScheduleConfigModalWeekSelects(kind, term, 1, maxWeek);
+// }
+
+function onScheduleModalBlackoutWeekRangeChange() {
+  const term = document.getElementById('schedule-modal-blackout-term')?.value || '';
+  const from = parseInt(document.getElementById('schedule-modal-blackout-week-from')?.value, 10) || 1;
+  const toSel = document.getElementById('schedule-modal-blackout-week-to');
+  const to = parseInt(toSel?.value, 10) || from;
+  if (toSel && to < from) toSel.value = String(from);
+  // 换起始周后重填截止选项（仅「第 N 周」，不带日期）
+  if (term) {
+    const keepTo = Math.max(from, to);
+    const maxWeek = getOfferingTermTeachingWeeks(term) || 14;
+    if (toSel) {
+      toSel.innerHTML = getScheduleWeekNoOptions(keepTo, maxWeek);
+      toSel.value = String(Math.min(keepTo, maxWeek));
+    }
+  }
+}
+
+function onScheduleModalElectiveWeekRangeChange() {
+  const term = document.getElementById('schedule-modal-elective-term')?.value || '';
+  const from = parseInt(document.getElementById('schedule-modal-elective-week-from')?.value, 10) || 1;
+  const toSel = document.getElementById('schedule-modal-elective-week-to');
+  const to = parseInt(toSel?.value, 10) || from;
+  if (toSel && to < from) toSel.value = String(from);
+  if (term) {
+    const keepTo = Math.max(from, to);
+    const maxWeek = getOfferingTermTeachingWeeks(term) || 14;
+    if (toSel) {
+      toSel.innerHTML = getScheduleWeekNoOptions(keepTo, maxWeek);
+      toSel.value = String(Math.min(keepTo, maxWeek));
+    }
+    // 起止周变更后：刷新星期/节次禁选（与其他占位周次相交才占用）
+    fillScheduleElectiveWeekdayMultiselect(getScheduleElectiveWeekdaySelected());
+    refreshScheduleElectivePeriodTakenState();
+  }
 }
 
 /**
@@ -32934,19 +34381,16 @@ function getScheduleBatchFilterItems() {
 }
 
 /**
- * 填充「按入学批次排」学期下拉（默认当前开课学期）。
- * @param {boolean} forceDefault 是否强制回到开课学期
- */
-/**
- * 填充「按入学批次排」学期单选：无「全部」，必须选中某一个学期（默认当前开课学期）。
- * @param {boolean} forceDefault 是否强制回到开课学期
+ * 填充「按入学批次排」学期单选：无「全部」，必须选中某一个学期。
+ * 默认优先「是否默认查询学期」，否则开课学期。
+ * @param {boolean} forceDefault 是否强制回到默认查询学期（或开课学期回退）
  */
 function ensureScheduleTimeTermFilterSelect(forceDefault = false) {
   const sel = document.getElementById('schedule-time-filter-term');
   if (!sel) return;
   const terms = typeof getScheduleTermCodes === 'function' ? getScheduleTermCodes() : [];
-  const offering = getActiveOfferingTermSetting()?.termCode || '';
-  const keep = forceDefault ? offering : (sel.value || offering);
+  const preferred = getPreferredScheduleQueryTermCode();
+  const keep = forceDefault ? preferred : (sel.value || preferred);
   // 原因：学期不存在「全部」，只能单选具体学期
   // sel.innerHTML = '<option value="">全部</option>'
   //   + terms.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(formatCourseTermDisplay(t))}</option>`).join('');
@@ -32954,7 +34398,7 @@ function ensureScheduleTimeTermFilterSelect(forceDefault = false) {
     `<option value="${escapeHtml(t)}">${escapeHtml(formatCourseTermDisplay(t))}</option>`
   ).join('');
   if (keep && terms.includes(keep)) sel.value = keep;
-  else if (offering && terms.includes(offering)) sel.value = offering;
+  else if (preferred && terms.includes(preferred)) sel.value = preferred;
   else sel.value = terms[0] || '';
 }
 
@@ -33695,7 +35139,8 @@ function registerScheduleChangeLogMetas() {
     ]
   });
   registerEntityChangeLogMeta('schedule-blackout', {
-    titlePrefix: '不排课时间修改记录',
+    // 原「不排课时间修改记录」。原因：缺主体，与「课表不排课时段」对齐
+    titlePrefix: '课表不排课时段修改记录',
     fields: [
       { key: 'weekday', label: 'Day', format: wd },
       { key: 'periods', label: '节次', format: periods },
@@ -33703,7 +35148,8 @@ function registerScheduleChangeLogMetas() {
     ]
   });
   registerEntityChangeLogMeta('schedule-elective-slot', {
-    titlePrefix: '选修课占位修改记录',
+    // 原「选修课占位修改记录」。原因：与完整名「选修课占位时段」对齐
+    titlePrefix: '选修课占位时段修改记录',
     fields: [
       { key: 'weekday', label: 'Day', format: wd },
       { key: 'periods', label: '节次', format: periods },
@@ -33711,7 +35157,8 @@ function registerScheduleChangeLogMetas() {
     ]
   });
   registerEntityChangeLogMeta('schedule-teacher-slot', {
-    titlePrefix: '教师排课时间修改记录',
+    // 原「教师排课时间修改记录」。原因：与完整名「教师排课时段」对齐
+    titlePrefix: '教师排课时段修改记录',
     fields: [
       { key: 'teacherName', label: '教师' },
       { key: 'teacherId', label: '工号' },
@@ -33721,7 +35168,8 @@ function registerScheduleChangeLogMetas() {
     ]
   });
   registerEntityChangeLogMeta('schedule-room-slot', {
-    titlePrefix: '教室排课时间修改记录',
+    // 原「教室排课时间修改记录」。原因：本能力为不排课，与「教室不排课时段」对齐
+    titlePrefix: '教室不排课时段修改记录',
     fields: [
       { key: 'room', label: 'Venue' },
       { key: 'building', label: '楼栋' },
@@ -33771,17 +35219,20 @@ function registerScheduleChangeLogMetas() {
       { key: 'room', label: 'Venue' },
       { key: 'venueType', label: '场地类型', format: v => getScheduleVenueTypeLabel(v) || v },
       // 修改记录字段名对齐列表「开放时间」子列与弹窗表单
-      { key: 'dateFrom', label: '开放开始日期' },
-      { key: 'dateTo', label: '开放截止日期' },
+      // 弹窗已合并为「开放日期范围」；修改记录仍分起止两字段便于对比
+      { key: 'dateFrom', label: '开放日期范围·起' },
+      { key: 'dateTo', label: '开放日期范围·止' },
       { key: 'weeks', label: '开放周次' },
       { key: 'weekdays', label: '开放星期', format: v => formatAdjustmentRoomOpenWeekdays(v) },
-      // 弃用「开始/结束时间」「开始/结束节次」。原因：与列表「开放时段」对齐
-      // { key: 'periodFrom', label: '开始时间' },
-      // { key: 'periodTo', label: '结束时间' },
-      // { key: 'periodFrom', label: '开始节次' },
-      // { key: 'periodTo', label: '结束节次' },
-      { key: 'periodFrom', label: '开放开始时段' },
-      { key: 'periodTo', label: '开放结束时段' },
+      // 弃用起止两个时段字段。原因：弹窗已合并为「开放时段（可多选）」
+      // { key: 'periodFrom', label: '开放开始时段' },
+      // { key: 'periodTo', label: '开放结束时段' },
+      {
+        key: 'periods',
+        label: '开放时段',
+        // 修改记录展示：用档案整行格式化（含兼容旧 periodFrom/To）
+        get: r => formatAdjustmentRoomOpenPeriodCell(r)
+      },
       { key: 'remark', label: '备注' }
     ]
   });
@@ -34286,9 +35737,24 @@ function isScheduleVenueBandLocked(termCode) {
 }
 
 /**
- * 切换场地区间编辑态；已有排课数据时禁止进入。
+ * 场地区间标题旁按钮：非编辑→进入编辑；编辑中→取消（丢弃表格改动并重载）。
+ * 原 toggleScheduleVenueBandEditMode 一钮切换「取消编辑」；现拆成取消 + 旁路「保存」。
  */
+function onScheduleVenueBandEditBtnClick() {
+  if (scheduleVenueBandEditMode) {
+    cancelScheduleVenueBandEditMode();
+    return;
+  }
+  enterScheduleVenueBandEditMode();
+}
+
+/** @deprecated 请用 onScheduleVenueBandEditBtnClick；保留防旧 onclick */
 function toggleScheduleVenueBandEditMode() {
+  onScheduleVenueBandEditBtnClick();
+}
+
+/** 进入场地区间编辑态；已有排课数据时禁止 */
+function enterScheduleVenueBandEditMode() {
   const term = getSelectedScheduleVenueBandTerm();
   if (!term) {
     alert('请先选择学年学期');
@@ -34300,11 +35766,57 @@ function toggleScheduleVenueBandEditMode() {
     syncScheduleVenueBandEditChrome();
     return;
   }
-  scheduleVenueBandEditMode = !scheduleVenueBandEditMode;
+  scheduleVenueBandEditMode = true;
   syncScheduleVenueBandEditChrome();
 }
 
-/** 刷新编辑按钮、复制按钮与输入框只读态 */
+/**
+ * 取消场地区间编辑：丢弃表格未落库改动，从内存档重绘只读表。
+ */
+function cancelScheduleVenueBandEditMode() {
+  scheduleVenueBandEditMode = false;
+  renderScheduleVenueBandPage();
+}
+
+/**
+ * 场地区间段内「保存」：只校验并收起编辑态，不写 SCHEDULE_VENUE_BAND_STORE。
+ * 真正落库走抽屉底部「保存」（force 写入当前表值）。
+ */
+function saveScheduleVenueBandEditDraft() {
+  const term = getSelectedScheduleVenueBandTerm();
+  if (!term) {
+    alert('请先选择学年学期');
+    return;
+  }
+  if (isScheduleVenueBandLocked(term)) {
+    alert('本学期已有排课数据，场地区间不允许修改');
+    scheduleVenueBandEditMode = false;
+    syncScheduleVenueBandEditChrome();
+    return;
+  }
+  if (!scheduleVenueBandEditMode) return;
+  const draft = readScheduleVenueBandTableDraft();
+  for (let i = 0; i < draft.length; i++) {
+    const b = draft[i];
+    if (!Number.isFinite(b.min) || !Number.isFinite(b.max)) {
+      alert(`${b.label || `第${i + 1}区间`}：请填写有效人数上下限`);
+      return;
+    }
+    if (b.min < 0 || b.max < 0) {
+      alert(`${b.label || `第${i + 1}区间`}：人数不能为负数`);
+      return;
+    }
+    if (b.min > b.max) {
+      alert(`${b.label || `第${i + 1}区间`}：人数下限不能大于上限`);
+      return;
+    }
+  }
+  // 收起编辑态但保留表内数值，供抽屉底部保存落库
+  scheduleVenueBandEditMode = false;
+  syncScheduleVenueBandEditChrome();
+}
+
+/** 刷新编辑/保存/复制按钮与输入框只读态 */
 function syncScheduleVenueBandEditChrome() {
   const term = getSelectedScheduleVenueBandTerm();
   const locked = isScheduleVenueBandLocked(term);
@@ -34316,8 +35828,17 @@ function syncScheduleVenueBandEditChrome() {
   const editBtn = document.getElementById('btn-schedule-venue-band-edit');
   if (editBtn) {
     editBtn.disabled = locked;
-    editBtn.textContent = editing ? '取消编辑' : '编辑';
-    editBtn.title = locked ? '本学期已有排课数据，不可修改场地区间' : (editing ? '退出编辑（未点抽屉保存前不写回）' : '进入编辑');
+    // 编辑中文案改为「取消」（不再用「取消编辑」）
+    editBtn.textContent = editing ? '取消' : '编辑';
+    editBtn.title = locked
+      ? '本学期已有排课数据，不可修改场地区间'
+      : (editing ? '取消编辑并还原场地区间' : '进入编辑');
+  }
+  const saveBtn = document.getElementById('btn-schedule-venue-band-save');
+  if (saveBtn) {
+    saveBtn.hidden = !editing;
+    saveBtn.disabled = !editing || locked;
+    saveBtn.title = '校验收起本段；抽屉底部「保存」才写入档案';
   }
   const copyBtn = document.getElementById('btn-schedule-venue-band-copy');
   if (copyBtn) {
@@ -34566,15 +36087,58 @@ function openScheduleTimeTermModal(termCode) {
   scheduleVenueBandEditMode = false;
   syncScheduleVenueBandFromTermModal();
   openModal('modal-schedule-time-term');
+  // 打开后记基线，取消/关闭时对比是否有未保存修改
+  markScheduleTimeTermModalBaseline();
 }
 
-/** 关闭学期排课时间抽屉，并顺带关掉复制弹窗与日期选择器 */
-function closeScheduleTimeTermModal() {
+/** 学期排课时间抽屉脏检查基线 */
+let scheduleTimeTermModalBaseline = '';
+
+/**
+ * 学期抽屉内容指纹：学期开关 + 各时间区间 + 场地区间表当前值。
+ * 用于取消/关闭时判断是否未点底部「保存」。
+ */
+function buildScheduleTimeTermModalFingerprint() {
+  const readLocal = (id) => getScheduleModalDatetimeLocal(document.getElementById(id)) || '';
+  return JSON.stringify({
+    term: document.getElementById('schedule-modal-term-term')?.value || '',
+    isCurrent: !!document.getElementById('schedule-modal-term-is-current')?.checked,
+    scheduleStart: readLocal('schedule-modal-term-start'),
+    scheduleEnd: readLocal('schedule-modal-term-end'),
+    roomScheduleStart: readLocal('schedule-modal-term-room-start'),
+    roomScheduleEnd: readLocal('schedule-modal-term-room-end'),
+    teacherTimetableViewStart: readLocal('schedule-modal-term-teacher-start'),
+    teacherTimetableViewEnd: readLocal('schedule-modal-term-teacher-end'),
+    teacherAdjustmentOpenStart: readLocal('schedule-modal-term-teacher-adj-start'),
+    teacherAdjustmentOpenEnd: readLocal('schedule-modal-term-teacher-adj-end'),
+    adjustmentSelectableRangeStart: readLocal('schedule-modal-term-adj-select-start'),
+    adjustmentSelectableRangeEnd: readLocal('schedule-modal-term-adj-select-end'),
+    studentTimetableViewStart: readLocal('schedule-modal-term-student-start'),
+    studentTimetableViewEnd: readLocal('schedule-modal-term-student-end'),
+    venueBands: readScheduleVenueBandTableDraft()
+  });
+}
+
+function markScheduleTimeTermModalBaseline() {
+  scheduleTimeTermModalBaseline = buildScheduleTimeTermModalFingerprint();
+}
+
+function isScheduleTimeTermModalDirty() {
+  return buildScheduleTimeTermModalFingerprint() !== scheduleTimeTermModalBaseline;
+}
+
+/** 关闭学期排课时间抽屉（有未保存时由 closeModal 弹确认）；force 跳过脏检查 */
+function closeScheduleTimeTermModal(opts = {}) {
+  closeModal('modal-schedule-time-term', opts);
+}
+
+/** 学期抽屉真正关闭时的清理（仅在 closeModal 确认关闭后执行） */
+function cleanupScheduleTimeTermModalClose() {
   closeCuotDatePicker();
   closeScheduleVenueBandDrawer();
   const termSel = document.getElementById('schedule-modal-term-term');
   if (termSel) termSel.disabled = false;
-  closeModal('modal-schedule-time-term');
+  scheduleVenueBandEditMode = false;
 }
 
 function syncScheduleModalCurrentTermSwitch(on) {
@@ -34615,7 +36179,8 @@ function saveScheduleTimeTermModal() {
   // 先同步区间上下文学期，再校验并写入场地区间（与时间同一次保存）
   const termHidden = document.getElementById('schedule-venue-band-term');
   if (termHidden) termHidden.value = term;
-  if (!persistScheduleVenueBandsFromTable()) return;
+  // force：段内「保存」只收起编辑态，底部保存须始终按当前表值落库
+  if (!persistScheduleVenueBandsFromTable({ force: true })) return;
   // 排课 / 排教室起止从 cuot 隐藏域读回 datetime-local
   const scheduleStart = getScheduleModalDatetimeLocal(document.getElementById('schedule-modal-term-start'));
   const scheduleEnd = getScheduleModalDatetimeLocal(document.getElementById('schedule-modal-term-end'));
@@ -34704,12 +36269,10 @@ function saveScheduleTimeTermModal() {
     after
   });
   loadScheduleTimeSettingForm(cfg);
-  const termSel = document.getElementById('schedule-modal-term-term');
-  if (termSel) termSel.disabled = false;
-  // 保存后收起日期选择器、复制弹层与学期抽屉
-  closeCuotDatePicker();
-  closeScheduleVenueBandDrawer();
-  closeModal('modal-schedule-time-term');
+  // 落库成功后刷新基线，避免关闭误报未保存
+  markScheduleTimeTermModalBaseline();
+  // 保存后收起日期选择器、复制弹层与学期抽屉（force 跳过脏检查）
+  closeModal('modal-schedule-time-term', { force: true });
   renderScheduleTimeTermTable();
   alert('学期排课时间与场地区间已保存');
 }
@@ -34890,10 +36453,11 @@ function toggleScheduleTermProgrammeTime(termCode) {
 
 function buildScheduleProgrammeSelectHtml(term, rowId, selectedKey, usedKeys) {
   const opts = getScheduleProgrammeOptions().filter(o => o.key === selectedKey || !usedKeys.has(o.key));
+  // 专业时间子表仅展示专业代码（与表头「专业代码」一致；完整 code·名称仍可由 getScheduleProgrammeLabel 用于别处）
   return `<select class="input input-sm" data-prog-time-field="programmeKey"
     onchange="updateScheduleProgrammeTimeField('${escapeHtml(term)}','${escapeHtml(rowId)}','programmeKey',this.value)">
-    <option value="">请选择专业</option>
-    ${opts.map(o => `<option value="${escapeHtml(o.key)}"${o.key === selectedKey ? ' selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
+    <option value="">请选择专业代码</option>
+    ${opts.map(o => `<option value="${escapeHtml(o.key)}"${o.key === selectedKey ? ' selected' : ''}>${escapeHtml(o.code)}</option>`).join('')}
   </select>`;
 }
 
@@ -35083,7 +36647,7 @@ function renderScheduleProgrammeTimeSubRows(term, cfg) {
         <!-- 已去掉序号列：<td class="col-index">${i + 1}</td> -->
         <td class="col-center">${editing
           ? buildScheduleProgrammeSelectHtml(term, u.id, u.programmeKey, usedKeys)
-          : escapeHtml(getScheduleProgrammeLabel(u.programmeKey))}</td>
+          : escapeHtml(getProgrammeCode(u.programmeKey) || '—')}</td>
         <!-- 编辑/只读均用左右分栏起止，避免单行截断 -->
         <td class="schedule-prog-time-col-range">${editing
           ? buildScheduleProgrammeTimeRangeHtml(term, u.id, 'schedule', u.scheduleStart, u.scheduleEnd, '排课起止')
@@ -35120,7 +36684,7 @@ function renderScheduleProgrammeTimeSubRows(term, cfg) {
             <thead><tr>
               <!-- 已去掉序号列 -->
               <!-- <th class="col-index">序号</th> -->
-              <th class="col-center">专业</th>
+              <th class="col-center">专业代码</th>
               <th class="col-center schedule-prog-time-col-range">排课起止时间</th>
               <th class="col-center schedule-prog-time-col-range">排教室起止时间</th>
               <!-- 弃用：教师使用开放 / 学生查看开放。原因：拆为查看课表、调课开放、学生课表；无调补加范围 -->
@@ -35455,27 +37019,144 @@ function fillScheduleModalPeriodChecks(hostId, term, selectedSet) {
   ).join('') || '<span class="text-muted">请先维护课表节次</span>';
 }
 
+/** 读取不排课弹窗已勾选星期 */
+function getScheduleBlackoutWeekdaySelected() {
+  return [...document.querySelectorAll('#schedule-modal-blackout-weekdays input:checked')]
+    .map(el => Number(el.value))
+    .filter(n => n >= 1 && n <= 7)
+    .sort((a, b) => a - b);
+}
+
+/** 同步 Day 下拉触发器文案；示例：周一、周三；超过 2 项显示「已选 N 项」 */
+function syncScheduleBlackoutWeekdayDisplay() {
+  const display = document.getElementById('schedule-modal-blackout-weekdays-display');
+  if (!display) return;
+  const selected = getScheduleBlackoutWeekdaySelected();
+  if (!selected.length) {
+    display.textContent = '请选择';
+    display.classList.add('placeholder');
+    return;
+  }
+  display.classList.remove('placeholder');
+  const labels = selected.map(v => getScheduleWeekdayLabel(v));
+  display.textContent = labels.length <= 2 ? labels.join('、') : `已选 ${labels.length} 项`;
+}
+
+/** 填充不排课星期下拉多选（周一～周日） */
+function fillScheduleBlackoutWeekdayMultiselect(selectedSet) {
+  const host = document.getElementById('schedule-modal-blackout-weekdays');
+  if (!host) return;
+  let selected = selectedSet instanceof Set
+    ? [...selectedSet]
+    : uniqueSortedNumbers(selectedSet || []);
+  if (!selected.length) selected = [1];
+  const selectedFinal = new Set(selected);
+  host.innerHTML = SCHEDULE_WEEKDAYS.map(w => {
+    const checked = selectedFinal.has(w.value) ? ' checked' : '';
+    return `<label class="clo-multiselect-option" onclick="event.stopPropagation()">
+      <input type="checkbox" value="${w.value}"${checked} onchange="syncScheduleBlackoutWeekdayDisplay()">
+      <span>${escapeHtml(w.label)}</span>
+    </label>`;
+  }).join('');
+  syncScheduleBlackoutWeekdayDisplay();
+}
+
+function closeScheduleBlackoutWeekdayDropdown() {
+  const dd = document.getElementById('schedule-modal-blackout-weekdays-dropdown');
+  const btn = document.getElementById('schedule-modal-blackout-weekdays-btn');
+  if (dd) dd.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleScheduleBlackoutWeekdayDropdown(event) {
+  if (event) event.stopPropagation();
+  const dd = document.getElementById('schedule-modal-blackout-weekdays-dropdown');
+  const btn = document.getElementById('schedule-modal-blackout-weekdays-btn');
+  if (!dd) return;
+  const willOpen = dd.hidden;
+  closeScheduleConfigPeriodDropdown('blackout');
+  closeScheduleConfigPeriodDropdown('elective');
+  if (typeof closeScheduleElectiveWeekdayDropdown === 'function') closeScheduleElectiveWeekdayDropdown();
+  dd.hidden = !willOpen;
+  if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
+if (typeof document !== 'undefined' && !window.__scheduleBlackoutWeekdayMsDocCloseBound) {
+  document.addEventListener('click', e => {
+    if (e.target?.closest?.('#schedule-modal-blackout-weekdays-ms')) return;
+    closeScheduleBlackoutWeekdayDropdown();
+  });
+  window.__scheduleBlackoutWeekdayMsDocCloseBound = true;
+}
+
 function openScheduleBlackoutModal(id, termCode) {
   const term = termCode || getSelectedScheduleTimeSettingTerm('blackout');
   const cfg = ensureScheduleTimeConfig(term);
   const row = id ? cfg.blackouts.find(b => b.id === id) : null;
+  const normalized = row ? normalizeScheduleBlackoutRow(row) : null;
   scheduleModalCtx = { type: 'blackout', id: id || null, term };
-  document.getElementById('modal-schedule-blackout-title').textContent = id ? '修改不排课时间' : '新增不排课时间';
+  // 原「修改/新增不排课时间」。原因：缺「课表」主体，易与教室不排课混淆
+  document.getElementById('modal-schedule-blackout-title').textContent = id ? '修改课表不排课时段' : '新增课表不排课时段';
   fillScheduleTimeModalTermSelect('schedule-modal-blackout-term', term, 'blackout');
   const termSel = document.getElementById('schedule-modal-blackout-term');
   if (termSel) termSel.disabled = true; // 学期由查询条件决定
-  fillScheduleSelectOptions(document.getElementById('schedule-modal-blackout-weekday'), getScheduleWeekdayOptions(row?.weekday || 1));
-  fillScheduleModalPeriodChecks('schedule-modal-blackout-periods', term, normalizeScheduleBlackoutPeriods(row));
-  document.getElementById('schedule-modal-blackout-remark').value = row?.remark || '';
+  // 原单选 schedule-modal-blackout-weekday → 下拉多选
+  // fillScheduleSelectOptions(document.getElementById('schedule-modal-blackout-weekday'), getScheduleWeekdayOptions(row?.weekday || 1));
+  const maxWeek = getOfferingTermTeachingWeeks(term) || 14;
+  const weeks = normalizeScheduleConfigWeekRange(normalized || { weekFrom: 1, weekTo: maxWeek }, maxWeek);
+  fillScheduleConfigModalWeekSelects('blackout', term, weeks.weekFrom, weeks.weekTo);
+  fillScheduleBlackoutWeekdayMultiselect(
+    normalized?.weekdays?.length ? normalized.weekdays : [normalized?.weekday || 1]
+  );
+  closeScheduleBlackoutWeekdayDropdown();
+  // 原 fillScheduleModalPeriodChecks 平铺勾选 → 下拉多选
+  // fillScheduleModalPeriodChecks('schedule-modal-blackout-periods', term, normalizeScheduleBlackoutPeriods(row));
+  fillScheduleConfigPeriodMultiselect('blackout', term, normalizeScheduleBlackoutPeriods(normalized || row));
+  closeScheduleConfigPeriodDropdown('blackout');
+  document.getElementById('schedule-modal-blackout-remark').value = normalized?.remark || row?.remark || '';
   openModal('modal-schedule-blackout');
+  // 打开后记基线，取消/关闭时对比未保存修改（与教师/教室同理）
+  markScheduleBlackoutModalBaseline();
+}
+
+/** 不排课弹窗脏检查基线 */
+let scheduleBlackoutModalBaseline = '';
+
+/** 不排课弹窗指纹：周次/星期/节次/备注 */
+function buildScheduleBlackoutModalFingerprint() {
+  const term = document.getElementById('schedule-modal-blackout-term')?.value || '';
+  const weeks = typeof readScheduleConfigModalWeekRange === 'function'
+    ? readScheduleConfigModalWeekRange('blackout', term)
+    : { weekFrom: 0, weekTo: 0 };
+  return JSON.stringify({
+    term,
+    weekFrom: weeks.weekFrom || 0,
+    weekTo: weeks.weekTo || 0,
+    weekdays: typeof getScheduleBlackoutWeekdaySelected === 'function'
+      ? getScheduleBlackoutWeekdaySelected()
+      : [],
+    periods: typeof getScheduleConfigPeriodSelected === 'function'
+      ? getScheduleConfigPeriodSelected('blackout')
+      : [],
+    remark: document.getElementById('schedule-modal-blackout-remark')?.value.trim() || ''
+  });
+}
+
+function markScheduleBlackoutModalBaseline() {
+  scheduleBlackoutModalBaseline = buildScheduleBlackoutModalFingerprint();
+}
+
+function isScheduleBlackoutModalDirty() {
+  return buildScheduleBlackoutModalFingerprint() !== scheduleBlackoutModalBaseline;
 }
 
 function onScheduleModalBlackoutTermChange() {
   const term = document.getElementById('schedule-modal-blackout-term')?.value || '';
   if (!term) return;
-  const selected = [...document.querySelectorAll('#schedule-modal-blackout-periods input:checked')]
-    .map(el => Number(el.value));
-  fillScheduleModalPeriodChecks('schedule-modal-blackout-periods', term, selected);
+  const weeks = readScheduleConfigModalWeekRange('blackout', term);
+  fillScheduleConfigModalWeekSelects('blackout', term, weeks.weekFrom, weeks.weekTo);
+  // 换学期保留已选节次号，按新学期节次表重填下拉
+  fillScheduleConfigPeriodMultiselect('blackout', term, getScheduleConfigPeriodSelected('blackout'));
 }
 
 function saveScheduleBlackoutModal() {
@@ -35483,11 +37164,16 @@ function saveScheduleBlackoutModal() {
     || getSelectedScheduleTimeSettingTerm('blackout');
   if (!term) { alert('请选择学年学期'); return; }
   const cfg = ensureScheduleTimeConfig(term);
-  const periods = [...document.querySelectorAll('#schedule-modal-blackout-periods input:checked')]
-    .map(el => Number(el.value)).filter(n => n > 0).sort((a, b) => a - b);
+  const weekdays = getScheduleBlackoutWeekdaySelected();
+  if (!weekdays.length) { alert('请至少选择一个星期'); return; }
+  const periods = getScheduleConfigPeriodSelected('blackout');
   if (!periods.length) { alert('请至少选择一个节次'); return; }
+  const weeks = readScheduleConfigModalWeekRange('blackout', term);
   const data = {
-    weekday: parseInt(document.getElementById('schedule-modal-blackout-weekday')?.value, 10),
+    weekFrom: weeks.weekFrom,
+    weekTo: weeks.weekTo,
+    weekdays,
+    weekday: weekdays[0],
     periods,
     periodFrom: periods[0],
     periodTo: periods[periods.length - 1],
@@ -35518,12 +37204,13 @@ function saveScheduleBlackoutModal() {
   appendEntityChangeLog({
     entityType: 'schedule-blackout',
     entityId: rowId,
-    entityLabel: `${getScheduleWeekdayLabel(data.weekday)} ${formatScheduleBlackoutPeriods(after)}`,
+    entityLabel: `${formatScheduleWeekdayMultiLabel(data.weekdays) || getScheduleWeekdayLabel(data.weekday)} ${formatScheduleBlackoutPeriods(after)}`,
     action: before ? 'update' : 'create',
     before,
     after
   });
-  closeModal('modal-schedule-blackout');
+  markScheduleBlackoutModalBaseline();
+  closeModal('modal-schedule-blackout', { force: true });
   renderScheduleBlackoutTable();
 }
 
@@ -35538,14 +37225,14 @@ function deleteScheduleBlackoutRow(id, termCode) {
     appendEntityChangeLog({
       entityType: 'schedule-blackout',
       entityId: id,
-      entityLabel: `${getScheduleWeekdayLabel(before.weekday)} ${formatScheduleBlackoutPeriods(before)}`,
+      entityLabel: `${formatScheduleWeekdayMultiLabel(normalizeScheduleConfigWeekdays(before)) || getScheduleWeekdayLabel(before.weekday)} ${formatScheduleBlackoutPeriods(before)}`,
       action: 'delete',
       before,
       after: null,
       changes: [{
         fieldKey: 'weekday',
         fieldLabel: 'Day',
-        before: getScheduleWeekdayLabel(before.weekday),
+        before: formatScheduleWeekdayMultiLabel(normalizeScheduleConfigWeekdays(before)) || getScheduleWeekdayLabel(before.weekday),
         after: '空'
       }]
     });
@@ -35559,12 +37246,15 @@ function getScheduleTeacherSlotSelectedIds(slotType) {
 }
 
 function getScheduleTeacherSlotTypeLabel(slotType) {
-  return slotType === 'block' ? '不排课时段' : '只排课时段';
+  // 列表/表单展示用「只排时段 / 禁排时段」；旧文案「不排课时段」已弃用
+  return slotType === 'block' ? '禁排时段' : '只排时段';
 }
 
-/** 教师排课时间新增弹窗：当前筛选结果与已选教师 */
+/** 教师排课时间新增弹窗：当前筛选结果与已选教师（选择器弹窗内勾选） */
 let scheduleTeacherSlotModalFilteredIds = [];
 let scheduleTeacherSlotModalSelectedIds = new Set();
+/** 打开选择器时备份已选，取消则还原 */
+let scheduleTeacherSlotPickerBackupIds = null;
 
 function getScheduleTeacherSlotModalFilters() {
   return {
@@ -35601,68 +37291,185 @@ function formatScheduleTeacherSlotPickerLabel(teacher) {
   return id ? `${name}（${id}）` : name;
 }
 
-function renderScheduleTeacherSlotModalSelectedTeachers() {
-  const host = document.getElementById('schedule-modal-ts-selected-list');
-  const countEl = document.getElementById('schedule-modal-ts-selected-count');
-  const ids = [...scheduleTeacherSlotModalSelectedIds];
-  if (countEl) countEl.textContent = `已选 ${ids.length} 人`;
-  if (!host) return;
-  if (!ids.length) {
-    host.innerHTML = '<span class="schedule-modal-ts-selected-empty">尚未选择教师</span>';
-    return;
+/**
+ * 同步主弹窗「教师」摘要。
+ * 新增可多选：未选 / 单人姓名工号 /「已选 N 人：…」；修改仍单人。
+ * 示例：Prof. Lim Wei Jie（2001180023）
+ */
+function syncScheduleTeacherSlotModalTeacherSummary() {
+  const summary = document.getElementById('schedule-modal-ts-teacher-summary');
+  const clearBtn = document.getElementById('schedule-modal-ts-teacher-summary-clear');
+  let ids = [...scheduleTeacherSlotModalSelectedIds];
+  // 修改态强制单人；新增允许多选
+  if (isScheduleTeacherSlotModalEdit() && ids.length > 1) {
+    ids = ids.slice(0, 1);
+    scheduleTeacherSlotModalSelectedIds = new Set(ids);
   }
-  host.innerHTML = ids.map(id => {
-    const teacher = getScheduleTeacherById(id);
-    const label = formatScheduleTeacherSlotPickerLabel(teacher);
-    return `<span class="schedule-modal-ts-selected-chip">
-      <span>${escapeHtml(teacher?.name || '—')}</span>
-      <code>${escapeHtml(teacher?.id || id)}</code>
-      <button type="button" title="移除" onclick="toggleScheduleTeacherSlotModalTeacher('${escapeHtml(id)}', false)">×</button>
-    </span>`;
-  }).join('');
+  if (summary) {
+    if (!ids.length) {
+      summary.textContent = '请选择教师';
+      summary.classList.add('text-muted');
+    } else if (ids.length === 1) {
+      summary.textContent = formatScheduleTeacherSlotPickerLabel(getScheduleTeacherById(ids[0]));
+      summary.classList.remove('text-muted');
+    } else {
+      const labels = ids.slice(0, 2).map(id => {
+        const t = getScheduleTeacherById(id);
+        return t?.name || id;
+      });
+      summary.textContent = ids.length <= 2
+        ? `已选 ${ids.length} 人：${labels.join('、')}`
+        : `已选 ${ids.length} 人：${labels.join('、')} 等`;
+      summary.classList.remove('text-muted');
+    }
+  }
+  const locked = isScheduleTeacherSlotModalEdit();
+  if (clearBtn) clearBtn.hidden = locked || ids.length === 0;
+}
+
+/**
+ * 同步教师字段锁定态：修改时禁用「选择」、隐藏 ×、更新提示。
+ * @param {boolean} locked
+ */
+function syncScheduleTeacherSlotModalTeacherFieldLock(locked) {
+  const wrap = document.getElementById('schedule-modal-ts-teacher-wrap');
+  const pickBtn = document.getElementById('schedule-modal-ts-teacher-pick-btn');
+  const clearBtn = document.getElementById('schedule-modal-ts-teacher-summary-clear');
+  const hint = document.getElementById('schedule-modal-ts-teacher-hint');
+  if (wrap) wrap.classList.toggle('is-teacher-locked', !!locked);
+  if (pickBtn) {
+    pickBtn.disabled = !!locked;
+    pickBtn.hidden = !!locked;
+  }
+  if (clearBtn && locked) clearBtn.hidden = true;
+  if (hint) {
+    hint.textContent = locked
+      ? '修改时不可更换教师'
+      : '点击「选择」打开选择器，可多选教师；保存时每名教师各生成一条排课配置；摘要旁 × 可取消已选';
+  }
+}
+
+/** 摘要旁 ×：清空已选教师（修改态不可用） */
+function clearScheduleTeacherSlotModalSelection() {
+  if (isScheduleTeacherSlotModalEdit()) return;
+  scheduleTeacherSlotModalSelectedIds = new Set();
+  syncScheduleTeacherSlotModalTeacherSummary();
+}
+
+/** @deprecated 已选教师 chips 面板已去掉，保留函数避免旧调用报错 */
+function renderScheduleTeacherSlotModalSelectedTeachers() {
+  const countEl = document.getElementById('schedule-modal-ts-selected-count');
+  if (countEl) countEl.textContent = `已选 ${scheduleTeacherSlotModalSelectedIds.size} 人`;
+}
+
+/** @deprecated 请用 clearScheduleTeacherSlotModalSelection / 选择器取消勾选 */
+function removeScheduleTeacherSlotModalSelectedTeacher(id) {
+  if (!id) return;
+  scheduleTeacherSlotModalSelectedIds.delete(id);
+  syncScheduleTeacherSlotModalTeacherSummary();
+}
+
+/**
+ * 教师选择器「确定」：未选不可用（F038）；取消不受影响。
+ * 效果：有勾选才可点确定回写摘要；0 人选中则 disabled。
+ */
+function syncScheduleTeacherSlotPickerConfirmBtn() {
+  const btn = document.getElementById('schedule-modal-ts-picker-confirm');
+  if (!btn) return;
+  const n = scheduleTeacherSlotModalSelectedIds.size;
+  btn.disabled = n < 1;
+  btn.title = n < 1 ? '请先勾选教师' : '确定并回写已选教师';
 }
 
 function updateScheduleTeacherSlotModalSelectedCount() {
-  renderScheduleTeacherSlotModalSelectedTeachers();
-  const checkAll = document.getElementById('schedule-modal-ts-check-all');
-  const checkWrap = document.getElementById('schedule-modal-ts-checkall-wrap');
-  const isEdit = isScheduleTeacherSlotModalEdit();
-  if (checkWrap) checkWrap.hidden = isEdit;
-  if (checkAll && !isEdit) {
-    const ids = scheduleTeacherSlotModalFilteredIds;
-    checkAll.checked = ids.length > 0 && ids.every(id => scheduleTeacherSlotModalSelectedIds.has(id));
-    checkAll.indeterminate = !checkAll.checked && ids.some(id => scheduleTeacherSlotModalSelectedIds.has(id));
+  const countEl = document.getElementById('schedule-modal-ts-selected-count');
+  const ids = [...scheduleTeacherSlotModalSelectedIds];
+  // 多选：已选 N 人；未选 →「未选择」
+  if (countEl) {
+    countEl.textContent = ids.length ? `已选 ${ids.length} 人` : '未选择';
   }
+  const all = document.getElementById('schedule-modal-ts-teacher-pick-all');
+  if (all) {
+    const boxes = [...document.querySelectorAll('#schedule-modal-ts-teacher-list .schedule-modal-ts-teacher-pick')];
+    all.checked = boxes.length > 0 && boxes.every(el => el.checked);
+    all.indeterminate = !all.checked && boxes.some(el => el.checked);
+  }
+  syncScheduleTeacherSlotPickerConfirmBtn();
 }
+
+/** 教师排课时段 · 选择器列表可排序列（表头 th-sortable） */
+const SCHEDULE_TEACHER_SLOT_PICKER_SORT_COLUMNS = {
+  id: { get: t => t.id || '' },
+  name: { get: t => t.name || '' },
+  schoolCode: { get: t => t.schoolCode || '' },
+  programmeCode: { get: t => t.programmeCode || t.programmeName || '' },
+  gender: { get: t => t.gender || '' },
+  staffType: { get: t => t.staffType || '' },
+  title: { get: t => t.title || '' }
+};
 
 function renderScheduleTeacherSlotModalTeacherPicker() {
   const host = document.getElementById('schedule-modal-ts-teacher-list');
+  const pagerEl = document.getElementById('schedule-modal-ts-teacher-pagination');
   if (!host) return;
   const roster = getScheduleTeacherRosterList();
   const byId = new Map(roster.map(t => [t.id, t]));
-  const rows = scheduleTeacherSlotModalFilteredIds.map(id => byId.get(id)).filter(Boolean);
-  const isEdit = isScheduleTeacherSlotModalEdit();
-  const inputType = isEdit ? 'radio' : 'checkbox';
-  const inputName = isEdit ? ' name="schedule-modal-ts-teacher-pick"' : '';
-  if (!rows.length) {
+  const allRows = scheduleTeacherSlotModalFilteredIds.map(id => byId.get(id)).filter(Boolean);
+  // 新增：checkbox 多选（对齐教室不排课选择器）
+  if (!allRows.length) {
     host.innerHTML = '<div class="schedule-modal-ts-teacher-empty text-muted">当前查询无教师，请调整条件后重试</div>';
+    if (pagerEl) {
+      pagerEl.hidden = false;
+      renderListPagination('schedule-modal-ts-teacher-pagination', 'scheduleTeacherSlotPicker', 0);
+    }
     updateScheduleTeacherSlotModalSelectedCount();
     return;
   }
-  host.innerHTML = rows.map(t => {
+  // 先按表头排序，再分页
+  const sortedRows = sortListWithState(
+    allRows,
+    'scheduleTeacherSlotPicker',
+    SCHEDULE_TEACHER_SLOT_PICKER_SORT_COLUMNS,
+    (a, b) => String(a.id || '').localeCompare(String(b.id || ''), 'zh-CN', { numeric: true })
+  );
+  const paged = paginateListItems(sortedRows, 'scheduleTeacherSlotPicker');
+  const rows = paged.items;
+  if (pagerEl) {
+    pagerEl.hidden = false;
+    renderListPagination('schedule-modal-ts-teacher-pagination', 'scheduleTeacherSlotPicker', paged.total);
+  }
+  // 表头全选当前页；行内 checkbox 多选；数据列可排序
+  const listKey = 'scheduleTeacherSlotPicker';
+  const body = rows.map(t => {
     const checked = scheduleTeacherSlotModalSelectedIds.has(t.id) ? ' checked' : '';
-    return `<label class="schedule-modal-ts-teacher-row${checked ? ' is-selected' : ''}">
-      <input type="${inputType}"${inputName} value="${escapeHtml(t.id)}" onchange="toggleScheduleTeacherSlotModalTeacher('${escapeHtml(t.id)}', this.checked)"${checked}>
-      <span class="schedule-modal-ts-teacher-main">
-        <strong>${escapeHtml(t.name || '—')}</strong>
-        <code>${escapeHtml(t.id)}</code>
-      </span>
-      <span class="schedule-modal-ts-teacher-meta">${escapeHtml(t.schoolCode || '—')}</span>
-      <span class="schedule-modal-ts-teacher-meta">${escapeHtml(t.gender || '—')}</span>
-      <span class="schedule-modal-ts-teacher-meta">${escapeHtml(t.staffType || '—')}</span>
-      <span class="schedule-modal-ts-teacher-meta">${escapeHtml(t.title || '—')}</span>
-    </label>`;
+    const selected = checked ? ' is-selected' : '';
+    const progCode = t.programmeCode || t.programmeName || '—';
+    return `<tr class="schedule-modal-ts-teacher-tr${selected}">
+      <td class="col-check"><input type="checkbox" class="schedule-modal-ts-teacher-pick" value="${escapeHtml(t.id)}"${checked} onchange="toggleScheduleTeacherSlotModalTeacher('${escapeHtml(t.id)}', this.checked)"></td>
+      <td class="col-center"><code>${escapeHtml(t.id || '—')}</code></td>
+      <td class="col-center">${escapeHtml(t.name || '—')}</td>
+      <td class="col-center">${escapeHtml(t.schoolCode || '—')}</td>
+      <td class="col-center">${escapeHtml(progCode)}</td>
+      <td class="col-center">${escapeHtml(t.gender || '—')}</td>
+      <td class="col-center">${escapeHtml(t.staffType || '—')}</td>
+      <td class="col-center">${escapeHtml(t.title || '—')}</td>
+    </tr>`;
   }).join('');
+  host.innerHTML = `<table class="data-table schedule-modal-ts-teacher-table">
+    <thead>
+      <tr>
+        <th class="col-check"><input type="checkbox" id="schedule-modal-ts-teacher-pick-all" aria-label="全选当前页" onchange="toggleScheduleTeacherSlotModalTeachersAll(this.checked)"></th>
+        ${renderListSortTh(listKey, '教师工号', 'id', { center: true })}
+        ${renderListSortTh(listKey, '教师姓名', 'name', { center: true })}
+        ${renderListSortTh(listKey, '所属学院', 'schoolCode', { center: true })}
+        ${renderListSortTh(listKey, '所属专业', 'programmeCode', { center: true })}
+        ${renderListSortTh(listKey, '性别', 'gender', { center: true })}
+        ${renderListSortTh(listKey, '教师类型', 'staffType', { center: true })}
+        ${renderListSortTh(listKey, '职称', 'title', { center: true })}
+      </tr>
+    </thead>
+    <tbody>${body}</tbody>
+  </table>`;
   updateScheduleTeacherSlotModalSelectedCount();
 }
 
@@ -35672,6 +37479,8 @@ function applyScheduleTeacherSlotModalFilters() {
     getScheduleTeacherSlotModalFilters()
   );
   scheduleTeacherSlotModalFilteredIds = filtered.map(t => t.id);
+  // 查询条件变化后回到第 1 页，避免停在空页
+  resetListPage('scheduleTeacherSlotPicker');
   renderScheduleTeacherSlotModalTeacherPicker();
 }
 
@@ -35685,6 +37494,7 @@ function resetScheduleTeacherSlotModalFilters() {
   applyScheduleTeacherSlotModalFilters();
 }
 
+/** 勾选/取消一名教师（新增多选累加；修改态若误开则仍按单选） */
 function toggleScheduleTeacherSlotModalTeacher(id, checked) {
   if (!id) return;
   if (isScheduleTeacherSlotModalEdit()) {
@@ -35697,9 +37507,11 @@ function toggleScheduleTeacherSlotModalTeacher(id, checked) {
   renderScheduleTeacherSlotModalTeacherPicker();
 }
 
+/** 表头全选：勾选/取消当前页可见教师 */
 function toggleScheduleTeacherSlotModalTeachersAll(checked) {
-  if (isScheduleTeacherSlotModalEdit()) return;
-  scheduleTeacherSlotModalFilteredIds.forEach(id => {
+  document.querySelectorAll('#schedule-modal-ts-teacher-list .schedule-modal-ts-teacher-pick').forEach(el => {
+    const id = el.value;
+    if (!id) return;
     if (checked) scheduleTeacherSlotModalSelectedIds.add(id);
     else scheduleTeacherSlotModalSelectedIds.delete(id);
   });
@@ -35731,34 +37543,119 @@ function buildScheduleTeacherSlotModalFilterOptions() {
   fill(schoolSel, schools);
   fill(typeSel, types);
   fill(titleSel, titles);
-  const modal = document.getElementById('modal-schedule-teacher-slot');
+  // 筛选项在选择器弹窗内，enhance 作用域改为 picker
+  const modal = document.getElementById('modal-schedule-teacher-slot-picker');
   if (typeof enhanceAllSelects === 'function' && modal) enhanceAllSelects(modal);
 }
 
-function validateScheduleTeacherSlotDraftEntries() {
+/** 打开教师选择器弹窗；备份当前已选以便取消还原（修改态教师已锁定则不可打开） */
+function openScheduleTeacherSlotPickerModal() {
+  if (isScheduleTeacherSlotModalEdit()) return;
+  scheduleTeacherSlotPickerBackupIds = new Set(scheduleTeacherSlotModalSelectedIds);
+  const title = document.getElementById('modal-schedule-teacher-slot-picker-title');
+  if (title) title.textContent = '选择教师';
+  buildScheduleTeacherSlotModalFilterOptions();
+  resetListPage('scheduleTeacherSlotPicker');
+  resetScheduleTeacherSlotModalFilters();
+  openModal('modal-schedule-teacher-slot-picker');
+  syncScheduleTeacherSlotPickerConfirmBtn();
+}
+
+/**
+ * 确定：关闭选择器并回写主弹窗摘要。
+ * 未选教师不可确定（F038）；请用取消关闭。
+ */
+function confirmScheduleTeacherSlotPicker() {
+  if (!scheduleTeacherSlotModalSelectedIds.size) {
+    alert('请先勾选至少一名教师');
+    syncScheduleTeacherSlotPickerConfirmBtn();
+    return;
+  }
+  scheduleTeacherSlotPickerBackupIds = null;
+  closeModal('modal-schedule-teacher-slot-picker');
+  syncScheduleTeacherSlotModalTeacherSummary();
+}
+
+/** 取消：还原打开选择器前的已选集合 */
+function cancelScheduleTeacherSlotPicker() {
+  if (scheduleTeacherSlotPickerBackupIds) {
+    scheduleTeacherSlotModalSelectedIds = new Set(scheduleTeacherSlotPickerBackupIds);
+  }
+  scheduleTeacherSlotPickerBackupIds = null;
+  closeModal('modal-schedule-teacher-slot-picker');
+  syncScheduleTeacherSlotModalTeacherSummary();
+}
+
+/**
+ * 校验教师时段草稿，返回 { onlySlots, blockSlots } 或 { error }（不弹窗，由调用方提示）。
+ */
+function buildValidatedScheduleTeacherSlotDraft() {
   captureScheduleTeacherSlotDraft();
-  for (const type of ['only', 'block']) {
-    for (const entry of scheduleTeacherSlotDraft[type] || []) {
-      const hasWhen = (entry.weekdays || []).length > 0;
-      const hasPeriod = (entry.periods || []).length > 0;
-      if (!hasWhen && !hasPeriod) continue;
-      if (!hasWhen || !hasPeriod) {
-        alert(`${getScheduleTeacherSlotTypeLabel(type)}中的每个时段都需同时选择星期与节次`);
-        return null;
-      }
+  const onlyRaw = [];
+  const blockRaw = [];
+  for (const entry of scheduleTeacherSlotDraft || []) {
+    const hasWhen = (entry.weekdays || []).length > 0;
+    const hasPeriod = (entry.periods || []).length > 0;
+    // 完全空的条目跳过（新增未填的草稿行）
+    if (!hasWhen && !hasPeriod) continue;
+    if (!hasWhen || !hasPeriod) {
+      return {
+        error: `${getScheduleTeacherSlotTypeLabel(entry.slotType)}中的每个时段都需同时选择星期与节次`
+      };
     }
+    const weekFrom = Number(entry.weekFrom) || 0;
+    const weekTo = Number(entry.weekTo) || 0;
+    if (!weekFrom || !weekTo) {
+      return { error: `${getScheduleTeacherSlotTypeLabel(entry.slotType)}请选择起始周次与截止周次` };
+    }
+    if (weekFrom > weekTo) {
+      return { error: `${getScheduleTeacherSlotTypeLabel(entry.slotType)}起始周次不能晚于截止周次` };
+    }
+    const payload = {
+      weekFrom: entry.weekFrom,
+      weekTo: entry.weekTo,
+      weekdays: entry.weekdays,
+      periods: entry.periods,
+      remark: entry.remark || ''
+    };
+    if (entry.slotType === 'block') blockRaw.push(payload);
+    else onlyRaw.push(payload);
   }
-  const onlySlots = normalizeScheduleTeacherSlotList(scheduleTeacherSlotDraft.only);
-  const blockSlots = normalizeScheduleTeacherSlotList(scheduleTeacherSlotDraft.block);
+  const onlySlots = normalizeScheduleTeacherSlotList(onlyRaw);
+  const blockSlots = normalizeScheduleTeacherSlotList(blockRaw);
   if (!onlySlots.length && !blockSlots.length) {
-    alert('请至少维护只排课或不排课时段中的任一类，并选择星期与节次');
-    return null;
+    return { error: '请至少添加一条排课时段，并选择类型、星期与节次' };
   }
-  if (onlySlots.length && blockSlots.length) {
-    alert('只排课时段与不排课时段只能录入其中一类，不能同时维护');
-    return null;
+  // ① 只排内部重合
+  const onlyIntra = findScheduleTeacherIntraSlotConflicts(onlySlots);
+  if (onlyIntra.length) {
+    return {
+      error: formatScheduleTeacherSlotOverlapConflictMsg(onlyIntra, '只排时段之间不能重叠；已设过的时间范围不允许再设')
+    };
+  }
+  // ② 禁排内部重合
+  const blockIntra = findScheduleTeacherIntraSlotConflicts(blockSlots);
+  if (blockIntra.length) {
+    return {
+      error: formatScheduleTeacherSlotOverlapConflictMsg(blockIntra, '禁排时段之间不能重叠；已设过的时间范围不允许再设')
+    };
+  }
+  // ③ 只排 ↔ 禁排交叉重合
+  const crossConflicts = findScheduleTeacherOnlyBlockConflicts(onlySlots, blockSlots);
+  if (crossConflicts.length) {
+    return { error: formatScheduleTeacherOnlyBlockConflictMsg(crossConflicts) };
   }
   return { onlySlots, blockSlots };
+}
+
+/** @returns {{ onlySlots, blockSlots }|null} 失败时 alert 并返回 null（兼容旧调用） */
+function validateScheduleTeacherSlotDraftEntries() {
+  const result = buildValidatedScheduleTeacherSlotDraft();
+  if (result.error) {
+    alert(result.error);
+    return null;
+  }
+  return { onlySlots: result.onlySlots, blockSlots: result.blockSlots };
 }
 
 function openScheduleTeacherSlotModal(id, termCode) {
@@ -35771,62 +37668,110 @@ function openScheduleTeacherSlotModal(id, termCode) {
   scheduleModalCtx = { type: 'teacher-slot', id: id || null, term };
   document.getElementById('modal-schedule-teacher-slot-title').textContent = isEdit ? '修改教师排课时段' : '新增教师排课时段';
   fillScheduleTimeModalTermSelect('schedule-modal-ts-term', term, 'teacher-slot');
-  const hint = document.getElementById('schedule-modal-ts-teacher-hint');
-  if (hint) {
-    hint.textContent = isEdit
-      ? '可按工号/姓名查询，或按学院 / 性别 / 教职工类型 / 职称筛选后选择一名教师'
-      : '可按工号/姓名查询，或按学院 / 性别 / 教职工类型 / 职称筛选后勾选教师，可为多名教师设置同一套时段';
-  }
+  const termSel = document.getElementById('schedule-modal-ts-term');
+  // 修改态学期与教师均锁定（与档案主键一致）
+  if (termSel) termSel.disabled = isEdit;
   scheduleTeacherSlotModalSelectedIds = isEdit && profile.teacherId
     ? new Set([profile.teacherId])
     : new Set();
-  buildScheduleTeacherSlotModalFilterOptions();
-  resetScheduleTeacherSlotModalFilters();
+  scheduleTeacherSlotPickerBackupIds = null;
+  syncScheduleTeacherSlotModalTeacherFieldLock(isEdit);
+  // 主弹窗仅展示摘要；筛选列表在选择器弹窗内按需加载
+  syncScheduleTeacherSlotModalTeacherSummary();
   initScheduleTeacherSlotDraft(profile, term);
-  document.getElementById('schedule-modal-ts-remark').value = profile?.remark || '';
+  // 原档案级 #schedule-modal-ts-remark 已迁到各时段卡片内 data-role=slot-remark
+  // const remarkEl = document.getElementById('schedule-modal-ts-remark');
+  // if (remarkEl) remarkEl.value = profile?.remark || '';
   openModal('modal-schedule-teacher-slot');
+  // 打开后记基线，关闭时对比是否有未保存修改
+  markScheduleTeacherSlotModalBaseline();
+}
+
+/** 教师弹窗脏检查基线（打开/保存成功后刷新） */
+let scheduleTeacherSlotModalBaseline = '';
+
+/**
+ * 教师弹窗内容指纹：学期 + 已选教师 + 时段草稿（忽略 editing/_editSnapshot）。
+ * 用于对比是否有未点保存的修改。
+ */
+function buildScheduleTeacherSlotModalFingerprint() {
+  captureScheduleTeacherSlotDraft();
+  const draft = (scheduleTeacherSlotDraft || []).map(e => ({
+    id: e.id,
+    slotType: e.slotType === 'block' ? 'block' : 'only',
+    weekFrom: Number(e.weekFrom) || 1,
+    weekTo: Number(e.weekTo) || Number(e.weekFrom) || 1,
+    weekdays: uniqueSortedNumbers(e.weekdays || []),
+    periods: uniqueSortedNumbers(e.periods || []),
+    remark: String(e.remark || '').trim()
+  }));
+  return JSON.stringify({
+    term: document.getElementById('schedule-modal-ts-term')?.value || '',
+    teachers: [...scheduleTeacherSlotModalSelectedIds].sort(),
+    draft
+  });
+}
+
+function markScheduleTeacherSlotModalBaseline() {
+  scheduleTeacherSlotModalBaseline = buildScheduleTeacherSlotModalFingerprint();
+}
+
+function isScheduleTeacherSlotModalDirty() {
+  return buildScheduleTeacherSlotModalFingerprint() !== scheduleTeacherSlotModalBaseline;
+}
+
+/** 关闭教师弹窗：有未保存修改时 confirm；遮罩/Esc 也走 closeModal 同一拦截 */
+function requestCloseScheduleTeacherSlotModal() {
+  closeModal('modal-schedule-teacher-slot');
 }
 
 function onScheduleModalTeacherSlotTermChange() {
   const term = document.getElementById('schedule-modal-ts-term')?.value || '';
   if (!term) return;
   captureScheduleTeacherSlotDraft();
-  renderScheduleTeacherSlotEntries('only', term);
-  renderScheduleTeacherSlotEntries('block', term);
+  renderScheduleTeacherSlotEntries(term);
 }
 
-function saveScheduleTeacherSlotModal() {
+/**
+ * 将弹窗草稿写入教师排课时段档案。
+ * @param {{ keepOpen?: boolean, entryId?: string, silentAlert?: boolean }} [opts]
+ *   keepOpen=true：卡片内保存后不关窗
+ *   silentAlert=true：不自行 alert（由卡片 notify 统一提示，避免双弹）
+ * @returns {{ ok: boolean, error?: string, alerted?: boolean }}
+ */
+function persistScheduleTeacherSlotModal(opts = {}) {
+  const keepOpen = !!opts.keepOpen;
+  const silentAlert = !!opts.silentAlert || !!opts.entryId;
+  const fail = (error, didAlert = false) => {
+    if (!silentAlert && error) alert(error);
+    return { ok: false, error, alerted: !silentAlert || didAlert };
+  };
   const term = document.getElementById('schedule-modal-ts-term')?.value || '';
-  if (!term) { alert('请选择学年学期'); return; }
+  if (!term) return fail('请选择学年学期');
   const cfg = ensureScheduleTimeConfig(term);
-  const slots = validateScheduleTeacherSlotDraftEntries();
-  if (!slots) return;
-  const { onlySlots, blockSlots } = slots;
-  const remark = document.getElementById('schedule-modal-ts-remark')?.value.trim() || '';
+  // 用结构化校验，错误交给调用方/本函数统一提示
+  const validated = buildValidatedScheduleTeacherSlotDraft();
+  if (validated.error) return fail(validated.error);
+  const { onlySlots, blockSlots } = validated;
+  // 档案级 remark 已废弃：备注写在 each onlySlots/blockSlots 条目上；保留空串兼容旧字段
+  const remark = '';
 
   // 修改：单教师（可从筛选结果中更换）
   if (scheduleModalCtx.id) {
     const selectedIds = [...scheduleTeacherSlotModalSelectedIds];
-    if (selectedIds.length !== 1) {
-      alert('请选择一名教师');
-      return;
-    }
+    if (selectedIds.length !== 1) return fail('请选择一名教师');
     const teacher = getScheduleTeacherById(selectedIds[0]);
-    if (!teacher) {
-      alert('请选择教师');
-      return;
-    }
+    if (!teacher) return fail('请选择教师');
     const duplicate = cfg.teacherSlotProfiles.find(p =>
       p.teacherId === teacher.id && p.id !== scheduleModalCtx.id
     );
-    if (duplicate) {
-      alert('该教师在该学年学期已存在排课时段配置，请直接修改原记录');
-      return;
-    }
+    if (duplicate) return fail('该教师在该学年学期已存在排课时段配置，请直接修改原记录');
     const data = {
       teacherId: teacher.id,
       teacherName: teacher.name,
       schoolCode: teacher.schoolCode,
+      // 所属专业英文代号，列表「所属专业」列展示
+      programmeCode: teacher.programmeCode || '',
       staffType: teacher.staffType,
       gender: teacher.gender || '',
       title: teacher.title || '',
@@ -35856,39 +37801,57 @@ function saveScheduleTeacherSlotModal() {
       before,
       after
     });
-    closeModal('modal-schedule-teacher-slot');
+    scheduleModalCtx.term = term;
     renderScheduleTeacherSlotTable();
-    return;
+    // 落库成功后刷新基线，避免关闭误报未保存
+    markScheduleTeacherSlotModalBaseline();
+    if (!keepOpen) closeModal('modal-schedule-teacher-slot', { force: true });
+    return { ok: true };
   }
 
-  // 新增：多选批量
+  // 新增：可多选教师，保存时每名各生成一条档案（时段配置相同）
   const selectedIds = [...scheduleTeacherSlotModalSelectedIds];
-  if (!selectedIds.length) {
-    alert('请先筛选并勾选至少一名教师');
-    return;
-  }
-  let created = 0;
+  if (!selectedIds.length) return fail('请选择教师');
+  const toCreate = [];
   const skipped = [];
-  selectedIds.forEach(teacherId => {
-    const teacher = getScheduleTeacherById(teacherId);
+  selectedIds.forEach(tid => {
+    const teacher = getScheduleTeacherById(tid);
     if (!teacher) return;
     if (cfg.teacherSlotProfiles.some(p => p.teacherId === teacher.id)) {
-      skipped.push(teacher.id);
+      skipped.push(teacher.name || teacher.id);
       return;
     }
+    toCreate.push(teacher);
+  });
+  if (!toCreate.length) {
+    return fail(skipped.length
+      ? `所选教师在该学年学期均已存在排课时段配置：${skipped.join('、')}`
+      : '请选择教师');
+  }
+  const createdIds = [];
+  toCreate.forEach(teacher => {
+    // 每名教师独立一条：深拷贝时段，避免多档案共用同一数组引用
+    const onlyCopy = typeof cloneEntitySnapshot === 'function'
+      ? cloneEntitySnapshot(onlySlots)
+      : (onlySlots || []).map(s => ({ ...s, weekdays: [...(s.weekdays || [])], periods: [...(s.periods || [])] }));
+    const blockCopy = typeof cloneEntitySnapshot === 'function'
+      ? cloneEntitySnapshot(blockSlots)
+      : (blockSlots || []).map(s => ({ ...s, weekdays: [...(s.weekdays || [])], periods: [...(s.periods || [])] }));
     const rowId = nextScheduleTeacherSlotId();
     const data = {
       teacherId: teacher.id,
       teacherName: teacher.name,
       schoolCode: teacher.schoolCode,
+      programmeCode: teacher.programmeCode || '',
       staffType: teacher.staffType,
       gender: teacher.gender || '',
       title: teacher.title || '',
-      onlySlots,
-      blockSlots,
+      onlySlots: onlyCopy,
+      blockSlots: blockCopy,
       remark
     };
     cfg.teacherSlotProfiles.push({ id: rowId, ...data });
+    createdIds.push(rowId);
     appendEntityChangeLog({
       entityType: 'schedule-teacher-slot',
       entityId: rowId,
@@ -35897,14 +37860,38 @@ function saveScheduleTeacherSlotModal() {
       before: null,
       after: cloneEntitySnapshot({ id: rowId, ...data })
     });
-    created += 1;
   });
-  closeModal('modal-schedule-teacher-slot');
   renderScheduleTeacherSlotTable();
-  const skipHint = skipped.length
-    ? `；跳过已存在 ${skipped.length} 人（${skipped.slice(0, 5).join('、')}${skipped.length > 5 ? '…' : ''}）`
-    : '';
-  alert(`成功新增 ${created} 人${skipHint}`);
+  // 仅创建 1 人且 keepOpen（卡片内保存）时切到编辑态；多人一律关闭列表刷新
+  if (toCreate.length === 1 && keepOpen) {
+    scheduleModalCtx.id = createdIds[0];
+    scheduleModalCtx.term = term;
+    scheduleTeacherSlotModalSelectedIds = new Set([toCreate[0].id]);
+    syncScheduleTeacherSlotModalTeacherFieldLock(true);
+    syncScheduleTeacherSlotModalTeacherSummary();
+    const title = document.getElementById('modal-schedule-teacher-slot-title');
+    if (title) title.textContent = '修改教师排课时段';
+    const termSel = document.getElementById('schedule-modal-ts-term');
+    if (termSel) termSel.disabled = true;
+    markScheduleTeacherSlotModalBaseline();
+    return { ok: true };
+  }
+  scheduleModalCtx.id = null;
+  scheduleModalCtx.term = term;
+  markScheduleTeacherSlotModalBaseline();
+  closeModal('modal-schedule-teacher-slot', { force: true });
+  const names = toCreate.map(t => t.name || t.id).join('、');
+  const skipTip = skipped.length ? `；已跳过已存在：${skipped.join('、')}` : '';
+  alert(toCreate.length === 1
+    ? `已新增教师排课时段：${names}${skipTip}`
+    : `已为 ${toCreate.length} 名教师分别新增排课时段：${names}${skipTip}`);
+  return { ok: true, alerted: true };
+}
+
+/** 弹窗底部「保存」：校验全部完整时段后写入档案并关闭 */
+function saveScheduleTeacherSlotModal() {
+  const result = persistScheduleTeacherSlotModal({ keepOpen: false });
+  return !!(result && result.ok);
 }
 
 function deleteScheduleTeacherSlotRow(id, termCode) {
@@ -35933,12 +37920,14 @@ function deleteScheduleTeacherSlotRow(id, termCode) {
   renderScheduleTeacherSlotTable();
 }
 
+/**
+ * 填充教师列表筛：学院 / 所属专业 / 教职工类型。
+ * 专业选项按当前学院过滤花名册 programmeCode；换学院时清空不匹配的专业值。
+ */
 function fillScheduleTeacherSlotFilterOptions() {
   const schoolSel = document.getElementById('schedule-time-setting-teacher-school');
+  const programmeSel = document.getElementById('schedule-time-setting-teacher-programme');
   const typeSel = document.getElementById('schedule-time-setting-teacher-staff-type');
-  const weekSel = document.getElementById('schedule-time-setting-teacher-week');
-  const weekdaySel = document.getElementById('schedule-time-setting-teacher-weekday');
-  const periodSel = document.getElementById('schedule-time-setting-teacher-period');
   const roster = getScheduleTeacherRosterList();
   const schools = [...new Set(roster.map(t => t.schoolCode).filter(Boolean))].sort();
   const types = [...new Set(roster.map(t => t.staffType).filter(Boolean))].sort();
@@ -35949,6 +37938,20 @@ function fillScheduleTeacherSlotFilterOptions() {
     ).join('');
     schoolSel.value = schools.includes(cur) ? cur : '';
   }
+  const schoolCode = schoolSel?.value || '';
+  const programmes = [...new Set(
+    roster
+      .filter(t => !schoolCode || (t.schoolCode || '') === schoolCode)
+      .map(t => t.programmeCode)
+      .filter(Boolean)
+  )].sort((a, b) => String(a).localeCompare(String(b), 'en'));
+  if (programmeSel) {
+    const cur = programmeSel.value;
+    programmeSel.innerHTML = '<option value="">全部</option>' + programmes.map(code =>
+      `<option value="${escapeHtml(code)}">${escapeHtml(code)}</option>`
+    ).join('');
+    programmeSel.value = programmes.includes(cur) ? cur : '';
+  }
   if (typeSel) {
     const cur = typeSel.value;
     typeSel.innerHTML = `<option value="">全部</option>` + types.map(type =>
@@ -35956,58 +37959,42 @@ function fillScheduleTeacherSlotFilterOptions() {
     ).join('');
     typeSel.value = types.includes(cur) ? cur : '';
   }
-  const term = getSelectedScheduleTimeSettingTerm('teacher-slot');
-  const maxWeek = getOfferingTermTeachingWeeks(term) || 20;
-  if (weekSel) {
-    const cur = weekSel.value;
-    weekSel.innerHTML = `<option value="">全部</option>` + getScheduleWeekNoOptions(Number(cur) || 0, maxWeek, term);
-    weekSel.value = cur && Number(cur) >= 1 && Number(cur) <= maxWeek ? cur : '';
-  }
-  if (weekdaySel) {
-    const cur = weekdaySel.value;
-    weekdaySel.innerHTML = `<option value="">全部</option>` + SCHEDULE_WEEKDAYS.map(w =>
-      `<option value="${w.value}">${escapeHtml(w.label)}</option>`
-    ).join('');
-    weekdaySel.value = SCHEDULE_WEEKDAYS.some(w => String(w.value) === String(cur)) ? cur : '';
-  }
-  if (periodSel) {
-    const cur = periodSel.value;
-    const periods = ensureSchedulePeriods(term);
-    periodSel.innerHTML = `<option value="">全部</option>` + periods.map(p =>
-      `<option value="${p.periodNo}">${escapeHtml(formatScheduleSettingPeriodLabel(p.periodNo, term) || `第 ${p.periodNo} 节`)}</option>`
-    ).join('');
-    periodSel.value = periods.some(p => String(p.periodNo) === String(cur)) ? cur : '';
-  }
+  fillScheduleTimeSettingWeekDayFilterControls('teacher-slot');
+}
+
+/** 换学院：重填所属专业选项并清空不匹配值 */
+function onScheduleTeacherSlotFilterSchoolChange() {
+  const programmeSel = document.getElementById('schedule-time-setting-teacher-programme');
+  if (programmeSel) programmeSel.value = '';
+  fillScheduleTeacherSlotFilterOptions();
 }
 
 function getScheduleTeacherSlotQueryFilters() {
-  const weekRaw = document.getElementById('schedule-time-setting-teacher-week')?.value || '';
-  const weekdayRaw = document.getElementById('schedule-time-setting-teacher-weekday')?.value || '';
-  const periodRaw = document.getElementById('schedule-time-setting-teacher-period')?.value || '';
+  const weekDay = readScheduleTimeSettingWeekDayFilters('teacher-slot');
   return {
     teacherId: (document.getElementById('schedule-time-setting-teacher-id')?.value || '').trim().toLowerCase(),
     teacherName: (document.getElementById('schedule-time-setting-teacher-name')?.value || '').trim().toLowerCase(),
     schoolCode: document.getElementById('schedule-time-setting-teacher-school')?.value || '',
+    programmeCode: document.getElementById('schedule-time-setting-teacher-programme')?.value || '',
     staffType: document.getElementById('schedule-time-setting-teacher-staff-type')?.value || '',
-    week: weekRaw ? Number(weekRaw) : 0,
-    weekday: weekdayRaw ? Number(weekdayRaw) : 0,
-    period: periodRaw ? Number(periodRaw) : 0
+    weekFrom: weekDay.weekFrom,
+    weekTo: weekDay.weekTo,
+    weekdays: weekDay.weekdays || []
+    // weekday: weekDay.weekday // 原单选字段
   };
 }
 
-/** 教师时段是否命中周次/星期/节次筛选（任一子时段命中即可） */
+/** 教师时段是否命中周次/Day：任一子时段同时满足即可（周次支持单端模糊；Day 多选 OR） */
 function scheduleTeacherProfileMatchesSlotFilters(profile, filters) {
-  if (!filters.week && !filters.weekday && !filters.period) return true;
+  // 原：needWeek 要求 weekFrom&&weekTo（配合自动补齐）。原因：改为单端也可筛。
+  const needWeek = !!(filters?.weekFrom || filters?.weekTo);
+  const needDay = !!(filters?.weekdays?.length || filters?.weekday);
+  if (!needWeek && !needDay) return true;
   const slots = [...(profile.onlySlots || []), ...(profile.blockSlots || [])]
     .map(normalizeScheduleTeacherSlotRule)
     .filter(scheduleTeacherProfileHasSlot);
   if (!slots.length) return false;
-  return slots.some(slot => {
-    if (filters.week && (filters.week < slot.weekFrom || filters.week > slot.weekTo)) return false;
-    if (filters.weekday && !slot.weekdays.includes(filters.weekday)) return false;
-    if (filters.period && !slot.periods.includes(filters.period)) return false;
-    return true;
-  });
+  return slots.some(slot => scheduleSlotMatchesWeekDayFilters(slot, filters));
 }
 
 function collectScheduleTeacherProfileRows() {
@@ -36020,6 +38007,11 @@ function collectScheduleTeacherProfileRows() {
       if (filters.teacherId && !teacherId.includes(filters.teacherId)) return;
       if (filters.teacherName && !teacherName.includes(filters.teacherName)) return;
       if (filters.schoolCode && (p.schoolCode || '') !== filters.schoolCode) return;
+      // 所属专业：档案缺省时回退花名册代号再比
+      if (filters.programmeCode) {
+        const prog = p.programmeCode || getScheduleTeacherById(p.teacherId)?.programmeCode || '';
+        if (prog !== filters.programmeCode) return;
+      }
       if (filters.staffType && (p.staffType || '') !== filters.staffType) return;
       if (!scheduleTeacherProfileMatchesSlotFilters(p, filters)) return;
       rows.push({ ...p, termCode: term });
@@ -36028,15 +38020,107 @@ function collectScheduleTeacherProfileRows() {
   return rows;
 }
 
+/**
+ * 教师档案排序锚点：取展示用首条时段（只排优先，再禁排）。
+ * 效果：表头按「类型/周次/星期/时段/备注」排序时以档案首条为准，再 expand 拆行，rowspan 不被打散。
+ */
+function getScheduleTeacherProfileSortAnchor(profile) {
+  const only = getScheduleNormalizedSlotListForDisplay(profile?.onlySlots);
+  if (only.length) return { slotType: 'only', slot: only[0] };
+  const block = getScheduleNormalizedSlotListForDisplay(profile?.blockSlots);
+  if (block.length) return { slotType: 'block', slot: block[0] };
+  return { slotType: '', slot: null };
+}
+
+/** 教师排课时段主列表可排序列（档案级；操作/勾选/序号/备注不排序） */
+const SCHEDULE_TEACHER_PROFILE_SORT_COLUMNS = {
+  termCode: { get: p => p.termCode || '' },
+  teacherId: { get: p => p.teacherId || '' },
+  teacherName: { get: p => p.teacherName || '' },
+  schoolCode: { get: p => p.schoolCode || '' },
+  programmeCode: {
+    get: p => p.programmeCode || getScheduleTeacherById(p.teacherId)?.programmeCode || ''
+  },
+  staffType: { get: p => p.staffType || '' },
+  slotType: {
+    get: p => {
+      const a = getScheduleTeacherProfileSortAnchor(p);
+      return a.slotType === 'block' ? '禁排时段' : (a.slotType === 'only' ? '只排时段' : '');
+    }
+  },
+  weeks: {
+    get: p => {
+      const slot = getScheduleTeacherProfileSortAnchor(p).slot;
+      const from = Number(slot?.weekFrom) || 0;
+      const to = Number(slot?.weekTo) || from;
+      // 数字比较：起始周*1000+截止周，保证 1-8 排在 2-3 前
+      return from * 1000 + to;
+    },
+    type: 'number'
+  },
+  weekday: {
+    get: p => {
+      const days = uniqueSortedNumbers(getScheduleTeacherProfileSortAnchor(p).slot?.weekdays || []);
+      return days[0] || 0;
+    },
+    type: 'number'
+  },
+  period: {
+    get: p => {
+      const periods = uniqueSortedNumbers(getScheduleTeacherProfileSortAnchor(p).slot?.periods || []);
+      return periods[0] || 0;
+    },
+    type: 'number'
+  }
+  // 备注列不可排序（BR018）：原 remark getter 已停用，避免表头挂 th-sortable
+  // remark: {
+  //   get: p => {
+  //     const slot = getScheduleTeacherProfileSortAnchor(p).slot;
+  //     return String((slot && slot.remark) || p.remark || '').trim();
+  //   }
+  // }
+};
+
+function renderScheduleTeacherSlotTableHead() {
+  const thead = document.getElementById('schedule-teacher-profile-head');
+  if (!thead) return;
+  const listKey = 'scheduleTeacherSlotProfiles';
+  // 勾选/序号/操作不排序；其余字段挂 th-sortable
+  thead.innerHTML = `<tr>
+    <th class="col-check"><input type="checkbox" id="schedule-teacher-profile-check-all" onchange="toggleScheduleTeacherProfileCheckAll(this.checked)"></th>
+    <th class="col-index">序号</th>
+    ${renderListSortTh(listKey, '学年学期', 'termCode')}
+    ${renderListSortTh(listKey, '教师工号', 'teacherId', { center: true })}
+    ${renderListSortTh(listKey, '姓名', 'teacherName')}
+    ${renderListSortTh(listKey, '所属学院', 'schoolCode', { center: true })}
+    ${renderListSortTh(listKey, '所属专业', 'programmeCode', { center: true })}
+    ${renderListSortTh(listKey, '教职工类型', 'staffType', { center: true })}
+    ${renderListSortTh(listKey, '类型', 'slotType', { center: true })}
+    ${renderListSortTh(listKey, '周次', 'weeks', { center: true })}
+    ${renderListSortTh(listKey, '星期', 'weekday', { center: true })}
+    ${renderListSortTh(listKey, '时段', 'period', { center: true })}
+    <th>备注</th>
+    <th class="col-center">操作</th>
+  </tr>`;
+}
+
 function renderScheduleTeacherSlotTable() {
   const tbody = document.getElementById('schedule-teacher-profile-body');
   if (!tbody) return;
   if (typeof ensureScheduleTasksFromOffering === 'function') ensureScheduleTasksFromOffering();
   getScheduleTimeSettingTermsForList('teacher-slot').forEach(term => ensureScheduleTimeConfig(term));
   fillScheduleTeacherSlotFilterOptions();
-  const rows = collectScheduleTeacherProfileRows();
-  if (!rows.length) {
-    renderScheduleEmptyRow(tbody, 11, '暂无教师排课时段规则，请点击「新增」');
+  renderScheduleTeacherSlotTableHead();
+  // 先按档案排序，再拆行，避免 rowspan 被打散
+  const profiles = sortListWithState(
+    collectScheduleTeacherProfileRows(),
+    'scheduleTeacherSlotProfiles',
+    SCHEDULE_TEACHER_PROFILE_SORT_COLUMNS,
+    (a, b) => String(a.teacherId || '').localeCompare(String(b.teacherId || ''), 'zh-CN', { numeric: true })
+  );
+  if (!profiles.length) {
+    // 列数：勾选+序号+学期+工号+姓名+学院+专业+教职工类型 + 类型+周次+星期+时段 + 备注+操作
+    renderScheduleEmptyRow(tbody, 14, '暂无教师排课时段规则，请点击「新增」');
     const checkAll = document.getElementById('schedule-teacher-profile-check-all');
     if (checkAll) {
       checkAll.checked = false;
@@ -36044,30 +38128,48 @@ function renderScheduleTeacherSlotTable() {
     }
     return;
   }
-  tbody.innerHTML = rows.map((row, idx) => `<tr>
-    <td class="col-check"><input type="checkbox" onchange="toggleScheduleTeacherProfileCheck('${row.id}', this.checked)"${scheduleTeacherProfileSelectedIds.has(row.id) ? ' checked' : ''}></td>
-    <td class="col-index">${idx + 1}</td>
-    <td>${escapeHtml(formatCourseTermDisplay(row.termCode))}</td>
-    <td class="col-center"><code>${escapeHtml(row.teacherId || '—')}</code></td>
-    <td>${escapeHtml(row.teacherName || '—')}</td>
-    <td class="col-center">${escapeHtml(row.schoolCode || '—')}</td>
-    <td class="col-center">${escapeHtml(row.staffType || '—')}</td>
-    <td>${renderScheduleTeacherSlotListCell(row.onlySlots, row.termCode)}</td>
-    <td>${renderScheduleTeacherSlotListCell(row.blockSlots, row.termCode)}</td>
-    <td>${escapeHtml(row.remark || '—')}</td>
-    ${scheduleOpsCell(
-      `openScheduleTeacherSlotModal('${row.id}','${escapeHtml(row.termCode)}')`,
-      `deleteScheduleTeacherSlotRow('${row.id}','${escapeHtml(row.termCode)}')`,
-      {
-        entityType: 'schedule-teacher-slot',
-        entityId: row.id,
-        entityLabel: row.teacherName || row.teacherId
-      }
-    )}
-  </tr>`).join('');
+  // 多时段拆成多行；公共列 rowspan 合并；时段侧含「类型」列
+  const displayRows = expandScheduleTeacherProfileDisplayRows(profiles);
+  tbody.innerHTML = displayRows.map(dr => {
+    const row = dr.profile;
+    const spanAttr = dr.span > 1 ? ` rowspan="${dr.span}"` : '';
+    // 所属专业：档案字段优先，缺省回退教师花名册代号（MAT / ENG …）
+    const programmeCode = row.programmeCode
+      || getScheduleTeacherById(row.teacherId)?.programmeCode
+      || '';
+    const common = dr.span > 0
+      ? `<td class="col-check"${spanAttr}><input type="checkbox" onchange="toggleScheduleTeacherProfileCheck('${row.id}', this.checked)"${scheduleTeacherProfileSelectedIds.has(row.id) ? ' checked' : ''}></td>
+    <td class="col-index"${spanAttr}>${dr.profileIdx + 1}</td>
+    <td${spanAttr}>${escapeHtml(formatCourseTermDisplay(row.termCode))}</td>
+    <td class="col-center"${spanAttr}><code>${escapeHtml(row.teacherId || '—')}</code></td>
+    <td${spanAttr}>${escapeHtml(row.teacherName || '—')}</td>
+    <td class="col-center"${spanAttr}>${escapeHtml(row.schoolCode || '—')}</td>
+    <td class="col-center"${spanAttr}>${escapeHtml(programmeCode || '—')}</td>
+    <td class="col-center"${spanAttr}>${escapeHtml(row.staffType || '—')}</td>`
+      : '';
+    const opsTd = dr.span > 0
+      ? scheduleOpsCell(
+        `openScheduleTeacherSlotModal('${row.id}','${escapeHtml(row.termCode)}')`,
+        `deleteScheduleTeacherSlotRow('${row.id}','${escapeHtml(row.termCode)}')`,
+        {
+          entityType: 'schedule-teacher-slot',
+          entityId: row.id,
+          entityLabel: row.teacherName || row.teacherId
+        }
+      ).replace('<td class="col-center actions">', `<td class="col-center actions"${spanAttr}>`)
+      : '';
+    // 备注跟时段行走（不再 rowspan 档案级 remark）；无条目备注时回退旧档案 remark
+    const slotRemark = (dr.slot && dr.slot.remark) || (dr.span > 0 ? row.remark : '') || '';
+    return `<tr>
+    ${common}
+    ${renderScheduleTeacherSlotTypedPartsTds(dr.slotType, dr.slot, row.termCode)}
+    <td>${escapeHtml(slotRemark || '—')}</td>
+    ${opsTd}
+  </tr>`;
+  }).join('');
   const checkAll = document.getElementById('schedule-teacher-profile-check-all');
   if (checkAll) {
-    checkAll.checked = rows.length > 0 && rows.every(r => scheduleTeacherProfileSelectedIds.has(r.id));
+    checkAll.checked = profiles.length > 0 && profiles.every(r => scheduleTeacherProfileSelectedIds.has(r.id));
     checkAll.indeterminate = scheduleTeacherProfileSelectedIds.size > 0 && !checkAll.checked;
   }
 }
@@ -36107,6 +38209,8 @@ let scheduleRoomSlotDraft = [];
 let scheduleRoomSlotEntrySeq = 1;
 let scheduleRoomSlotModalFilteredRooms = [];
 let scheduleRoomSlotModalSelectedRooms = new Set();
+/** 打开教室选择器时备份已选，取消则还原 */
+let scheduleRoomSlotPickerBackupRooms = null;
 function nextRoomSlotEntryId() { return `rse-${scheduleRoomSlotEntrySeq++}`; }
 
 function getScheduleRoomSlotModalTerm() {
@@ -36143,23 +38247,12 @@ function fillScheduleRoomFloorSelect(sel, building, keepValue) {
   sel.value = floors.some(f => String(f) === String(cur)) ? String(cur) : '';
 }
 
+/**
+ * 教室列表筛：Venue Type + 起始/截止周次数字框 + Day（楼栋/楼层/时段筛已去掉）。
+ */
 function fillScheduleRoomSlotFilterOptions() {
-  const buildingSel = document.getElementById('schedule-time-setting-room-building');
-  const floorSel = document.getElementById('schedule-time-setting-room-floor');
   const typeSel = document.getElementById('schedule-time-setting-room-type');
-  const weekSel = document.getElementById('schedule-time-setting-room-week');
-  const weekdaySel = document.getElementById('schedule-time-setting-room-weekday');
-  const periodSel = document.getElementById('schedule-time-setting-room-period');
-  const buildings = getScheduleRoomBuildingsForTimeSetting();
   const types = getScheduleRoomTypesForTimeSetting();
-  if (buildingSel) {
-    const cur = buildingSel.value;
-    buildingSel.innerHTML = '<option value="">全部</option>' + buildings.map(b =>
-      `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`
-    ).join('');
-    buildingSel.value = buildings.includes(cur) ? cur : '';
-  }
-  fillScheduleRoomFloorSelect(floorSel, buildingSel?.value || '', floorSel?.value);
   if (typeSel) {
     const cur = typeSel.value;
     typeSel.innerHTML = '<option value="">全部</option>' + types.map(t =>
@@ -36167,64 +38260,42 @@ function fillScheduleRoomSlotFilterOptions() {
     ).join('');
     typeSel.value = types.includes(cur) ? cur : '';
   }
-  const term = getSelectedScheduleTimeSettingTerm('room-slot');
-  const maxWeek = getOfferingTermTeachingWeeks(term) || 20;
-  if (weekSel) {
-    const cur = weekSel.value;
-    weekSel.innerHTML = '<option value="">全部</option>' + getScheduleWeekNoOptions(Number(cur) || 0, maxWeek, term);
-    weekSel.value = cur && Number(cur) >= 1 && Number(cur) <= maxWeek ? cur : '';
-  }
-  if (weekdaySel) {
-    const cur = weekdaySel.value;
-    weekdaySel.innerHTML = '<option value="">全部</option>' + SCHEDULE_WEEKDAYS.map(w =>
-      `<option value="${w.value}">${escapeHtml(w.label)}</option>`
-    ).join('');
-    weekdaySel.value = SCHEDULE_WEEKDAYS.some(w => String(w.value) === String(cur)) ? cur : '';
-  }
-  if (periodSel) {
-    const cur = periodSel.value;
-    const periods = ensureSchedulePeriods(term);
-    periodSel.innerHTML = '<option value="">全部</option>' + periods.map(p =>
-      `<option value="${p.periodNo}">${escapeHtml(formatScheduleSettingPeriodLabel(p.periodNo, term) || `第 ${p.periodNo} 节`)}</option>`
-    ).join('');
-    periodSel.value = periods.some(p => String(p.periodNo) === String(cur)) ? cur : '';
-  }
+  fillScheduleTimeSettingWeekDayFilterControls('room-slot');
 }
 
+/** 楼栋变更联动楼层：列表筛已去掉楼栋/楼层，保留函数防旧 onchange 引用 */
 function onScheduleRoomSlotBuildingChange() {
-  fillScheduleRoomFloorSelect(
-    document.getElementById('schedule-time-setting-room-floor'),
-    document.getElementById('schedule-time-setting-room-building')?.value || ''
-  );
+  // fillScheduleRoomFloorSelect(...);
+}
+
+/** @deprecated 请用 onScheduleTimeSettingWeekRangeChange('room-slot') */
+function onScheduleRoomSlotQueryWeekRangeChange() {
+  onScheduleTimeSettingWeekRangeChange('room-slot');
 }
 
 function getScheduleRoomSlotQueryFilters() {
-  const weekRaw = document.getElementById('schedule-time-setting-room-week')?.value || '';
-  const weekdayRaw = document.getElementById('schedule-time-setting-room-weekday')?.value || '';
-  const periodRaw = document.getElementById('schedule-time-setting-room-period')?.value || '';
+  const weekDay = readScheduleTimeSettingWeekDayFilters('room-slot');
   return {
     roomName: (document.getElementById('schedule-time-setting-room-name')?.value || '').trim().toLowerCase(),
-    building: document.getElementById('schedule-time-setting-room-building')?.value || '',
-    floor: document.getElementById('schedule-time-setting-room-floor')?.value || '',
     roomType: document.getElementById('schedule-time-setting-room-type')?.value || '',
-    week: weekRaw ? Number(weekRaw) : 0,
-    weekday: weekdayRaw ? Number(weekdayRaw) : 0,
-    period: periodRaw ? Number(periodRaw) : 0
+    weekFrom: weekDay.weekFrom,
+    weekTo: weekDay.weekTo,
+    weekdays: weekDay.weekdays || []
+    // weekday: weekDay.weekday // 原单选字段
   };
 }
 
+/** 教室档案是否命中周次/Day：任一完整 blockSlot 同时满足即可（周次支持单端模糊；Day 多选 OR） */
 function scheduleRoomProfileMatchesSlotFilters(profile, filters) {
-  if (!filters.week && !filters.weekday && !filters.period) return true;
+  // 原：needWeek 要求 weekFrom&&weekTo（配合自动补齐）。原因：改为单端也可筛。
+  const needWeek = !!(filters?.weekFrom || filters?.weekTo);
+  const needDay = !!(filters?.weekdays?.length || filters?.weekday);
+  if (!needWeek && !needDay) return true;
   const slots = (profile.blockSlots || [])
     .map(normalizeScheduleTeacherSlotRule)
     .filter(scheduleTeacherProfileHasSlot);
   if (!slots.length) return false;
-  return slots.some(slot => {
-    if (filters.week && (filters.week < slot.weekFrom || filters.week > slot.weekTo)) return false;
-    if (filters.weekday && !slot.weekdays.includes(filters.weekday)) return false;
-    if (filters.period && !slot.periods.includes(filters.period)) return false;
-    return true;
-  });
+  return slots.some(slot => scheduleSlotMatchesWeekDayFilters(slot, filters));
 }
 
 function collectScheduleRoomProfileRows() {
@@ -36233,8 +38304,9 @@ function collectScheduleRoomProfileRows() {
   getScheduleTimeSettingTermsForList('room-slot').forEach(term => {
     (ensureScheduleTimeConfig(term).roomSlotProfiles || []).forEach(p => {
       if (filters.roomName && !String(p.room || '').toLowerCase().includes(filters.roomName)) return;
-      if (filters.building && (p.building || '') !== filters.building) return;
-      if (filters.floor && String(p.floor ?? '') !== String(filters.floor)) return;
+      // 楼栋/楼层筛已去掉（列表表头无对应列）
+      // if (filters.building && (p.building || '') !== filters.building) return;
+      // if (filters.floor && String(p.floor ?? '') !== String(filters.floor)) return;
       if (filters.roomType && (p.roomType || '') !== filters.roomType) return;
       if (!scheduleRoomProfileMatchesSlotFilters(p, filters)) return;
       rows.push({ ...p, termCode: term });
@@ -36243,14 +38315,86 @@ function collectScheduleRoomProfileRows() {
   return rows;
 }
 
+/**
+ * 教室档案排序锚点：取展示用首条 blockSlot。
+ * 效果：表头按周次/星期/时段排序时以档案首条为准，再 expand 拆行（备注列不参与排序）。
+ */
+function getScheduleRoomProfileSortAnchor(profile) {
+  const block = getScheduleNormalizedSlotListForDisplay(profile?.blockSlots);
+  return block[0] || null;
+}
+
+/** 教室不排课时段主列表可排序列（档案级；勾选/序号/操作/备注不排序） */
+const SCHEDULE_ROOM_PROFILE_SORT_COLUMNS = {
+  termCode: { get: p => p.termCode || '' },
+  room: { get: p => p.room || '' },
+  roomType: { get: p => p.roomType || '' },
+  weeks: {
+    get: p => {
+      const slot = getScheduleRoomProfileSortAnchor(p);
+      const from = Number(slot?.weekFrom) || 0;
+      const to = Number(slot?.weekTo) || from;
+      return from * 1000 + to;
+    },
+    type: 'number'
+  },
+  weekday: {
+    get: p => {
+      const days = uniqueSortedNumbers(getScheduleRoomProfileSortAnchor(p)?.weekdays || []);
+      return days[0] || 0;
+    },
+    type: 'number'
+  },
+  period: {
+    get: p => {
+      const periods = uniqueSortedNumbers(getScheduleRoomProfileSortAnchor(p)?.periods || []);
+      return periods[0] || 0;
+    },
+    type: 'number'
+  }
+  // 备注列不可排序（BR018）：原 remark getter 已停用
+  // remark: {
+  //   get: p => {
+  //     const slot = getScheduleRoomProfileSortAnchor(p);
+  //     return String((slot && slot.remark) || p.remark || '').trim();
+  //   }
+  // }
+};
+
+function renderScheduleRoomSlotTableHead() {
+  const thead = document.getElementById('schedule-room-profile-head');
+  if (!thead) return;
+  const listKey = 'scheduleRoomSlotProfiles';
+  thead.innerHTML = `<tr>
+    <th class="col-check"><input type="checkbox" id="schedule-room-profile-check-all" onchange="toggleScheduleRoomProfileCheckAll(this.checked)"></th>
+    <th class="col-index">序号</th>
+    ${renderListSortTh(listKey, '学年学期', 'termCode', { center: true })}
+    ${renderListSortTh(listKey, 'Venue', 'room', { center: true })}
+    ${renderListSortTh(listKey, 'Venue Type', 'roomType', { center: true })}
+    ${renderListSortTh(listKey, '周次', 'weeks', { center: true })}
+    ${renderListSortTh(listKey, '星期', 'weekday', { center: true })}
+    ${renderListSortTh(listKey, '时段', 'period', { center: true })}
+    <th>备注</th>
+    <th class="col-center">操作</th>
+  </tr>`;
+}
+
 function renderScheduleRoomSlotTable() {
   const tbody = document.getElementById('schedule-room-profile-body');
   if (!tbody) return;
   getScheduleTimeSettingTermsForList('room-slot').forEach(term => ensureScheduleTimeConfig(term));
   fillScheduleRoomSlotFilterOptions();
-  const rows = collectScheduleRoomProfileRows();
-  if (!rows.length) {
-    renderScheduleEmptyRow(tbody, 11, '暂无教室不排课时段，请点击「新增」');
+  renderScheduleRoomSlotTableHead();
+  // 先按档案排序，再拆行，避免 rowspan 被打散
+  const profiles = sortListWithState(
+    collectScheduleRoomProfileRows(),
+    'scheduleRoomSlotProfiles',
+    SCHEDULE_ROOM_PROFILE_SORT_COLUMNS,
+    (a, b) => String(a.room || '').localeCompare(String(b.room || ''), 'zh-CN', { numeric: true })
+  );
+  if (!profiles.length) {
+    // 列数：勾选+序号+学期+Venue+Venue Type + 不排课3 + 备注+操作（已去掉楼栋/楼层/座位数）
+    renderScheduleEmptyRow(tbody, 10, '暂无教室不排课时段，请点击「新增」');
     const checkAll = document.getElementById('schedule-room-profile-check-all');
     if (checkAll) {
       checkAll.checked = false;
@@ -36258,30 +38402,41 @@ function renderScheduleRoomSlotTable() {
     }
     return;
   }
-  tbody.innerHTML = rows.map((row, idx) => `<tr>
-    <td class="col-check"><input type="checkbox" onchange="toggleScheduleRoomProfileCheck('${row.id}', this.checked)"${scheduleRoomProfileSelectedIds.has(row.id) ? ' checked' : ''}></td>
-    <td class="col-index">${idx + 1}</td>
-    <td>${escapeHtml(formatCourseTermDisplay(row.termCode))}</td>
-    <td>${escapeHtml(row.room || '—')}</td>
-    <td class="col-center">${escapeHtml(row.building || '—')}</td>
-    <td class="col-center">${escapeHtml(formatScheduleRoomFloorLabel(row.floor))}</td>
-    <td class="col-center">${escapeHtml(row.roomType || '—')}</td>
-    <td class="col-center">${escapeHtml(row.seats != null && row.seats !== '' ? String(row.seats) : '—')}</td>
-    <td>${renderScheduleTeacherSlotListCell(row.blockSlots, row.termCode)}</td>
-    <td>${escapeHtml(row.remark || '—')}</td>
-    ${scheduleOpsCell(
-      `openScheduleRoomSlotModal('${row.id}','${escapeHtml(row.termCode)}')`,
-      `deleteScheduleRoomSlotRow('${row.id}','${escapeHtml(row.termCode)}')`,
-      {
-        entityType: 'schedule-room-slot',
-        entityId: row.id,
-        entityLabel: row.room
-      }
-    )}
-  </tr>`).join('');
+  // 多时段拆行；公共列（勾选/序号/学期/Venue/类型/备注/操作）rowspan 合并
+  const displayRows = expandScheduleRoomProfileDisplayRows(profiles);
+  tbody.innerHTML = displayRows.map(dr => {
+    const row = dr.profile;
+    const spanAttr = dr.span > 1 ? ` rowspan="${dr.span}"` : '';
+    const common = dr.span > 0
+      ? `<td class="col-check"${spanAttr}><input type="checkbox" onchange="toggleScheduleRoomProfileCheck('${row.id}', this.checked)"${scheduleRoomProfileSelectedIds.has(row.id) ? ' checked' : ''}></td>
+    <td class="col-index"${spanAttr}>${dr.profileIdx + 1}</td>
+    <td class="col-center"${spanAttr}>${escapeHtml(formatCourseTermDisplay(row.termCode))}</td>
+    <td class="col-center"${spanAttr}>${escapeHtml(row.room || '—')}</td>
+    <td class="col-center"${spanAttr}>${escapeHtml(row.roomType || '—')}</td>`
+      : '';
+    const opsTd = dr.span > 0
+      ? scheduleOpsCell(
+        `openScheduleRoomSlotModal('${row.id}','${escapeHtml(row.termCode)}')`,
+        `deleteScheduleRoomSlotProp('${row.id}','${escapeHtml(row.termCode)}')`,
+        {
+          entityType: 'schedule-room-slot',
+          entityId: row.id,
+          entityLabel: row.room
+        }
+      ).replace('<td class="col-center actions">', `<td class="col-center actions"${spanAttr}>`)
+      : '';
+    // 备注跟时段行走（不再 rowspan 档案级 remark）；无条目备注时回退旧档案 remark
+    const slotRemark = (dr.blockSlot && dr.blockSlot.remark) || (dr.span > 0 ? row.remark : '') || '';
+    return `<tr>
+    ${common}
+    ${renderScheduleSlotSinglePartsTds(dr.blockSlot, row.termCode)}
+    <td>${escapeHtml(slotRemark || '—')}</td>
+    ${opsTd}
+  </tr>`;
+  }).join('');
   const checkAll = document.getElementById('schedule-room-profile-check-all');
   if (checkAll) {
-    checkAll.checked = rows.length > 0 && rows.every(r => scheduleRoomProfileSelectedIds.has(r.id));
+    checkAll.checked = profiles.length > 0 && profiles.every(r => scheduleRoomProfileSelectedIds.has(r.id));
     checkAll.indeterminate = scheduleRoomProfileSelectedIds.size > 0 && !checkAll.checked;
   }
 }
@@ -36350,14 +38505,74 @@ function deleteSelectedScheduleRoomProfiles() {
   renderScheduleRoomSlotTable();
 }
 
+/**
+ * 教室不排课卡片只读摘要。示例：第 1-14 周 · 周一 · 8:00 AM-10:00 AM
+ * （标题已是「不排课时段N」，摘要不再重复类型前缀）
+ */
+function formatScheduleRoomSlotEntrySummary(entry, term) {
+  const weekPart = formatScheduleSlotWeekPart(entry);
+  const dayPart = formatScheduleWeekdayMultiLabel(entry.weekdays) || '未选星期';
+  const periodPart = formatSchedulePeriodMultiLabel(entry.periods || [], term) || '未选节次';
+  return `${weekPart} · ${dayPart} · ${periodPart}`;
+}
+
+/** 教室时段卡片操作图标（样式对齐教师侧 .schedule-prog-time-icon-btn） */
+function buildScheduleRoomSlotEntryHeadActions(entryId, editing) {
+  const delBtn = `<button type="button" class="schedule-prog-time-icon-btn is-danger" title="删除" aria-label="删除"
+      onclick="removeScheduleRoomSlotEntry('${entryId}')">${SCHEDULE_PROG_TIME_ICON_DELETE}</button>`;
+  if (editing) {
+    // 编辑态：绿勾保存 · 灰叉取消 · 红垃圾桶删除
+    return `<button type="button" class="schedule-prog-time-icon-btn is-save" title="保存" aria-label="保存"
+        onclick="saveScheduleRoomSlotEntryDraft('${entryId}')">${SCHEDULE_PROG_TIME_ICON_SAVE}</button>
+      <button type="button" class="schedule-prog-time-icon-btn is-cancel" title="取消" aria-label="取消"
+        onclick="cancelScheduleRoomSlotEntryDraft('${entryId}')">${SCHEDULE_PROG_TIME_ICON_CANCEL}</button>
+      ${delBtn}`;
+  }
+  return `<button type="button" class="schedule-prog-time-icon-btn" title="编辑" aria-label="编辑"
+      onclick="editScheduleRoomSlotEntryDraft('${entryId}')">${SCHEDULE_PROG_TIME_ICON_EDIT}</button>
+    ${delBtn}`;
+}
+
+/**
+ * 教室时段卡片：对齐教师侧展开/收起。
+ * - 标题用「不排课时段N」（区块已是不排课，不再单独放「类型」）
+ * - 备注放在周次/星期/节次下方整行
+ */
 function renderScheduleRoomSlotEntryCard(entry, idx, term) {
-  return `<div class="schedule-slot-entry" data-entry-id="${entry.id}">
+  const editing = entry.editing !== false;
+  const remark = escapeHtml(String(entry.remark || ''));
+  const headActions = buildScheduleRoomSlotEntryHeadActions(entry.id, editing);
+  const indexLabel = `不排课时段${idx + 1}`;
+  if (!editing) {
+    const summary = escapeHtml(formatScheduleRoomSlotEntrySummary(entry, term));
+    const remarkLine = entry.remark
+      ? `<div class="schedule-slot-entry-readonly-remark">备注：${escapeHtml(entry.remark)}</div>`
+      : '';
+    return `<div class="schedule-slot-entry is-collapsed" data-entry-id="${entry.id}" data-editing="0">
+      <div class="schedule-slot-entry-head">
+        <span class="schedule-slot-entry-index">${indexLabel}</span>
+        <div class="schedule-slot-entry-head-actions">${headActions}</div>
+      </div>
+      <p class="schedule-slot-entry-error" role="alert" hidden></p>
+      <div class="schedule-slot-entry-readonly">
+        <div class="schedule-slot-entry-readonly-summary">${summary}</div>
+        ${remarkLine}
+      </div>
+    </div>`;
+  }
+  return `<div class="schedule-slot-entry is-editing" data-entry-id="${entry.id}" data-editing="1">
     <div class="schedule-slot-entry-head">
-      <span class="schedule-slot-entry-index">时段 ${idx + 1}</span>
-      <button class="btn btn-ghost btn-sm" type="button" onclick="removeScheduleRoomSlotEntry('${entry.id}')">删除</button>
+      <span class="schedule-slot-entry-index">${indexLabel}</span>
+      <div class="schedule-slot-entry-head-actions">${headActions}</div>
     </div>
+    <p class="schedule-slot-entry-error" role="alert" hidden></p>
     <div class="form-grid">
-      ${renderScheduleTimeSlotEntryFields(entry, term)}
+      ${renderScheduleTimeSlotEntryFields(entry, term, { hideDates: true, hideWeekRange: true, weekAsSelect: true })}
+      <!-- 备注独占最下一行（不再与类型并排；类型字段已去掉） -->
+      <div class="form-item full">
+        <label>备注</label>
+        <input type="text" class="input" data-role="slot-remark" value="${remark}" placeholder="备注">
+      </div>
     </div>
   </div>`;
 }
@@ -36379,65 +38594,269 @@ function renderScheduleRoomSlotEntries(term) {
 function captureScheduleRoomSlotDraft() {
   const listEl = document.getElementById('schedule-modal-rs-block-list');
   if (!listEl) return;
+  const prevById = new Map((scheduleRoomSlotDraft || []).map(e => [e.id, e]));
   const entries = [];
   listEl.querySelectorAll('.schedule-slot-entry').forEach(entryEl => {
     const id = entryEl.dataset.entryId;
-    const weekFrom = parseInt(entryEl.querySelector('[data-role="week-from"]')?.value, 10) || 1;
-    const weekTo = parseInt(entryEl.querySelector('[data-role="week-to"]')?.value, 10) || weekFrom;
+    const prev = prevById.get(id);
+    // 收起态无表单控件：沿用内存草稿，避免丢字段
+    if (entryEl.dataset.editing !== '1') {
+      if (prev) entries.push({ ...prev, editing: false });
+      return;
+    }
+    const weekFromRaw = parseInt(entryEl.querySelector('[data-role="week-from"]')?.value, 10);
+    const weekToRaw = parseInt(entryEl.querySelector('[data-role="week-to"]')?.value, 10);
+    const weekFrom = Number.isFinite(weekFromRaw) && weekFromRaw > 0 ? weekFromRaw : '';
+    const weekTo = Number.isFinite(weekToRaw) && weekToRaw > 0 ? weekToRaw : '';
     const weekdays = readScheduleSlotEntryWeekdays(entryEl);
     const periods = uniqueSortedNumbers(
       [...entryEl.querySelectorAll('[data-role="period"]:checked')].map(el => el.value)
     );
-    entries.push({ id, weekFrom, weekTo, weekdays, periods });
+    const remark = entryEl.querySelector('[data-role="slot-remark"]')?.value.trim() || '';
+    entries.push({
+      id,
+      weekFrom,
+      weekTo,
+      weekdays,
+      periods,
+      remark,
+      editing: true,
+      _editSnapshot: prev?._editSnapshot || null
+    });
   });
   scheduleRoomSlotDraft = entries;
+}
+
+/** 打编辑快照，供灰叉「取消」还原 */
+function snapshotScheduleRoomSlotEntryFields(entry) {
+  if (!entry) return null;
+  return {
+    weekFrom: entry.weekFrom,
+    weekTo: entry.weekTo,
+    weekdays: (entry.weekdays || []).slice(),
+    periods: (entry.periods || []).slice(),
+    remark: entry.remark || ''
+  };
+}
+
+function getScheduleRoomSlotEntryEl(entryId) {
+  const id = String(entryId || '');
+  if (!id) return null;
+  const list = document.getElementById('schedule-modal-rs-block-list');
+  if (!list) return null;
+  return [...list.querySelectorAll('.schedule-slot-entry')].find(el => el.dataset.entryId === id) || null;
+}
+
+function clearScheduleRoomSlotEntryIssue(entryId) {
+  const entryEl = getScheduleRoomSlotEntryEl(entryId);
+  if (!entryEl) return;
+  entryEl.classList.remove('has-error');
+  const err = entryEl.querySelector('.schedule-slot-entry-error');
+  if (err) {
+    err.hidden = true;
+    err.textContent = '';
+  }
+}
+
+/** 校验失败：卡片红字 + alert，避免点了没反应 */
+function notifyScheduleRoomSlotEntryIssue(entryId, message) {
+  const msg = String(message || '').trim() || '请完善时段信息后再保存';
+  const entryEl = getScheduleRoomSlotEntryEl(entryId);
+  if (entryEl) {
+    entryEl.classList.add('has-error');
+    let err = entryEl.querySelector('.schedule-slot-entry-error');
+    if (!err) {
+      err = document.createElement('p');
+      err.className = 'schedule-slot-entry-error';
+      err.setAttribute('role', 'alert');
+      const head = entryEl.querySelector('.schedule-slot-entry-head');
+      if (head) head.after(err);
+      else entryEl.prepend(err);
+    }
+    err.hidden = false;
+    err.textContent = msg;
+    entryEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  alert(msg);
+}
+
+/**
+ * 结构化校验教室草稿：完整条目 → blockSlots；同类不可重叠。
+ * @returns {{ blockSlots?: array, error?: string }}
+ */
+function buildValidatedScheduleRoomSlotDraft() {
+  captureScheduleRoomSlotDraft();
+  const entries = scheduleRoomSlotDraft || [];
+  for (const entry of entries) {
+    const weekFrom = Number(entry.weekFrom) || 0;
+    const weekTo = Number(entry.weekTo) || 0;
+    if (!weekFrom || !weekTo) {
+      return { error: '不排课时段请选择起始周次与截止周次' };
+    }
+    if (weekFrom > weekTo) {
+      return { error: '不排课时段起始周次不能晚于截止周次' };
+    }
+    const hasWhen = (entry.weekdays || []).length > 0;
+    const hasPeriod = (entry.periods || []).length > 0;
+    if (!hasWhen && !hasPeriod) continue;
+    if (!hasWhen) return { error: '不排课时段请选择星期' };
+    if (!hasPeriod) return { error: '不排课时段请选择节次' };
+  }
+  const blockSlots = normalizeScheduleTeacherSlotList(scheduleRoomSlotDraft);
+  if (!blockSlots.length) {
+    return { error: '请至少维护一条不排课时段，并选择星期与节次' };
+  }
+  const intra = findScheduleTeacherIntraSlotConflicts(blockSlots);
+  if (intra.length) {
+    return {
+      error: formatScheduleTeacherSlotOverlapConflictMsg(intra, '不排课时段之间不能重叠；已设过的时间范围不允许再设')
+    };
+  }
+  return { blockSlots };
+}
+
+/**
+ * 卡片内「保存」：校验本条 + 草稿全量重合 → 仅收起只读写入草稿。
+ * 不落库：档案写入只走底部「保存」（persistScheduleRoomSlotModal）。
+ * 原：persistScheduleRoomSlotModal({ keepOpen: true }) 会立刻写档案并刷新脏基线，导致未点底部保存关窗也不提醒。
+ */
+function saveScheduleRoomSlotEntryDraft(entryId) {
+  try {
+    clearScheduleRoomSlotEntryIssue(entryId);
+    captureScheduleRoomSlotDraft();
+    const entry = (scheduleRoomSlotDraft || []).find(e => e.id === entryId);
+    if (!entry) {
+      notifyScheduleRoomSlotEntryIssue(entryId, '未找到该时段，请关闭后重试');
+      return;
+    }
+    const weekFrom = Number(entry.weekFrom) || 0;
+    const weekTo = Number(entry.weekTo) || 0;
+    if (!weekFrom || !weekTo) {
+      notifyScheduleRoomSlotEntryIssue(entryId, '不排课时段请选择起始周次与截止周次');
+      return;
+    }
+    if (weekFrom > weekTo) {
+      notifyScheduleRoomSlotEntryIssue(entryId, '不排课时段起始周次不能晚于截止周次');
+      return;
+    }
+    const hasWhen = (entry.weekdays || []).length > 0;
+    const hasPeriod = (entry.periods || []).length > 0;
+    if (!hasWhen && !hasPeriod) {
+      notifyScheduleRoomSlotEntryIssue(entryId, '不排课时段请选择星期与节次后再保存');
+      return;
+    }
+    if (!hasWhen) {
+      notifyScheduleRoomSlotEntryIssue(entryId, '不排课时段请选择星期');
+      return;
+    }
+    if (!hasPeriod) {
+      notifyScheduleRoomSlotEntryIssue(entryId, '不排课时段请选择节次');
+      return;
+    }
+    if (![...scheduleRoomSlotModalSelectedRooms].length) {
+      notifyScheduleRoomSlotEntryIssue(entryId, '请先选择教室后再保存时段');
+      return;
+    }
+    // 全量草稿校验（含同类重合）；失败映到本卡片，不写档案
+    const validated = buildValidatedScheduleRoomSlotDraft();
+    if (validated.error) {
+      notifyScheduleRoomSlotEntryIssue(entryId, validated.error);
+      return;
+    }
+    const saved = (scheduleRoomSlotDraft || []).find(e => e.id === entryId);
+    if (saved) {
+      saved.editing = false;
+      saved._editSnapshot = null;
+    }
+    renderScheduleRoomSlotEntries(getScheduleRoomSlotModalTerm());
+  } catch (err) {
+    console.error('[saveScheduleRoomSlotEntryDraft]', err);
+    notifyScheduleRoomSlotEntryIssue(entryId, `保存失败：${err?.message || '未知错误'}`);
+  }
+}
+
+function editScheduleRoomSlotEntryDraft(entryId) {
+  captureScheduleRoomSlotDraft();
+  const entry = (scheduleRoomSlotDraft || []).find(e => e.id === entryId);
+  if (!entry) return;
+  entry._editSnapshot = snapshotScheduleRoomSlotEntryFields(entry);
+  entry.editing = true;
+  renderScheduleRoomSlotEntries(getScheduleRoomSlotModalTerm());
+}
+
+/** 灰叉取消：有快照则还原收起；新增未落库则删本条 */
+function cancelScheduleRoomSlotEntryDraft(entryId) {
+  captureScheduleRoomSlotDraft();
+  const entry = (scheduleRoomSlotDraft || []).find(e => e.id === entryId);
+  if (!entry) return;
+  if (entry._editSnapshot) {
+    Object.assign(entry, entry._editSnapshot);
+    entry._editSnapshot = null;
+    entry.editing = false;
+    renderScheduleRoomSlotEntries(getScheduleRoomSlotModalTerm());
+    return;
+  }
+  scheduleRoomSlotDraft = (scheduleRoomSlotDraft || []).filter(e => e.id !== entryId);
+  renderScheduleRoomSlotEntries(getScheduleRoomSlotModalTerm());
 }
 
 function addScheduleRoomSlotEntry() {
   captureScheduleRoomSlotDraft();
   const term = getScheduleRoomSlotModalTerm();
-  const maxWeek = getOfferingTermTeachingWeeks(term) || 14;
+  // 弃用：weekFrom:1 / weekTo:maxWeek 预填全教学周。原因：与教师侧 F034 同口径，新增空卡片
+  // const maxWeek = getOfferingTermTeachingWeeks(term) || 14;
   scheduleRoomSlotDraft.push({
     id: nextRoomSlotEntryId(),
-    weekFrom: 1,
-    weekTo: maxWeek,
+    weekFrom: '',
+    weekTo: '',
     weekdays: [],
-    periods: []
+    periods: [],
+    remark: '',
+    editing: true
   });
   renderScheduleRoomSlotEntries(term);
 }
 
 function removeScheduleRoomSlotEntry(entryId) {
-  captureScheduleRoomSlotDraft();
-  scheduleRoomSlotDraft = scheduleRoomSlotDraft.filter(e => e.id !== entryId);
-  renderScheduleRoomSlotEntries(getScheduleRoomSlotModalTerm());
+  // 删除二次确认用通用确认弹窗（非浏览器 confirm）；仅改草稿，需点底部保存才落库
+  openDeleteConfirm({
+    title: '删除不排课时段',
+    message: '确定删除该时段吗？',
+    confirmLabel: '删除',
+    confirmDanger: true,
+    onConfirm: () => {
+      captureScheduleRoomSlotDraft();
+      scheduleRoomSlotDraft = (scheduleRoomSlotDraft || []).filter(e => e.id !== entryId);
+      renderScheduleRoomSlotEntries(getScheduleRoomSlotModalTerm());
+    }
+  });
 }
 
 function initScheduleRoomSlotDraft(profile, term) {
-  scheduleRoomSlotDraft = expandScheduleSlotDraftEntries(profile?.blockSlots).map(s => ({
+  // 已有条目默认收起只读，点编辑再展开；空档案不自动塞时段
+  scheduleRoomSlotDraft = expandScheduleSlotDraftEntries(profile?.blockSlots, 'block').map(s => ({
     id: nextRoomSlotEntryId(),
-    ...s
+    ...s,
+    remark: String(s.remark || '').trim(),
+    editing: false
   }));
+  const legacyRemark = String(profile?.remark || '').trim();
+  if (legacyRemark && scheduleRoomSlotDraft.some(e => !e.remark)) {
+    scheduleRoomSlotDraft.forEach(e => {
+      if (!e.remark) e.remark = legacyRemark;
+    });
+  }
   renderScheduleRoomSlotEntries(term);
 }
 
+/** @deprecated 卡片保存改走 buildValidatedScheduleRoomSlotDraft；保留供旧调用兼容 */
 function validateScheduleRoomSlotDraftEntries() {
-  captureScheduleRoomSlotDraft();
-  for (const entry of scheduleRoomSlotDraft) {
-    const hasWhen = (entry.weekdays || []).length > 0;
-    const hasPeriod = (entry.periods || []).length > 0;
-    if (!hasWhen && !hasPeriod) continue;
-    if (!hasWhen || !hasPeriod) {
-      alert('每个不排课时段都需同时选择星期与节次');
-      return null;
-    }
-  }
-  const blockSlots = normalizeScheduleTeacherSlotList(scheduleRoomSlotDraft);
-  if (!blockSlots.length) {
-    alert('请至少维护一条不排课时段，并选择星期与节次');
+  const validated = buildValidatedScheduleRoomSlotDraft();
+  if (validated.error) {
+    alert(validated.error);
     return null;
   }
-  return blockSlots;
+  return validated.blockSlots;
 }
 
 function isScheduleRoomSlotModalEdit() {
@@ -36481,7 +38900,8 @@ function buildScheduleRoomSlotModalFilterOptions() {
   fill(buildingSel, buildings);
   fillScheduleRoomFloorSelect(floorSel, buildingSel?.value || '', floorSel?.value);
   fill(typeSel, types);
-  const modal = document.getElementById('modal-schedule-room-slot');
+  // 筛选项在选择器弹窗内
+  const modal = document.getElementById('modal-schedule-room-slot-picker');
   if (typeof enhanceAllSelects === 'function' && modal) enhanceAllSelects(modal);
 }
 
@@ -36492,60 +38912,203 @@ function onScheduleRoomSlotModalBuildingChange() {
   );
 }
 
-function renderScheduleRoomSlotModalSelectedRooms() {
-  const host = document.getElementById('schedule-modal-rs-selected-list');
-  const countEl = document.getElementById('schedule-modal-rs-selected-count');
-  const ids = [...scheduleRoomSlotModalSelectedRooms];
-  if (countEl) countEl.textContent = `已选 ${ids.length} 间`;
-  if (!host) return;
-  if (!ids.length) {
-    host.innerHTML = '<span class="schedule-modal-ts-selected-empty">尚未选择教室</span>';
-    return;
+/**
+ * 同步主弹窗「教室」摘要。
+ * 新增可多选：未选 / 单间名 /「已选 N 间：A、B…」；修改仍单间。
+ */
+function syncScheduleRoomSlotModalRoomSummary() {
+  const summary = document.getElementById('schedule-modal-rs-room-summary');
+  const clearBtn = document.getElementById('schedule-modal-rs-room-summary-clear');
+  // 修改态强制单间；新增允许多选
+  let ids = [...scheduleRoomSlotModalSelectedRooms];
+  if (isScheduleRoomSlotModalRoomLocked() && ids.length > 1) {
+    ids = ids.slice(0, 1);
+    scheduleRoomSlotModalSelectedRooms = new Set(ids);
   }
-  host.innerHTML = ids.map(room => {
-    return `<span class="schedule-modal-ts-selected-chip">
-      <span>${escapeHtml(room)}</span>
-      <button type="button" title="移除" onclick="toggleScheduleRoomSlotModalRoom('${escapeHtml(room)}', false)">×</button>
-    </span>`;
-  }).join('');
+  if (summary) {
+    if (!ids.length) {
+      summary.textContent = '请选择教室';
+      summary.classList.add('text-muted');
+    } else if (ids.length === 1) {
+      summary.textContent = ids[0];
+      summary.classList.remove('text-muted');
+    } else {
+      const shown = ids.slice(0, 3).join('、');
+      summary.textContent = ids.length <= 3
+        ? `已选 ${ids.length} 间：${shown}`
+        : `已选 ${ids.length} 间：${shown} 等`;
+      summary.classList.remove('text-muted');
+    }
+  }
+  // 修改态锁定教室：不显示 ×；新增态有已选才显示
+  const locked = isScheduleRoomSlotModalRoomLocked();
+  if (clearBtn) clearBtn.hidden = locked || ids.length === 0;
+}
+
+/** 修改教室不排课档案时教室不可更换 */
+function isScheduleRoomSlotModalRoomLocked() {
+  return !!(scheduleModalCtx?.type === 'room-slot' && scheduleModalCtx?.id);
+}
+
+/**
+ * 同步教室字段锁定态：修改时禁用「选择」、隐藏 ×、更新提示。
+ * @param {boolean} locked
+ */
+function syncScheduleRoomSlotModalRoomFieldLock(locked) {
+  const wrap = document.getElementById('schedule-modal-rs-room-wrap');
+  const pickBtn = document.getElementById('schedule-modal-rs-room-pick-btn');
+  const clearBtn = document.getElementById('schedule-modal-rs-room-summary-clear');
+  const hint = document.getElementById('schedule-modal-rs-room-hint');
+  if (wrap) wrap.classList.toggle('is-room-locked', !!locked);
+  if (pickBtn) {
+    pickBtn.disabled = !!locked;
+    pickBtn.hidden = !!locked;
+  }
+  if (clearBtn && locked) clearBtn.hidden = true;
+  if (hint) {
+    hint.textContent = locked
+      ? '修改时不可更换教室'
+      : '点击「选择」打开选择器，可多选教室；保存时每间教室各生成一条不排课配置；摘要旁 × 可取消已选';
+  }
+}
+
+/** 摘要旁 ×：清空已选教室（修改态不可用） */
+function clearScheduleRoomSlotModalSelection() {
+  if (isScheduleRoomSlotModalRoomLocked()) return;
+  scheduleRoomSlotModalSelectedRooms = new Set();
+  syncScheduleRoomSlotModalRoomSummary();
+}
+
+/** @deprecated 已选教室 chips 面板已去掉，保留函数避免旧调用报错 */
+function renderScheduleRoomSlotModalSelectedRooms() {
+  const countEl = document.getElementById('schedule-modal-rs-selected-count');
+  if (countEl) countEl.textContent = `已选 ${scheduleRoomSlotModalSelectedRooms.size} 间`;
+}
+
+/** @deprecated 请用 clearScheduleRoomSlotModalSelection / 选择器取消勾选 */
+function removeScheduleRoomSlotModalSelectedRoom(room) {
+  if (!room) return;
+  scheduleRoomSlotModalSelectedRooms.delete(room);
+  syncScheduleRoomSlotModalRoomSummary();
+}
+
+/**
+ * 教室选择器「确定」：未选不可用（规则021）；取消不受影响。
+ * 效果：有勾选才可点确定回写摘要；0 间选中则 disabled。
+ */
+function syncScheduleRoomSlotPickerConfirmBtn() {
+  const btn = document.getElementById('schedule-modal-rs-picker-confirm');
+  if (!btn) return;
+  const n = scheduleRoomSlotModalSelectedRooms.size;
+  btn.disabled = n < 1;
+  btn.title = n < 1 ? '请先勾选教室' : '确定并回写已选教室';
 }
 
 function updateScheduleRoomSlotModalSelectedCount() {
-  renderScheduleRoomSlotModalSelectedRooms();
-  const checkAll = document.getElementById('schedule-modal-rs-check-all');
-  const checkWrap = document.getElementById('schedule-modal-rs-checkall-wrap');
-  const isEdit = isScheduleRoomSlotModalEdit();
-  if (checkWrap) checkWrap.hidden = isEdit;
-  if (checkAll && !isEdit) {
-    const rooms = scheduleRoomSlotModalFilteredRooms;
-    checkAll.checked = rooms.length > 0 && rooms.every(r => scheduleRoomSlotModalSelectedRooms.has(r));
-    checkAll.indeterminate = !checkAll.checked && rooms.some(r => scheduleRoomSlotModalSelectedRooms.has(r));
+  const countEl = document.getElementById('schedule-modal-rs-selected-count');
+  const ids = [...scheduleRoomSlotModalSelectedRooms];
+  // 多选：已选 N 间；未选 →「未选择」
+  if (countEl) {
+    countEl.textContent = ids.length ? `已选 ${ids.length} 间` : '未选择';
   }
+  // 同步表头全选勾态（仅当前页可见行）
+  const all = document.getElementById('schedule-modal-rs-room-pick-all');
+  if (all) {
+    const boxes = [...document.querySelectorAll('#schedule-modal-rs-room-list .schedule-modal-rs-room-pick')];
+    all.checked = boxes.length > 0 && boxes.every(el => el.checked);
+    all.indeterminate = !all.checked && boxes.some(el => el.checked);
+  }
+  syncScheduleRoomSlotPickerConfirmBtn();
 }
+
+/** 教室不排课时段 · 选择器列表可排序列（表头 th-sortable） */
+const SCHEDULE_ROOM_SLOT_PICKER_SORT_COLUMNS = {
+  room: { get: r => r.room || '' },
+  building: { get: r => r.building || '' },
+  floor: {
+    get: r => r.floor,
+    type: 'number'
+  },
+  venueType: {
+    // 按展示文案排序（与表格「场地类型」列一致）
+    get: r => {
+      const venueType = typeof mapAdjustmentRoomVenueType === 'function'
+        ? mapAdjustmentRoomVenueType(r)
+        : (r.venueType || '');
+      return (typeof getScheduleVenueTypeLabel === 'function'
+        ? getScheduleVenueTypeLabel(venueType)
+        : '') || venueType || '';
+    }
+  },
+  roomType: { get: r => r.roomType || '' },
+  seats: { get: r => r.seats, type: 'number' }
+};
 
 function renderScheduleRoomSlotModalRoomPicker() {
   const host = document.getElementById('schedule-modal-rs-room-list');
+  const pagerEl = document.getElementById('schedule-modal-rs-room-pagination');
   if (!host) return;
   const roster = getScheduleRoomMetaForTimeSetting();
   const byRoom = new Map(roster.map(r => [r.room, r]));
-  const rows = scheduleRoomSlotModalFilteredRooms.map(room => byRoom.get(room)).filter(Boolean);
-  if (!rows.length) {
+  const allRows = scheduleRoomSlotModalFilteredRooms.map(room => byRoom.get(room)).filter(Boolean);
+  // 新增：checkbox 多选；修改态选择器不可开，此处仍按多选渲染
+  if (!allRows.length) {
     host.innerHTML = '<div class="schedule-modal-ts-teacher-empty">未找到匹配的教室</div>';
+    if (pagerEl) {
+      pagerEl.hidden = false;
+      renderListPagination('schedule-modal-rs-room-pagination', 'scheduleRoomSlotPicker', 0);
+    }
     updateScheduleRoomSlotModalSelectedCount();
     return;
   }
-  host.innerHTML = rows.map(r => {
+  // 先按表头排序，再分页（与全库其它 th-sortable 列表一致）
+  const sortedRows = sortListWithState(
+    allRows,
+    'scheduleRoomSlotPicker',
+    SCHEDULE_ROOM_SLOT_PICKER_SORT_COLUMNS,
+    (a, b) => String(a.room || '').localeCompare(String(b.room || ''), 'zh-CN', { numeric: true })
+  );
+  const paged = paginateListItems(sortedRows, 'scheduleRoomSlotPicker');
+  const rows = paged.items;
+  if (pagerEl) {
+    pagerEl.hidden = false;
+    renderListPagination('schedule-modal-rs-room-pagination', 'scheduleRoomSlotPicker', paged.total);
+  }
+  // 表头全选当前页；行内 checkbox 多选；数据列可排序
+  const body = rows.map(r => {
     const checked = scheduleRoomSlotModalSelectedRooms.has(r.room) ? ' checked' : '';
     const selected = checked ? ' is-selected' : '';
-    return `<label class="schedule-modal-ts-teacher-row schedule-modal-rs-room-row${selected}">
-      <input type="checkbox"${checked} onchange="toggleScheduleRoomSlotModalRoom('${escapeHtml(r.room)}', this.checked)">
-      <span class="schedule-modal-ts-teacher-main">${escapeHtml(r.room)}</span>
-      <span class="schedule-modal-ts-teacher-meta">${escapeHtml(r.building || '—')}</span>
-      <span class="schedule-modal-ts-teacher-meta">${escapeHtml(formatScheduleRoomFloorLabel(r.floor))}</span>
-      <span class="schedule-modal-ts-teacher-meta">${escapeHtml(r.roomType || '—')}</span>
-      <span class="schedule-modal-ts-teacher-meta">${escapeHtml(r.seats != null ? String(r.seats) : '—')}</span>
-    </label>`;
+    const venueType = typeof mapAdjustmentRoomVenueType === 'function'
+      ? mapAdjustmentRoomVenueType(r)
+      : (r.venueType || '');
+    const venueTypeLabel = (typeof getScheduleVenueTypeLabel === 'function'
+      ? getScheduleVenueTypeLabel(venueType)
+      : '') || venueType || '—';
+    return `<tr class="schedule-modal-rs-room-tr${selected}">
+      <td class="col-check"><input type="checkbox" class="schedule-modal-rs-room-pick" value="${escapeHtml(r.room)}"${checked} onchange="toggleScheduleRoomSlotModalRoom('${escapeHtml(r.room)}', this.checked)"></td>
+      <td class="col-center">${escapeHtml(r.room)}</td>
+      <td class="col-center">${escapeHtml(r.building || '—')}</td>
+      <td class="col-center">${escapeHtml(formatScheduleRoomFloorLabel(r.floor))}</td>
+      <td class="col-center">${escapeHtml(venueTypeLabel)}</td>
+      <td class="col-center">${escapeHtml(r.roomType || '—')}</td>
+      <td class="col-center">${escapeHtml(r.seats != null ? String(r.seats) : '—')}</td>
+    </tr>`;
   }).join('');
+  const listKey = 'scheduleRoomSlotPicker';
+  host.innerHTML = `<table class="data-table schedule-modal-rs-room-table">
+    <thead>
+      <tr>
+        <th class="col-check"><input type="checkbox" id="schedule-modal-rs-room-pick-all" aria-label="全选当前页" onchange="toggleScheduleRoomSlotModalRoomsAll(this.checked)"></th>
+        ${renderListSortTh(listKey, 'Venue Name', 'room', { center: true })}
+        ${renderListSortTh(listKey, '楼栋', 'building', { center: true })}
+        ${renderListSortTh(listKey, '楼层', 'floor', { center: true })}
+        ${renderListSortTh(listKey, '场地类型', 'venueType', { center: true })}
+        ${renderListSortTh(listKey, 'Venue Type', 'roomType', { center: true })}
+        ${renderListSortTh(listKey, '座位数', 'seats', { center: true })}
+      </tr>
+    </thead>
+    <tbody>${body}</tbody>
+  </table>`;
   updateScheduleRoomSlotModalSelectedCount();
 }
 
@@ -36553,6 +39116,8 @@ function applyScheduleRoomSlotModalFilters() {
   const roster = getScheduleRoomMetaForTimeSetting();
   const filtered = filterScheduleRoomRosterByModalFilters(roster, getScheduleRoomSlotModalFilters());
   scheduleRoomSlotModalFilteredRooms = filtered.map(r => r.room);
+  // 查询条件变化后回到第 1 页，避免停在空页
+  resetListPage('scheduleRoomSlotPicker');
   renderScheduleRoomSlotModalRoomPicker();
 }
 
@@ -36566,8 +39131,9 @@ function resetScheduleRoomSlotModalFilters() {
   applyScheduleRoomSlotModalFilters();
 }
 
+/** 勾选/取消一间教室（新增多选累加；修改态若误开则仍按单选） */
 function toggleScheduleRoomSlotModalRoom(room, checked) {
-  if (isScheduleRoomSlotModalEdit()) {
+  if (isScheduleRoomSlotModalRoomLocked()) {
     scheduleRoomSlotModalSelectedRooms = checked ? new Set([room]) : new Set();
   } else if (checked) {
     scheduleRoomSlotModalSelectedRooms.add(room);
@@ -36577,12 +39143,53 @@ function toggleScheduleRoomSlotModalRoom(room, checked) {
   renderScheduleRoomSlotModalRoomPicker();
 }
 
+/** 表头全选：勾选/取消当前页可见教室 */
 function toggleScheduleRoomSlotModalRoomsAll(checked) {
-  scheduleRoomSlotModalFilteredRooms.forEach(room => {
+  document.querySelectorAll('#schedule-modal-rs-room-list .schedule-modal-rs-room-pick').forEach(el => {
+    const room = el.value;
+    if (!room) return;
     if (checked) scheduleRoomSlotModalSelectedRooms.add(room);
     else scheduleRoomSlotModalSelectedRooms.delete(room);
   });
   renderScheduleRoomSlotModalRoomPicker();
+}
+
+/** 打开教室选择器弹窗；备份当前已选以便取消还原（修改态教室已锁定则不可打开） */
+function openScheduleRoomSlotPickerModal() {
+  if (isScheduleRoomSlotModalRoomLocked()) return;
+  scheduleRoomSlotPickerBackupRooms = new Set(scheduleRoomSlotModalSelectedRooms);
+  const title = document.getElementById('modal-schedule-room-slot-picker-title');
+  if (title) title.textContent = '选择教室';
+  buildScheduleRoomSlotModalFilterOptions();
+  resetListPage('scheduleRoomSlotPicker');
+  resetScheduleRoomSlotModalFilters();
+  openModal('modal-schedule-room-slot-picker');
+  syncScheduleRoomSlotPickerConfirmBtn();
+}
+
+/**
+ * 确定：关闭选择器并回写主弹窗摘要。
+ * 未选教室不可确定（规则021）；请用取消关闭。
+ */
+function confirmScheduleRoomSlotPicker() {
+  if (!scheduleRoomSlotModalSelectedRooms.size) {
+    alert('请先勾选至少一间教室');
+    syncScheduleRoomSlotPickerConfirmBtn();
+    return;
+  }
+  scheduleRoomSlotPickerBackupRooms = null;
+  closeModal('modal-schedule-room-slot-picker');
+  syncScheduleRoomSlotModalRoomSummary();
+}
+
+/** 取消：还原打开选择器前的已选集合 */
+function cancelScheduleRoomSlotPicker() {
+  if (scheduleRoomSlotPickerBackupRooms) {
+    scheduleRoomSlotModalSelectedRooms = new Set(scheduleRoomSlotPickerBackupRooms);
+  }
+  scheduleRoomSlotPickerBackupRooms = null;
+  closeModal('modal-schedule-room-slot-picker');
+  syncScheduleRoomSlotModalRoomSummary();
 }
 
 function openScheduleRoomSlotModal(id, termCode) {
@@ -36595,20 +39202,58 @@ function openScheduleRoomSlotModal(id, termCode) {
   scheduleModalCtx = { type: 'room-slot', id: id || null, term };
   document.getElementById('modal-schedule-room-slot-title').textContent = isEdit ? '修改教室不排课时段' : '新增教室不排课时段';
   fillScheduleTimeModalTermSelect('schedule-modal-rs-term', term, 'room-slot');
-  const hint = document.getElementById('schedule-modal-rs-room-hint');
-  if (hint) {
-    hint.textContent = isEdit
-      ? '可按教室名称 / 楼栋 / 楼层 / 教室类型筛选后选择一间教室'
-      : '可按教室名称 / 楼栋 / 楼层 / 教室类型筛选后勾选教室，可为多间教室设置同一套时段';
-  }
+  const termSel = document.getElementById('schedule-modal-rs-term');
+  // 修改态学期与教室均锁定（与档案主键一致，不可换教室/学期）
+  if (termSel) termSel.disabled = isEdit;
   scheduleRoomSlotModalSelectedRooms = isEdit && profile.room
     ? new Set([profile.room])
     : new Set();
-  buildScheduleRoomSlotModalFilterOptions();
-  resetScheduleRoomSlotModalFilters();
+  scheduleRoomSlotPickerBackupRooms = null;
+  syncScheduleRoomSlotModalRoomFieldLock(isEdit);
+  // 主弹窗仅展示摘要；筛选列表在选择器弹窗内按需加载
+  syncScheduleRoomSlotModalRoomSummary();
   initScheduleRoomSlotDraft(profile, term);
-  document.getElementById('schedule-modal-rs-remark').value = profile?.remark || '';
+  // 档案级 #schedule-modal-rs-remark 已废弃，备注在时段卡片内
+  // document.getElementById('schedule-modal-rs-remark').value = profile?.remark || '';
   openModal('modal-schedule-room-slot');
+  // 打开后记基线，关闭时对比是否有未保存修改
+  markScheduleRoomSlotModalBaseline();
+}
+
+/** 教室弹窗脏检查基线（打开/保存成功后刷新） */
+let scheduleRoomSlotModalBaseline = '';
+
+/**
+ * 教室弹窗内容指纹：学期 + 已选教室 + 不排课时段草稿（忽略 editing/_editSnapshot）。
+ */
+function buildScheduleRoomSlotModalFingerprint() {
+  captureScheduleRoomSlotDraft();
+  const draft = (scheduleRoomSlotDraft || []).map(e => ({
+    id: e.id,
+    weekFrom: Number(e.weekFrom) || 1,
+    weekTo: Number(e.weekTo) || Number(e.weekFrom) || 1,
+    weekdays: uniqueSortedNumbers(e.weekdays || []),
+    periods: uniqueSortedNumbers(e.periods || []),
+    remark: String(e.remark || '').trim()
+  }));
+  return JSON.stringify({
+    term: document.getElementById('schedule-modal-rs-term')?.value || '',
+    rooms: [...scheduleRoomSlotModalSelectedRooms].sort(),
+    draft
+  });
+}
+
+function markScheduleRoomSlotModalBaseline() {
+  scheduleRoomSlotModalBaseline = buildScheduleRoomSlotModalFingerprint();
+}
+
+function isScheduleRoomSlotModalDirty() {
+  return buildScheduleRoomSlotModalFingerprint() !== scheduleRoomSlotModalBaseline;
+}
+
+/** 关闭教室弹窗：有未保存修改时由 closeModal 统一 confirm */
+function requestCloseScheduleRoomSlotModal() {
+  closeModal('modal-schedule-room-slot');
 }
 
 function onScheduleModalRoomSlotTermChange() {
@@ -36618,33 +39263,37 @@ function onScheduleModalRoomSlotTermChange() {
   renderScheduleRoomSlotEntries(term);
 }
 
-function saveScheduleRoomSlotModal() {
+/**
+ * 写入教室不排课档案（卡片「保存」或旧底部保存入口）。
+ * @param {{ keepOpen?: boolean, entryId?: string, silentAlert?: boolean }} [opts]
+ * @returns {{ ok: boolean, error?: string, alerted?: boolean }}
+ */
+function persistScheduleRoomSlotModal(opts = {}) {
+  const keepOpen = !!opts.keepOpen;
+  const silentAlert = !!opts.silentAlert || !!opts.entryId;
+  const fail = (error, didAlert = false) => {
+    if (!silentAlert && error) alert(error);
+    return { ok: false, error, alerted: !silentAlert || didAlert };
+  };
   const term = document.getElementById('schedule-modal-rs-term')?.value || '';
-  if (!term) { alert('请选择学年学期'); return; }
+  if (!term) return fail('请选择学年学期');
   const cfg = ensureScheduleTimeConfig(term);
-  const blockSlots = validateScheduleRoomSlotDraftEntries();
-  if (!blockSlots) return;
-  const remark = document.getElementById('schedule-modal-rs-remark')?.value.trim() || '';
+  const validated = buildValidatedScheduleRoomSlotDraft();
+  if (validated.error) return fail(validated.error);
+  const { blockSlots } = validated;
+  // 档案级 remark 已废弃：备注写在各 blockSlots 条目上
+  const remark = '';
 
   if (scheduleModalCtx.id) {
     const selectedRooms = [...scheduleRoomSlotModalSelectedRooms];
-    if (selectedRooms.length !== 1) {
-      alert('请选择一间教室');
-      return;
-    }
+    if (selectedRooms.length !== 1) return fail('请选择一间教室');
     const roomName = selectedRooms[0];
     const meta = getScheduleRoomMetaByName(roomName);
-    if (!meta) {
-      alert('请选择教室');
-      return;
-    }
+    if (!meta) return fail('请选择教室');
     const duplicate = (cfg.roomSlotProfiles || []).find(p =>
       p.room === roomName && p.id !== scheduleModalCtx.id
     );
-    if (duplicate) {
-      alert('该教室在该学年学期已存在不排课时段配置，请直接修改原记录');
-      return;
-    }
+    if (duplicate) return fail('该教室在该学年学期已存在不排课时段配置，请直接修改原记录');
     const data = {
       room: meta.room,
       building: meta.building,
@@ -36676,17 +39325,18 @@ function saveScheduleRoomSlotModal() {
       before,
       after
     });
-    closeModal('modal-schedule-room-slot');
+    scheduleModalCtx.term = term;
     renderScheduleRoomSlotTable();
-    return;
+    // 落库成功后刷新基线，避免关闭误报未保存
+    markScheduleRoomSlotModalBaseline();
+    if (!keepOpen) closeModal('modal-schedule-room-slot', { force: true });
+    return { ok: true };
   }
 
+  // 新增：可多选教室，保存时每间各生成一条档案（时段配置相同）
   const selectedRooms = [...scheduleRoomSlotModalSelectedRooms];
-  if (!selectedRooms.length) {
-    alert('请先筛选并勾选至少一间教室');
-    return;
-  }
-  let created = 0;
+  if (!selectedRooms.length) return fail('请选择教室');
+  const toCreate = [];
   const skipped = [];
   selectedRooms.forEach(roomName => {
     const meta = getScheduleRoomMetaByName(roomName);
@@ -36695,6 +39345,19 @@ function saveScheduleRoomSlotModal() {
       skipped.push(meta.room);
       return;
     }
+    toCreate.push(meta);
+  });
+  if (!toCreate.length) {
+    return fail(skipped.length
+      ? `所选教室在该学年学期均已存在不排课时段配置：${skipped.join('、')}`
+      : '请选择教室');
+  }
+  const createdIds = [];
+  toCreate.forEach(meta => {
+    // 每间教室独立一条：深拷贝时段，避免多档案共用同一数组引用
+    const slotsCopy = typeof cloneEntitySnapshot === 'function'
+      ? cloneEntitySnapshot(blockSlots)
+      : (blockSlots || []).map(s => ({ ...s, weekdays: [...(s.weekdays || [])], periods: [...(s.periods || [])] }));
     const rowId = nextScheduleRoomSlotId();
     const data = {
       room: meta.room,
@@ -36702,10 +39365,11 @@ function saveScheduleRoomSlotModal() {
       floor: meta.floor,
       roomType: meta.roomType,
       seats: meta.seats,
-      blockSlots,
+      blockSlots: slotsCopy,
       remark
     };
     cfg.roomSlotProfiles.push({ id: rowId, ...data });
+    createdIds.push(rowId);
     appendEntityChangeLog({
       entityType: 'schedule-room-slot',
       entityId: rowId,
@@ -36714,14 +39378,36 @@ function saveScheduleRoomSlotModal() {
       before: null,
       after: cloneEntitySnapshot({ id: rowId, ...data })
     });
-    created += 1;
   });
-  closeModal('modal-schedule-room-slot');
+  // 仅创建 1 间且 keepOpen（如卡片内保存）时切到编辑态；多间一律关闭列表刷新
+  if (toCreate.length === 1 && keepOpen) {
+    scheduleModalCtx.id = createdIds[0];
+    scheduleModalCtx.term = term;
+    scheduleRoomSlotModalSelectedRooms = new Set([toCreate[0].room]);
+    syncScheduleRoomSlotModalRoomFieldLock(true);
+    syncScheduleRoomSlotModalRoomSummary();
+  } else {
+    scheduleModalCtx.id = null;
+    scheduleModalCtx.term = term;
+  }
   renderScheduleRoomSlotTable();
-  const skipHint = skipped.length
-    ? `；跳过已存在 ${skipped.length} 间（${skipped.slice(0, 5).join('、')}${skipped.length > 5 ? '…' : ''}）`
-    : '';
-  alert(`成功新增 ${created} 间${skipHint}`);
+  markScheduleRoomSlotModalBaseline();
+  if (!keepOpen || toCreate.length > 1) {
+    closeModal('modal-schedule-room-slot', { force: true });
+    const names = toCreate.map(m => m.room).join('、');
+    const skipTip = skipped.length ? `；已跳过已存在：${skipped.join('、')}` : '';
+    alert(toCreate.length === 1
+      ? `已新增教室不排课时段：${names}${skipTip}`
+      : `已为 ${toCreate.length} 间教室分别新增不排课时段：${names}${skipTip}`);
+  }
+  return { ok: true };
+}
+
+/** 弹窗底部「保存」：校验全部完整时段后写入档案并关闭 */
+function saveScheduleRoomSlotModal() {
+  const result = persistScheduleRoomSlotModal({ keepOpen: false });
+  if (!result?.ok && result?.error && !result.alerted) alert(result.error);
+  return !!(result && result.ok);
 }
 
 /*
@@ -37175,7 +39861,9 @@ function isScheduleModuleSettingScheduleAllDisabled(row) {
 }
 
 /**
- * 应用排课侧勾选联动（调课与排课可并存，不再互斥）。
+ * 应用排课模块勾选联动。
+ * 已拍板：排课时间设置 ↔ 调课管理同开同关（立刻自动联动）；
+ * 关时间设置仅强开排课权限时，调课必须关；同开时靠时间窗隔绝而非模块互斥。
  * @param {object} row 当前学期行
  * @param {string} changedKey 本次勾选的字段
  * @param {boolean} nextDisabled true=勾选禁用，false=取消勾选开放
@@ -37194,33 +39882,49 @@ function applyScheduleModuleSettingCascade(row, changedKey, nextDisabled) {
   const key = String(changedKey || '');
   const disabled = !!nextDisabled;
 
-  // 弃用【3】开放调课须先关排课并强关排课时间。原因：产品改为可并存，靠学期开放时间窗口控制
-  // if (key === 'adjustment' && !disabled) { ... reject / force disable schedule ... }
+  // 弃用：可并存、不联动（改 timeSetting 不改 adjustment）。原因：已拍板同开同关
+  // 弃用：开放调课须先关排课并强关排课时间（旧互斥）。原因：同开靠窗隔绝
 
   next[key] = disabled;
 
-  // 【1】开放排课时间设置：排课权限列默认开放；不再强制关掉调课管理
-  if (key === 'timeSetting' && !disabled) {
-    next.scheduleTime = false;
-    next.autoScheduleTime = false; // store 兼容字段一并开放，表头本次不展示
-    next.scheduleRoom = false;
-    // 原：next.adjustment = true; // 弃用。原因：排课与调课可同时开
+  // 【1】排课时间设置 ↔ 调课管理：勾选态始终一致
+  if (key === 'timeSetting') {
+    next.adjustment = disabled;
+    if (!disabled) {
+      // 开放时间设置：排课权限列默认开放
+      next.scheduleTime = false;
+      next.autoScheduleTime = false; // store 兼容字段一并开放，表头本次不展示
+      next.scheduleRoom = false;
+    }
     return { row: next, rejected: false, rejectMessage: '' };
   }
 
-  // 【2】排课权限：禁用勾选时排课时间设置也禁用；不再因排课开放而关掉调课
+  if (key === 'adjustment') {
+    // 调课不可无时间设置强开：同步时间设置；开放时顺带开放排课权限列
+    next.timeSetting = disabled;
+    if (!disabled) {
+      next.scheduleTime = false;
+      next.autoScheduleTime = false;
+      next.scheduleRoom = false;
+    }
+    return { row: next, rejected: false, rejectMessage: '' };
+  }
+
+  // 【2】排课权限：禁用任一列 → 排课时间设置禁用，并同关调课（强开排课场景）
   if (SCHEDULE_MODULE_SETTING_SCHEDULE_KEYS.includes(key)) {
     if (disabled) {
-      // 勾选禁用任一排课列 → 排课时间设置一并禁用（联动可见）
       next.timeSetting = true;
+      next.adjustment = true;
     }
     if (isScheduleModuleSettingScheduleAllDisabled(next)) {
       next.timeSetting = true;
+      next.adjustment = true;
     }
-    // 原：排课仍开放时 next.adjustment = true。弃用。原因：取消排课/调课互斥
   }
 
-  // 调课管理：仅切换自身；关=真不可用，开=按学期开放时间窗口（无排课互斥）
+  // 兜底：时间设置已关时调课不得仍开
+  if (next.timeSetting) next.adjustment = true;
+
   return { row: next, rejected: false, rejectMessage: '' };
 }
 
@@ -37287,7 +39991,7 @@ function renderScheduleModuleSettingPage() {
       const checked = !!row[m.key];
       const lockedClass = checked ? ' is-locked' : '';
       const groupClass = m.group ? ` schedule-module-group-${m.group}` : '';
-      // 弃用：排课开放时锁定调课勾选。原因：排课与调课可并存
+      // 弃用：排课开放时锁定调课勾选（旧互斥）。原因：改为同开同关 + 窗隔绝
       // const blockOpenAdjustment = m.key === 'adjustment' && scheduleOpen && checked;
       return `<td class="col-center schedule-module-lock-cell${lockedClass}${groupClass}"><input type="checkbox" aria-label="${escapeHtml(m.label)}"${checked ? ' checked' : ''} onchange="onScheduleModuleSettingToggle('${escapeHtml(code)}','${m.key}',this.checked)"></td>`;
     }).join('');
@@ -37430,30 +40134,84 @@ function saveScheduleTimeSettingBase() {
 }
 
 function collectScheduleBlackoutRows() {
+  const filters = readScheduleTimeSettingWeekDayFilters('blackout');
   const rows = [];
   getScheduleTimeSettingTermsForList('blackout').forEach(term => {
     (ensureScheduleTimeConfig(term).blackouts || []).forEach(b => {
-      rows.push({ ...b, termCode: term });
+      const normalized = normalizeScheduleBlackoutRow(b);
+      if (!scheduleSlotMatchesWeekDayFilters(normalized, filters)) return;
+      rows.push({ ...normalized, termCode: term });
     });
   });
   return rows;
 }
 
+/** 不排课列表可排序列（勾选/序号/操作/备注不排序） */
+const SCHEDULE_BLACKOUT_LIST_SORT_COLUMNS = {
+  termCode: { get: r => r.termCode || '' },
+  weeks: {
+    get: r => (Number(r.weekFrom) || 0) * 1000 + (Number(r.weekTo) || Number(r.weekFrom) || 0),
+    type: 'number'
+  },
+  weekday: {
+    get: r => uniqueSortedNumbers(normalizeScheduleConfigWeekdays(r))[0] || Number(r.weekday) || 0,
+    type: 'number'
+  },
+  period: {
+    get: r => {
+      const ps = normalizeScheduleBlackoutPeriods(r);
+      return ps[0] || 0;
+    },
+    type: 'number'
+  }
+  // 备注列不可排序（BR018）：原 remark getter 已停用
+  // remark: { get: r => String(r.remark || '').trim() }
+};
+
+function renderScheduleBlackoutTableHead() {
+  const thead = document.getElementById('schedule-blackout-head');
+  if (!thead) return;
+  const listKey = 'scheduleBlackoutList';
+  thead.innerHTML = `<tr>
+    <th class="col-check"><input type="checkbox" id="schedule-blackout-check-all" onchange="toggleScheduleBlackoutCheckAll(this.checked)"></th>
+    <th class="col-index">序号</th>
+    ${renderListSortTh(listKey, '学年学期', 'termCode', { center: true })}
+    ${renderListSortTh(listKey, '周次', 'weeks', { center: true })}
+    ${renderListSortTh(listKey, '星期', 'weekday', { center: true })}
+    ${renderListSortTh(listKey, '时段', 'period', { center: true })}
+    <th>不排课备注</th>
+    <th class="col-center">操作</th>
+  </tr>`;
+}
+
 function renderScheduleBlackoutTable() {
   const tbody = document.getElementById('schedule-blackout-body');
   if (!tbody) return;
-  const rows = collectScheduleBlackoutRows();
+  fillScheduleTimeSettingWeekDayFilterControls('blackout');
+  renderScheduleBlackoutTableHead();
+  const rows = sortListWithState(
+    collectScheduleBlackoutRows(),
+    'scheduleBlackoutList',
+    SCHEDULE_BLACKOUT_LIST_SORT_COLUMNS,
+    (a, b) => String(a.id || '').localeCompare(String(b.id || ''), 'zh-CN', { numeric: true })
+  );
   if (!rows.length) {
-    // colspan：勾选+序号+学年学期+Day+节次+备注+操作
-    renderScheduleEmptyRow(tbody, 7, '暂无不排课节次，请点击「新增」');
+    // colspan：勾选+序号+学年学期+周次+Day+节次+备注+操作
+    renderScheduleEmptyRow(tbody, 8, '暂无不排课节次，请点击「新增」');
+    const checkAll = document.getElementById('schedule-blackout-check-all');
+    if (checkAll) {
+      checkAll.checked = false;
+      checkAll.indeterminate = false;
+    }
     return;
   }
   tbody.innerHTML = rows.map((row, idx) => `<tr>
     <td class="col-check"><input type="checkbox" onchange="toggleScheduleBlackoutCheck('${row.id}', this.checked)"${scheduleBlackoutSelectedIds.has(row.id) ? ' checked' : ''}></td>
     <td class="col-index">${idx + 1}</td>
     <td class="col-center">${escapeHtml(formatCourseTermDisplay(row.termCode))}</td>
-    <td class="col-center">${escapeHtml(getScheduleWeekdayLabel(row.weekday))}</td>
-    <td class="col-center">${escapeHtml(formatScheduleBlackoutPeriods(row))}</td>
+    <td class="col-center">${escapeHtml(formatScheduleConfigWeekRangeLabel(row))}</td>
+    <td class="col-center">${escapeHtml(formatScheduleWeekdayMultiLabel(normalizeScheduleConfigWeekdays(row)) || getScheduleWeekdayLabel(row.weekday) || '—')}</td>
+    <td class="col-center">${escapeHtml(formatScheduleBlackoutPeriods(row, row.termCode))}</td>
     <td>${escapeHtml(row.remark || '—')}</td>
     ${scheduleOpsCell(
       `openScheduleBlackoutModal('${row.id}','${escapeHtml(row.termCode)}')`,
@@ -37461,10 +40219,15 @@ function renderScheduleBlackoutTable() {
       {
         entityType: 'schedule-blackout',
         entityId: row.id,
-        entityLabel: `${getScheduleWeekdayLabel(row.weekday)} ${formatScheduleBlackoutPeriods(row)}`
+        entityLabel: `${formatScheduleConfigWeekRangeLabel(row)} ${formatScheduleWeekdayMultiLabel(normalizeScheduleConfigWeekdays(row)) || getScheduleWeekdayLabel(row.weekday)} ${formatScheduleBlackoutPeriods(row)}`
       }
     )}
   </tr>`).join('');
+  const checkAll = document.getElementById('schedule-blackout-check-all');
+  if (checkAll) {
+    checkAll.checked = rows.length > 0 && rows.every(r => scheduleBlackoutSelectedIds.has(r.id));
+    checkAll.indeterminate = scheduleBlackoutSelectedIds.size > 0 && !checkAll.checked;
+  }
 }
 
 function bindScheduleBlackoutFields(cfg) {
@@ -37539,27 +40302,338 @@ function deleteSelectedScheduleBlackouts() {
   renderScheduleBlackoutTable();
 }
 
+/**
+ * 配置类弹窗（不排课 / 选修占位）节次下拉多选：kind = 'blackout' | 'elective'
+ * DOM id 约定：schedule-modal-{kind}-periods / -display / -dropdown / -btn / -ms / -term
+ */
+function getScheduleConfigPeriodSelected(kind) {
+  return [...document.querySelectorAll(`#schedule-modal-${kind}-periods input:checked`)]
+    .map(el => Number(el.value))
+    .filter(n => n > 0)
+    .sort((a, b) => a - b);
+}
+
+/** 同步触发器文案；连续节次合并为起止钟点，示例：[1,2]→「8:00 AM-10:00 AM」 */
+function syncScheduleConfigPeriodDisplay(kind, term) {
+  const display = document.getElementById(`schedule-modal-${kind}-periods-display`);
+  if (!display) return;
+  const selected = getScheduleConfigPeriodSelected(kind);
+  if (!selected.length) {
+    display.textContent = '请选择';
+    display.classList.add('placeholder');
+    return;
+  }
+  display.classList.remove('placeholder');
+  display.textContent = formatSchedulePeriodMultiLabel(selected, term) || `已选 ${selected.length} 项`;
+}
+
+/**
+ * 填充节次下拉多选选项。
+ * 作用：把课表节次渲染为勾选行；保留已选；刷新触发器文案。
+ * 选修：对同学期其他占位已占用的节次禁选（disabled +「已占用」）。
+ */
+function fillScheduleConfigPeriodMultiselect(kind, term, selectedSet) {
+  const host = document.getElementById(`schedule-modal-${kind}-periods`);
+  if (!host) return;
+  let selectedNums = selectedSet instanceof Set
+    ? [...selectedSet].map(Number)
+    : uniqueSortedNumbers(selectedSet || []);
+  let taken = new Set();
+  if (kind === 'elective') {
+    const weeks = readScheduleConfigModalWeekRange('elective', term);
+    const weekdays = getScheduleElectiveWeekdaySelected();
+    taken = getScheduleElectiveTakenPeriods(
+      term,
+      scheduleModalCtx?.id || null,
+      weeks.weekFrom,
+      weeks.weekTo,
+      weekdays
+    );
+    // 去掉已被他人占用的勾选（防御）
+    selectedNums = selectedNums.filter(n => !taken.has(n));
+  }
+  const selected = new Set(selectedNums);
+  const periods = ensureSchedulePeriods(term);
+  if (!periods.length) {
+    host.innerHTML = '<div class="clo-multiselect-empty">请先维护课表节次</div>';
+    syncScheduleConfigPeriodDisplay(kind, term);
+    return;
+  }
+  host.innerHTML = periods.map(p => {
+    const label = formatScheduleSettingPeriodLabel(p.periodNo, term) || `第 ${p.periodNo} 节`;
+    const checked = selected.has(p.periodNo) ? ' checked' : '';
+    const disabled = taken.has(p.periodNo) && !selected.has(p.periodNo);
+    const tip = disabled ? ' title="该节次已被其他选修占位占用"' : '';
+    return `<label class="clo-multiselect-option${disabled ? ' is-disabled' : ''}" onclick="event.stopPropagation()"${tip}>
+      <input type="checkbox" value="${p.periodNo}"${checked}${disabled ? ' disabled' : ''} onchange="onScheduleConfigPeriodCheck('${kind}')">
+      <span>${escapeHtml(label)}${disabled ? '（已占用）' : ''}</span>
+    </label>`;
+  }).join('');
+  syncScheduleConfigPeriodDisplay(kind, term);
+}
+
+function onScheduleConfigPeriodCheck(kind) {
+  const term = document.getElementById(`schedule-modal-${kind}-term`)?.value
+    || getSelectedScheduleTimeSettingTerm(kind);
+  syncScheduleConfigPeriodDisplay(kind, term);
+}
+
+function closeScheduleConfigPeriodDropdown(kind) {
+  const dd = document.getElementById(`schedule-modal-${kind}-periods-dropdown`);
+  const btn = document.getElementById(`schedule-modal-${kind}-periods-btn`);
+  if (dd) dd.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleScheduleConfigPeriodDropdown(kind, event) {
+  if (event) event.stopPropagation();
+  const dd = document.getElementById(`schedule-modal-${kind}-periods-dropdown`);
+  const btn = document.getElementById(`schedule-modal-${kind}-periods-btn`);
+  if (!dd) return;
+  const willOpen = dd.hidden;
+  // 打开当前时先关另一个配置弹窗的节次下拉，以及不排课/选修星期下拉
+  ['blackout', 'elective'].forEach(k => {
+    if (k !== kind) closeScheduleConfigPeriodDropdown(k);
+  });
+  if (typeof closeScheduleBlackoutWeekdayDropdown === 'function') closeScheduleBlackoutWeekdayDropdown();
+  if (typeof closeScheduleElectiveWeekdayDropdown === 'function') closeScheduleElectiveWeekdayDropdown();
+  dd.hidden = !willOpen;
+  if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
+// 点击弹窗外关闭不排课/选修节次下拉（只绑一次）
+if (typeof document !== 'undefined' && !window.__scheduleConfigPeriodMsDocCloseBound) {
+  document.addEventListener('click', e => {
+    if (e.target?.closest?.('#schedule-modal-blackout-periods-ms')) return;
+    if (e.target?.closest?.('#schedule-modal-elective-periods-ms')) return;
+    closeScheduleConfigPeriodDropdown('blackout');
+    closeScheduleConfigPeriodDropdown('elective');
+  });
+  window.__scheduleConfigPeriodMsDocCloseBound = true;
+}
+
+// 兼容旧选修专用函数名（已并入 fillScheduleConfigPeriodMultiselect）
+// function getScheduleElectivePeriodSelected() { return getScheduleConfigPeriodSelected('elective'); }
+// function fillScheduleElectivePeriodMultiselect(term, selectedSet) { fillScheduleConfigPeriodMultiselect('elective', term, selectedSet); }
+// function closeScheduleElectivePeriodDropdown() { closeScheduleConfigPeriodDropdown('elective'); }
+// function toggleScheduleElectivePeriodDropdown(event) { toggleScheduleConfigPeriodDropdown('elective', event); }
+
+/** 两段教学周是否相交。示例：1-8 与 8-14 相交；1-7 与 8-14 不相交 */
+function scheduleConfigWeekRangesOverlap(aFrom, aTo, bFrom, bTo) {
+  const af = Number(aFrom) || 1;
+  const at = Number(aTo) || af;
+  const bf = Number(bFrom) || 1;
+  const bt = Number(bTo) || bf;
+  return !(at < bf || bt < af);
+}
+
+/**
+ * 同学期其他选修占位已占用的星期（与当前起止周相交才算占用）。
+ * excludeId：编辑本条时排除自身，避免把自己的星期禁选。
+ */
+function getScheduleElectiveTakenWeekdays(term, excludeId, weekFrom, weekTo) {
+  const taken = new Set();
+  (ensureScheduleTimeConfig(term).electiveSlots || []).forEach(raw => {
+    if (excludeId && raw.id === excludeId) return;
+    const row = normalizeScheduleElectiveSlotRow(raw);
+    if (!scheduleConfigWeekRangesOverlap(weekFrom, weekTo, row.weekFrom, row.weekTo)) return;
+    normalizeScheduleElectiveWeekdays(row).forEach(d => taken.add(d));
+  });
+  return taken;
+}
+
+/**
+ * 同学期其他选修占位、在所选星期 ∩ 起止周上已占用的节次。
+ * 作用：节次下拉里禁选已占用项，避免重复占位。
+ */
+function getScheduleElectiveTakenPeriods(term, excludeId, weekFrom, weekTo, weekdays) {
+  const taken = new Set();
+  const daySet = new Set(uniqueSortedNumbers(weekdays || []));
+  if (!daySet.size) return taken;
+  (ensureScheduleTimeConfig(term).electiveSlots || []).forEach(raw => {
+    if (excludeId && raw.id === excludeId) return;
+    const row = normalizeScheduleElectiveSlotRow(raw);
+    if (!scheduleConfigWeekRangesOverlap(weekFrom, weekTo, row.weekFrom, row.weekTo)) return;
+    const rowDays = normalizeScheduleElectiveWeekdays(row);
+    if (!rowDays.some(d => daySet.has(d))) return;
+    normalizeScheduleBlackoutPeriods(row).forEach(p => taken.add(p));
+  });
+  return taken;
+}
+
+/** 读取选修占位弹窗已勾选星期 */
+function getScheduleElectiveWeekdaySelected() {
+  return [...document.querySelectorAll('#schedule-modal-elective-weekdays input:checked')]
+    .map(el => Number(el.value))
+    .filter(n => n >= 1 && n <= 7)
+    .sort((a, b) => a - b);
+}
+
+/** 同步 Day 下拉触发器文案；示例：周一、周三；超过 2 项显示「已选 N 项」 */
+function syncScheduleElectiveWeekdayDisplay() {
+  const display = document.getElementById('schedule-modal-elective-weekdays-display');
+  if (!display) return;
+  const selected = getScheduleElectiveWeekdaySelected();
+  if (!selected.length) {
+    display.textContent = '请选择';
+    display.classList.add('placeholder');
+    return;
+  }
+  display.classList.remove('placeholder');
+  const labels = selected.map(v => getScheduleWeekdayLabel(v));
+  display.textContent = labels.length <= 2 ? labels.join('、') : `已选 ${labels.length} 项`;
+}
+
+/**
+ * 填充选修占位星期下拉多选。
+ * 作用：渲染周一～周日；其他记录已占用的星期禁选（disabled）；保留本条已选。
+ */
+function fillScheduleElectiveWeekdayMultiselect(selectedSet) {
+  const host = document.getElementById('schedule-modal-elective-weekdays');
+  if (!host) return;
+  const term = document.getElementById('schedule-modal-elective-term')?.value
+    || scheduleModalCtx?.term
+    || getSelectedScheduleTimeSettingTerm('elective');
+  const weeks = readScheduleConfigModalWeekRange('elective', term);
+  const taken = getScheduleElectiveTakenWeekdays(
+    term,
+    scheduleModalCtx?.id || null,
+    weeks.weekFrom,
+    weeks.weekTo
+  );
+  let selected = selectedSet instanceof Set
+    ? [...selectedSet]
+    : uniqueSortedNumbers(selectedSet || []);
+  // 去掉已被他人占用的勾选（防御）；新增默认值若已被占则改选第一个空闲日
+  selected = selected.filter(d => !taken.has(d));
+  if (!selected.length) {
+    const free = SCHEDULE_WEEKDAYS.map(w => w.value).find(v => !taken.has(v));
+    if (free) selected = [free];
+  }
+  const selectedSetFinal = new Set(selected);
+  host.innerHTML = SCHEDULE_WEEKDAYS.map(w => {
+    const checked = selectedSetFinal.has(w.value) ? ' checked' : '';
+    const disabled = taken.has(w.value) && !selectedSetFinal.has(w.value);
+    const tip = disabled ? ' title="该星期已被其他选修占位占用"' : '';
+    return `<label class="clo-multiselect-option${disabled ? ' is-disabled' : ''}" onclick="event.stopPropagation()"${tip}>
+      <input type="checkbox" value="${w.value}"${checked}${disabled ? ' disabled' : ''} onchange="onScheduleElectiveWeekdayCheck()">
+      <span>${escapeHtml(w.label)}${disabled ? '（已占用）' : ''}</span>
+    </label>`;
+  }).join('');
+  syncScheduleElectiveWeekdayDisplay();
+}
+
+function onScheduleElectiveWeekdayCheck() {
+  syncScheduleElectiveWeekdayDisplay();
+  // 星期变更后，按新星期集合刷新节次禁选态
+  refreshScheduleElectivePeriodTakenState();
+}
+
+/** 按当前星期/周次，重填节次下拉并禁选已占用节次 */
+function refreshScheduleElectivePeriodTakenState() {
+  const term = document.getElementById('schedule-modal-elective-term')?.value
+    || scheduleModalCtx?.term
+    || getSelectedScheduleTimeSettingTerm('elective');
+  if (!term) return;
+  const keep = getScheduleConfigPeriodSelected('elective');
+  fillScheduleConfigPeriodMultiselect('elective', term, keep);
+}
+
+function closeScheduleElectiveWeekdayDropdown() {
+  const dd = document.getElementById('schedule-modal-elective-weekdays-dropdown');
+  const btn = document.getElementById('schedule-modal-elective-weekdays-btn');
+  if (dd) dd.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleScheduleElectiveWeekdayDropdown(event) {
+  if (event) event.stopPropagation();
+  const dd = document.getElementById('schedule-modal-elective-weekdays-dropdown');
+  const btn = document.getElementById('schedule-modal-elective-weekdays-btn');
+  if (!dd) return;
+  const willOpen = dd.hidden;
+  closeScheduleConfigPeriodDropdown('elective');
+  closeScheduleConfigPeriodDropdown('blackout');
+  if (typeof closeScheduleBlackoutWeekdayDropdown === 'function') closeScheduleBlackoutWeekdayDropdown();
+  dd.hidden = !willOpen;
+  if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
+if (typeof document !== 'undefined' && !window.__scheduleElectiveWeekdayMsDocCloseBound) {
+  document.addEventListener('click', e => {
+    if (e.target?.closest?.('#schedule-modal-elective-weekdays-ms')) return;
+    closeScheduleElectiveWeekdayDropdown();
+  });
+  window.__scheduleElectiveWeekdayMsDocCloseBound = true;
+}
+
 function openScheduleElectiveSlotModal(id, termCode) {
   const term = termCode || getSelectedScheduleTimeSettingTerm('elective');
   const cfg = ensureScheduleTimeConfig(term);
   const row = id ? cfg.electiveSlots.find(b => b.id === id) : null;
+  const normalized = row ? normalizeScheduleElectiveSlotRow(row) : null;
   scheduleModalCtx = { type: 'elective', id: id || null, term };
-  document.getElementById('modal-schedule-elective-slot-title').textContent = id ? '修改选修课排课时间' : '新增选修课排课时间';
+  // 原「修改/新增选修课排课时间」。原因：「排课时间」易误解为排选修课
+  document.getElementById('modal-schedule-elective-slot-title').textContent = id ? '修改选修课占位时段' : '新增选修课占位时段';
   fillScheduleTimeModalTermSelect('schedule-modal-elective-term', term, 'elective');
   const termSel = document.getElementById('schedule-modal-elective-term');
   if (termSel) termSel.disabled = true; // 学期由查询条件决定
-  fillScheduleSelectOptions(document.getElementById('schedule-modal-elective-weekday'), getScheduleWeekdayOptions(row?.weekday || 3));
-  fillScheduleModalPeriodChecks('schedule-modal-elective-periods', term, normalizeScheduleBlackoutPeriods(row));
-  document.getElementById('schedule-modal-elective-remark').value = row?.remark || SCHEDULE_ELECTIVE_DEFAULT_REMARK;
+  const maxWeek = getOfferingTermTeachingWeeks(term) || 14;
+  const weeks = normalizeScheduleConfigWeekRange(normalized || { weekFrom: 1, weekTo: maxWeek }, maxWeek);
+  // 先填周次，再填星期/节次，以便按周次相交计算「已占用」禁选
+  fillScheduleConfigModalWeekSelects('elective', term, weeks.weekFrom, weeks.weekTo);
+  // 原单选 schedule-modal-elective-weekday → 下拉多选；已占用星期禁选
+  // fillScheduleSelectOptions(document.getElementById('schedule-modal-elective-weekday'), getScheduleWeekdayOptions(row?.weekday || 3));
+  fillScheduleElectiveWeekdayMultiselect(normalized?.weekdays?.length ? normalized.weekdays : [3]);
+  closeScheduleElectiveWeekdayDropdown();
+  // 原 fillScheduleModalPeriodChecks 平铺勾选 → 下拉多选；已占用节次禁选
+  // fillScheduleModalPeriodChecks('schedule-modal-elective-periods', term, normalizeScheduleBlackoutPeriods(row));
+  fillScheduleConfigPeriodMultiselect('elective', term, normalizeScheduleBlackoutPeriods(normalized || row));
+  closeScheduleConfigPeriodDropdown('elective');
+  document.getElementById('schedule-modal-elective-remark').value = normalized?.remark || row?.remark || SCHEDULE_ELECTIVE_DEFAULT_REMARK;
   openModal('modal-schedule-elective-slot');
+  // 打开后记基线，取消/关闭时对比未保存修改（与教师/教室同理）
+  markScheduleElectiveSlotModalBaseline();
+}
+
+/** 选修占位弹窗脏检查基线 */
+let scheduleElectiveSlotModalBaseline = '';
+
+/** 选修占位弹窗指纹：周次/星期/节次/备注 */
+function buildScheduleElectiveSlotModalFingerprint() {
+  const term = document.getElementById('schedule-modal-elective-term')?.value || '';
+  const weeks = typeof readScheduleConfigModalWeekRange === 'function'
+    ? readScheduleConfigModalWeekRange('elective', term)
+    : { weekFrom: 0, weekTo: 0 };
+  return JSON.stringify({
+    term,
+    weekFrom: weeks.weekFrom || 0,
+    weekTo: weeks.weekTo || 0,
+    weekdays: typeof getScheduleElectiveWeekdaySelected === 'function'
+      ? getScheduleElectiveWeekdaySelected()
+      : [],
+    periods: typeof getScheduleConfigPeriodSelected === 'function'
+      ? getScheduleConfigPeriodSelected('elective')
+      : [],
+    remark: document.getElementById('schedule-modal-elective-remark')?.value.trim() || ''
+  });
+}
+
+function markScheduleElectiveSlotModalBaseline() {
+  scheduleElectiveSlotModalBaseline = buildScheduleElectiveSlotModalFingerprint();
+}
+
+function isScheduleElectiveSlotModalDirty() {
+  return buildScheduleElectiveSlotModalFingerprint() !== scheduleElectiveSlotModalBaseline;
 }
 
 function onScheduleModalElectiveTermChange() {
   const term = document.getElementById('schedule-modal-elective-term')?.value || '';
   if (!term) return;
-  const selected = [...document.querySelectorAll('#schedule-modal-elective-periods input:checked')]
-    .map(el => Number(el.value));
-  fillScheduleModalPeriodChecks('schedule-modal-elective-periods', term, selected);
+  const weeks = readScheduleConfigModalWeekRange('elective', term);
+  fillScheduleConfigModalWeekSelects('elective', term, weeks.weekFrom, weeks.weekTo);
+  // 换学期时保留已勾选节次号，按新学期节次表重填下拉
+  fillScheduleConfigPeriodMultiselect('elective', term, getScheduleConfigPeriodSelected('elective'));
 }
 
 function saveScheduleElectiveSlotModal() {
@@ -37567,11 +40641,16 @@ function saveScheduleElectiveSlotModal() {
     || getSelectedScheduleTimeSettingTerm('elective');
   if (!term) { alert('请选择学年学期'); return; }
   const cfg = ensureScheduleTimeConfig(term);
-  const periods = [...document.querySelectorAll('#schedule-modal-elective-periods input:checked')]
-    .map(el => Number(el.value)).filter(n => n > 0).sort((a, b) => a - b);
+  const weekdays = getScheduleElectiveWeekdaySelected();
+  if (!weekdays.length) { alert('请至少选择一个星期'); return; }
+  const periods = getScheduleConfigPeriodSelected('elective');
   if (!periods.length) { alert('请至少选择一个节次'); return; }
+  const weeks = readScheduleConfigModalWeekRange('elective', term);
   const data = {
-    weekday: parseInt(document.getElementById('schedule-modal-elective-weekday')?.value, 10),
+    weekFrom: weeks.weekFrom,
+    weekTo: weeks.weekTo,
+    weekdays,
+    weekday: weekdays[0],
     periods,
     periodFrom: periods[0],
     periodTo: periods[periods.length - 1],
@@ -37602,12 +40681,13 @@ function saveScheduleElectiveSlotModal() {
   appendEntityChangeLog({
     entityType: 'schedule-elective-slot',
     entityId: rowId,
-    entityLabel: `${getScheduleWeekdayLabel(data.weekday)}占位`,
+    entityLabel: `${formatScheduleWeekdayMultiLabel(data.weekdays) || getScheduleWeekdayLabel(data.weekday)}占位`,
     action: before ? 'update' : 'create',
     before,
     after
   });
-  closeModal('modal-schedule-elective-slot');
+  markScheduleElectiveSlotModalBaseline();
+  closeModal('modal-schedule-elective-slot', { force: true });
   renderScheduleElectiveSlotTable();
 }
 
@@ -37638,30 +40718,84 @@ function deleteScheduleElectiveSlotRow(id, termCode) {
 }
 
 function collectScheduleElectiveSlotRows() {
+  const filters = readScheduleTimeSettingWeekDayFilters('elective');
   const rows = [];
   getScheduleTimeSettingTermsForList('elective').forEach(term => {
     (ensureScheduleTimeConfig(term).electiveSlots || []).forEach(b => {
-      rows.push({ ...b, termCode: term });
+      const normalized = normalizeScheduleElectiveSlotRow(b);
+      if (!scheduleSlotMatchesWeekDayFilters(normalized, filters)) return;
+      rows.push({ ...normalized, termCode: term });
     });
   });
   return rows;
 }
 
+/** 选修占位列表可排序列（勾选/序号/操作/备注不排序） */
+const SCHEDULE_ELECTIVE_LIST_SORT_COLUMNS = {
+  termCode: { get: r => r.termCode || '' },
+  weeks: {
+    get: r => (Number(r.weekFrom) || 0) * 1000 + (Number(r.weekTo) || Number(r.weekFrom) || 0),
+    type: 'number'
+  },
+  weekday: {
+    get: r => uniqueSortedNumbers(normalizeScheduleElectiveWeekdays(r))[0] || Number(r.weekday) || 0,
+    type: 'number'
+  },
+  period: {
+    get: r => {
+      const ps = normalizeScheduleBlackoutPeriods(r);
+      return ps[0] || 0;
+    },
+    type: 'number'
+  }
+  // 备注列不可排序（BR018）：原 remark getter 已停用
+  // remark: { get: r => String(r.remark || SCHEDULE_ELECTIVE_DEFAULT_REMARK || '').trim() }
+};
+
+function renderScheduleElectiveSlotTableHead() {
+  const thead = document.getElementById('schedule-elective-head');
+  if (!thead) return;
+  const listKey = 'scheduleElectiveSlotList';
+  thead.innerHTML = `<tr>
+    <th class="col-check"><input type="checkbox" id="schedule-elective-check-all" onchange="toggleScheduleElectiveCheckAll(this.checked)"></th>
+    <th class="col-index">序号</th>
+    ${renderListSortTh(listKey, '学年学期', 'termCode', { center: true })}
+    ${renderListSortTh(listKey, '周次', 'weeks', { center: true })}
+    ${renderListSortTh(listKey, '星期', 'weekday', { center: true })}
+    ${renderListSortTh(listKey, '时段', 'period', { center: true })}
+    <th>占位备注</th>
+    <th class="col-center">操作</th>
+  </tr>`;
+}
+
 function renderScheduleElectiveSlotTable() {
   const tbody = document.getElementById('schedule-elective-body');
   if (!tbody) return;
-  const rows = collectScheduleElectiveSlotRows();
+  fillScheduleTimeSettingWeekDayFilterControls('elective');
+  renderScheduleElectiveSlotTableHead();
+  const rows = sortListWithState(
+    collectScheduleElectiveSlotRows(),
+    'scheduleElectiveSlotList',
+    SCHEDULE_ELECTIVE_LIST_SORT_COLUMNS,
+    (a, b) => String(a.id || '').localeCompare(String(b.id || ''), 'zh-CN', { numeric: true })
+  );
   if (!rows.length) {
-    // colspan：勾选+序号+学年学期+Day+节次+备注+操作
-    renderScheduleEmptyRow(tbody, 7, '暂无选修课占位节次，请点击「新增」');
+    // colspan：勾选+序号+学年学期+周次+Day+节次+备注+操作
+    renderScheduleEmptyRow(tbody, 8, '暂无选修课占位节次，请点击「新增」');
+    const checkAll = document.getElementById('schedule-elective-check-all');
+    if (checkAll) {
+      checkAll.checked = false;
+      checkAll.indeterminate = false;
+    }
     return;
   }
   tbody.innerHTML = rows.map((row, idx) => `<tr>
     <td class="col-check"><input type="checkbox" onchange="toggleScheduleElectiveCheck('${row.id}', this.checked)"${scheduleElectiveSelectedIds.has(row.id) ? ' checked' : ''}></td>
     <td class="col-index">${idx + 1}</td>
     <td class="col-center">${escapeHtml(formatCourseTermDisplay(row.termCode))}</td>
-    <td class="col-center">${escapeHtml(getScheduleWeekdayLabel(row.weekday))}</td>
-    <td class="col-center">${escapeHtml(formatScheduleBlackoutPeriods(row))}</td>
+    <td class="col-center">${escapeHtml(formatScheduleConfigWeekRangeLabel(row))}</td>
+    <td class="col-center">${escapeHtml(formatScheduleWeekdayMultiLabel(normalizeScheduleElectiveWeekdays(row)) || getScheduleWeekdayLabel(row.weekday) || '—')}</td>
+    <td class="col-center">${escapeHtml(formatScheduleBlackoutPeriods(row, row.termCode))}</td>
     <td>${escapeHtml(row.remark || SCHEDULE_ELECTIVE_DEFAULT_REMARK)}</td>
     ${scheduleOpsCell(
       `openScheduleElectiveSlotModal('${row.id}','${escapeHtml(row.termCode)}')`,
@@ -37669,10 +40803,15 @@ function renderScheduleElectiveSlotTable() {
       {
         entityType: 'schedule-elective-slot',
         entityId: row.id,
-        entityLabel: `${getScheduleWeekdayLabel(row.weekday)}占位`
+        entityLabel: `${formatScheduleConfigWeekRangeLabel(row)} ${formatScheduleWeekdayMultiLabel(normalizeScheduleElectiveWeekdays(row)) || getScheduleWeekdayLabel(row.weekday)}占位`
       }
     )}
   </tr>`).join('');
+  const checkAll = document.getElementById('schedule-elective-check-all');
+  if (checkAll) {
+    checkAll.checked = rows.length > 0 && rows.every(r => scheduleElectiveSelectedIds.has(r.id));
+    checkAll.indeterminate = scheduleElectiveSelectedIds.size > 0 && !checkAll.checked;
+  }
 }
 
 function toggleScheduleElectiveCheck(id, checked) {
@@ -37712,29 +40851,31 @@ function normalizeScheduleSlotCopyKind(kind) {
 
 function getScheduleSlotCopyKindMeta(kind) {
   const map = {
+    // 下列 title/label 原用「不排课时间 / 选修课排课时间 / 教师排课时间 / 教室排课时间」。
+    // 原因：简写不全、易歧义；与 Tab/PRD 完整名称对齐。
     blackout: {
-      title: '复制不排课时间',
-      hint: '将把源学期的不排课时间复制到当前查询学期，并覆盖目标学期已有数据。',
-      empty: '源学期暂无不排课数据',
-      label: '不排课时间'
+      title: '复制课表不排课时段',
+      hint: '将把源学期的课表不排课时段复制到当前查询学期，并覆盖目标学期已有数据。',
+      empty: '源学期暂无课表不排课时段数据',
+      label: '课表不排课时段'
     },
     elective: {
-      title: '复制选修课排课时间',
-      hint: '将把源学期的选修课占位时间复制到当前查询学期，并覆盖目标学期已有数据。',
-      empty: '源学期暂无选修课占位数据',
-      label: '选修课排课时间'
+      title: '复制选修课占位时段',
+      hint: '将把源学期的选修课占位时段复制到当前查询学期，并覆盖目标学期已有数据。',
+      empty: '源学期暂无选修课占位时段数据',
+      label: '选修课占位时段'
     },
     'teacher-slot': {
-      title: '复制教师排课时间',
+      title: '复制教师排课时段',
       hint: '将把源学期的教师排课时段复制到当前查询学期，并覆盖目标学期已有数据。',
       empty: '源学期暂无教师排课时段数据',
-      label: '教师排课时间'
+      label: '教师排课时段'
     },
     'room-slot': {
-      title: '复制教室排课时间',
+      title: '复制教室不排课时段',
       hint: '将把源学期的教室不排课时段复制到当前查询学期，并覆盖目标学期已有数据。',
-      empty: '源学期暂无教室不排课数据',
-      label: '教室排课时间'
+      empty: '源学期暂无教室不排课时段数据',
+      label: '教室不排课时段'
     }
   };
   return map[kind] || map.blackout;
@@ -39270,8 +42411,13 @@ function formatScheduleTimeCourseTeacherPreferLabel(task) {
     const matched = (profile.teacherId && profile.teacherId === teacherId)
       || (profile.teacherName && teacherNames.has(profile.teacherName));
     if (!matched) return;
-    // 优先用维护备注；否则拼只排课/不排课短句
-    let text = String(profile.remark || '').trim();
+    // 优先拼各时段备注；无则回退档案旧备注 / 只排·禁排规则短句
+    const slotRemarks = [...(profile.onlySlots || []), ...(profile.blockSlots || [])]
+      .map(r => String(r?.remark || '').trim())
+      .filter(Boolean);
+    let text = slotRemarks.length
+      ? slotRemarks.join('；')
+      : String(profile.remark || '').trim();
     if (!text) {
       const only = (profile.onlySlots || [])
         .map(r => (typeof formatScheduleTeacherSlotRuleDisplay === 'function'
@@ -44697,12 +47843,19 @@ function getAdjustmentApproveRoomOpenTerm() {
     || '';
 }
 
-/** 教室开放时间仅约束调课申请审批选教室，批量调课管理不限制 */
+/**
+ * 是否按教室开放时间强拦选教室。
+ * 教室开放时间只约束调课申请（教师自申 + 管理员代申请）及其审批；批量调课为管理员直接操作，不受限。
+ */
 function shouldEnforceAdjustmentRoomOpenLimit() {
-  return scheduleRoomPickerMode === 'adjustmentApprove';
+  if (scheduleRoomPickerMode === 'adjustmentApprove') return true;
+  // 弃用：批量调教室选教室也按开放时间强拦。原因：已拍板批量调课是管理员操作，不受教室开放时间限制
+  // if (typeof isAdjustmentBatchRoomPicker === 'function' && isAdjustmentBatchRoomPicker()) return true;
+  // if (scheduleRoomPickerMode === 'batchRoomRow' || scheduleRoomPickerMode === 'batchRoomRows') return true;
+  return false;
 }
 
-/** 审批选教室：开放时间文案 + 调后时间是否可选（未维护不限制；批量调课不置灰） */
+/** 选教室：开放时间文案 + 调后时间是否可选（未维护不限制；申请与批量均在有时段上下文时置灰不可选） */
 function getAdjustmentApproveRoomOpenInfo(room) {
   const term = getAdjustmentApproveRoomOpenTerm();
   const profiles = typeof getAdjustmentRoomOpenProfiles === 'function'
@@ -44716,6 +47869,7 @@ function getAdjustmentApproveRoomOpenInfo(room) {
     ? formatAdjustmentRoomOpenSummary(profile)
     : '已维护';
   const ctx = adjustmentApproveRoomContext || {};
+  // 无强制校验，或尚无调后星期/节次上下文时：只展示文案，不置灰
   if (!shouldEnforceAdjustmentRoomOpenLimit()
     || !Number(ctx.weekday || 0)
     || !Number(ctx.period || 0)) {
@@ -44934,7 +48088,8 @@ function buildScheduleRoomOccLookup(weekday, weekFilter, tasks) {
         if (weekStr && typeof scheduleTeacherSlotWeeksOverlap === 'function'
           && !scheduleTeacherSlotWeeksOverlap(slot, weekStr)) return;
         (slot.periods || []).forEach(p => {
-          put(room, p, { blocked: true, detail: profile.remark || '教室禁排时段' });
+          // detail 优先本条时段备注，兼容旧档案 profile.remark
+          put(room, p, { blocked: true, detail: slot.remark || profile.remark || '教室禁排时段' });
         });
       });
     });
@@ -47148,23 +50303,93 @@ function placeScheduleSlotOnCell(task, weekday, periodNo, weeks, room, opts = {}
   return true;
 }
 
-/** 排课时间设置备注 → 冲突提示说明（无备注时用回退文案） */
+/** 冲突提示内：冲突名称与备注分行的分隔符（不可见；渲染时拆成两行） */
+const SCHEDULE_SETTING_CONFLICT_SEP = '\u001f';
+
+/** 排课时间设置备注 → 冲突提示说明（无备注时用回退文案；旧单行路径仍可用） */
 function formatScheduleSettingConflictExplain(remark, fallback) {
   const text = String(remark || '').trim();
   return text || fallback || '不排课';
 }
 
+/**
+ * 排课时间设置类冲突文案。
+ * 效果：第一行冲突名称（含时间/教室前缀）；有备注时第二行备注，过长省略、悬停全文。
+ * 示例：
+ *   周一 8:00 AM-11:00 AM：教师不排课
+ *   前8周周一第1-3节只排课
+ * @param {string} at 时间前缀
+ * @param {string} remark 列表备注列原文
+ * @param {string} fallback 冲突名称（如「教师不排课」「不排课」）
+ * @param {string} [subject] 教室名等主语
+ */
 function formatScheduleSettingConflictHint(at, remark, fallback, subject) {
-  const note = formatScheduleSettingConflictExplain(remark, fallback);
-  return subject ? `${at} · ${subject}：${note}` : `${at}：${note}`;
+  const conflictName = String(fallback || '冲突').trim() || '冲突';
+  // 原单行：`${at}：${remark||fallback}`。原因：产品要求名称与备注分行
+  const title = subject
+    ? `${at} · ${subject}：${conflictName}`
+    : `${at}：${conflictName}`;
+  const note = String(remark || '').trim();
+  return note ? `${title}${SCHEDULE_SETTING_CONFLICT_SEP}${note}` : title;
 }
 
-/** 配置类时段（不排课 / 选修占位）是否命中当前格 */
-function findScheduleConfigSlotHits(list, weekday, periodNo) {
-  return (list || []).filter(row =>
-    Number(row.weekday) === Number(weekday)
-    && normalizeScheduleBlackoutPeriods(row).includes(Number(periodNo))
-  );
+/**
+ * 备注过长截断；悬停用 cell-float-tip 显示全文。
+ * @param {string} remark
+ * @param {number} [maxChars=36]
+ */
+function formatScheduleConflictRemarkEllipsisHtml(remark, maxChars = 36) {
+  const full = String(remark || '').trim();
+  if (!full) return '';
+  const short = full.length > maxChars ? `${full.slice(0, maxChars)}...` : full;
+  if (short === full) {
+    return `<span class="sch-conflict-remark-text">${escapeHtml(full)}</span>`;
+  }
+  return `<span class="cell-ellipsis-tip sch-conflict-remark-tip" data-tip="${escapeHtml(full)}" title="${escapeHtml(full)}" tabindex="0">${escapeHtml(short)}</span>`;
+}
+
+/**
+ * 冲突明细一条：识别设置类「名称\\u001f备注」拆成两行 HTML；其它仍纯文本转义。
+ * 兼容带「1. 」序号前缀。
+ */
+function formatScheduleConflictDetailItemHtml(text) {
+  const raw = String(text ?? '');
+  const m = raw.match(/^(\d+\.\s)?([\s\S]*)$/);
+  const serial = m?.[1] || '';
+  const body = m?.[2] ?? raw;
+  const sep = SCHEDULE_SETTING_CONFLICT_SEP;
+  const sepIdx = body.indexOf(sep);
+  if (sepIdx >= 0) {
+    const title = body.slice(0, sepIdx);
+    const remark = body.slice(sepIdx + sep.length);
+    return `${escapeHtml(serial)}<div class="sch-conflict-hint-block">`
+      + `<div class="sch-conflict-hint-title">${escapeHtml(title)}</div>`
+      + (remark
+        ? `<div class="sch-conflict-remark">${formatScheduleConflictRemarkEllipsisHtml(remark)}</div>`
+        : '')
+      + '</div>';
+  }
+  return escapeHtml(raw);
+}
+
+/**
+ * 配置类时段（不排课 / 选修占位）是否命中当前格。
+ * weeksStr：落点草稿周次；与行的 weekFrom～weekTo 有交集才命中；草稿周为空则仅按星期+节次。
+ */
+function findScheduleConfigSlotHits(list, weekday, periodNo, weeksStr) {
+  const draftWeeks = typeof parseWeeksString === 'function' ? parseWeeksString(weeksStr || '') : [];
+  const day = Number(weekday);
+  return (list || []).filter(row => {
+    // 不排课 / 选修均支持 weekdays 多选；兼容旧单值 weekday
+    const days = Array.isArray(row.weekdays) && row.weekdays.length
+      ? uniqueSortedNumbers(row.weekdays)
+      : (row.weekday != null ? [Number(row.weekday)] : []);
+    if (!days.includes(day)) return false;
+    if (!normalizeScheduleBlackoutPeriods(row).includes(Number(periodNo))) return false;
+    const weeks = normalizeScheduleConfigWeekRange(row, 14);
+    if (!draftWeeks.length) return true;
+    return draftWeeks.some(w => w >= weeks.weekFrom && w <= weeks.weekTo);
+  });
 }
 
 /** 教师排课时段与草稿周次是否重叠 */
@@ -47206,7 +50431,9 @@ function detectScheduleTeacherSlotSoftConflicts(activeTask, weekday, periodNo, w
       && scheduleTeacherSlotWeeksOverlap(slot, weeks)
     );
     if (!covered) {
-      msgs.push(formatScheduleSettingConflictHint(at, profile.remark, '不在只排课时段内'));
+      // 未落入任一只排：优先档案旧备注，否则用只排条目备注（取首条非空）
+      const slotRemark = onlySlots.map(s => s.remark).find(Boolean) || '';
+      msgs.push(formatScheduleSettingConflictHint(at, profile.remark || slotRemark, '不在只排课时段内'));
     }
     return msgs;
   }
@@ -47214,7 +50441,8 @@ function detectScheduleTeacherSlotSoftConflicts(activeTask, weekday, periodNo, w
     const slot = normalizeScheduleTeacherSlotRule(rule);
     if (!slot.weekdays.includes(Number(weekday)) || !slot.periods.includes(Number(periodNo))) return;
     if (!scheduleTeacherSlotWeeksOverlap(slot, weeks)) return;
-    msgs.push(formatScheduleSettingConflictHint(at, profile.remark, '教师不排课'));
+    // 命中禁排：用本条时段备注，兼容旧档案级 remark
+    msgs.push(formatScheduleSettingConflictHint(at, slot.remark || profile.remark, '教师不排课'));
   });
   return msgs;
 }
@@ -48037,7 +51265,8 @@ function detectScheduleRoomSlotBlockConflicts(probe, room, term) {
     }
     if (!hitPeriod) return;
     if (!scheduleTeacherSlotWeeksOverlap(slot, weeks)) return;
-    msgs.push(formatScheduleSettingConflictHint(at, profile.remark, '教室不排课', roomStr));
+    // 冲突说明优先用本条时段备注，无则回退档案旧 remark
+    msgs.push(formatScheduleSettingConflictHint(at, slot.remark || profile.remark, '教室不排课', roomStr));
   });
   return msgs;
 }
@@ -51554,10 +54783,11 @@ function detectSchedulePlaceConflicts(tasks, activeTask, weekday, periodNo, week
       || getActiveOfferingTermSetting()?.termCode
       || getSelectedScheduleTimeSettingTerm();
     const cfg = ensureScheduleTimeConfig(term);
-    findScheduleConfigSlotHits(cfg.blackouts, weekday, periodNo).forEach(row => {
+    // 透传 weeksStr：仅当落点周与占位起止周相交才提示
+    findScheduleConfigSlotHits(cfg.blackouts, weekday, periodNo, weeksStr).forEach(row => {
       pushUniq(result.blackout, formatScheduleSettingConflictHint(whenPrefix, row.remark, '不排课'));
     });
-    findScheduleConfigSlotHits(cfg.electiveSlots, weekday, periodNo).forEach(row => {
+    findScheduleConfigSlotHits(cfg.electiveSlots, weekday, periodNo, weeksStr).forEach(row => {
       pushUniq(result.elective, formatScheduleSettingConflictHint(whenPrefix, row.remark, SCHEDULE_ELECTIVE_DEFAULT_REMARK));
     });
     detectScheduleTeacherSlotSoftConflicts(activeTask, weekday, periodNo, weeksStr).forEach(msg => {
@@ -51636,6 +54866,7 @@ function canForceSchedulePlaceDespiteConflicts(conflicts) {
     if (conflicts.roomTimeSchedule?.length) return true;
     if (conflicts.roomSeats?.length || conflicts.roomType?.length) return true;
     if (conflicts.teacherShared?.length) return true;
+    // 选修占位：冲突提示后可继续排课（PRD：提示可继续）
     return !!conflicts.elective?.length;
   }
   // 排教室：活动占用已在上方拦截；硬教师冲突不可强排
@@ -51649,6 +54880,7 @@ function canForceSchedulePlaceDespiteConflicts(conflicts) {
   if (conflicts.teacherShared?.length) return true;
   // 单独排后再进同室：纯合排确认也可强行排入
   if (conflicts.sharedTeachingMergeConfirm) return true;
+  // 选修占位：冲突提示后可继续排课
   return !!conflicts.elective?.length;
 }
 
@@ -53341,7 +56573,8 @@ function openSchedulePlaceConflictModal(conflicts, pendingPlace) {
   const line = (label, list, cls, numbered) => {
     if (!list?.length) return '';
     const rows = numbered ? withSerialNumbers(list) : list;
-    return `<div class="sch-conflict-line ${cls}"><strong>${label}：</strong><div class="adj-conflict-detail">${rows.map(escapeHtml).join('<br>')}</div></div>`;
+    // 原 rows.map(escapeHtml)。原因：设置类冲突需拆成「名称一行 + 备注一行（可省略悬停）」
+    return `<div class="sch-conflict-line ${cls}"><strong>${label}：</strong><div class="adj-conflict-detail">${rows.map(formatScheduleConflictDetailItemHtml).join('<br>')}</div></div>`;
   };
   if (body) {
     // 多种冲突时用 is-mixed 底色；单种仍跟主类型着色
@@ -53475,9 +56708,10 @@ function openSchedulePlaceConflictModal(conflicts, pendingPlace) {
           sharedMergeNoticeHtml +
           line('座位数冲突', conflicts.roomSeats || [], 'is-room-seats', true) +
           line('场地类型不一致', conflicts.roomType || [], 'is-room-type', true) +
-          line('不排课时间', conflicts.blackout || [], 'is-blackout', true) +
-          line('选修课占位', conflicts.elective || [], 'is-elective', true) +
-          line('教师排课时间', conflicts.teacherSlot || [], 'is-teacher-slot', true) +
+          // 原「不排课时间 / 选修课占位 / 教师排课时间」。原因：简写歧义，与设置页完整名对齐
+          line('课表不排课时段', conflicts.blackout || [], 'is-blackout', true) +
+          line('选修课占位时段', conflicts.elective || [], 'is-elective', true) +
+          line('教师排课时段', conflicts.teacherSlot || [], 'is-teacher-slot', true) +
           // 午休短句不编号：如「存在学生午休时长不足2小时」
           line('午休规则', conflicts.lunch || [], 'is-lunch', false) +
           line('排课规则', conflicts.rule || [], 'is-rule', true) +
@@ -53503,6 +56737,10 @@ function openSchedulePlaceConflictModal(conflicts, pendingPlace) {
       }
     } else {
       body.innerHTML = html;
+      // 备注过长省略后：移入显示全文
+      if (typeof bindCellFloatTips === 'function') {
+        bindCellFloatTips(body, '.sch-conflict-remark-tip[data-tip]', { alwaysShow: true });
+      }
     }
     // 弃用：短句「教师冲突，课程为共同授课」+ 另起「可继续排课」两行。原因：未点明两课班关系与可忽略冲突
     if (canContinue) {
@@ -53532,7 +56770,8 @@ function openSchedulePlaceConflictModal(conflicts, pendingPlace) {
       } else if (hasLunchTip || hasRuleTip) {
         tip = `含午休/排课规则提示时，可选择「${forceLabel}」强制落点，或「关闭」取消。`;
       } else if (conflicts?.elective?.length) {
-        tip = `该时段命中选修课预占位，用于保障学生最低选修课学时；点击「${forceLabel}」将无法落点，请选择「关闭」。`;
+        // 选修占位：提示冲突后可继续排课（PRD：提示可继续）
+        tip = `该时段命中选修课预占位，用于保障学生最低选修课学时。可选择「${forceLabel}」忽略占位并安排，或「关闭」取消。`;
       } else if (isSharedTeachingContinue) {
         // 标明具体课号（有则写）+ 共同授课关系 + 可忽略冲突继续排入；用醒目 callout 与普通 form-hint 区分
         tip = formatScheduleSharedTeachingContinueHint(conflicts, schedulePendingPlace);
@@ -53638,7 +56877,6 @@ function forceSchedulePlaceDespiteConflict() {
   // 先本地扣住 pending/conflicts：关窗会清全局，避免 run 里读到 null
   const pending = schedulePendingPlace;
   const conflicts = schedulePendingPlaceConflicts;
-  const hasRuleTip = !!(conflicts?.rule?.length || conflicts?.lunch?.length);
   // 学生时间冲突：不允许强行排入（仅场地/容量等可强排）
   if (conflicts?.student?.length) {
     alert('存在学生时间冲突，不可强行排入。请更换节次或协调对端课。');
@@ -53653,11 +56891,7 @@ function forceSchedulePlaceDespiteConflict() {
     alert('存在非排课占用（排考、场地借用、活动预约或教室不排课），不可强行排入。请更换教室或节次。');
     return;
   }
-  // 选修课预占位默认不可继续；但含排课规则/午休判断提示时允许「继续排课」
-  if (conflicts?.elective?.length && !hasRuleTip) {
-    alert('该时段为选修课预占位，用于保障学生最低选修课学时，无法继续排课。');
-    return;
-  }
+  // 选修课预占位：仅冲突提示，允许继续排课（不再强拦）
   if (!pending) {
     // 有强排钮却无 pending：关窗并提示，避免「点了没反应」
     closeModal('modal-schedule-place-conflict');
@@ -56728,9 +59962,9 @@ function notifyScheduleHoursFullBlocked(task, weekday, periodNo, weeksStr, pendi
 /** 软冲突细类文案（与弹窗明细行标题对齐；多种并存时回退图例「禁排时段」） */
 function getScheduleConflictSoftDetailLabel(conf) {
   const kinds = [];
-  if (conf?.blackout?.length) kinds.push('不排课时间');
-  if (conf?.elective?.length) kinds.push('选修课占位');
-  if (conf?.teacherSlot?.length) kinds.push('教师排课时间');
+  if (conf?.blackout?.length) kinds.push('课表不排课时段');
+  if (conf?.elective?.length) kinds.push('选修课占位时段');
+  if (conf?.teacherSlot?.length) kinds.push('教师排课时段');
   if (conf?.rule?.length) kinds.push('排课规则');
   if (kinds.length === 1) return kinds[0];
   // 图例总称：禁排时段（产品改名；细类仍用上方明细名）
@@ -56876,9 +60110,10 @@ function recomputeSchedulePlaceConflictFlags(result) {
     && isScheduleJointContext());
   const hoursHard = !!(result.hours?.length && !jointHoursSoft);
   result.hasHardConflict = !!(result.teacher?.length || result.student?.length || result.room?.length || hoursHard);
+  // 选修占位：软冲突（提示可继续排课），与不排课/教师时段等同口径
   result.hasSoftConflict = !!(result.blackout?.length || result.elective?.length || result.teacherSlot?.length || result.lunch?.length || result.rule?.length || result.retake?.length || result.prereq?.length || result.teacherShared?.length || result.roomCapacity?.length || jointHoursSoft);
   result.hasConflict = result.hasHardConflict || result.hasSoftConflict;
-  result.hasForceableSoft = !!(result.blackout?.length || result.teacherSlot?.length || result.lunch?.length || result.rule?.length || result.retake?.length || result.prereq?.length || result.teacherShared?.length || result.roomCapacity?.length || jointHoursSoft);
+  result.hasForceableSoft = !!(result.blackout?.length || result.elective?.length || result.teacherSlot?.length || result.lunch?.length || result.rule?.length || result.retake?.length || result.prereq?.length || result.teacherShared?.length || result.roomCapacity?.length || jointHoursSoft);
   result.canContinue = result.hasSoftConflict && !result.hasHardConflict;
   // 冲突主类型：按检测顺序取最后一个（弹窗标题/摘要）；课表格着色另用 getScheduleConflictPaintPrimary
   const allKinds = collectSchedulePlaceGridConflictKinds(result);
@@ -58718,11 +61953,9 @@ function formatScheduleGroupNamesWithCount(task, hourKey) {
     const courseName = getScheduleTaskCourseName(task) || String(sec?.name || '').trim();
     const parts = groups.map(g => {
       const name = String(g?.name || '').trim();
-      const roster = Number(g?.studentCount);
+      // 括号人数 = 小组上限 capacityLimit（与场地区间/座位同口径）；不用名单实到
       const cap = Number(g?.capacityLimit);
-      const n = Number.isFinite(roster) && roster > 0
-        ? Math.floor(roster)
-        : (Number.isFinite(cap) && cap > 0 ? Math.floor(cap) : null);
+      const n = Number.isFinite(cap) && cap > 0 ? Math.floor(cap) : null;
       return formatScheduleCourseGroupLabel(courseName, name, n != null ? String(n) : '');
     }).filter(Boolean);
     return parts.length ? parts.join('、') : '—';
@@ -58732,7 +61965,7 @@ function formatScheduleGroupNamesWithCount(task, hourKey) {
 
 /**
  * 课程组简称：仅小组短名（可带人数），不含课程班名称。
- * 示例：A组（40）；多组 A组（40）、B组（40）
+ * 示例：A组（40）；多组 A组（40）、B组（40）——括号为小组人数上限
  */
 function formatScheduleGroupShortNamesWithCount(task, hourKey) {
   if (!task) return '—';
@@ -58748,11 +61981,9 @@ function formatScheduleGroupShortNamesWithCount(task, hourKey) {
     let short = String(g?.name || '').trim();
     if (short === '上课小组') short = '';
     if (!short) return '';
-    const roster = Number(g?.studentCount);
+    // 括号人数 = 小组上限；名单实到仅用于学生冲突，不展示在此
     const cap = Number(g?.capacityLimit);
-    const n = Number.isFinite(roster) && roster > 0
-      ? Math.floor(roster)
-      : (Number.isFinite(cap) && cap > 0 ? Math.floor(cap) : null);
+    const n = Number.isFinite(cap) && cap > 0 ? Math.floor(cap) : null;
     return n != null ? `${short}（${n}）` : short;
   }).filter(Boolean);
   return parts.length ? parts.join('、') : '—';
@@ -62586,8 +65817,8 @@ function ensureScheduleTeacherAvailabilityDemoProfile() {
   }
   const cfg = normalizeScheduleTimeConfig(SCHEDULE_TIME_CONFIG_STORE[term]);
   const onlySlots = [
-    { weekFrom: 1, weekTo: 8, weekdays: [1], periods: [1, 2, 3] },
-    { weekFrom: 9, weekTo: 14, weekdays: [3, 4], periods: [7, 8] }
+    { weekFrom: 1, weekTo: 8, weekdays: [1], periods: [1, 2, 3], remark: '教师时段冲突演示：前8周周一1-3节只排课' },
+    { weekFrom: 9, weekTo: 14, weekdays: [3, 4], periods: [7, 8], remark: '教师时段冲突演示：后6周周三/周四7-8节只排课' }
   ];
   let profile = (cfg.teacherSlotProfiles || []).find(p => p.teacherId === 'T0001');
   if (!profile) {
@@ -62600,13 +65831,14 @@ function ensureScheduleTeacherAvailabilityDemoProfile() {
       staffType: '专任教师',
       onlySlots,
       blockSlots: [],
-      remark: '教师时段冲突演示：前8周周一1-3节、后6周周三/周四7-8节只排课'
+      remark: ''
     });
   } else {
     profile.teacherName = profile.teacherName || '李明';
     profile.onlySlots = onlySlots;
     profile.blockSlots = [];
-    if (!profile.remark) profile.remark = '教师时段冲突演示：前8周周一1-3节、后6周周三/周四7-8节只排课';
+    // 档案级 remark 已迁到时段条目
+    profile.remark = '';
   }
   cfg._teacherSlotDemoFromSchedule = true;
 }
@@ -65546,7 +68778,8 @@ function formatScheduleJointDeptLabel(dept) {
 }
 
 function getDefaultScheduleJointTerm() {
-  return getActiveOfferingTermSetting()?.termCode || getScheduleTermCodes().slice(-1)[0] || '';
+  // 联合入口默认跟「是否默认查询学期」（规则008）
+  return getPreferredScheduleQueryTermCode();
 }
 
 function getScheduleJointDraftTerm() {
@@ -69736,14 +72969,19 @@ function getScheduleTaskGroupHeadcountInfo(task, hourKey) {
   const groups = hourKey != null
     ? getScheduleUnitGroups(task, hourKey)
     : (sec?.groups?.length ? [...sec.groups] : []);
-  // 每组人数明细：优先实际名册 studentCount，其次人数上限 capacityLimit（无则 0）
+  // 课卡括号 / 容量 / 一键导入「人数」：一律用小组人数上限 capacityLimit。
+  // 弃用：优先实际名册 studentCount。原因：新生未进校/未进组时名单为空或不全，容量应按计划招生切分到组的上限判断；
+  // studentCount 仅供学生时间冲突逐人比对，不写进课卡括号。
+  // const count = roster > 0 ? roster : cap;
   const details = groups.map(g => {
     const roster = Number(g?.studentCount);
     const cap = Number(g?.capacityLimit);
-    const count = Number.isFinite(roster) && roster > 0
-      ? Math.floor(roster)
-      : (Number.isFinite(cap) && cap > 0 ? Math.floor(cap) : 0);
-    return { name: String(g?.name || '').trim(), count };
+    const count = Number.isFinite(cap) && cap > 0 ? Math.floor(cap) : 0;
+    return {
+      name: String(g?.name || '').trim(),
+      count,
+      rosterCount: Number.isFinite(roster) && roster > 0 ? Math.floor(roster) : 0
+    };
   }).filter(d => d.name);
   const names = details.map(d => d.name);
   const groupTotal = details.reduce((sum, d) => sum + d.count, 0);
@@ -76331,20 +79569,20 @@ function getScheduleTeacherGroupRows() {
 }
 
 /**
- * 填充「按教师排」学年学期单选（可切换；默认当前开课学期）。
- * @param {boolean} forceDefault 是否强制回到开课学期
+ * 填充「按教师排」学年学期单选（可切换；默认「是否默认查询学期」）。
+ * @param {boolean} forceDefault 是否强制回到默认查询学期（或开课学期回退）
  */
 function ensureScheduleTeacherTermFilterSelect(forceDefault = false) {
   const sel = document.getElementById('schedule-teacher-filter-term');
   if (!sel || sel.tagName !== 'SELECT') return;
   const terms = typeof getScheduleTermCodes === 'function' ? getScheduleTermCodes() : [];
-  const offering = getActiveOfferingTermSetting()?.termCode || '';
-  const keep = forceDefault ? offering : (sel.value || offering);
+  const preferred = getPreferredScheduleQueryTermCode();
+  const keep = forceDefault ? preferred : (sel.value || preferred);
   sel.innerHTML = terms.map(t =>
     `<option value="${escapeHtml(t)}">${escapeHtml(formatCourseTermDisplay(t))}</option>`
   ).join('');
   if (keep && terms.includes(keep)) sel.value = keep;
-  else if (offering && terms.includes(offering)) sel.value = offering;
+  else if (preferred && terms.includes(preferred)) sel.value = preferred;
   else sel.value = terms[0] || '';
   if (typeof syncSearchableSelectLabel === 'function') syncSearchableSelectLabel(sel, true);
 }
@@ -76881,17 +80119,21 @@ function getScheduleCourseGroupRows() {
  * 填充「按课程排」学年学期单选（可切换；默认当前开课学期）。
  * @param {boolean} forceDefault 是否强制回到开课学期
  */
+/**
+ * 填充「按课程排」学年学期；默认「是否默认查询学期」。
+ * @param {boolean} forceDefault 是否强制回到默认查询学期（或开课学期回退）
+ */
 function ensureScheduleCourseTermFilterSelect(forceDefault = false) {
   const sel = document.getElementById('schedule-course-filter-term');
   if (!sel || sel.tagName !== 'SELECT') return;
   const terms = typeof getScheduleTermCodes === 'function' ? getScheduleTermCodes() : [];
-  const offering = getActiveOfferingTermSetting()?.termCode || '';
-  const keep = forceDefault ? offering : (sel.value || offering);
+  const preferred = getPreferredScheduleQueryTermCode();
+  const keep = forceDefault ? preferred : (sel.value || preferred);
   sel.innerHTML = terms.map(t =>
     `<option value="${escapeHtml(t)}">${escapeHtml(formatCourseTermDisplay(t))}</option>`
   ).join('');
   if (keep && terms.includes(keep)) sel.value = keep;
-  else if (offering && terms.includes(offering)) sel.value = offering;
+  else if (preferred && terms.includes(preferred)) sel.value = preferred;
   else sel.value = terms[0] || '';
   if (typeof syncSearchableSelectLabel === 'function') syncSearchableSelectLabel(sel, true);
 }
@@ -77204,8 +80446,9 @@ function formatScheduleConflictWeekDateLabels(weeks, weekday, termStart) {
 }
 
 function getScheduleConflictFilterTermCode(prefix) {
+  // 筛选项未选时回退默认查询学期（规则008），勿直接开课学期
   return document.getElementById(`${prefix}-filter-term`)?.value
-    || getActiveOfferingTermSetting()?.termCode
+    || getPreferredScheduleQueryTermCode()
     || '';
 }
 
@@ -77224,7 +80467,7 @@ function syncScheduleConflictDateWeekFilters({ dateId, weekId, weekdayId, source
   const dateStr = dateEl?.value || '';
   const week = Number(weekEl?.value || 0) || 0;
   const weekday = Number(weekdayEl?.value || 0) || 0;
-  const term = termCode || getActiveOfferingTermSetting()?.termCode || '';
+  const term = termCode || getPreferredScheduleQueryTermCode() || '';
   const termStart = getScheduleTermStartDate(term);
   const maxWeeks = getScheduleTeachingWeekCount(term);
   const useDate = source === 'date' || (source !== 'week' && !!dateStr);
@@ -78282,17 +81525,19 @@ function renderScheduleRoomConflictPage() {
   if (!tbody) return;
   renderScheduleRoomConflictListThead(tbody);
   rebuildScheduleTermSelects();
+  // 与课表冲突查询一致：填充学期下拉，默认优先「是否默认查询学期」
+  // 弃用：写入 formatCourseTermDisplay 展示串当 value（与 option value=学期码不一致）
+  ensureScheduleAutoTermSelect('schedule-room-conflict-filter-term', true);
   rebuildScheduleRoomConflictBatchFilters();
-  const termEl = document.getElementById('schedule-room-conflict-filter-term');
-  const term = getActiveOfferingTermSetting();
-  if (termEl) termEl.value = term ? formatCourseTermDisplay(term.termCode) : '';
+  const termCode = getScheduleConflictFilterTermCode('schedule-room-conflict');
   fillScheduleRoomConflictPeriodOptions();
-  bindScheduleConflictWeekInputMax('schedule-room-conflict-filter-week');
+  bindScheduleConflictWeekInputMax('schedule-room-conflict-filter-week', termCode);
   syncScheduleConflictDateWeekFilters({
     dateId: 'schedule-room-conflict-filter-date',
     weekId: 'schedule-room-conflict-filter-week',
     weekdayId: 'schedule-room-conflict-filter-weekday',
-    source: document.getElementById('schedule-room-conflict-filter-date')?.value ? 'date' : 'week'
+    source: document.getElementById('schedule-room-conflict-filter-date')?.value ? 'date' : 'week',
+    termCode
   });
   const exportBtn = document.getElementById('btn-schedule-room-conflict-export');
   if (!ensureCourseOfferingPlan() || !ensureScheduleTasksFromOffering()) {
@@ -78518,9 +81763,12 @@ const SCHEDULE_TIME_CONFLICT_TYPE_LABEL = {
   teacher: '教师冲突',
   student: '学生冲突',
   linkStudent: '联动组学生冲突',
-  blackout: '不排课时间',
-  elective: '选修课占位',
-  teacherSlot: '教师排课时间',
+  // 原「不排课时间」。原因：缺主体，与设置页「课表不排课时段」对齐
+  blackout: '课表不排课时段',
+  // 原「选修课占位」。原因：与完整名「选修课占位时段」对齐
+  elective: '选修课占位时段',
+  // 原「教师排课时间」。原因：与完整名「教师排课时段」对齐
+  teacherSlot: '教师排课时段',
   prereq: '先修冲突',
   retake: '预重修冲突',
   lunch: '午休规则',
@@ -79936,8 +83184,15 @@ function mergeIdenticalConsecutiveTimetableStarts(starts) {
   return out;
 }
 
+/**
+ * 排课查询/列表默认学年学期。
+ * 优先「是否默认查询学期」；无标记再回退开课学期 / 时间设置页选中学期。
+ */
 function getScheduleQueryTerm() {
-  return getActiveOfferingTermSetting()?.termCode || getSelectedScheduleTimeSettingTerm();
+  // return getActiveOfferingTermSetting()?.termCode || getSelectedScheduleTimeSettingTerm();
+  return getDefaultScheduleQueryTermCode()
+    || getActiveOfferingTermSetting()?.termCode
+    || getSelectedScheduleTimeSettingTerm();
 }
 
 /**
@@ -80127,6 +83382,8 @@ function rebuildScheduleIntakeTimetableBatchSelect() {
 }
 
 function queryScheduleIntakeTimetable() {
+  // 输入联想：先把输入框文字落到选中值（唯一命中自动选中）
+  commitSearchableSuggestSelect('schedule-intake-tt-batch');
   const sel = document.getElementById('schedule-intake-tt-batch');
   scheduleIntakeTimetableKey = sel?.value || '';
   renderScheduleIntakeTimetableGrid();
@@ -80247,6 +83504,7 @@ function rebuildScheduleTeacherTimetableSelect() {
 }
 
 function queryScheduleTeacherTimetable() {
+  commitSearchableSuggestSelect('schedule-teacher-tt-teacher');
   const sel = document.getElementById('schedule-teacher-tt-teacher');
   scheduleTeacherTimetableKey = sel?.value || '';
   renderScheduleTeacherTimetableGrid();
@@ -80398,6 +83656,7 @@ function rebuildScheduleStudentTimetableSelect() {
 }
 
 function queryScheduleStudentTimetable() {
+  commitSearchableSuggestSelect('schedule-student-tt-student');
   const sel = document.getElementById('schedule-student-tt-student');
   scheduleStudentTimetableKey = sel?.value || '';
   renderScheduleStudentTimetableGrid();
@@ -80506,6 +83765,7 @@ function rebuildScheduleCourseTimetableSelect() {
 }
 
 function queryScheduleCourseTimetable() {
+  commitSearchableSuggestSelect('schedule-course-tt-course');
   const sel = document.getElementById('schedule-course-tt-course');
   scheduleCourseTimetableKey = sel?.value || '';
   renderScheduleCourseTimetableGrid();
@@ -80597,6 +83857,7 @@ function rebuildScheduleRoomTimetableSelect() {
 }
 
 function queryScheduleRoomTimetable() {
+  commitSearchableSuggestSelect('schedule-room-tt-room');
   const sel = document.getElementById('schedule-room-tt-room');
   scheduleRoomTimetableKey = sel?.value || '';
   renderScheduleRoomTimetableGrid();
@@ -82259,6 +85520,8 @@ function resetScheduleTimetableQuery(kind) {
   [cfg[0], cfg[1]].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
+    // 输入联想/可搜索下拉：只改 select.value 不会刷新可见输入框，需同步文字与清除钮
+    if (el && el._ssInput) syncSearchableSelectLabel(el, true);
   });
   const hint = document.getElementById(cfg[2]);
   if (hint) hint.innerHTML = `<span class="legend-item text-muted">${escapeHtml(cfg[4])}</span>`;
@@ -85344,6 +88607,51 @@ function closeSearchableSelect(select) {
   syncSearchableSelectLabel(select, true);
 }
 
+/**
+ * 输入联想：收起候选但不把输入框文字还原成已选项（用户正在清空/重输）。
+ * 示例：已选「张三（T001）」→ 用户删光文字 → 候选收起，输入框保持为空，失焦时再按「删光视为取消选择」清值。
+ */
+function closeSearchableSelectKeepText(select) {
+  if (!select?._ssDropdown) return;
+  select._ssOpen = false;
+  select._ssDropdown.hidden = true;
+  select._ssWrap?.classList.remove('is-open');
+  select._ssActiveIndex = -1;
+}
+
+/**
+ * 输入联想：查询前把「输入框里敲的文字」落到隐藏 select 上，避免用户只输入没点候选就点查询。
+ * 处理效果：
+ * - 文字为空 → 清空已选；
+ * - 文字与当前已选项文案一致 → 不变；
+ * - 否则按模糊规则找候选，仅当**唯一命中**时自动选中；多条命中则保持原值，由页面提示「请选择…」。
+ * 示例：输入「T001」且仅一名教师含该工号 → 自动选中该教师再查询。
+ * @param {string} selectId
+ */
+function commitSearchableSuggestSelect(selectId) {
+  const select = document.getElementById(selectId);
+  if (!select || !isSearchableSuggestSelect(select) || !select._ssInput) return;
+  const text = String(select._ssInput.value || '').trim();
+  if (!text) {
+    if (String(select.value || '').trim()) {
+      select.value = '';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    return;
+  }
+  if (text === getSearchableSelectLabel(select)) return;
+  const q = text.toLowerCase().replace(/\s+/g, '');
+  const hits = [...select.options].filter(opt => {
+    if (!String(opt.value || '').trim() || opt.disabled) return false;
+    const label = String(opt.textContent || opt.label || '').trim();
+    return (label + String(opt.value || '')).toLowerCase().replace(/\s+/g, '').includes(q);
+  });
+  if (hits.length === 1) {
+    select.value = hits[0].value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+}
+
 function closeAllSearchableSelects(except) {
   document.querySelectorAll('.ss-wrap.is-open').forEach(wrap => {
     const sel = wrap.querySelector('select');
@@ -85351,21 +88659,44 @@ function closeAllSearchableSelects(except) {
   });
 }
 
+/** 输入联想模式候选上限，避免学生/教师全量名单一次渲染过长 */
+const SS_SUGGEST_MAX_OPTIONS = 50;
+
+/**
+ * 是否为「输入联想」模式（data-ss-suggest="1"）：无下拉三角，输入后才出候选，按工号/姓名等模糊检索。
+ * 示例：课表查询 · 教师 → 输入「张」或「T001」出候选。
+ */
+function isSearchableSuggestSelect(select) {
+  return select?.dataset?.ssSuggest === '1';
+}
+
 function renderSearchableSelectOptions(select, query) {
   const dropdown = select._ssDropdown;
   if (!dropdown) return;
+  // 去掉空格并转小写后做「包含」匹配：「张 三」可命中「张三（T001）」；工号写在选项文案里，故工号/姓名均可搜
   const q = String(query || '').trim().toLowerCase().replace(/\s+/g, '');
   const opts = [...select.options];
+  const suggest = isSearchableSuggestSelect(select);
+  let shown = 0;
+  let overflow = false;
   const html = opts.map((opt, i) => {
     if (opt.hidden) return '';
+    // 联想模式：不展示「请选择xxx / 暂无xxx」这类空值占位项，只给真实候选
+    if (suggest && !String(opt.value || '').trim()) return '';
     const text = String(opt.textContent || opt.label || '').trim();
     const hay = (text + String(opt.value || '')).toLowerCase().replace(/\s+/g, '');
     if (q && !hay.includes(q)) return '';
+    if (suggest && shown >= SS_SUGGEST_MAX_OPTIONS) {
+      overflow = true;
+      return '';
+    }
+    shown += 1;
     const active = i === select.selectedIndex ? ' is-selected' : '';
     const disabled = opt.disabled ? ' is-disabled' : '';
     return `<button type="button" class="ss-option${active}${disabled}" data-index="${i}" ${opt.disabled ? 'disabled' : ''}>${escapeHtml(text || '—')}</button>`;
   }).join('');
-  dropdown.innerHTML = html || '<div class="ss-empty">无匹配项</div>';
+  dropdown.innerHTML = (html || '<div class="ss-empty">无匹配项</div>')
+    + (overflow ? `<div class="ss-empty">仅显示前 ${SS_SUGGEST_MAX_OPTIONS} 条，请继续输入缩小范围</div>` : '');
   dropdown.querySelectorAll('.ss-option:not([disabled])').forEach(btn => {
     btn.addEventListener('mousedown', ev => ev.preventDefault());
     btn.addEventListener('click', () => {
@@ -85400,15 +88731,27 @@ function bindSearchableSelectEvents(select) {
   input.addEventListener('focus', () => {
     if (select.disabled) return;
     input.select();
+    // 输入联想：聚焦不弹候选（不是下拉），输入后才给选项
+    if (isSearchableSuggestSelect(select)) return;
     openSearchableSelect(select, '');
   });
   // 已聚焦时再点：仍要能打开/切换下拉（选后未 blur 的常见路径）
   input.addEventListener('click', () => {
     if (select.disabled) return;
+    if (isSearchableSuggestSelect(select)) return;
     if (select._ssOpen) return;
     openSearchableSelect(select, input.value);
   });
-  input.addEventListener('input', () => openSearchableSelect(select, input.value));
+  input.addEventListener('input', () => {
+    if (isSearchableSuggestSelect(select)) {
+      // 输入联想：清空输入则收起候选；有内容才按关键字模糊检索
+      if (!String(input.value || '').trim()) {
+        closeSearchableSelectKeepText(select);
+        return;
+      }
+    }
+    openSearchableSelect(select, input.value);
+  });
   input.addEventListener('keydown', ev => {
     if (ev.key === 'Escape') {
       ev.preventDefault();
@@ -85495,6 +88838,7 @@ function enhanceScheduleSearchableSelect(select) {
   }
   const existingWrap = select.closest('.ss-wrap');
   if (existingWrap) {
+    if (isSearchableSuggestSelect(select)) existingWrap.classList.add('ss-suggest');
     select._ssWrap = existingWrap;
     select._ssInput = existingWrap.querySelector(':scope > .ss-input');
     select._ssDropdown = existingWrap.querySelector(':scope > .ss-dropdown');
@@ -85510,6 +88854,8 @@ function enhanceScheduleSearchableSelect(select) {
   }
   const wrap = document.createElement('div');
   wrap.className = 'ss-wrap';
+  // 输入联想：外观是输入框（无下拉三角），样式见 .ss-wrap.ss-suggest
+  if (isSearchableSuggestSelect(select)) wrap.classList.add('ss-suggest');
   const input = document.createElement('input');
   input.type = 'text';
   input.className = 'ss-input input';
@@ -85905,7 +89251,84 @@ function openModal(id) {
     onExecIntakeInput();
   }
 }
-function closeModal(id) {
+function closeModal(id, opts = {}) {
+  // 教师/教室排课时段弹窗：未保存直接关（含遮罩/Esc）用确认弹窗；force 用于底部保存成功后关闭
+  // 原：window.confirm。原因：需与删除一致走 openDeleteConfirm 弹层，且不落库。
+  if (!opts.force && id === 'modal-schedule-teacher-slot'
+    && typeof isScheduleTeacherSlotModalDirty === 'function'
+    && isScheduleTeacherSlotModalDirty()) {
+    openDeleteConfirm({
+      title: '未保存的修改',
+      message: '当前存在未保存内容，关闭后将不会保存，确定要关闭吗？',
+      confirmLabel: '确认',
+      cancelLabel: '取消',
+      cancelOutline: true,
+      cancelOutlineNeutral: true,
+      confirmDanger: true,
+      onConfirm: () => closeModal('modal-schedule-teacher-slot', { force: true })
+    });
+    return;
+  }
+  if (!opts.force && id === 'modal-schedule-room-slot'
+    && typeof isScheduleRoomSlotModalDirty === 'function'
+    && isScheduleRoomSlotModalDirty()) {
+    openDeleteConfirm({
+      title: '未保存的修改',
+      message: '当前存在未保存内容，关闭后将不会保存，确定要关闭吗？',
+      confirmLabel: '确认',
+      cancelLabel: '取消',
+      cancelOutline: true,
+      cancelOutlineNeutral: true,
+      confirmDanger: true,
+      onConfirm: () => closeModal('modal-schedule-room-slot', { force: true })
+    });
+    return;
+  }
+  if (!opts.force && id === 'modal-schedule-time-term'
+    && typeof isScheduleTimeTermModalDirty === 'function'
+    && isScheduleTimeTermModalDirty()) {
+    openDeleteConfirm({
+      title: '未保存的修改',
+      message: '当前存在未保存内容，关闭后将不会保存，确定要关闭吗？',
+      confirmLabel: '确认',
+      cancelLabel: '取消',
+      cancelOutline: true,
+      cancelOutlineNeutral: true,
+      confirmDanger: true,
+      onConfirm: () => closeModal('modal-schedule-time-term', { force: true })
+    });
+    return;
+  }
+  if (!opts.force && id === 'modal-schedule-blackout'
+    && typeof isScheduleBlackoutModalDirty === 'function'
+    && isScheduleBlackoutModalDirty()) {
+    openDeleteConfirm({
+      title: '未保存的修改',
+      message: '当前存在未保存内容，关闭后将不会保存，确定要关闭吗？',
+      confirmLabel: '确认',
+      cancelLabel: '取消',
+      cancelOutline: true,
+      cancelOutlineNeutral: true,
+      confirmDanger: true,
+      onConfirm: () => closeModal('modal-schedule-blackout', { force: true })
+    });
+    return;
+  }
+  if (!opts.force && id === 'modal-schedule-elective-slot'
+    && typeof isScheduleElectiveSlotModalDirty === 'function'
+    && isScheduleElectiveSlotModalDirty()) {
+    openDeleteConfirm({
+      title: '未保存的修改',
+      message: '当前存在未保存内容，关闭后将不会保存，确定要关闭吗？',
+      confirmLabel: '确认',
+      cancelLabel: '取消',
+      cancelOutline: true,
+      cancelOutlineNeutral: true,
+      confirmDanger: true,
+      onConfirm: () => closeModal('modal-schedule-elective-slot', { force: true })
+    });
+    return;
+  }
   document.getElementById(id)?.classList.remove('open');
   if (id === 'modal-adjustment-apply') syncAdjustmentApplyImmersive(false);
   if (id === 'modal-add-course') {
@@ -85943,8 +89366,17 @@ function closeModal(id) {
   if (id === 'modal-schedule-teacher-slot' || id === 'modal-schedule-room-slot') {
     closeScheduleSlotWeekCalendar();
   }
+  if (id === 'modal-schedule-time-term') {
+    // 真正关闭后再清理（脏检查取消时不会走到这里）
+    if (typeof cleanupScheduleTimeTermModalClose === 'function') cleanupScheduleTimeTermModalClose();
+  }
   if (id === 'modal-adjustment-room-open' && typeof closeAdjustmentRoomOpenDatePicker === 'function') {
     closeAdjustmentRoomOpenDatePicker();
+  }
+  // 关闭新增/修改抽屉时，一并关掉教室选择器，避免残留叠层
+  if (id === 'modal-adjustment-room-open') {
+    const picker = document.getElementById('modal-adjustment-room-open-picker');
+    if (picker && picker.classList.contains('open')) closeModal('modal-adjustment-room-open-picker');
   }
 }
 
@@ -85964,11 +89396,12 @@ let deleteConfirmCancelCallback = null;
  * @param {string} [opts.confirmLabel] 确认文案
  * @param {string} [opts.cancelLabel] 取消文案
  * @param {boolean} [opts.cancelOutline] 取消按钮用描边样式（btn-outline）
+ * @param {boolean} [opts.cancelOutlineNeutral] 描边用中性色（非红）；用于「继续编辑」等非危险取消
  * @param {boolean} [opts.hintWarn] 提示警告样式
  * @param {boolean} [opts.hideCancel] 隐藏取消
  * @param {boolean} [opts.confirmDanger] 危险确认样式
  */
-function openDeleteConfirm({ title, message, hint, onConfirm, onCancel, confirmDisabled = false, confirmLabel, cancelLabel, cancelOutline = false, hintWarn = false, hideCancel = false, confirmDanger = false }) {
+function openDeleteConfirm({ title, message, hint, onConfirm, onCancel, confirmDisabled = false, confirmLabel, cancelLabel, cancelOutline = false, cancelOutlineNeutral = false, hintWarn = false, hideCancel = false, confirmDanger = false }) {
   deleteConfirmCallback = onConfirm || null;
   deleteConfirmCancelCallback = onCancel || null;
   const titleEl = document.getElementById('delete-confirm-title');
@@ -85998,6 +89431,8 @@ function openDeleteConfirm({ title, message, hint, onConfirm, onCancel, confirmD
     // 合排「单独排」等需可见描边；关闭后由 resetDeleteConfirmChrome 还原 ghost
     cancelBtn.classList.toggle('btn-outline', !!cancelOutline);
     cancelBtn.classList.toggle('btn-ghost', !cancelOutline);
+    // 默认 outline 在确认框内是红框（撤回等）；继续编辑等用中性描边
+    cancelBtn.classList.toggle('is-outline-neutral', !!cancelOutline && !!cancelOutlineNeutral);
   }
   if (confirmBtn) {
     confirmBtn.disabled = confirmDisabled;
@@ -86019,7 +89454,7 @@ function resetDeleteConfirmChrome() {
   if (cancelBtn) {
     cancelBtn.removeAttribute('hidden');
     cancelBtn.textContent = '取消';
-    cancelBtn.classList.remove('btn-outline');
+    cancelBtn.classList.remove('btn-outline', 'is-outline-neutral');
     cancelBtn.classList.add('btn-ghost');
   }
   if (confirmBtn) {
@@ -92697,6 +96132,8 @@ const ADJUSTMENT_LEAVE_RECORD_STORE = { seeded: false, items: [] };
 const ADJUSTMENT_ROOM_OPEN_STORE = { seeded: false, seq: 1, profiles: [] };
 const ADJUSTMENT_ROOM_OPEN_PICKER_LIST_KEY = 'adjustmentRoomOpenPicker';
 const adjustmentRoomOpenSelected = new Set();
+/** 打开教室选择器前的已选备份；取消选择器时还原 */
+let adjustmentRoomOpenPickerBackup = null;
 const adjustmentRoomOpenListSelected = new Set();
 let adjustmentRoomOpenModalRooms = [];
 let adjustmentRoomOpenModalMode = 'create';
@@ -92712,22 +96149,63 @@ const ADJUSTMENT_STATUS_META = {
   cancelled: { label: 'Cancelled', cls: 'adj-status-cancel' }
 };
 
-/** 审批阶段文案（过程审批环节） */
+/** 审批阶段文案（过程审批环节）。链：学生申请 → 学院审批 → 教务审批 */
 function getAdjustmentStageLabel(r) {
   if (!r) return '—';
   if (r.stage) return r.stage;
-  if (r.status === 'pending') return '教务初审';
-  if (r.status === 'reviewing') return '教务复核';
+  // 无显式 stage 时按状态回退（对齐已确认链）
+  // if (r.status === 'pending') return '教务初审';
+  // if (r.status === 'reviewing') return '教务复核';
+  if (r.status === 'pending') return '学院审批';
+  if (r.status === 'reviewing') return '教务审批';
   if (r.status === 'approved') return '审批完成';
-  if (r.status === 'rejected') return 'Rejected';
-  if (r.status === 'returned') return 'Update Required';
-  if (r.status === 'cancelled') return 'Cancelled';
+  // rejected=不通过（终止）；returned=退回修改（驳回可再提）；勿把二者写成「已驳回」
+  if (r.status === 'rejected') return '不通过';
+  if (r.status === 'returned') return '退回修改';
+  if (r.status === 'cancelled') return '已撤销';
   return '—';
 }
 
 /**
+ * 调课审批「当前操作人侧」：门户角色 → 学院侧 / 教务侧。
+ * academic=教务；college/programme=学院侧（规则003/006）。
+ * @returns {'academic'|'college'}
+ */
+function getAdjustmentApprovalActorKind() {
+  const role = typeof getPrototypeRolePreset === 'function' ? getPrototypeRolePreset() : null;
+  if (role?.kind === 'academic') return 'academic';
+  return 'college';
+}
+
+/**
+ * 当前节点是否已轮到本人可审。
+ * pending=学院审批；reviewing=教务审批。
+ * @param {object} r 申请单
+ * @returns {boolean}
+ */
+function isAdjustmentApprovalMyTurn(r) {
+  if (!r) return false;
+  if (r.status !== 'pending' && r.status !== 'reviewing') return false;
+  const actor = getAdjustmentApprovalActorKind();
+  if (actor === 'college') return r.status === 'pending';
+  return r.status === 'reviewing';
+}
+
+/** 流程未结束且尚未轮到本人 → In-Progress 仅 View */
+function isAdjustmentApprovalInProgressForMe(r) {
+  if (!r) return false;
+  if (r.status !== 'pending' && r.status !== 'reviewing') return false;
+  return !isAdjustmentApprovalMyTurn(r);
+}
+
+/** History：已结束（通过/不通过/退回/撤销） */
+function isAdjustmentApprovalHistoryRow(r) {
+  return !!r && ['approved', 'rejected', 'returned', 'cancelled'].includes(r.status);
+}
+
+/**
  * 审批详情是否可改调后节次 / 场地。
- * 仅教务环节（教务初审、教务复核）可改；学院等其它审批角色只审不改、不设定。
+ * 仅「教务审批」环节可改；「学院审批」只审不改、不设定。
  * @param {object} r 申请单
  * @returns {boolean}
  */
@@ -92738,16 +96216,18 @@ function canEditAdjustmentApproveTimeAndRoom(r) {
   const stage = String(typeof getAdjustmentStageLabel === 'function'
     ? getAdjustmentStageLabel(r)
     : (r.stage || ''));
-  return stage.includes('教务');
+  // return stage.includes('教务'); // 原含教务初审/复核
+  return stage === '教务审批' || stage.includes('教务审批');
 }
 
 /**
  * 调课审批状态（教师端 / 列表统一口径）：
  * - pending / reviewing → In Progress（审批中，未终审完）
  * - cancelled → Cancelled（撤销申请，可再次提交）
- * - returned → Update Required（驳回，可编辑再提）
- * - rejected → Rejected（不通过，流程终止）
+ * - returned → Update Required（驳回/退回修改，可编辑再提）
+ * - rejected → Rejected（不通过，流程终止，不可再提）
  * - approved → Approved（终审通过）
+ * 注意：驳回 ≠ 不通过，勿混用 returned / rejected。
  */
 const ADJUSTMENT_TEACHER_STATUS_META = {
   'in-progress': { label: 'In Progress', cls: 'in-progress' },
@@ -94746,8 +98226,12 @@ function bindScheduleDensityMsDocClose() {
 }
 
 function getDefaultDensityTermSelected() {
-  const offering = typeof getActiveOfferingTermSetting === 'function' ? getActiveOfferingTermSetting() : null;
-  const term = offering?.termCode || (typeof getScheduleQueryTerm === 'function' ? getScheduleQueryTerm() : '') || '';
+  // 弃用先开课学期。原因：密度查询默认跟排课「是否默认查询学期」（规则008）
+  const term = (typeof getPreferredScheduleQueryTermCode === 'function'
+    ? getPreferredScheduleQueryTermCode()
+    : '')
+    || (typeof getScheduleQueryTerm === 'function' ? getScheduleQueryTerm() : '')
+    || '';
   return term ? [term] : [];
 }
 
@@ -94930,19 +98414,21 @@ function buildScheduleDensityDimensionHtml(id, onchange, more) {
 
 /**
  * 学生课表密度筛选 HTML。
- * 第一行固定 4 条件：学期 / 周次 / 专业 / 批次（周次紧挨专业左侧，作矩阵时间维）。
+ * 第一行固定 4 条件：学年学期 / 周次 / 专业 / 批次（周次紧挨专业左侧，作矩阵时间维）。
  * 性别及其余条件进展开区；学号/姓名仍放展开区末尾。
  * 弃用「日期范围」：矩阵按星期列展示，时间约束统一用周次。
+ * 原首行 label「学期」。原因：确认5 全站统一「学年学期」。
  */
 function buildScheduleStudentDensityFilterHtml() {
   return `
-    <div class="srf-item"><label>学期</label>${buildScheduleDensityMsHtml('sdf-term')}</div>
+    <div class="srf-item"><label>学年学期</label>${buildScheduleDensityMsHtml('sdf-term')}</div>
     <div class="srf-item"><label>周次</label>${buildScheduleDensityMsHtml('sdf-week')}</div>
     <div class="srf-item"><label>专业</label>${buildScheduleDensityMsHtml('sdf-programme')}</div>
     <div class="srf-item"><label>批次</label>${buildScheduleDensityMsHtml('sdf-batch')}</div>
     <div class="srf-actions">
       <button class="btn btn-primary btn-sm" type="button" onclick="queryScheduleStudentDensity()">查询</button>
-      <button class="btn btn-ghost btn-sm" type="button" onclick="resetScheduleStudentDensityQuery()">重置</button>
+      <!-- 弃用 btn-ghost。原因：功能按钮须描边（functional-button-outline） -->
+      <button class="btn btn-outline btn-sm" type="button" onclick="resetScheduleStudentDensityQuery()">重置</button>
       ${scheduleQueryFoldToggleHtml()}
     </div>
     <!-- 原首行「性别」让位给周次，改入展开区首项 -->
@@ -94963,19 +98449,21 @@ function buildScheduleStudentDensityFilterHtml() {
 
 /**
  * 教师课表密度筛选 HTML。
- * 第一行固定 4 条件：学期 / 周次 / 工号 / 姓名；去掉日期范围，理由同学生页。
+ * 第一行固定 4 条件：学年学期 / 周次 / 工号 / 姓名；去掉日期范围，理由同学生页。
  * 工号/姓名改为文本输入（弃用全量多选）。
+ * 原首行 label「学期」。原因：确认5 全站统一「学年学期」。
  */
 function buildScheduleTeacherDensityFilterHtml() {
   return `
-    <div class="srf-item"><label>学期</label>${buildScheduleDensityMsHtml('tdf-term')}</div>
+    <div class="srf-item"><label>学年学期</label>${buildScheduleDensityMsHtml('tdf-term')}</div>
     <div class="srf-item"><label>周次</label>${buildScheduleDensityMsHtml('tdf-week')}</div>
     <!-- 弃用：${'' /* buildScheduleDensityMsHtml('tdf-teacher-id'|name) */}。原因：身份维改文本检索 -->
     <div class="srf-item"><label for="tdf-teacher-id">教师工号</label><input class="input input-sm" id="tdf-teacher-id" type="text" placeholder="请输入工号"></div>
     <div class="srf-item"><label for="tdf-teacher-name">教师姓名</label><input class="input input-sm" id="tdf-teacher-name" type="text" placeholder="请输入姓名"></div>
     <div class="srf-actions">
       <button class="btn btn-primary btn-sm" type="button" onclick="queryScheduleTeacherDensity()">查询</button>
-      <button class="btn btn-ghost btn-sm" type="button" onclick="resetScheduleTeacherDensityQuery()">重置</button>
+      <!-- 弃用 btn-ghost。原因：功能按钮须描边（functional-button-outline） -->
+      <button class="btn btn-outline btn-sm" type="button" onclick="resetScheduleTeacherDensityQuery()">重置</button>
       ${scheduleQueryFoldToggleHtml()}
     </div>
     <div class="srf-item" data-query-more="1"><label>所属学院</label>${buildScheduleDensityMsHtml('tdf-school')}</div>
@@ -94990,9 +98478,9 @@ function buildScheduleTeacherDensityFilterHtml() {
 
 function ensureScheduleDensityFilterGrids() {
   bindScheduleDensityMsDocClose();
-  // v14：身份维（学号/姓名、工号/姓名）由多选改为文本输入；首行布局同 v13
-  const studentReadyKey = 'v14-identity-text';
-  const teacherReadyKey = 'v14-identity-text';
+  // v15：首行「学期」→「学年学期」（确认5）；身份维仍为文本输入（v14）
+  const studentReadyKey = 'v15-term-academic-session';
+  const teacherReadyKey = 'v15-term-academic-session';
   const studentHost = document.getElementById('schedule-student-density-filters');
   if (studentHost && studentHost.dataset.densityReady !== studentReadyKey) {
     studentHost.innerHTML = buildScheduleStudentDensityFilterHtml();
@@ -96744,6 +100232,14 @@ function resetAdjustmentReasonTypeQuery() {
   if (kw) kw.value = '';
   if (en) en.value = '';
   if (ap) ap.value = '';
+  // 查询条件变化后回第 1 页（规则007）
+  if (typeof resetListPage === 'function') resetListPage('adjustmentReasonType');
+  renderAdjustmentReasonTypePage();
+}
+
+/** 查询：过滤后回第 1 页再渲染 */
+function queryAdjustmentReasonTypePage() {
+  if (typeof resetListPage === 'function') resetListPage('adjustmentReasonType');
   renderAdjustmentReasonTypePage();
 }
 
@@ -96824,16 +100320,24 @@ function renderAdjustmentReasonTypePage() {
   if (!tbody) return;
   if (!rows.length) {
     renderScheduleEmptyRow(tbody, 9, '暂无原因类型，可点击上方按钮新增');
+    if (typeof renderListPagination === 'function') {
+      renderListPagination('adjustment-reason-type-pagination', 'adjustmentReasonType', 0);
+    }
     return;
   }
-  tbody.innerHTML = rows.map((r, i) => {
+  // 过滤排序后分页；序号按全局偏移连续（规则007）
+  const paged = typeof paginateListItems === 'function'
+    ? paginateListItems(rows, 'adjustmentReasonType')
+    : { items: rows, page: 1, pageSize: rows.length, total: rows.length };
+  const rowOffset = (paged.page - 1) * paged.pageSize;
+  tbody.innerHTML = paged.items.map((r, i) => {
     const hintText = r.attachmentHint || '—';
     const hintShort = hintText.length > 28 ? `${hintText.slice(0, 28)}…` : hintText;
     const del = r.builtin
       ? renderDisabledAction('删除', '固定原因不可删除')
       : `<a href="#" style="color:var(--red)" onclick="deleteAdjustmentReasonType('${r.id}');return false">删除</a>`;
     return `<tr class="${r.enabled ? '' : 'is-disabled'}">
-      <td class="col-index">${i + 1}</td>
+      <td class="col-index">${rowOffset + i + 1}</td>
       <td>${escapeHtml(r.name)}${r.builtin ? ' <span class="adj-reason-builtin">固定</span>' : ''}</td>
       <td class="adj-reason-hint-cell">${formatEllipsisTipCell(hintShort, hintText, 'span')}</td>
       <td class="col-center">${r.requireReason ? '是' : '否'}</td>
@@ -96844,6 +100348,9 @@ function renderAdjustmentReasonTypePage() {
       <td class="col-center actions"><a href="#" onclick="openAdjustmentReasonTypeModal('${r.id}');return false">修改</a>${del}${entityChangeLogLink('adjustment-reason-type', r.id, r.name)}</td>
     </tr>`;
   }).join('');
+  if (typeof renderListPagination === 'function') {
+    renderListPagination('adjustment-reason-type-pagination', 'adjustmentReasonType', paged.total);
+  }
   bindCellFloatTips(tbody, '.adj-reason-hint-cell .cell-ellipsis-tip[data-tip]', { alwaysShow: true });
 }
 
@@ -97137,6 +100644,7 @@ function ensureAdjustmentRoomOpenStore() {
         dateTo,
         weeks: formatAdjustmentRoomOpenWeeksValue(dateFrom, dateTo, term),
         weekdays: [1],
+        periods: [1, 2],
         periodFrom: 1,
         periodTo: 2,
         // 弃用演示备注文案。原因：开放时间列不再拼「（备注）」括号说明
@@ -97170,14 +100678,50 @@ function findAdjustmentRoomOpenProfile(id) {
   return ADJUSTMENT_ROOM_OPEN_STORE.profiles.find(p => p.id === id) || null;
 }
 
-function isAdjustmentRoomOpenWeekdaysUnrestricted(list) {
+/**
+ * 开放星期是否视为「不限制」（空选或已覆盖允许集合）。
+ * @param {number[]} list 已选星期
+ * @param {number[]} [allowedOpt] 日期范围内可选星期；不传则仍按满 7 天判断
+ */
+function isAdjustmentRoomOpenWeekdaysUnrestricted(list, allowedOpt) {
   const arr = [...new Set((Array.isArray(list) ? list : []).map(Number).filter(n => n >= 1 && n <= 7))];
-  return arr.length === 0 || arr.length === 7;
+  if (arr.length === 0) return true;
+  if (Array.isArray(allowedOpt) && allowedOpt.length) {
+    const allowed = uniqueSortedNumbers(allowedOpt);
+    return arr.length === allowed.length && allowed.every(w => arr.includes(w));
+  }
+  return arr.length === 7;
 }
 
 function formatAdjustmentRoomOpenWeekdays(list) {
   if (isAdjustmentRoomOpenWeekdaysUnrestricted(list)) return '全部星期';
   return (list || []).map(v => getScheduleWeekdayLabel(Number(v))).filter(Boolean).join('、');
+}
+
+/**
+ * 开放日期范围内实际出现的星期（1=周一…7=周日）。
+ * 示例：2026-04-06～2026-04-08 → [1,2,3]；无起止时返回全部 1–7。
+ */
+function getAdjustmentRoomOpenWeekdaysInDateRange(dateFrom, dateTo, term) {
+  const all = (SCHEDULE_WEEKDAYS || []).map(w => w.value);
+  if (!dateFrom || !dateTo || dateFrom > dateTo) return all.slice();
+  const set = new Set();
+  const start = new Date(`${dateFrom}T00:00:00`);
+  const end = new Date(`${dateTo}T00:00:00`);
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) return all.slice();
+  const pad = n => String(n).padStart(2, '0');
+  let guard = 0;
+  for (let d = new Date(start); d <= end && guard < 400; d.setDate(d.getDate() + 1), guard++) {
+    const iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const info = typeof getAdjustmentDateInfoForTerm === 'function'
+      ? getAdjustmentDateInfoForTerm(iso, term)
+      : null;
+    const wd = Number(info?.weekday) || (d.getDay() === 0 ? 7 : d.getDay());
+    if (wd >= 1 && wd <= 7) set.add(wd);
+    // 七种星期都已出现可提前结束
+    if (set.size >= 7) break;
+  }
+  return uniqueSortedNumbers([...set]);
 }
 
 function formatAdjustmentRoomOpenWeeksValue(dateFrom, dateTo, term) {
@@ -97240,22 +100784,28 @@ function formatAdjustmentRoomOpenWeekdayCell(p) {
   return formatAdjustmentRoomOpenWeekdays(p?.weekdays) || '';
 }
 
-/** 开放时段文案：优先钟点时段，否则第N节 */
+/**
+ * 开放时段文案：优先 periods 多选钟点合并；兼容旧 periodFrom~periodTo。
+ * 示例：[1,2]→「8:00 AM-10:00 AM」；[1,2,5]→两段钟点顿号拼接
+ */
 function formatAdjustmentRoomOpenPeriodCell(p) {
   if (!p) return '';
-  const pf = Number(p.periodFrom) || 0;
-  const pt = Number(p.periodTo) || pf;
-  if (!pf) return '';
-  // 弃用：仅第N节。原因：开放时间列写节次不便记忆，改为钟点时段（如 8:00 AM-10:00 AM）
-  // return pt && pt !== pf ? `第${pf}-${pt}节` : `第${pf}节`;
   const term = p.term
     || (typeof getAdjustmentRoomOpenTerm === 'function' ? getAdjustmentRoomOpenTerm() : '')
     || (typeof getScheduleQueryTerm === 'function' ? getScheduleQueryTerm() : '');
-  const periods = typeof ensureSchedulePeriods === 'function' ? (ensureSchedulePeriods(term) || []) : [];
-  const from = periods.find(x => Number(x.periodNo) === pf);
-  const to = periods.find(x => Number(x.periodNo) === pt) || from;
+  const list = normalizeAdjustmentRoomOpenPeriods(p);
+  if (!list.length) return '';
+  if (typeof formatSchedulePeriodMultiLabel === 'function') {
+    const label = formatSchedulePeriodMultiLabel(list, term);
+    if (label) return label;
+  }
+  // 回退：连续区间用首尾钟点 / 第N节
+  const pf = list[0];
+  const pt = list[list.length - 1];
+  const catalog = typeof ensureSchedulePeriods === 'function' ? (ensureSchedulePeriods(term) || []) : [];
+  const from = catalog.find(x => Number(x.periodNo) === pf);
+  const to = catalog.find(x => Number(x.periodNo) === pt) || from;
   if (from?.startTime && typeof formatAdjustmentTimeRange12 === 'function') {
-    // 起止节次 → 首节开始至末节结束的钟点区间
     return formatAdjustmentTimeRange12(from.startTime, to?.endTime || from.endTime || '');
   }
   return pt && pt !== pf ? `第${pf}-${pt}节` : `第${pf}节`;
@@ -97325,9 +100875,14 @@ function profileMatchesAdjustmentRoomOpen(p, ctx) {
   const weekdays = (p.weekdays || []).map(Number);
   if (!isAdjustmentRoomOpenWeekdaysUnrestricted(weekdays) && weekday && !weekdays.includes(weekday)) return false;
   const period = Number(ctx.period) || 0;
-  const pf = Number(p.periodFrom) || 0;
-  const pt = Number(p.periodTo) || pf;
-  if (period && pf && (period < pf || period > pt)) return false;
+  // 优先按 periods 多选命中；无数组时回退 periodFrom~periodTo 闭区间
+  const openPeriods = normalizeAdjustmentRoomOpenPeriods(p);
+  if (period && openPeriods.length && !openPeriods.includes(period)) return false;
+  if (period && !openPeriods.length) {
+    const pf = Number(p.periodFrom) || 0;
+    const pt = Number(p.periodTo) || pf;
+    if (pf && (period < pf || period > pt)) return false;
+  }
   if (p.weeks) {
     const profWeeks = parseScheduleWeeksToSet(p.weeks);
     if (profWeeks.size) {
@@ -97395,7 +100950,8 @@ function formatAdjustmentRoomOpenListHint() {
   const term = typeof getAdjustmentRequestTermCode === 'function' ? getAdjustmentRequestTermCode() : '';
   const has = profiles.some(p => p && p.room && (!term || !p.term || p.term === term));
   if (!has) return '';
-  return '教室开放时间已维护：仅调课申请审批校验；调后安排须落在目标教室开放时间内，否则无法审批。批量调课管理不受此限制。';
+  // 弃用：「调课申请/审批与批量调课选教室均须落在…」。原因：已拍板批量调课不受教室开放时间限制
+  return '教室开放时间已维护：调课申请（含代申请）审批选教室时须落在目标教室开放时间内，否则不可选；批量调课不受此限制。';
 }
 
 function appendAdjustmentRoomOpenListHint(hintEl) {
@@ -97431,8 +100987,23 @@ function assertAdjustmentRoomOpenMix(items, term) {
   return { ok: true };
 }
 
-function getAdjustmentRoomOpenTerm() {
+/** 列表查询区学年学期（#adjustment-room-open-term） */
+function getAdjustmentRoomOpenQueryTerm() {
   return document.getElementById('adjustment-room-open-term')?.value || '';
+}
+
+/**
+ * 弹窗/选教室/保存等业务学期：弹窗打开时读弹窗内学期；否则读列表查询学期。
+ * 示例：列表选 202509 → 打开新增 → 返回弹窗学期（默认 202509）
+ * 注意：主列表过滤/统计禁止用本函数，须用 getAdjustmentRoomOpenQueryTerm，避免弹窗改学期窜改列表。
+ */
+function getAdjustmentRoomOpenTerm() {
+  const modal = document.getElementById('modal-adjustment-room-open');
+  const modalSel = document.getElementById('adjustment-room-open-modal-term');
+  if (modal?.classList.contains('open') && modalSel) {
+    return modalSel.value || getAdjustmentRoomOpenQueryTerm() || '';
+  }
+  return getAdjustmentRoomOpenQueryTerm();
 }
 
 function fillAdjustmentRoomOpenTermSelect() {
@@ -97445,6 +101016,53 @@ function fillAdjustmentRoomOpenTermSelect() {
   ).join('');
   if (cur && terms.includes(cur)) sel.value = cur;
   else if (terms[0]) sel.value = terms[0];
+}
+
+/**
+ * 填充弹窗内「学年学期」。
+ * preferred 优先；否则默认列表查询学期，再回落到当前开课学期。
+ * @param {string} [preferred] 如修改态档案 term
+ * @param {{ disabled?: boolean }} [opts] disabled=true 时不可改（修改态）
+ */
+function fillAdjustmentRoomOpenModalTermSelect(preferred, opts = {}) {
+  const sel = document.getElementById('adjustment-room-open-modal-term');
+  if (!sel) return;
+  const terms = getScheduleTermCodes();
+  const prefer = preferred
+    || getAdjustmentRoomOpenQueryTerm()
+    || getActiveOfferingTermSetting()?.termCode
+    || terms[0]
+    || '';
+  sel.innerHTML = terms.map(t =>
+    `<option value="${escapeHtml(t)}">${escapeHtml(formatCourseTermDisplay(t) || t)}</option>`
+  ).join('');
+  sel.value = terms.includes(prefer) ? prefer : (terms[0] || '');
+  sel.disabled = !!opts.disabled;
+}
+
+/**
+ * 弹窗学期变更：刷新开放时段多选（保留已勾节次）与由日期派生的周次。
+ */
+function onAdjustmentRoomOpenModalTermChange() {
+  const term = getAdjustmentRoomOpenTerm();
+  const kept = typeof readAdjustmentRoomOpenPeriods === 'function'
+    ? readAdjustmentRoomOpenPeriods()
+    : [];
+  if (typeof fillAdjustmentRoomOpenPeriodMs === 'function') {
+    fillAdjustmentRoomOpenPeriodMs(term, kept);
+  }
+  // 学期变更可能影响日期→星期映射，按当前日期范围重刷可选星期
+  if (typeof fillAdjustmentRoomOpenWeekdayChecks === 'function') {
+    fillAdjustmentRoomOpenWeekdayChecks(
+      typeof readAdjustmentRoomOpenWeekdays === 'function' ? readAdjustmentRoomOpenWeekdays() : []
+    );
+  }
+  if (typeof syncAdjustmentRoomOpenInvolvedWeeks === 'function') {
+    syncAdjustmentRoomOpenInvolvedWeeks();
+  }
+  if (typeof syncAdjustmentRoomOpenDateButtons === 'function') {
+    syncAdjustmentRoomOpenDateButtons();
+  }
 }
 
 function fillAdjustmentRoomOpenVenueSelect() {
@@ -97533,11 +101151,20 @@ function resetAdjustmentRoomOpenQuery() {
   }
   fillAdjustmentRoomOpenTermSelect();
   fillAdjustmentRoomOpenFloorOptions();
+  // 重置筛选后回到第 1 页
+  if (typeof resetListPage === 'function') resetListPage('adjustmentRoomOpen');
+  renderAdjustmentRoomOpenPage();
+}
+
+/** 查询：回到第 1 页再按当前条件重绘（翻页状态不沿用旧页码） */
+function queryAdjustmentRoomOpenPage() {
+  if (typeof resetListPage === 'function') resetListPage('adjustmentRoomOpen');
   renderAdjustmentRoomOpenPage();
 }
 
 function getAdjustmentRoomOpenFilteredProfiles() {
-  const term = getAdjustmentRoomOpenTerm();
+  // 列表只跟查询区学期；勿用 getAdjustmentRoomOpenTerm（弹窗开着会读弹窗学期，导致列表窜学期）
+  const term = getAdjustmentRoomOpenQueryTerm();
   const venue = document.getElementById('adjustment-room-open-venue')?.value || '';
   const name = (document.getElementById('adjustment-room-open-name')?.value || '').trim().toLowerCase();
   const building = document.getElementById('adjustment-room-open-building')?.value || '';
@@ -97616,12 +101243,13 @@ function renderAdjustmentRoomOpenListThead(tbody) {
     '<tr>',
     '<th class="col-check" rowspan="2"><input type="checkbox" id="adjustment-room-open-check-all" aria-label="全选" onchange="toggleAdjustmentRoomOpenListAll(this.checked)"></th>',
     '<th class="col-index" rowspan="2">序号</th>',
-    // 列序：Venue Name → 楼栋 → 楼层 → 场地类型（场地类型在楼层右侧）→ Venue Type
+    // 列序：Venue Name → Block → 楼层 → Venue Type（一级 venueType）→ Classroom Type（二级 roomType）
+    // 原「楼栋」「场地类型」「Venue Type(二级)」。原因：确认8 英文词表；确认5 不在此列
     thSpan2('Venue Name', 'room', true),
-    thSpan2('楼栋', 'building', true),
+    thSpan2('Block', 'building', true),
     thSpan2('楼层', 'floor', true),
-    thSpan2('场地类型', 'venueType', true),
-    thSpan2('Venue Type', 'roomType', true),
+    thSpan2('Venue Type', 'venueType', true),
+    thSpan2('Classroom Type', 'roomType', true),
     // 统一父表头「开放时间」合并四子列
     '<th class="col-center adj-room-open-group" colspan="4">开放时间</th>',
     '<th class="col-center" rowspan="2">操作</th>',
@@ -97643,7 +101271,8 @@ function renderAdjustmentRoomOpenPage() {
   fillAdjustmentRoomOpenTermSelect();
   fillAdjustmentRoomOpenVenueSelect();
   fillAdjustmentRoomOpenBuildingOptions();
-  const term = getAdjustmentRoomOpenTerm();
+  // 列表学期=查询区 #adjustment-room-open-term；与弹窗学期隔离（O10）
+  const term = getAdjustmentRoomOpenQueryTerm();
   const tbody = document.getElementById('adjustment-room-open-body');
   renderAdjustmentRoomOpenListThead(tbody);
   const hint = document.getElementById('adjustment-room-open-hint');
@@ -97658,12 +101287,14 @@ function renderAdjustmentRoomOpenPage() {
   if (!tbody) return;
   if (!term) {
     renderScheduleEmptyRow(tbody, ADJUSTMENT_ROOM_OPEN_LIST_COL_COUNT, '请选择学年学期');
+    if (typeof renderListPagination === 'function') renderListPagination('adjustment-room-open-pagination', 'adjustmentRoomOpen', 0);
     syncAdjustmentRoomOpenListCheckAll();
     syncAdjustmentRoomOpenBatchBtn();
     return;
   }
   if (!rows.length) {
     renderScheduleEmptyRow(tbody, ADJUSTMENT_ROOM_OPEN_LIST_COL_COUNT, '暂无已维护日期的教室开放时间，可点击上方按钮新增');
+    if (typeof renderListPagination === 'function') renderListPagination('adjustment-room-open-pagination', 'adjustmentRoomOpen', 0);
     syncAdjustmentRoomOpenListCheckAll();
     syncAdjustmentRoomOpenBatchBtn();
     return;
@@ -97672,7 +101303,10 @@ function renderAdjustmentRoomOpenPage() {
   [...adjustmentRoomOpenListSelected].forEach(id => {
     if (!storeIds.has(id)) adjustmentRoomOpenListSelected.delete(id);
   });
-  tbody.innerHTML = rows.map((p, i) => {
+  // 过滤排序后分页切片；序号按全局偏移连续编号
+  const paged = paginateListItems(rows, 'adjustmentRoomOpen');
+  const rowOffset = (paged.page - 1) * paged.pageSize;
+  tbody.innerHTML = paged.items.map((p, i) => {
     const meta = (typeof getScheduleRoomMetaByName === 'function' ? getScheduleRoomMetaByName(p.room) : null) || {};
     const venueType = p.venueType || mapAdjustmentRoomVenueType(p.room);
     const checked = adjustmentRoomOpenListSelected.has(p.id) ? ' checked' : '';
@@ -97687,7 +101321,7 @@ function renderAdjustmentRoomOpenPage() {
     const period = formatAdjustmentRoomOpenPeriodCell(p) || '—';
     return `<tr>
       <td class="col-check"><input type="checkbox" class="adjustment-room-open-row-check" value="${escapeHtml(p.id)}"${checked} onchange="onAdjustmentRoomOpenListCheck('${escapeHtml(p.id)}', this.checked)"></td>
-      <td class="col-index">${i + 1}</td>
+      <td class="col-index">${rowOffset + i + 1}</td>
       <td class="col-center">${escapeHtml(p.room)}</td>
       <td class="col-center">${escapeHtml(meta.building || '—')}</td>
       <td class="col-center">${escapeHtml(formatScheduleRoomFloorLabel(meta.floor))}</td>
@@ -97700,6 +101334,9 @@ function renderAdjustmentRoomOpenPage() {
       <td class="col-center actions">${actions}</td>
     </tr>`;
   }).join('');
+  if (typeof renderListPagination === 'function') {
+    renderListPagination('adjustment-room-open-pagination', 'adjustmentRoomOpen', paged.total);
+  }
   syncAdjustmentRoomOpenListCheckAll();
   syncAdjustmentRoomOpenBatchBtn();
 }
@@ -97757,75 +101394,359 @@ function getAdjustmentRoomOpenBatchTargets() {
 function setAdjustmentRoomOpenModalChrome(mode) {
   adjustmentRoomOpenModalMode = mode;
   const title = document.getElementById('adjustment-room-open-modal-title');
+  // 新增/修改：同一「教室」摘要字段；修改态锁定不可换教室（对齐教室不排课）
   const picker = document.getElementById('adjustment-room-open-picker-wrap');
+  // 弃用修改态信息栏显隐。原因：不再用 Venue Type/Block 等五字段栏
   const readonlyWrap = document.getElementById('adjustment-room-open-rooms-readonly-wrap');
   // 弃用 batch-scope-wrap 显隐。原因：弹窗内已去掉「修改范围」区块
   // const batchWrap = document.getElementById('adjustment-room-open-batch-scope-wrap');
   if (title) {
     title.textContent = mode === 'batch' ? '批量修改开放时间' : (mode === 'edit' ? '修改开放时间' : '新增开放时间');
   }
-  if (picker) picker.hidden = mode !== 'create';
-  if (readonlyWrap) readonlyWrap.hidden = mode !== 'edit';
+  // 批量改不展示教室字段；新增/修改均展示摘要（修改只读）
+  // if (picker) picker.hidden = mode !== 'create';
+  if (picker) picker.hidden = mode === 'batch';
+  if (readonlyWrap) readonlyWrap.hidden = true;
   // if (batchWrap) batchWrap.hidden = mode !== 'batch';
-}
-
-function fillAdjustmentRoomOpenPeriodSelects(term, fromVal, toVal) {
-  const periods = typeof ensureSchedulePeriods === 'function' ? ensureSchedulePeriods(term) : [];
-  const opts = periods.map(p => {
-    const n = Number(p.periodNo);
-    const label = formatAdjustmentPeriodClockLabel(n, p.startTime, p.endTime);
-    return `<option value="${n}">${escapeHtml(label)}</option>`;
-  }).join('');
-  const fromEl = document.getElementById('adjustment-room-open-period-from');
-  const toEl = document.getElementById('adjustment-room-open-period-to');
-  if (fromEl) {
-    fromEl.innerHTML = opts;
-    if (fromVal) fromEl.value = String(fromVal);
+  syncAdjustmentRoomOpenRoomFieldLock(mode === 'edit');
+  if ((mode === 'create' || mode === 'edit') && typeof syncAdjustmentRoomOpenRoomSummary === 'function') {
+    syncAdjustmentRoomOpenRoomSummary();
   }
-  if (toEl) {
-    toEl.innerHTML = opts;
-    if (toVal) toEl.value = String(toVal);
-  }
-  // 按开始时间禁选更早的结束时段
-  syncAdjustmentRoomOpenPeriodToByFrom();
 }
 
 /**
- * 结束时间不得早于开始时间：更早的时段禁选；若当前结束已早于开始则抬到开始时段。
+ * 同步教室字段锁定：修改态隐藏「选择」/×，提示不可更换（对齐 #schedule-modal-rs-room-wrap）。
+ * @param {boolean} locked
  */
-function syncAdjustmentRoomOpenPeriodToByFrom() {
-  const fromEl = document.getElementById('adjustment-room-open-period-from');
-  const toEl = document.getElementById('adjustment-room-open-period-to');
-  if (!fromEl || !toEl) return;
-  const from = Number(fromEl.value) || 0;
-  [...toEl.options].forEach(opt => {
-    const n = Number(opt.value) || 0;
-    // 比开始时段更早的结束选项禁选
-    opt.disabled = !!(from && n && n < from);
-  });
-  const to = Number(toEl.value) || 0;
-  // 当前结束已早于开始时，自动对齐到开始时段
-  if (from && to && to < from) toEl.value = String(from);
+function syncAdjustmentRoomOpenRoomFieldLock(locked) {
+  const wrap = document.getElementById('adjustment-room-open-picker-wrap');
+  const pickBtn = document.getElementById('adjustment-room-open-room-pick-btn');
+  const clearBtn = document.getElementById('adjustment-room-open-room-summary-clear');
+  const hint = document.getElementById('adjustment-room-open-room-hint');
+  if (wrap) wrap.classList.toggle('is-room-locked', !!locked);
+  if (pickBtn) {
+    pickBtn.disabled = !!locked;
+    pickBtn.hidden = !!locked;
+  }
+  if (clearBtn && locked) clearBtn.hidden = true;
+  if (hint) {
+    hint.textContent = locked
+      ? '修改时不可更换教室'
+      : '点击「选择」打开选择器，筛选后勾选教室；摘要旁 × 可取消已选。已维护日期的教室不再列出。';
+  }
 }
 
-/** 开始时间变更：刷新结束时间可选范围 */
-function onAdjustmentRoomOpenPeriodFromChange() {
-  syncAdjustmentRoomOpenPeriodToByFrom();
+/**
+ * 新增开放时间：主抽屉教室摘要（多选）。
+ * 示例：未选 →「请选择教室」；已选 2 间 →「已选 2 间：A1-L021、A1-L022」
+ */
+function syncAdjustmentRoomOpenRoomSummary() {
+  const summary = document.getElementById('adjustment-room-open-room-summary');
+  const clearBtn = document.getElementById('adjustment-room-open-room-summary-clear');
+  const rooms = [...adjustmentRoomOpenSelected];
+  const locked = adjustmentRoomOpenModalMode === 'edit';
+  if (summary) {
+    if (!rooms.length) {
+      summary.textContent = '请选择教室';
+      summary.classList.add('text-muted');
+    } else {
+      const shown = rooms.slice(0, 3).join('、');
+      summary.textContent = rooms.length <= 3
+        ? (rooms.length === 1 ? rooms[0] : `已选 ${rooms.length} 间：${shown}`)
+        : `已选 ${rooms.length} 间：${shown} 等`;
+      summary.classList.remove('text-muted');
+    }
+  }
+  // 修改态锁定：始终隐藏 ×；新增态有选中才显示
+  if (clearBtn) clearBtn.hidden = locked || rooms.length === 0;
 }
 
+/** 摘要旁 ×：清空已选教室（修改态锁定时不可用） */
+function clearAdjustmentRoomOpenSelection() {
+  if (adjustmentRoomOpenModalMode === 'edit') return;
+  adjustmentRoomOpenSelected.clear();
+  syncAdjustmentRoomOpenRoomSummary();
+}
+
+/**
+ * 打开教室选择器：备份当前已选，加载筛选并渲染列表。
+ * 调用：主抽屉「选择」按钮
+ */
+function openAdjustmentRoomOpenPickerModal() {
+  // 修改态教室锁定，不可打开选择器
+  if (adjustmentRoomOpenModalMode === 'edit') return;
+  adjustmentRoomOpenPickerBackup = new Set(adjustmentRoomOpenSelected);
+  if (typeof fillAdjustmentRoomOpenPickerFilters === 'function') fillAdjustmentRoomOpenPickerFilters();
+  if (typeof queryAdjustmentRoomOpenPicker === 'function') queryAdjustmentRoomOpenPicker();
+  else if (typeof renderAdjustmentRoomOpenPicker === 'function') renderAdjustmentRoomOpenPicker();
+  openModal('modal-adjustment-room-open-picker');
+}
+
+/** 确定：关闭选择器并回写主抽屉摘要 */
+function confirmAdjustmentRoomOpenPicker() {
+  adjustmentRoomOpenPickerBackup = null;
+  closeModal('modal-adjustment-room-open-picker');
+  syncAdjustmentRoomOpenRoomSummary();
+}
+
+/** 取消：还原打开选择器前的已选集合 */
+function cancelAdjustmentRoomOpenPicker() {
+  if (adjustmentRoomOpenPickerBackup) {
+    adjustmentRoomOpenSelected.clear();
+    adjustmentRoomOpenPickerBackup.forEach(r => adjustmentRoomOpenSelected.add(r));
+  }
+  adjustmentRoomOpenPickerBackup = null;
+  closeModal('modal-adjustment-room-open-picker');
+  syncAdjustmentRoomOpenRoomSummary();
+}
+
+/**
+ * 弃用：起止两个 select 填选项。原因：已改为 #adjustment-room-open-period-ms 多选
+ * function fillAdjustmentRoomOpenPeriodSelects(term, fromVal, toVal) { ... }
+ * function syncAdjustmentRoomOpenPeriodToByFrom() { ... }
+ * function onAdjustmentRoomOpenPeriodFromChange() { ... }
+ */
+
+/**
+ * 规范化档案节次数组：优先 periods；否则由 periodFrom~periodTo 展开。
+ * 示例：{periodFrom:1,periodTo:3} → [1,2,3]
+ */
+function normalizeAdjustmentRoomOpenPeriods(profile) {
+  if (Array.isArray(profile?.periods) && profile.periods.length) {
+    return uniqueSortedNumbers(profile.periods);
+  }
+  const pf = Number(profile?.periodFrom) || 0;
+  const pt = Number(profile?.periodTo) || pf;
+  if (!pf) return [];
+  return typeof expandSchedulePeriodRange === 'function'
+    ? expandSchedulePeriodRange(pf, pt)
+    : uniqueSortedNumbers([pf, pt]);
+}
+
+/**
+ * 填充「开放时段」下拉多选（含全选），对齐教室不排课「节次（可多选）」。
+ * selected 示例：[1,2]；也可传 {periodFrom,periodTo} 档案由 normalize 展开。
+ * opts.keepEmpty=true：批量改等场景保持未选，不默认勾前两节。
+ */
+function fillAdjustmentRoomOpenPeriodMs(term, selectedOrProfile, opts = {}) {
+  const optionsEl = document.getElementById('adjustment-room-open-period-options');
+  if (!optionsEl) return;
+  const periods = typeof ensureSchedulePeriods === 'function' ? (ensureSchedulePeriods(term) || []) : [];
+  let selected;
+  if (Array.isArray(selectedOrProfile)) selected = uniqueSortedNumbers(selectedOrProfile);
+  else if (selectedOrProfile && typeof selectedOrProfile === 'object') {
+    selected = normalizeAdjustmentRoomOpenPeriods(selectedOrProfile);
+  } else selected = [];
+  // 无档案时默认勾选前两节（新增）；批量改 keepEmpty 则留空待填
+  if (!selected.length && periods.length && !opts.keepEmpty) {
+    selected = uniqueSortedNumbers(periods.slice(0, 2).map(p => p.periodNo));
+  }
+  const sel = new Set(selected);
+  const allChecked = periods.length > 0 && periods.every(p => sel.has(Number(p.periodNo)));
+  const allRow = periods.length
+    ? `<label class="clo-multiselect-option" onclick="event.stopPropagation()">
+      <input type="checkbox" data-ms-all="1"${allChecked ? ' checked' : ''}
+        onchange="onAdjustmentRoomOpenPeriodMsAllCheck(this.checked)">
+      <span>全选</span>
+    </label>`
+    : '';
+  const optsHtml = periods.map(p => {
+    const n = Number(p.periodNo);
+    const label = formatAdjustmentPeriodClockLabel(n, p.startTime, p.endTime);
+    return `<label class="clo-multiselect-option" onclick="event.stopPropagation()">
+      <input type="checkbox" class="adjustment-room-open-pd" value="${n}"${sel.has(n) ? ' checked' : ''}
+        onchange="onAdjustmentRoomOpenPeriodMsCheck()">
+      <span>${escapeHtml(label)}</span>
+    </label>`;
+  }).join('') || '<div class="clo-multiselect-empty">暂无节次</div>';
+  optionsEl.innerHTML = allRow + optsHtml;
+  syncAdjustmentRoomOpenPeriodDisplay();
+}
+
+/** 读取已勾选开放时段节次号 */
+function readAdjustmentRoomOpenPeriods() {
+  return uniqueSortedNumbers(
+    [...document.querySelectorAll('#adjustment-room-open-period-options .adjustment-room-open-pd:checked')]
+      .map(el => el.value)
+  );
+}
+
+/** 同步开放时段触发器：未选→请选择；全选→全选；否则钟点合并文案 */
+function syncAdjustmentRoomOpenPeriodDisplay() {
+  const display = document.getElementById('adjustment-room-open-period-display');
+  const ms = document.getElementById('adjustment-room-open-period-ms');
+  if (!display) return;
+  const boxes = [...document.querySelectorAll('#adjustment-room-open-period-options .adjustment-room-open-pd')];
+  const values = readAdjustmentRoomOpenPeriods();
+  const allBox = ms?.querySelector('input[data-ms-all="1"]');
+  if (allBox) allBox.checked = boxes.length > 0 && values.length === boxes.length;
+  if (!values.length) {
+    display.textContent = '请选择';
+    display.classList.add('placeholder');
+    return;
+  }
+  display.classList.remove('placeholder');
+  if (allBox?.checked) {
+    display.textContent = '全选';
+    return;
+  }
+  const term = getAdjustmentRoomOpenTerm() || getAdjustmentRequestTermCode();
+  display.textContent = (typeof formatSchedulePeriodMultiLabel === 'function'
+    ? formatSchedulePeriodMultiLabel(values, term)
+    : values.join('、')) || `已选 ${values.length} 项`;
+}
+
+function onAdjustmentRoomOpenPeriodMsCheck() {
+  syncAdjustmentRoomOpenPeriodDisplay();
+}
+
+/** 开放时段「全选」：勾上/清空全部节次 */
+function onAdjustmentRoomOpenPeriodMsAllCheck(checked) {
+  document.querySelectorAll('#adjustment-room-open-period-options .adjustment-room-open-pd')
+    .forEach(el => { el.checked = !!checked; });
+  syncAdjustmentRoomOpenPeriodDisplay();
+}
+
+function closeAdjustmentRoomOpenPeriodMs() {
+  const dd = document.getElementById('adjustment-room-open-period-dropdown');
+  const btn = document.getElementById('adjustment-room-open-period-btn');
+  if (dd) dd.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleAdjustmentRoomOpenPeriodMs(event) {
+  if (event) event.stopPropagation();
+  const dd = document.getElementById('adjustment-room-open-period-dropdown');
+  const btn = document.getElementById('adjustment-room-open-period-btn');
+  if (!dd) return;
+  const willOpen = dd.hidden;
+  closeAdjustmentRoomOpenWeekdayMs();
+  dd.hidden = !willOpen;
+  if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
+/**
+ * 填充「开放星期」下拉多选（含全选）。
+ * 选项仅含开放日期范围内实际出现的星期；无日期时暂列周一～周日。
+ * selected 示例：[1,3,5]；空数组 →「请选择」（必填，保存前须至少选一天）
+ */
 function fillAdjustmentRoomOpenWeekdayChecks(selected) {
-  const box = document.getElementById('adjustment-room-open-weekdays');
-  if (!box) return;
-  const sel = new Set((selected || []).map(Number));
-  box.innerHTML = SCHEDULE_WEEKDAYS.map(w =>
-    `<label><input type="checkbox" class="adjustment-room-open-wd" value="${w.value}"${sel.has(w.value) ? ' checked' : ''}>${escapeHtml(w.label)}</label>`
-  ).join('');
+  const optionsEl = document.getElementById('adjustment-room-open-weekday-options');
+  if (!optionsEl) return;
+  const term = getAdjustmentRoomOpenTerm() || getAdjustmentRequestTermCode();
+  const from = document.getElementById('adjustment-room-open-date-from')?.value || '';
+  const to = document.getElementById('adjustment-room-open-date-to')?.value || '';
+  const allowedVals = getAdjustmentRoomOpenWeekdaysInDateRange(from, to, term);
+  const allowedSet = new Set(allowedVals);
+  const dayOpts = (SCHEDULE_WEEKDAYS || []).filter(w => allowedSet.has(w.value));
+  // 已选若落在范围外则剔除（改日期后同步）
+  const sel = new Set((selected || []).map(Number).filter(n => allowedSet.has(n)));
+  const allChecked = dayOpts.length > 0 && dayOpts.every(w => sel.has(w.value));
+  // 弃用：写入 #adjustment-room-open-weekdays 一排 label+checkbox。原因：改为 clo-multiselect
+  const allRow = dayOpts.length
+    ? `<label class="clo-multiselect-option" onclick="event.stopPropagation()">
+      <input type="checkbox" data-ms-all="1"${allChecked ? ' checked' : ''}
+        onchange="onAdjustmentRoomOpenWeekdayMsAllCheck(this.checked)">
+      <span>全选</span>
+    </label>`
+    : '';
+  const optsHtml = dayOpts.length
+    ? dayOpts.map(w =>
+      `<label class="clo-multiselect-option" onclick="event.stopPropagation()">
+        <input type="checkbox" class="adjustment-room-open-wd" value="${w.value}"${sel.has(w.value) ? ' checked' : ''}
+          onchange="onAdjustmentRoomOpenWeekdayMsCheck()">
+        <span>${escapeHtml(w.label)}</span>
+      </label>`
+    ).join('')
+    : '<div class="clo-multiselect-empty">请先选择开放日期范围</div>';
+  optionsEl.innerHTML = allRow + optsHtml;
+  syncAdjustmentRoomOpenWeekdayDisplay();
+  // 提示：随日期范围变化
+  const hint = document.getElementById('adjustment-room-open-weekday-hint');
+  if (hint) {
+    // 开放星期必填：空选不可保存；全选仍表示范围内全部星期（存空数组）
+    if (!from || !to) {
+      hint.textContent = '请先选择开放日期范围；须至少选一天，全选表示范围内全部星期';
+    } else if (!dayOpts.length) {
+      hint.textContent = '当前日期范围无可用星期';
+    } else {
+      const names = dayOpts.map(w => w.label).join('、');
+      hint.textContent = `可选：${names}（须至少选一天；全选表示范围内全部星期）`;
+    }
+  }
 }
 
+/** 读取已勾选星期（1=周一 … 7=周日） */
 function readAdjustmentRoomOpenWeekdays() {
-  return [...document.querySelectorAll('#adjustment-room-open-weekdays .adjustment-room-open-wd:checked')]
+  return [...document.querySelectorAll('#adjustment-room-open-weekday-options .adjustment-room-open-wd:checked')]
     .map(el => Number(el.value))
     .filter(n => n);
+}
+
+/** 同步触发器文案。示例：未选→「请选择」；全选→「全选」；[1,2]→「周一、周二」 */
+function syncAdjustmentRoomOpenWeekdayDisplay() {
+  const display = document.getElementById('adjustment-room-open-weekday-display');
+  const ms = document.getElementById('adjustment-room-open-weekday-ms');
+  if (!display) return;
+  const boxes = [...document.querySelectorAll('#adjustment-room-open-weekday-options .adjustment-room-open-wd')];
+  const values = typeof readAdjustmentRoomOpenWeekdays === 'function'
+    ? readAdjustmentRoomOpenWeekdays()
+    : [];
+  const allBox = ms?.querySelector('input[data-ms-all="1"]');
+  if (allBox) allBox.checked = boxes.length > 0 && values.length === boxes.length;
+  if (!values.length) {
+    display.textContent = '请选择';
+    display.classList.add('placeholder');
+    return;
+  }
+  display.classList.remove('placeholder');
+  if (allBox?.checked) {
+    display.textContent = '全选';
+    return;
+  }
+  display.textContent = (typeof formatScheduleWeekdayMultiLabel === 'function'
+    ? formatScheduleWeekdayMultiLabel(values)
+    : values.join('、')) || `已选 ${values.length} 项`;
+}
+
+function onAdjustmentRoomOpenWeekdayMsCheck() {
+  syncAdjustmentRoomOpenWeekdayDisplay();
+}
+
+/** 开放星期「全选」 */
+function onAdjustmentRoomOpenWeekdayMsAllCheck(checked) {
+  document.querySelectorAll('#adjustment-room-open-weekday-options .adjustment-room-open-wd')
+    .forEach(el => { el.checked = !!checked; });
+  syncAdjustmentRoomOpenWeekdayDisplay();
+}
+
+function closeAdjustmentRoomOpenWeekdayMs() {
+  const dd = document.getElementById('adjustment-room-open-weekday-dropdown');
+  const btn = document.getElementById('adjustment-room-open-weekday-btn');
+  if (dd) dd.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+/** 打开/关闭星期多选下拉 */
+function toggleAdjustmentRoomOpenWeekdayMs(event) {
+  if (event) event.stopPropagation();
+  const dd = document.getElementById('adjustment-room-open-weekday-dropdown');
+  const btn = document.getElementById('adjustment-room-open-weekday-btn');
+  if (!dd) return;
+  const willOpen = dd.hidden;
+  closeAdjustmentRoomOpenPeriodMs();
+  dd.hidden = !willOpen;
+  if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
+if (typeof document !== 'undefined' && !window.__adjustmentRoomOpenWeekdayMsDocCloseBound) {
+  document.addEventListener('click', e => {
+    if (e.target?.closest?.('#adjustment-room-open-weekday-ms')) return;
+    if (e.target?.closest?.('#adjustment-room-open-period-ms')) return;
+    closeAdjustmentRoomOpenWeekdayMs();
+    closeAdjustmentRoomOpenPeriodMs();
+  });
+  window.__adjustmentRoomOpenWeekdayMsDocCloseBound = true;
 }
 
 function fillAdjustmentRoomOpenPickerFilters() {
@@ -97937,18 +101858,19 @@ function renderAdjustmentRoomOpenPicker() {
   }
   renderListPagination('adjustment-room-open-picker-pagination', ADJUSTMENT_ROOM_OPEN_PICKER_LIST_KEY, paged.total);
   if (!paged.items.length) {
-    renderScheduleEmptyRow(list, 7, '没有可新增的教室（已维护日期的不再列出）');
+    // 列数：勾选 + Venue Type/Name + Block + 楼层 + Classroom Type（已去掉序号）
+    renderScheduleEmptyRow(list, 6, '没有可新增的教室（已维护日期的不再列出）');
     const all = document.getElementById('adjustment-room-open-pick-all');
     if (all) all.checked = false;
     return;
   }
-  const offset = (paged.page - 1) * paged.pageSize;
-  list.innerHTML = paged.items.map((r, i) => {
+  // 弃用 offset/序号列。原因：选择器列表不再展示序号
+  // const offset = (paged.page - 1) * paged.pageSize;
+  list.innerHTML = paged.items.map((r) => {
     const checked = adjustmentRoomOpenSelected.has(r.room) ? ' checked' : '';
     const venueType = mapAdjustmentRoomVenueType(r);
     return `<tr>
       <td class="col-check"><input type="checkbox" class="adjustment-room-open-pick" value="${escapeHtml(r.room)}"${checked} onchange="onAdjustmentRoomOpenPickChange(this.value,this.checked)"></td>
-      <td class="col-index">${offset + i + 1}</td>
       <td>${escapeHtml(getScheduleVenueTypeLabel(venueType) || venueType)}</td>
       <td>${escapeHtml(r.room)}</td>
       <td>${escapeHtml(r.building || '—')}</td>
@@ -97981,21 +101903,28 @@ function syncAdjustmentRoomOpenPickerAll() {
   all.checked = boxes.length > 0 && boxes.every(el => el.checked);
 }
 
+/**
+ * 同步「开放日期范围」按钮文案。
+ * 示例：未选 →「请选择开放日期范围」；已选 →「06 Apr 2026 至 08 Apr 2026」
+ */
 function syncAdjustmentRoomOpenDateButtons() {
   const term = getAdjustmentRoomOpenTerm() || getAdjustmentRequestTermCode();
   const from = document.getElementById('adjustment-room-open-date-from')?.value || '';
   const to = document.getElementById('adjustment-room-open-date-to')?.value || '';
-  const fromBtn = document.getElementById('adjustment-room-open-date-from-btn');
-  const toBtn = document.getElementById('adjustment-room-open-date-to-btn');
-  if (fromBtn) {
-    // 空态占位对齐表单标签「开放开始日期」（列表列：开放日期范围）
-    fromBtn.textContent = from ? formatAdjustmentRoomOpenDateBtn(from, term) : '请选择开放开始日期';
-    fromBtn.classList.toggle('is-empty', !from);
-  }
-  if (toBtn) {
-    // 空态占位对齐表单标签「开放截止日期」
-    toBtn.textContent = to ? formatAdjustmentRoomOpenDateBtn(to, term) : '请选择开放截止日期';
-    toBtn.classList.toggle('is-empty', !to);
+  const rangeBtn = document.getElementById('adjustment-room-open-date-range-btn');
+  // 弃用分别刷新 from-btn / to-btn。原因：起止已合并为单一区间按钮
+  // const fromBtn = document.getElementById('adjustment-room-open-date-from-btn');
+  // const toBtn = document.getElementById('adjustment-room-open-date-to-btn');
+  if (!rangeBtn) return;
+  if (from && to) {
+    rangeBtn.textContent = `${formatAdjustmentRoomOpenDateBtn(from, term)} 至 ${formatAdjustmentRoomOpenDateBtn(to, term)}`;
+    rangeBtn.classList.remove('is-empty');
+  } else if (from) {
+    rangeBtn.textContent = `${formatAdjustmentRoomOpenDateBtn(from, term)} 至 …`;
+    rangeBtn.classList.remove('is-empty');
+  } else {
+    rangeBtn.textContent = '请选择开放日期范围';
+    rangeBtn.classList.add('is-empty');
   }
 }
 
@@ -98011,18 +101940,28 @@ function syncAdjustmentRoomOpenInvolvedWeeks() {
   return raw;
 }
 
-function fillAdjustmentRoomOpenTimeFields(profile) {
+/**
+ * 填充弹窗时间字段。
+ * opts.blank=true：全部留空（批量改默认）；否则按档案回填，新增无档案时时段默认前两节。
+ */
+function fillAdjustmentRoomOpenTimeFields(profile, opts = {}) {
   const term = getAdjustmentRoomOpenTerm() || getAdjustmentRequestTermCode();
+  const blank = !!opts.blank;
   const df = document.getElementById('adjustment-room-open-date-from');
   const dt = document.getElementById('adjustment-room-open-date-to');
   const remark = document.getElementById('adjustment-room-open-remark');
-  if (df) df.value = profile?.dateFrom || '';
-  if (dt) dt.value = profile?.dateTo || '';
-  if (remark) remark.value = profile?.remark || '';
+  if (df) df.value = blank ? '' : (profile?.dateFrom || '');
+  if (dt) dt.value = blank ? '' : (profile?.dateTo || '');
+  if (remark) remark.value = blank ? '' : (profile?.remark || '');
   syncAdjustmentRoomOpenDateButtons();
   syncAdjustmentRoomOpenInvolvedWeeks();
-  fillAdjustmentRoomOpenWeekdayChecks(profile?.weekdays || []);
-  fillAdjustmentRoomOpenPeriodSelects(term, profile?.periodFrom || 1, profile?.periodTo || 2);
+  fillAdjustmentRoomOpenWeekdayChecks(blank ? [] : (profile?.weekdays || []));
+  // 弃用 fillAdjustmentRoomOpenPeriodSelects(term, from, to)。原因：改为时段多选
+  if (blank) {
+    fillAdjustmentRoomOpenPeriodMs(term, [], { keepEmpty: true });
+  } else {
+    fillAdjustmentRoomOpenPeriodMs(term, profile || [1, 2]);
+  }
 }
 
 function closeAdjustmentRoomOpenDatePicker() {
@@ -98034,32 +101973,34 @@ function closeAdjustmentRoomOpenDatePicker() {
 
 function closeAdjustmentRoomOpenDatePickerOutside(e) {
   const dd = document.getElementById('adj-room-open-cal-dd');
-  const btn = e.target.closest && e.target.closest('#adjustment-room-open-date-from-btn, #adjustment-room-open-date-to-btn');
+  const btn = e.target.closest && e.target.closest('#adjustment-room-open-date-range-btn');
   if (dd && !dd.contains(e.target) && !btn) closeAdjustmentRoomOpenDatePicker();
 }
 
-function openAdjustmentRoomOpenDatePicker(role, ev) {
+/**
+ * 打开开放日期范围日历（单按钮区间选择）。
+ * 兼容旧调用 openAdjustmentRoomOpenDatePicker('from'|'to', event)：忽略 role，统一走区间。
+ */
+function openAdjustmentRoomOpenDatePicker(roleOrEv, maybeEv) {
+  const ev = (roleOrEv && typeof roleOrEv === 'object' && roleOrEv.type) ? roleOrEv : maybeEv;
   ev?.stopPropagation?.();
   ev?.preventDefault?.();
-  const same = adjustmentRoomOpenCalState?.role === role && document.getElementById('adj-room-open-cal-dd');
-  if (same) {
+  if (document.getElementById('adj-room-open-cal-dd')) {
     closeAdjustmentRoomOpenDatePicker();
     return;
   }
   closeAdjustmentRoomOpenDatePicker();
   const term = getAdjustmentRoomOpenTerm() || getAdjustmentRequestTermCode();
-  const current = document.getElementById(role === 'from' ? 'adjustment-room-open-date-from' : 'adjustment-room-open-date-to')?.value || '';
-  const base = current ? new Date(`${current}T00:00:00`) : new Date(getScheduleTermStartDate(term));
-  // 打开截止日期时：草稿不得早于开始日期
-  let draftDate = current;
-  if (role === 'to') {
-    const from = document.getElementById('adjustment-room-open-date-from')?.value || '';
-    if (from && draftDate && draftDate < from) draftDate = from;
-  }
+  const from = document.getElementById('adjustment-room-open-date-from')?.value || '';
+  const to = document.getElementById('adjustment-room-open-date-to')?.value || '';
+  const baseIso = from || to || '';
+  const base = baseIso ? new Date(`${baseIso}T00:00:00`) : new Date(getScheduleTermStartDate(term));
+  // draftFrom/draftTo：区间草稿；已有起止则一并带入高亮
   adjustmentRoomOpenCalState = {
-    role,
+    role: 'range',
     term,
-    draftDate,
+    draftFrom: from || '',
+    draftTo: to || '',
     year: base.getFullYear(),
     month: base.getMonth()
   };
@@ -98069,7 +102010,7 @@ function openAdjustmentRoomOpenDatePicker(role, ev) {
   dd.onclick = e => e.stopPropagation();
   document.body.appendChild(dd);
   renderAdjustmentRoomOpenCalendar();
-  const btn = ev?.currentTarget;
+  const btn = ev?.currentTarget || document.getElementById('adjustment-room-open-date-range-btn');
   if (btn) {
     const r = btn.getBoundingClientRect();
     const ddH = dd.offsetHeight;
@@ -98098,34 +102039,49 @@ function onAdjustmentRoomOpenCalNav(delta, event) {
   renderAdjustmentRoomOpenCalendar();
 }
 
+/**
+ * 区间点选：第一次点为开始；第二次点为结束（若早于开始则对调）；起止选齐后直接写入关闭（无需「确定」）。
+ * 起止都有后再点则重新选开始。
+ */
 function onAdjustmentRoomOpenCalPick(ds, event) {
   event?.stopPropagation?.();
-  if (!adjustmentRoomOpenCalState) return;
-  // 选截止日期时：不得早于已选开始日期
-  if (adjustmentRoomOpenCalState.role === 'to') {
-    const from = document.getElementById('adjustment-room-open-date-from')?.value || '';
-    if (from && ds < from) return;
+  const st = adjustmentRoomOpenCalState;
+  if (!st) return;
+  if (!st.draftFrom || (st.draftFrom && st.draftTo)) {
+    st.draftFrom = ds;
+    st.draftTo = '';
+    renderAdjustmentRoomOpenCalendar();
+    return;
   }
-  adjustmentRoomOpenCalState.draftDate = ds;
-  renderAdjustmentRoomOpenCalendar();
+  if (ds < st.draftFrom) {
+    st.draftTo = st.draftFrom;
+    st.draftFrom = ds;
+  } else {
+    st.draftTo = ds;
+  }
+  // 起止选齐即提交：单日可连点同一天；不再依赖页脚「确定」
+  confirmAdjustmentRoomOpenDatePicker(event);
 }
 
 function confirmAdjustmentRoomOpenDatePicker(event) {
   event?.stopPropagation?.();
   const st = adjustmentRoomOpenCalState;
-  if (!st?.draftDate) return;
-  const id = st.role === 'from' ? 'adjustment-room-open-date-from' : 'adjustment-room-open-date-to';
-  const el = document.getElementById(id);
-  if (el) el.value = st.draftDate;
-  const from = document.getElementById('adjustment-room-open-date-from')?.value || '';
-  const to = document.getElementById('adjustment-room-open-date-to')?.value || '';
-  if (from && to && from > to) {
-    const a = document.getElementById('adjustment-room-open-date-from');
-    const b = document.getElementById('adjustment-room-open-date-to');
-    if (a && b) { a.value = to; b.value = from; }
-  }
+  // 须同时有起止；仅点一天时起止同一天也允许
+  let from = st?.draftFrom || '';
+  let to = st?.draftTo || '';
+  if (!from) return;
+  if (!to) to = from;
+  if (from > to) { const t = from; from = to; to = t; }
+  const fromEl = document.getElementById('adjustment-room-open-date-from');
+  const toEl = document.getElementById('adjustment-room-open-date-to');
+  if (fromEl) fromEl.value = from;
+  if (toEl) toEl.value = to;
   syncAdjustmentRoomOpenDateButtons();
   syncAdjustmentRoomOpenInvolvedWeeks();
+  // 日期变更后：星期选项仅保留范围内实际出现的星期，并剔除越界勾选
+  if (typeof fillAdjustmentRoomOpenWeekdayChecks === 'function') {
+    fillAdjustmentRoomOpenWeekdayChecks(readAdjustmentRoomOpenWeekdays());
+  }
   closeAdjustmentRoomOpenDatePicker();
 }
 
@@ -98135,10 +102091,8 @@ function renderAdjustmentRoomOpenCalendar() {
   if (!host || !st) return;
   const termStart = getScheduleTermStartDate(st.term);
   const maxWeek = getOfferingTermTeachingWeeks(st.term) || 14;
-  // 选截止日期：早于开始日期的格子禁选
-  const minDate = st.role === 'to'
-    ? (document.getElementById('adjustment-room-open-date-from')?.value || '')
-    : '';
+  const rangeFrom = st.draftFrom || '';
+  const rangeTo = st.draftTo || '';
   const y = st.year;
   const m = st.month;
   const pad = n => String(n).padStart(2, '0');
@@ -98159,11 +102113,18 @@ function renderAdjustmentRoomOpenCalendar() {
       const ds = `${cursor.getFullYear()}-${pad(cursor.getMonth() + 1)}-${pad(cursor.getDate())}`;
       const info = getScheduleWeekAndWeekdayFromDate(termStart, ds, st.term);
       const inTerm = !!(info?.weekNo && info.weekNo <= maxWeek);
-      // 截止日期场景：比开始日期更早 → 不可选
-      const beforeMin = !!(minDate && ds < minDate);
-      const selectable = inTerm && !beforeMin;
+      const selectable = inTerm;
       const other = cursor.getMonth() !== m ? ' adj-cal-other' : '';
-      const sel = selectable && ds === st.draftDate ? ' is-sel is-range-start is-range-end' : '';
+      let sel = '';
+      if (selectable && rangeFrom && ds === rangeFrom && (!rangeTo || rangeFrom === rangeTo)) {
+        sel = ' is-sel is-range-start is-range-end';
+      } else if (selectable && rangeFrom && rangeTo) {
+        if (ds === rangeFrom) sel = ' is-range-start';
+        else if (ds === rangeTo) sel = ' is-range-end';
+        else if (ds > rangeFrom && ds < rangeTo) sel = ' is-sel is-in-range';
+      } else if (selectable && rangeFrom && ds === rangeFrom) {
+        sel = ' is-sel is-range-start';
+      }
       const dis = selectable ? '' : ' is-disabled';
       const click = selectable ? ` onclick="onAdjustmentRoomOpenCalPick('${ds}',event)"` : '';
       cells += `<td class="adj-cal-day${other}${sel}${dis}"${click}>${cursor.getDate()}</td>`;
@@ -98172,9 +102133,14 @@ function renderAdjustmentRoomOpenCalendar() {
     rows.push(`<tr><td class="adj-cal-wk" title="${weekNo ? '第' + weekNo + '教学周' : ''}">${weekNo ? '第' + weekNo + '周' : '—'}</td>${cells}</tr>`);
     if (cursor > last) break;
   }
-  const tip = st.draftDate
-    ? `已选 ${formatAdjustmentRoomOpenDateBtn(st.draftDate, st.term)}`
-    : (st.role === 'from' ? '点击选择开始日期' : '点击选择截止日期');
+  // 选齐起止即自动提交，页脚仅保留「取消」；弃用「确定」按钮
+  let tip = '先点开始日期，再点截止日期（选齐即生效）';
+  if (rangeFrom && rangeTo) {
+    tip = `已选 ${formatAdjustmentRoomOpenDateBtn(rangeFrom, st.term)} 至 ${formatAdjustmentRoomOpenDateBtn(rangeTo, st.term)}`;
+  } else if (rangeFrom) {
+    tip = `已选开始 ${formatAdjustmentRoomOpenDateBtn(rangeFrom, st.term)}，请再选截止日期`;
+  }
+  // const canConfirm = !!(rangeFrom && (rangeTo || rangeFrom)); // 原「确定」门禁，已改为选齐自动提交
   host.innerHTML = `
     <div class="adj-cal-head">
       <button type="button" class="adj-cal-nav" onclick="onAdjustmentRoomOpenCalNav(-1,event)">‹</button>
@@ -98187,26 +102153,33 @@ function renderAdjustmentRoomOpenCalendar() {
     </table>
     <div class="adj-cal-tip">${escapeHtml(tip)}</div>
     <div class="adj-cal-foot">
-      <button type="button" class="btn btn-ghost btn-sm" onclick="closeAdjustmentRoomOpenDatePicker()">取消</button>
-      <button type="button" class="btn btn-primary btn-sm" ${st.draftDate ? '' : 'disabled'} onclick="confirmAdjustmentRoomOpenDatePicker(event)">确定</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeAdjustmentRoomOpenDatePicker()">取消</button>
+      ${''/* <button type="button" class="btn btn-primary btn-sm" ... onclick="confirmAdjustmentRoomOpenDatePicker(event)">确定</button> 原因：选齐起止即提交，不再要点确定 */}
     </div>`;
 }
 
 function openAdjustmentRoomOpenCreateModal() {
   if (typeof fillAdjustmentRoomOpenTermSelect === 'function') fillAdjustmentRoomOpenTermSelect();
-  const term = getAdjustmentRoomOpenTerm();
+  // 弹窗学期默认=列表查询学期；须先写入再 openModal，便于 getAdjustmentRoomOpenTerm 读弹窗值
+  if (typeof fillAdjustmentRoomOpenModalTermSelect === 'function') {
+    fillAdjustmentRoomOpenModalTermSelect(undefined, { disabled: false });
+  }
+  const term = getAdjustmentRoomOpenQueryTerm()
+    || document.getElementById('adjustment-room-open-modal-term')?.value
+    || '';
   if (!term) { alert('请先选择学年学期'); return; }
   document.querySelectorAll('.modal-overlay.open').forEach(el => {
     if (el.id !== 'modal-adjustment-room-open') closeModal(el.id);
   });
   adjustmentRoomOpenSelected.clear();
+  adjustmentRoomOpenPickerBackup = null;
   adjustmentRoomOpenModalRooms = [];
   const idEl = document.getElementById('adjustment-room-open-edit-id');
   if (idEl) idEl.value = '';
   setAdjustmentRoomOpenModalChrome('create');
+  // 筛选控件在选择器弹窗内；打开主抽屉时只清空已选并刷新摘要，不在抽屉内渲列表
   const nameEl = document.getElementById('adjustment-room-open-pick-name');
   if (nameEl) nameEl.value = '';
-  // 弃用 venueSel.value = ''。原因：场地类型/楼栋已改多选
   if (typeof clearScheduleListMs === 'function') {
     clearScheduleListMs('adjustment-room-open-pick-venue');
     clearScheduleListMs('adjustment-room-open-pick-building');
@@ -98214,64 +102187,55 @@ function openAdjustmentRoomOpenCreateModal() {
   }
   const floorEl = document.getElementById('adjustment-room-open-pick-floor');
   if (floorEl) floorEl.value = '';
+  syncAdjustmentRoomOpenRoomSummary();
   openModal('modal-adjustment-room-open');
-  fillAdjustmentRoomOpenPickerFilters();
-  if (typeof queryAdjustmentRoomOpenPicker === 'function') queryAdjustmentRoomOpenPicker();
-  else renderAdjustmentRoomOpenPicker();
   fillAdjustmentRoomOpenTimeFields(null);
 }
 
 /**
- * 修改态教室信息栏：场地类型 / Venue Name / 楼栋 / 楼层 / Venue Type。
+ * 弃用：修改态五字段信息栏回填。原因：改为摘要字段只读锁定，与教室不排课一致。
  * @param {object|string} profileOrRoom 开放时间档案或教室名
  */
-function fillAdjustmentRoomOpenRoomsInfoBar(profileOrRoom) {
-  const room = typeof profileOrRoom === 'string'
-    ? profileOrRoom
-    : (profileOrRoom?.room || '');
-  const meta = (typeof getScheduleRoomMetaByName === 'function' && room
-    ? getScheduleRoomMetaByName(room)
-    : null) || {};
-  const venueRaw = (typeof profileOrRoom === 'object' && profileOrRoom?.venueType)
-    || (typeof mapAdjustmentRoomVenueType === 'function' ? mapAdjustmentRoomVenueType(meta.room || room || meta) : '')
-    || '';
-  const venueLabel = (typeof getScheduleVenueTypeLabel === 'function'
-    ? getScheduleVenueTypeLabel(venueRaw)
-    : '') || venueRaw || '—';
-  const setText = (id, text) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = text || '—';
-  };
-  setText('adjustment-room-open-info-venue', venueLabel);
-  setText('adjustment-room-open-info-room', room || '—');
-  setText('adjustment-room-open-info-building', meta.building || '—');
-  setText(
-    'adjustment-room-open-info-floor',
-    typeof formatScheduleRoomFloorLabel === 'function'
-      ? formatScheduleRoomFloorLabel(meta.floor)
-      : (meta.floor != null && meta.floor !== '' ? String(meta.floor) : '—')
-  );
-  setText('adjustment-room-open-info-room-type', meta.roomType || '—');
-}
+// function fillAdjustmentRoomOpenRoomsInfoBar(profileOrRoom) {
+//   const room = typeof profileOrRoom === 'string'
+//     ? profileOrRoom
+//     : (profileOrRoom?.room || '');
+//   ...
+//   setText('adjustment-room-open-info-room', room || '—');
+//   setText('adjustment-room-open-info-venue', venueLabel);
+//   setText('adjustment-room-open-info-building', meta.building || '—');
+//   setText('adjustment-room-open-info-floor', ...);
+//   setText('adjustment-room-open-info-room-type', meta.roomType || '—');
+// }
 
 function openAdjustmentRoomOpenEditModal(id) {
   const p = findAdjustmentRoomOpenProfile(id);
   if (!p) return;
   adjustmentRoomOpenModalRooms = [p.room];
+  // 摘要字段回填当前教室（与新增态同控件，随后锁定）
+  adjustmentRoomOpenSelected.clear();
+  if (p.room) adjustmentRoomOpenSelected.add(p.room);
   const idEl = document.getElementById('adjustment-room-open-edit-id');
   if (idEl) idEl.value = p.id;
   setAdjustmentRoomOpenModalChrome('edit');
-  // 弃用单行「教室（场地类型）」。原因：改为信息栏展示楼栋/楼层/Venue Type 等
-  // const label = document.getElementById('adjustment-room-open-rooms-label');
-  // if (label) { ... }
-  fillAdjustmentRoomOpenRoomsInfoBar(p);
-  fillAdjustmentRoomOpenTimeFields(p);
+  // 修改态学期只读展示档案学期（不可改学期）
+  if (typeof fillAdjustmentRoomOpenModalTermSelect === 'function') {
+    fillAdjustmentRoomOpenModalTermSelect(p.term || getAdjustmentRoomOpenQueryTerm(), { disabled: true });
+  }
+  // 弃用 fillAdjustmentRoomOpenRoomsInfoBar(p)。原因：不再展示 Venue Type/Block 等
   openModal('modal-adjustment-room-open');
+  fillAdjustmentRoomOpenTimeFields(p);
 }
 
 function openAdjustmentRoomOpenBatchModal() {
   if (typeof fillAdjustmentRoomOpenTermSelect === 'function') fillAdjustmentRoomOpenTermSelect();
-  const term = getAdjustmentRoomOpenTerm();
+  // 批量改：学期=列表查询学期且不可改；其余字段默认空，由用户填写后统一覆盖勾选行
+  if (typeof fillAdjustmentRoomOpenModalTermSelect === 'function') {
+    fillAdjustmentRoomOpenModalTermSelect(getAdjustmentRoomOpenQueryTerm(), { disabled: true });
+  }
+  const term = getAdjustmentRoomOpenQueryTerm()
+    || document.getElementById('adjustment-room-open-modal-term')?.value
+    || '';
   if (!term) { alert('请先选择学年学期'); return; }
   // 弃用范围单选预勾选。原因：批量改只认列表勾选，无勾选则按钮已禁用/此处拦截
   // const selected = document.querySelector('input[name="adjustment-room-open-batch-scope"][value="selected"]');
@@ -98289,8 +102253,9 @@ function openAdjustmentRoomOpenBatchModal() {
   const idEl = document.getElementById('adjustment-room-open-edit-id');
   if (idEl) idEl.value = '';
   setAdjustmentRoomOpenModalChrome('batch');
-  fillAdjustmentRoomOpenTimeFields(targets[0] || null);
   openModal('modal-adjustment-room-open');
+  // 弃用 fillAdjustmentRoomOpenTimeFields(targets[0])。原因：批量改不预填首条，默认空
+  fillAdjustmentRoomOpenTimeFields(null, { blank: true });
 }
 
 function snapshotAdjustmentRoomOpenProfile(p) {
@@ -98305,46 +102270,65 @@ function saveAdjustmentRoomOpenModal() {
   const dateTo = (document.getElementById('adjustment-room-open-date-to')?.value || '').trim();
   const weeks = syncAdjustmentRoomOpenInvolvedWeeks();
   const remark = (document.getElementById('adjustment-room-open-remark')?.value || '').trim();
-  let weekdays = readAdjustmentRoomOpenWeekdays();
-  if (isAdjustmentRoomOpenWeekdaysUnrestricted(weekdays)) weekdays = [];
-  const periodFrom = Number(document.getElementById('adjustment-room-open-period-from')?.value) || 0;
-  const periodTo = Number(document.getElementById('adjustment-room-open-period-to')?.value) || 0;
   // 校验文案对齐弹窗字段名 / 列表「开放日期范围」「开放时段」
-  if (!dateFrom || !dateTo) { alert('请选择开放开始日期和开放截止日期'); return; }
-  if (dateFrom > dateTo) { alert('开放开始日期不能晚于开放截止日期'); return; }
+  if (!dateFrom || !dateTo) { alert('请选择开放日期范围'); return; }
+  if (dateFrom > dateTo) { alert('开放日期范围的开始不能晚于截止'); return; }
   if (!weeks) { alert('开放日期范围须落在本学期教学周内'); return; }
-  if (!periodFrom || !periodTo) { alert('请选择开放开始时段与开放结束时段'); return; }
-  if (periodFrom > periodTo) { alert('开放开始时段不能大于开放结束时段'); return; }
+  const allowedWeekdays = getAdjustmentRoomOpenWeekdaysInDateRange(dateFrom, dateTo, term);
+  let weekdays = readAdjustmentRoomOpenWeekdays().filter(w => allowedWeekdays.includes(w));
+  // 开放星期必填：须至少勾一天；空选不再视为「全部星期」
+  if (!weekdays.length) { alert('请选择开放星期'); return; }
+  // 勾满范围内可选星期 → 存空数组，表示范围内全部星期（全选语义保留）
+  if (isAdjustmentRoomOpenWeekdaysUnrestricted(weekdays, allowedWeekdays)) weekdays = [];
+  // 开放时段多选 → periods；同时写 periodFrom/periodTo（首尾）兼容旧匹配/修改记录
+  const periods = readAdjustmentRoomOpenPeriods();
+  const periodFrom = periods[0] || 0;
+  const periodTo = periods[periods.length - 1] || 0;
+  if (!periods.length) { alert('请选择开放时段'); return; }
   if (adjustmentRoomOpenModalMode === 'batch') {
     const targets = getAdjustmentRoomOpenBatchTargets();
     if (!targets.length) {
       alert('请先勾选要修改的教室');
       return;
     }
-    // 确认文案：仅按已勾选条数，不再区分「查询条件 / 勾选」
-    if (!confirm(`确认将开放时间更新到已勾选的 ${targets.length} 条记录？`)) return;
-    targets.forEach(exist => {
-      const before = snapshotAdjustmentRoomOpenProfile(exist);
-      exist.dateFrom = dateFrom;
-      exist.dateTo = dateTo;
-      exist.weeks = weeks;
-      exist.weekdays = weekdays.slice();
-      exist.periodFrom = periodFrom;
-      exist.periodTo = periodTo;
-      exist.remark = remark;
-      exist.term = term;
-      exist.venueType = mapAdjustmentRoomVenueType(exist.room);
-      appendEntityChangeLog({
-        entityType: 'adjustment-room-open',
-        entityId: exist.id,
-        entityLabel: exist.room,
-        action: 'update',
-        before,
-        after: snapshotAdjustmentRoomOpenProfile(exist)
-      });
+    // 用页面内确认弹窗（openDeleteConfirm），勿用 window.confirm：内嵌预览常不弹出浏览器 confirm
+    // if (!confirm(`确认将所填开放时间保存到已勾选的 ${targets.length} 条记录？\n保存后将覆盖各教室原有开放日期范围、星期与时段。`)) return;
+    openDeleteConfirm({
+      title: '确认批量修改',
+      message: `确认将所填开放时间保存到已勾选的 <strong>${targets.length}</strong> 条记录？`,
+      hint: '保存后将覆盖各教室原有开放日期范围、星期与时段。',
+      hintWarn: true,
+      confirmLabel: '确认覆盖',
+      cancelLabel: '取消',
+      cancelOutline: true,
+      cancelOutlineNeutral: true,
+      onConfirm: () => {
+        // 将表单值统一写回勾选行，覆盖原有开放时间范围
+        targets.forEach(exist => {
+          const before = snapshotAdjustmentRoomOpenProfile(exist);
+          exist.dateFrom = dateFrom;
+          exist.dateTo = dateTo;
+          exist.weeks = weeks;
+          exist.weekdays = weekdays.slice();
+          exist.periods = periods.slice();
+          exist.periodFrom = periodFrom;
+          exist.periodTo = periodTo;
+          exist.remark = remark;
+          exist.term = term;
+          exist.venueType = mapAdjustmentRoomVenueType(exist.room);
+          appendEntityChangeLog({
+            entityType: 'adjustment-room-open',
+            entityId: exist.id,
+            entityLabel: exist.room,
+            action: 'update',
+            before,
+            after: snapshotAdjustmentRoomOpenProfile(exist)
+          });
+        });
+        closeModal('modal-adjustment-room-open');
+        renderAdjustmentRoomOpenPage();
+      }
     });
-    closeModal('modal-adjustment-room-open');
-    renderAdjustmentRoomOpenPage();
     return;
   }
   const exist = editId ? findAdjustmentRoomOpenProfile(editId) : null;
@@ -98357,6 +102341,7 @@ function saveAdjustmentRoomOpenModal() {
     exist.dateTo = dateTo;
     exist.weeks = weeks;
     exist.weekdays = weekdays;
+    exist.periods = periods.slice();
     exist.periodFrom = periodFrom;
     exist.periodTo = periodTo;
     exist.remark = remark;
@@ -98381,6 +102366,7 @@ function saveAdjustmentRoomOpenModal() {
         dateTo,
         weeks,
         weekdays: weekdays.slice(),
+        periods: periods.slice(),
         periodFrom,
         periodTo,
         remark
@@ -98394,11 +102380,10 @@ function saveAdjustmentRoomOpenModal() {
         action: 'create',
         changes: [
           { fieldKey: 'room', fieldLabel: 'Venue', before: '空', after: rec.room },
-          { fieldKey: 'dateFrom', fieldLabel: '开始日期', before: '空', after: rec.dateFrom },
-          { fieldKey: 'dateTo', fieldLabel: '结束日期', before: '空', after: rec.dateTo },
+          { fieldKey: 'dateFrom', fieldLabel: '开放日期范围·起', before: '空', after: rec.dateFrom },
+          { fieldKey: 'dateTo', fieldLabel: '开放日期范围·止', before: '空', after: rec.dateTo },
           { fieldKey: 'weekdays', fieldLabel: 'Day', before: '空', after: formatAdjustmentRoomOpenWeekdays(rec.weekdays) },
-          { fieldKey: 'periodFrom', fieldLabel: '开始节次', before: '空', after: String(rec.periodFrom) },
-          { fieldKey: 'periodTo', fieldLabel: '结束节次', before: '空', after: String(rec.periodTo) }
+          { fieldKey: 'periods', fieldLabel: '开放时段', before: '空', after: formatAdjustmentRoomOpenPeriodCell(rec) }
         ]
       });
     });
@@ -99187,11 +103172,11 @@ function pushAdjustmentDemoRequest(spec, teacher, task, slot) {
 }
 
 const ADJUSTMENT_TEACHER_LIST_DEMO_SPECS = [
-  { ti: 0, si: 0, type: 'reschedule', toWd: 3, toPd: 5, weeks: '第6周', room: 'A3-L015', reason: 'Academic-Related travel, request to reschedule this Wednesday', reasonType: 'Academic-Related', reasonTypeCode: 'academic-related', leaveRecordId: 'leave-1', status: 'pending', stage: '教务初审', hoursAgo: 2, attachments: [{ name: 'Academic-Related-Travel-Form.pdf', size: 268000 }] },
-  { ti: 0, si: 1, type: 'cancel', reason: '参加师资培训，申请本次停课', reasonType: 'Other', status: 'pending', stage: '教务初审', hoursAgo: 5 },
-  { ti: 1, si: 0, type: 'makeup', toWd: 6, toPd: 3, weeks: '第7周', room: 'A1-L022', reason: '补上因病请假缺的课时', reasonType: 'Medical Condition', status: 'reviewing', stage: '学院审核', hoursAgo: 8 },
-  { ti: 2, si: 0, type: 'addclass', toWd: 4, toPd: 7, weeks: '第11周', room: 'B1-L002', compulsory: 'Y', reason: '实验项目验收前需加课辅导一次', reasonType: 'Other', status: 'pending', stage: '教务初审', hoursAgo: 18 },
-  { ti: 1, si: 1, type: 'reschedule', toWd: 2, toPd: 6, weeks: '第9周', room: 'B2-M1.2', reason: '学院活动冲突，申请调整本次上课时间', reasonType: 'Other', status: 'reviewing', stage: '学院审核', hoursAgo: 4 },
+  { ti: 0, si: 0, type: 'reschedule', toWd: 3, toPd: 5, weeks: '第6周', room: 'A3-L015', reason: 'Academic-Related travel, request to reschedule this Wednesday', reasonType: 'Academic-Related', reasonTypeCode: 'academic-related', leaveRecordId: 'leave-1', status: 'pending', stage: '学院审批', hoursAgo: 2, attachments: [{ name: 'Academic-Related-Travel-Form.pdf', size: 268000 }] },
+  { ti: 0, si: 1, type: 'cancel', reason: '参加师资培训，申请本次停课', reasonType: 'Other', status: 'pending', stage: '学院审批', hoursAgo: 5 },
+  { ti: 1, si: 0, type: 'makeup', toWd: 6, toPd: 3, weeks: '第7周', room: 'A1-L022', reason: '补上因病请假缺的课时', reasonType: 'Medical Condition', status: 'reviewing', stage: '教务审批', hoursAgo: 8 },
+  { ti: 2, si: 0, type: 'addclass', toWd: 4, toPd: 7, weeks: '第11周', room: 'B1-L002', compulsory: 'Y', reason: '实验项目验收前需加课辅导一次', reasonType: 'Other', status: 'pending', stage: '学院审批', hoursAgo: 18 },
+  { ti: 1, si: 1, type: 'reschedule', toWd: 2, toPd: 6, weeks: '第9周', room: 'B2-M1.2', reason: '学院活动冲突，申请调整本次上课时间', reasonType: 'Other', status: 'reviewing', stage: '教务审批', hoursAgo: 4 },
   { ti: 0, si: 2, type: 'reschedule', toWd: 5, toPd: 2, weeks: '第4周', room: 'A1-L021', reason: '上周调课已完成，用于查看已申请记录', reasonType: 'Other', status: 'approved', stage: '审批完成', hoursAgo: 72, comment: '同意' },
   { ti: 2, si: 1, type: 'cancel', reason: '临时停课申请未获通过', reasonType: 'Other', status: 'rejected', stage: '不通过', hoursAgo: 96, comment: '材料不足，不予通过' },
   { ti: 1, si: 3, type: 'cancel', reason: '已通过停课，待申请补课', reasonType: 'Other', status: 'approved', stage: '审批完成', hoursAgo: 50, comment: '同意' },
@@ -99200,11 +103185,11 @@ const ADJUSTMENT_TEACHER_LIST_DEMO_SPECS = [
 ];
 
 const ADJUSTMENT_ADMIN_LIST_DEMO_SPECS = [
-  { ti: 0, si: 0, type: 'reschedule', toWd: 1, toPd: 3, weeks: '第12周', room: 'A3-L020', reason: '公假日调课，教务代为申请', reasonType: 'Public Holiday', status: 'pending', stage: '学院审核', source: 'admin', proxyBy: '李教务', hoursAgo: 3 },
-  { ti: 2, si: 0, type: 'cancel', reason: '家庭紧急情况，教务代申请停课', reasonType: 'Family Emergency', status: 'reviewing', stage: '教务复核', source: 'admin', proxyBy: '王敏', hoursAgo: 20 },
-  { ti: 1, si: 1, type: 'makeup', toWd: 5, toPd: 2, weeks: '第8周', room: 'A2-L010', reason: '此前停课后的补课，教务代教师提交', reasonType: 'Other', status: 'pending', stage: '教务初审', source: 'admin', proxyBy: '李教务', hoursAgo: 12 },
-  { ti: 1, si: 0, type: 'addclass', toWd: 5, toPd: 8, weeks: '第13周', room: 'B2-L010', reason: '期末答疑加课，教务代教师提交', reasonType: 'Other', status: 'pending', stage: '教务初审', source: 'admin', proxyBy: '张教务', hoursAgo: 10 },
-  { ti: 0, si: 1, type: 'reschedule', toWd: 4, toPd: 4, weeks: '第10周', room: 'A4-L015', reason: '教室检修，教务代申请调整上课时间', reasonType: 'Other', status: 'pending', stage: '教务初审', source: 'admin', proxyBy: '张教务', hoursAgo: 6 }
+  { ti: 0, si: 0, type: 'reschedule', toWd: 1, toPd: 3, weeks: '第12周', room: 'A3-L020', reason: '公假日调课，教务代为申请', reasonType: 'Public Holiday', status: 'pending', stage: '学院审批', source: 'admin', proxyBy: '李教务', hoursAgo: 3 },
+  { ti: 2, si: 0, type: 'cancel', reason: '家庭紧急情况，教务代申请停课', reasonType: 'Family Emergency', status: 'reviewing', stage: '教务审批', source: 'admin', proxyBy: '王敏', hoursAgo: 20 },
+  { ti: 1, si: 1, type: 'makeup', toWd: 5, toPd: 2, weeks: '第8周', room: 'A2-L010', reason: '此前停课后的补课，教务代教师提交', reasonType: 'Other', status: 'pending', stage: '学院审批', source: 'admin', proxyBy: '李教务', hoursAgo: 12 },
+  { ti: 1, si: 0, type: 'addclass', toWd: 5, toPd: 8, weeks: '第13周', room: 'B2-L010', reason: '期末答疑加课，教务代教师提交', reasonType: 'Other', status: 'pending', stage: '学院审批', source: 'admin', proxyBy: '张教务', hoursAgo: 10 },
+  { ti: 0, si: 1, type: 'reschedule', toWd: 4, toPd: 4, weeks: '第10周', room: 'A4-L015', reason: '教室检修，教务代申请调整上课时间', reasonType: 'Other', status: 'pending', stage: '学院审批', source: 'admin', proxyBy: '张教务', hoursAgo: 6 }
 ];
 
 function seedAdjustmentOperableListDemos() {
@@ -99704,7 +103689,8 @@ function limitAdjustmentRowsOnePerType(rows) {
 
 /** 当前调课申请应写入的学年学期（与演示种子、列表筛选口径一致） */
 function getAdjustmentRequestTermCode() {
-  return getActiveOfferingTermSetting()?.termCode
+  // 弃用先开课学期。原因：调课写入学期跟排课默认查询学期（规则008）
+  return getPreferredScheduleQueryTermCode()
     || (typeof getDefaultOfferingTermCode === 'function' ? getDefaultOfferingTermCode() : '')
     || (typeof getScheduleTermCodes === 'function' ? (getScheduleTermCodes()[0] || '') : '')
     || '';
@@ -100242,7 +104228,8 @@ function getAdjustmentHolidayMakeupStatusKey(makeup) {
 }
 
 /**
- * 补课状态：已补 = 补课单已通过；否则未补。
+ * 补课状态键：已安排 = 补课单终审通过；否则未补。
+ * 说明：展示文案已拍板为「未补 / 已安排」（不用「已补」）；提交未终审仍为未补；内部仍用 done/pending。
  * @param {object|null} makeup 补课申请
  * @returns {'done'|'pending'}
  */
@@ -100251,12 +104238,12 @@ function getAdjustmentHolidayMakeupDoneKey(makeup) {
 }
 
 /**
- * 补课状态文案：已补 / 未补。
+ * 补课状态文案：已安排 / 未补。
  * @param {object|null} makeup 补课申请
  * @returns {string}
  */
 function formatAdjustmentHolidayMakeupDoneLabel(makeup) {
-  return getAdjustmentHolidayMakeupDoneKey(makeup) === 'done' ? '已补' : '未补';
+  return getAdjustmentHolidayMakeupDoneKey(makeup) === 'done' ? '已安排' : '未补';
 }
 
 function formatAdjustmentHolidayMakeupStatus(makeup) {
@@ -100268,11 +104255,12 @@ function seedAdjustmentHolidayMakeupDemos() {
   if (ADJUSTMENT_STORE.requests.some(r => r.holidayMakeupDemo)) return;
   const cancels = ADJUSTMENT_STORE.requests.filter(r => r.type === 'cancel' && r.holidayId);
   const specs = [
-    { i: 0, status: 'pending', stage: '教务初审', hoursAgo: 8, toWd: 3, toPd: 5, weeks: '第8周', room: 'A2-L005' },
-    // { i: 1, status: 'reviewing', stage: '学院审核', hoursAgo: 16, toWd: 4, toPd: 2, weeks: '第8周', room: 'A4-L102' }, // 弃用：教室库已改为 A6-L103
-    { i: 1, status: 'reviewing', stage: '学院审核', hoursAgo: 16, toWd: 4, toPd: 2, weeks: '第8周', room: 'A6-L103' },
+    { i: 0, status: 'pending', stage: '学院审批', hoursAgo: 8, toWd: 3, toPd: 5, weeks: '第8周', room: 'A2-L005' },
+    // { i: 1, status: 'reviewing', stage: '教务审批', hoursAgo: 16, toWd: 4, toPd: 2, weeks: '第8周', room: 'A4-L102' }, // 弃用：教室库已改为 A6-L103
+    { i: 1, status: 'reviewing', stage: '教务审批', hoursAgo: 16, toWd: 4, toPd: 2, weeks: '第8周', room: 'A6-L103' },
     { i: 2, status: 'approved', stage: '审批完成', hoursAgo: 48, toWd: 5, toPd: 3, weeks: '第9周', room: 'A3-L015' },
-    { i: 3, status: 'rejected', stage: '已驳回', hoursAgo: 60, toWd: 2, toPd: 6, weeks: '第9周', room: 'B2-L001', comment: '补课时间与已有课表冲突' }
+    // 弃用 stage:'已驳回'。原因：rejected=不通过（终止）；returned=退回修改（可再提）
+    { i: 3, status: 'rejected', stage: '不通过', hoursAgo: 60, toWd: 2, toPd: 6, weeks: '第9周', room: 'B2-L001', comment: '补课时间与已有课表冲突' }
   ];
   specs.forEach(spec => {
     const cancel = cancels[spec.i];
@@ -100851,7 +104839,7 @@ function seedAdjustmentMakeupStatusDemos() {
     )
     : [];
   const specs = [
-    { status: 'pending', stage: '教务初审', hoursAgo: 6 },
+    { status: 'pending', stage: '学院审批', hoursAgo: 6 },
     { status: 'approved', stage: '审批完成', hoursAgo: 40 },
     { status: 'rejected', stage: '不通过', hoursAgo: 72, comment: '补课时间冲突，不予通过' },
     { status: 'returned', stage: '退回修改', hoursAgo: 30, comment: '请补充材料后重新提交' },
@@ -101274,7 +105262,8 @@ function fillAdjustmentTermSelect(selId, opts = {}) {
   if (!sel) return;
   const terms = getScheduleTermCodes();
   const includeAll = opts.includeAll !== false;
-  const current = getActiveOfferingTermSetting()?.termCode || terms[terms.length - 1] || '';
+  // 弃用仅开课学期。原因：调课各列表默认跟规则008
+  const current = getPreferredScheduleQueryTermCode() || terms[terms.length - 1] || '';
   const prev = sel.value;
   sel.innerHTML = (includeAll ? '<option value="">全部</option>' : '')
     + terms.map(code => `<option value="${code}">${formatCourseTermDisplay(code)}</option>`).join('');
@@ -101568,6 +105557,7 @@ function resetAdjustmentTeacherQuery() {
   });
   const termSel = document.getElementById('adjustment-teacher-term');
   if (termSel) termSel.value = getActiveOfferingTermSetting()?.termCode || '';
+  if (typeof resetListPage === 'function') resetListPage('adjustmentTeacherReplacement');
   renderAdjustmentTeacherReplacementPage();
 }
 
@@ -101581,6 +105571,7 @@ function resetAdjustmentTeacherAdditionQuery() {
   });
   const termSel = document.getElementById('adjustment-teacher-addition-term');
   if (termSel) termSel.value = getActiveOfferingTermSetting()?.termCode || '';
+  if (typeof resetListPage === 'function') resetListPage('adjustmentTeacherAddition');
   renderAdjustmentTeacherAdditionPage();
 }
 
@@ -101615,6 +105606,7 @@ function resetAdjustmentAdminQuery() {
   const termSel = document.getElementById('adjustment-admin-term');
   if (termSel) termSel.value = '';
   ensureAdjustmentAdminSelects();
+  if (typeof resetListPage === 'function') resetListPage('adjustmentAdmin');
   renderAdjustmentAdminPage();
 }
 
@@ -101698,10 +105690,18 @@ function renderAdjustmentAdminPage() {
   renderAdjustmentRequestListThead(tbody, 'adjustmentAdmin', { withCheck: true });
   resetListExportCheckAll('adjustment-admin-check-all');
   // 列：勾选+No+Status+Stage+Ref+Type+Applicant+Lecturer+StaffID+Affected+Category+Reason+AppTime+Action = 14
-  if (!rows.length) { renderScheduleEmptyRow(tbody, 14, '暂无申请记录，可点击上方按钮代教师发起申请'); return; }
-  tbody.innerHTML = rows.map((r, i) => `<tr>
-    <td class="col-check"><input type="checkbox" class="list-export-check" value="${i}" aria-label="选择第${i + 1}行"></td>
-    <td class="col-index">${i + 1}</td>
+  if (!rows.length) {
+    renderScheduleEmptyRow(tbody, 14, '暂无申请记录，可点击上方按钮代教师发起申请');
+    if (typeof renderListPagination === 'function') renderListPagination('adjustment-admin-pagination', 'adjustmentAdmin', 0);
+    return;
+  }
+  const paged = paginateListItems(rows, 'adjustmentAdmin');
+  const rowOffset = (paged.page - 1) * paged.pageSize;
+  tbody.innerHTML = paged.items.map((r, i) => {
+    const globalIdx = rowOffset + i;
+    return `<tr>
+    <td class="col-check"><input type="checkbox" class="list-export-check" value="${globalIdx}" aria-label="选择第${globalIdx + 1}行"></td>
+    <td class="col-index">${globalIdx + 1}</td>
     <td class="col-center">${adjustmentTeacherStatusBadge(r.status)}</td>
     <td class="col-center">${escapeHtml(getAdjustmentStageLabel(r))}</td>
     <td class="col-center">${formatAdjustmentRefIdHtml(r)}</td>
@@ -101714,7 +105714,9 @@ function renderAdjustmentAdminPage() {
     <td class="adj-reason-cell">${formatOfferingGroupingEllipsisCell(r.reason || '—')}</td>
     <td class="col-center">${escapeHtml(formatAdjustmentDateDisplay(r.submittedAt) || '—')}</td>
     ${renderAdjustmentTeacherActionCell(r, { allowAnySource: true })}
-  </tr>`).join('');
+  </tr>`;
+  }).join('');
+  if (typeof renderListPagination === 'function') renderListPagination('adjustment-admin-pagination', 'adjustmentAdmin', paged.total);
   bindCellFloatTips(tbody, '.adj-reason-cell .cell-ellipsis-tip[data-tip]');
 }
 
@@ -101927,22 +105929,39 @@ function fillAdjustmentTeacherListTable(tbody, hint, rows, pool, emptyText, opts
   if (!tbody) return;
   const staffCols = !!opts.staffCols;
   const withCheck = !!opts.withCheck;
-  const isUnifiedLayout = isAdjustmentTeacherUnifiedListLayout(opts.listKey);
+  const listKey = opts.listKey || '';
+  // 有 listKey + paginationId 时按通用列表分页切片；勾选 value 用全局下标供导出
+  const paginationId = opts.paginationId || '';
+  const isUnifiedLayout = isAdjustmentTeacherUnifiedListLayout(listKey);
   // New / History / Addition 去掉 Class Date / Total Days / Affected Classes 三列
-  const omitLeaveMetrics = opts.listKey === 'adjustmentTeacherReplacement'
-    || opts.listKey === 'adjustmentTeacherMakeup'
-    || opts.listKey === 'adjustmentTeacherAddition';
+  const omitLeaveMetrics = listKey === 'adjustmentTeacherReplacement'
+    || listKey === 'adjustmentTeacherMakeup'
+    || listKey === 'adjustmentTeacherAddition';
   // 统一布局：+Staff ID 后 omitLeaveMetrics 为 12 列（原 11）
   const unifiedColCount = omitLeaveMetrics ? 12 : 15;
   const colSpan = (isUnifiedLayout ? unifiedColCount : (staffCols ? 14 : 12)) + (withCheck ? 1 : 0);
-  if (opts.listKey) renderAdjustmentTeacherListThead(tbody, opts.listKey, staffCols, withCheck);
-  const exportMeta = withCheck ? getAdjustmentTeacherListExportMeta(opts.listKey) : null;
+  if (listKey) renderAdjustmentTeacherListThead(tbody, listKey, staffCols, withCheck);
+  const exportMeta = withCheck ? getAdjustmentTeacherListExportMeta(listKey) : null;
   if (exportMeta) resetListExportCheckAll(exportMeta.checkAllId);
-  if (!rows.length) { renderScheduleEmptyRow(tbody, colSpan, emptyText); return; }
-  tbody.innerHTML = rows.map((r, i) => {
+  let pageRows = rows;
+  let rowOffset = 0;
+  if (listKey && typeof paginateListItems === 'function') {
+    const paged = paginateListItems(rows, listKey);
+    pageRows = paged.items;
+    rowOffset = (paged.page - 1) * paged.pageSize;
+  }
+  if (!rows.length) {
+    renderScheduleEmptyRow(tbody, colSpan, emptyText);
+    if (paginationId && listKey && typeof renderListPagination === 'function') {
+      renderListPagination(paginationId, listKey, 0);
+    }
+    return;
+  }
+  tbody.innerHTML = pageRows.map((r, i) => {
+    const globalIdx = rowOffset + i;
     const actionsHtml = renderAdjustmentTeacherActionCell(r);
     const checkTd = withCheck
-      ? `<td class="col-check"><input type="checkbox" class="list-export-check" value="${i}" aria-label="选择第${i + 1}行"></td>`
+      ? `<td class="col-check"><input type="checkbox" class="list-export-check" value="${globalIdx}" aria-label="选择第${globalIdx + 1}行"></td>`
       : '';
     if (isUnifiedLayout) {
       // 弃用三列单元格。原因：New Replacement 列表不展示
@@ -101952,7 +105971,7 @@ function fillAdjustmentTeacherListTable(tbody, hint, rows, pool, emptyText, opts
     <td class="col-center">${getAdjustmentAffectedClassCount(r)}</td>`;
       return `<tr>
     ${checkTd}
-    <td class="col-index col-center">${i + 1}</td>
+    <td class="col-index col-center">${globalIdx + 1}</td>
     <td class="col-center">${adjustmentTeacherStatusBadge(r.status)}</td>
     <td class="col-center">${escapeHtml(getAdjustmentStageLabel(r))}</td>
     <td class="col-center">${formatAdjustmentRefIdHtml(r)}</td>
@@ -101976,7 +105995,7 @@ function fillAdjustmentTeacherListTable(tbody, hint, rows, pool, emptyText, opts
       : '';
     return `<tr>
     ${checkTd}
-    <td class="col-index col-center">${i + 1}</td>
+    <td class="col-index col-center">${globalIdx + 1}</td>
     <td class="col-center">${adjustmentTeacherStatusBadge(r.status)}</td>
     <td class="col-center">${escapeHtml(getAdjustmentStageLabel(r))}</td>
     <td class="col-center">${formatAdjustmentRefIdHtml(r)}</td>
@@ -101991,6 +106010,9 @@ function fillAdjustmentTeacherListTable(tbody, hint, rows, pool, emptyText, opts
   </tr>`;
   }).join('');
   bindCellFloatTips(tbody, '.adj-reason-cell .cell-ellipsis-tip[data-tip]');
+  if (paginationId && listKey && typeof renderListPagination === 'function') {
+    renderListPagination(paginationId, listKey, rows.length);
+  }
 }
 
 /** 操作列：详情 / 修改记录固定对齐并整体居中；无撤销时隐藏该项（占位不可见以保持对齐） */
@@ -102051,7 +106073,12 @@ function renderAdjustmentTeacherReplacementPage() {
     rows,
     pool,
     '暂无调课或停课申请，可点击表格左上角发起申请',
-    { staffCols: true, listKey: 'adjustmentTeacherReplacement', withCheck: true }
+    {
+      staffCols: true,
+      listKey: 'adjustmentTeacherReplacement',
+      withCheck: true,
+      paginationId: 'adjustment-teacher-pagination'
+    }
   );
 }
 
@@ -102075,7 +106102,11 @@ function renderAdjustmentTeacherAdditionPage() {
     rows,
     pool,
     '暂无加课申请，可点击表格左上角发起申请',
-    { listKey: 'adjustmentTeacherAddition', withCheck: true }
+    {
+      listKey: 'adjustmentTeacherAddition',
+      withCheck: true,
+      paginationId: 'adjustment-teacher-addition-pagination'
+    }
   );
 }
 
@@ -102177,6 +106208,7 @@ function resetAdjustmentTeacherMakeupCancelQuery() {
   syncAdjFilterDateBtn('adjustment-teacher-makeup-date-to');
   const termSel = document.getElementById('adjustment-teacher-makeup-cancel-term');
   if (termSel) termSel.value = getActiveOfferingTermSetting()?.termCode || '';
+  if (typeof resetListPage === 'function') resetListPage('adjustmentTeacherMakeupCancel');
   renderAdjustmentTeacherMakeupCancelTable();
 }
 
@@ -102190,6 +106222,7 @@ function resetAdjustmentTeacherMakeupRequestQuery() {
   });
   const termSel = document.getElementById('adjustment-teacher-makeup-hist-term');
   if (termSel) termSel.value = getActiveOfferingTermSetting()?.termCode || '';
+  if (typeof resetListPage === 'function') resetListPage('adjustmentTeacherMakeup');
   renderAdjustmentTeacherMakeupRequestTable();
 }
 
@@ -102358,7 +106391,8 @@ const ADJUSTMENT_MAKEUP_CANCEL_SORT_COLUMNS = {
 };
 
 /** Pending 列表列数：勾选 + Status/Stage/Ref/Type/Applicant/Lecturer/Staff ID/Category/Reason/Application Time + Action */
-const ADJUSTMENT_MAKEUP_CANCEL_LIST_COL_COUNT = 12;
+// 勾选 + No. + Status…Action（对齐 New/History 有序号）
+const ADJUSTMENT_MAKEUP_CANCEL_LIST_COL_COUNT = 13;
 
 /**
  * 将课节行按停课申请（Ref. ID）汇总，供列表展示。
@@ -102420,6 +106454,8 @@ function syncAdjustmentTeacherMakeupCancelSortThead() {
     renderListSortTh(listKey, label, key, { center, extraClass });
   tr.innerHTML = [
     `<th class="col-center srf-col-pick"><input type="checkbox" id="adjustment-teacher-makeup-cancel-check-all" aria-label="全选当前结果" onclick="event.stopPropagation();toggleAdjustmentTeacherMakeupCancelAll(this.checked)"></th>`,
+    // 补 No.：与 New / History / Addition 同口径（分页偏移连续）
+    '<th class="col-index">No.</th>',
     th('Status', 'status', true, 'adj-makeup-status-col'),
     th('Stage', 'stage', true),
     th('Ref. ID', 'no', true),
@@ -102495,9 +106531,15 @@ function renderAdjustmentTeacherMakeupCancelTable() {
   const rows = groupAdjustmentTeacherMakeupCancelDisplayRows(slotRows);
   if (!rows.length) {
     renderScheduleEmptyRow(tbody, ADJUSTMENT_MAKEUP_CANCEL_LIST_COL_COUNT, '暂无已通过且尚未补课的停课记录');
+    if (typeof renderListPagination === 'function') {
+      renderListPagination('adjustment-teacher-makeup-cancel-pagination', 'adjustmentTeacherMakeupCancel', 0);
+    }
     return;
   }
-  tbody.innerHTML = rows.map((g) => {
+  // 汇总行分页；勾选仍绑课节 vals，不受全局下标影响
+  const paged = paginateListItems(rows, 'adjustmentTeacherMakeupCancel');
+  const rowOffset = (paged.page - 1) * paged.pageSize;
+  tbody.innerHTML = paged.items.map((g, i) => {
     const cancel = g.cancel;
     const categoryText = cancel
       ? (getAdjustmentReasonTypeDisplay(cancel) || '—')
@@ -102531,6 +106573,7 @@ function renderAdjustmentTeacherMakeupCancelTable() {
       <td class="col-center srf-col-pick" onclick="event.stopPropagation()">
         <input type="checkbox" class="adj-makeup-cancel-check" value="${escapeHtml(g.vals[0] || '')}" data-makeup-vals="${valsAttr}" data-makeup-blocked="${makeupBlocked}" aria-label="选择停课申请">
       </td>
+      <td class="col-index">${rowOffset + i + 1}</td>
       <td class="col-center adj-makeup-status-col">${formatAdjustmentCancelMakeupStatus(g.status)}</td>
       <td class="col-center">${escapeHtml(g.stageLabel || '—')}</td>
       <td class="col-center">${formatAdjustmentRefIdHtml(cancel, g.no)}</td>
@@ -102545,6 +106588,9 @@ function renderAdjustmentTeacherMakeupCancelTable() {
     </tr>`;
   }).join('');
   bindCellFloatTips(tbody, '.adj-reason-cell .cell-ellipsis-tip[data-tip]');
+  if (typeof renderListPagination === 'function') {
+    renderListPagination('adjustment-teacher-makeup-cancel-pagination', 'adjustmentTeacherMakeupCancel', paged.total);
+  }
   if (headChk) {
     headChk.disabled = false;
     headChk.checked = false;
@@ -102661,7 +106707,12 @@ function renderAdjustmentTeacherMakeupRequestTable() {
     rows,
     pool,
     '暂无调课、停课或补课申请',
-    { staffCols: true, listKey: 'adjustmentTeacherMakeup', withCheck: true }
+    {
+      staffCols: true,
+      listKey: 'adjustmentTeacherMakeup',
+      withCheck: true,
+      paginationId: 'adjustment-teacher-makeup-pagination'
+    }
   );
 }
 
@@ -103830,9 +107881,23 @@ function openAdjustmentDetail(id, withApprove) {
     const logs = [];
     logs.push({ title: '提交申请', who: r.teacherName || '申请人', time: r.submittedAt, note: r.reason || '' });
     const teacherFacing = isAdjustmentTeacherFacingPage();
-    if (r.status === 'pending' || r.status === 'reviewing') {
+    // 审批链日志：学院 → 教务（与规则003 两级流转一致）
+    if (r.status === 'pending') {
       logs.push({
-        title: 'In Progress',
+        title: '学院审批',
+        who: '学院审批人', time: '',
+        statusTag: 'Pending', pending: true
+      });
+    } else if (r.status === 'reviewing') {
+      logs.push({
+        title: '学院审批',
+        who: r.collegeReviewer || r.reviewer || '学院审批人',
+        time: r.collegeReviewedAt || '',
+        note: r.collegeReviewComment || '同意',
+        cls: 'ok'
+      });
+      logs.push({
+        title: '教务审批',
         who: '教务管理员', time: '',
         statusTag: 'Pending', pending: true
       });
@@ -103845,12 +107910,45 @@ function openAdjustmentDetail(id, withApprove) {
         note: r.reviewComment || '请修改后重新提交',
         cls: 'bad'
       });
+    } else if (r.status === 'approved') {
+      if (r.collegeReviewedAt || r.collegeReviewer) {
+        logs.push({
+          title: '学院审批',
+          who: r.collegeReviewer || '学院审批人',
+          time: r.collegeReviewedAt || '',
+          note: r.collegeReviewComment || '同意',
+          cls: 'ok'
+        });
+      }
+      logs.push({
+        title: '教务审批 · Approved',
+        who: r.reviewer || '教务管理员', time: r.reviewedAt || '',
+        note: r.reviewComment || '同意',
+        cls: 'ok'
+      });
+    } else if (r.status === 'rejected') {
+      // 驳回发生在当前节点：有学院通过痕迹则已过学院
+      if (r.collegeReviewedAt || r.collegeReviewer) {
+        logs.push({
+          title: '学院审批',
+          who: r.collegeReviewer || '学院审批人',
+          time: r.collegeReviewedAt || '',
+          note: r.collegeReviewComment || '同意',
+          cls: 'ok'
+        });
+      }
+      logs.push({
+        title: '不通过',
+        who: r.reviewer || '审批人', time: r.reviewedAt || '',
+        note: r.reviewComment || '不予通过',
+        cls: 'bad'
+      });
     } else {
       logs.push({
-        title: r.status === 'approved' ? 'Approved' : 'Rejected',
+        title: 'Rejected',
         who: r.reviewer || '教务管理员', time: r.reviewedAt || '',
-        note: r.reviewComment || (r.status === 'approved' ? '同意' : '不予通过'),
-        cls: r.status === 'approved' ? 'ok' : 'bad'
+        note: r.reviewComment || '不予通过',
+        cls: 'bad'
       });
     }
     const logHtml = logs.map(l => `<div class="adj-log-item ${l.cls || (l.pending ? 'pending' : '')}">
@@ -107689,8 +111787,9 @@ function submitAdjustmentApplyCore() {
       ? formatAdjustmentLeaveRecordLabel(leaveCheck.leave)
       : '';
   }
-  const roomOpenMix = assertAdjustmentRoomOpenMix(items, getAdjustmentRequestTermCode());
-  if (!roomOpenMix.ok) { alert(roomOpenMix.message); return; }
+  // 弃用：提交申请时按「教室偏好」校验教室开放时间。原因：教室偏好只是申请人填的记录，不代表最终教室；开放时间在审批选教室时拦截（不可选 + 确定时提示）
+  // const roomOpenMix = assertAdjustmentRoomOpenMix(items, getAdjustmentRequestTermCode());
+  // if (!roomOpenMix.ok) { alert(roomOpenMix.message); return; }
   if (meta.needTo) {
     if (meta.perSlot) {
       const bad = placements.find(p => !p.weekday || !p.period);
@@ -107784,7 +111883,9 @@ function submitAdjustmentApplyCore() {
     leaveRecordLabel: leaveCheck.leaveRecordLabel
       || (leaveCheck.leave ? formatAdjustmentLeaveRecordLabel(leaveCheck.leave) : ''),
     applyStart: span.start, applyEnd: span.end, dayCount: span.dayCount,
-    status: 'pending', stage: isAdmin ? '学院审核' : '教务初审',
+    // 提交后当前节点均为学院审批（教务代申亦不跳级）
+    // status: 'pending', stage: isAdmin ? '学院审核' : '教务初审',
+    status: 'pending', stage: '学院审批',
     term: termCode,
     attachments: applyAttachments,
     submittedAt: adjustmentNow(), reviewedAt: '', reviewer: '', reviewComment: '',
@@ -107823,7 +111924,8 @@ function submitAdjustmentApplyCore() {
     adjustmentTeacherPageTab = 'replacement';
   }
   refreshAdjustmentListPages({ fromAdmin: isAdmin });
-  alert(`${isAdmin ? '代申请' : ''}${meta.label}申请已提交${slotCount > 1 ? `（共 ${slotCount} 个节次）` : ''}，等待教务审批。`);
+  // 提交后节点=学院审批（规则003）；勿写「等待教务」
+  alert(`${isAdmin ? '代申请' : ''}${meta.label}申请已提交${slotCount > 1 ? `（共 ${slotCount} 个节次）` : ''}，等待学院审批。`);
 }
 
 /* ── 教务：申请审批 ── */
@@ -107934,6 +112036,7 @@ function resetAdjustmentApprovalQuery() {
   const termSel = document.getElementById('adjustment-approval-term');
   if (termSel) termSel.value = '';
   ensureAdjustmentApprovalFilters();
+  if (typeof resetListPage === 'function') resetListPage('adjustmentApproval');
   renderAdjustmentApprovalPage();
 }
 
@@ -107942,13 +112045,19 @@ function setAdjustmentApprovalTab(tab) {
   document.querySelectorAll('#adjustment-approval-tabs .adj-approval-tab').forEach(btn => {
     btn.classList.toggle('is-active', btn.dataset.tab === adjustmentApprovalTab);
   });
+  // 切 Tab 回到第 1 页，避免沿用另一队列的页码
+  if (typeof resetListPage === 'function') resetListPage('adjustmentApproval');
   renderAdjustmentApprovalPage();
 }
 
 function syncAdjustmentApprovalPendingBadge() {
   const badge = document.getElementById('adjustment-approval-pending-badge');
   if (!badge) return;
-  const n = (ADJUSTMENT_STORE.requests || []).filter(r => r.source === 'teacher' && r.status === 'pending').length;
+  // 待审角标=当前门户角色「轮到本人」的单（教师自申+代申请）；随角色切换变化
+  // 弃用：仅计 status=pending。原因：教务 Pending 应对 reviewing
+  const n = (ADJUSTMENT_STORE.requests || []).filter(r =>
+    (r.source === 'teacher' || r.source === 'admin') && isAdjustmentApprovalMyTurn(r)
+  ).length;
   if (n > 0) {
     badge.textContent = String(n);
     badge.hidden = false;
@@ -107959,12 +112068,20 @@ function syncAdjustmentApprovalPendingBadge() {
 }
 
 function collectAdjustmentApprovalListRows() {
-  let rows = ADJUSTMENT_STORE.requests.filter(r => r.source === 'teacher');
+  // 含教师自申 + 管理端代申请（LIGHTWEIGHT：跟文档规则002；弃用仅 teacher）
+  // let rows = ADJUSTMENT_STORE.requests.filter(r => r.source === 'teacher');
+  let rows = ADJUSTMENT_STORE.requests.filter(r => r.source === 'teacher' || r.source === 'admin');
   if (adjustmentApprovalTab === 'pending') {
-    rows = rows.filter(r => r.status === 'pending');
+    // Pending：节点已轮到本人可审（规则006；按门户角色分流）
+    // 弃用：一律 status=pending。原因：教务视角 Pending=教务审批(reviewing)
+    rows = rows.filter(r => isAdjustmentApprovalMyTurn(r));
   } else if (adjustmentApprovalTab === 'submitted') {
-    // In-Progress：待审批 + 审批中（过程中的申请）
-    rows = rows.filter(r => r.status === 'pending' || r.status === 'reviewing');
+    // In-Progress：流程未结束且尚未轮到本人（仅 View）
+    // 弃用：一律 status=reviewing。原因：教务看学院未审完应为 pending
+    rows = rows.filter(r => isAdjustmentApprovalInProgressForMe(r));
+  } else if (adjustmentApprovalTab === 'all') {
+    // History：仅已结束；弃用与进行中混列
+    rows = rows.filter(r => isAdjustmentApprovalHistoryRow(r));
   }
   rows = rows.filter(matchAdjustmentApprovalFilters);
   return sortListWithState(rows, 'adjustmentApproval', ADJUSTMENT_REQUEST_SORT_COLUMNS, defaultAdjustmentRequestListCompare);
@@ -107984,14 +112101,21 @@ function renderAdjustmentApprovalPage() {
   resetListExportCheckAll('adjustment-approval-check-all');
   // 列数：勾选+No+Status+Stage+Ref+Type+Applicant+Lecturer+StaffID+Dept+LecturerType+Category+Reason+AppTime+Action = 15
   // 弃用 14（Lecturer 下叠工号）/ 17（含 Class Date 等）
-  if (!rows.length) { renderScheduleEmptyRow(tbody, 15, '暂无申请记录'); return; }
-  tbody.innerHTML = rows.map((r, i) => {
+  if (!rows.length) {
+    renderScheduleEmptyRow(tbody, 15, '暂无申请记录');
+    if (typeof renderListPagination === 'function') renderListPagination('adjustment-approval-pagination', 'adjustmentApproval', 0);
+    return;
+  }
+  const paged = paginateListItems(rows, 'adjustmentApproval');
+  const rowOffset = (paged.page - 1) * paged.pageSize;
+  tbody.innerHTML = paged.items.map((r, i) => {
+    const globalIdx = rowOffset + i;
     const profile = typeof getAdjustmentApplicantProfile === 'function'
       ? getAdjustmentApplicantProfile(r.teacherId)
       : { department: '—', teacherType: '—' };
     return `<tr>
-    <td class="col-check"><input type="checkbox" class="list-export-check" value="${i}" aria-label="选择第${i + 1}行"></td>
-    <td class="col-index">${i + 1}</td>
+    <td class="col-check"><input type="checkbox" class="list-export-check" value="${globalIdx}" aria-label="选择第${globalIdx + 1}行"></td>
+    <td class="col-index">${globalIdx + 1}</td>
     <td class="col-center">${adjustmentTeacherStatusBadge(r.status)}</td>
     <td class="col-center">${escapeHtml(getAdjustmentStageLabel(r))}</td>
     <td class="col-center">${formatAdjustmentRefIdHtml(r)}</td>
@@ -108004,11 +112128,12 @@ function renderAdjustmentApprovalPage() {
     <td class="col-center">${escapeHtml(getAdjustmentReasonTypeDisplay(r))}</td>
     <td class="adj-reason-cell">${formatOfferingGroupingEllipsisCell(r.reason || '—')}</td>
     <td class="col-center">${escapeHtml(formatAdjustmentDateDisplay(r.submittedAt) || '—')}</td>
-    <td class="col-center actions">${(adjustmentApprovalTab === 'pending' && r.status === 'pending')
+    <td class="col-center actions">${(adjustmentApprovalTab === 'pending' && isAdjustmentApprovalMyTurn(r))
       ? `<a href="#" onclick="openAdjustmentApprove('${r.id}');return false">审批</a>`
       : `<a href="#" onclick="openAdjustmentDetail('${r.id}');return false">详情</a>`}</td>
   </tr>`;
   }).join('');
+  if (typeof renderListPagination === 'function') renderListPagination('adjustment-approval-pagination', 'adjustmentApproval', paged.total);
   bindCellFloatTips(tbody, '.adj-reason-cell .cell-ellipsis-tip[data-tip]');
 }
 
@@ -108057,10 +112182,14 @@ function exportAdjustmentApprovalRows(mode) {
   downloadCsvFile('调课申请审批_' + stamp + '.csv', headers, data);
 }
 
-/** 进入审批界面：仅「待审批」队列（status=pending）可审 */
+/**
+ * 进入审批界面：仅「轮到本人」可审（学院=pending / 教务=reviewing）。
+ * 非本人节点降级为只读详情。
+ */
 function openAdjustmentApprove(id) {
   const r = ADJUSTMENT_STORE.requests.find(x => x.id === id);
-  if (!r || r.status !== 'pending') {
+  // 弃用：仅 status=pending。原因：教务须审 reviewing
+  if (!r || !isAdjustmentApprovalMyTurn(r)) {
     openAdjustmentDetail(id, false);
     return;
   }
@@ -108071,10 +112200,17 @@ function openAdjustmentApprove(id) {
 function openAdjustmentReview() {
   const r = ADJUSTMENT_STORE.requests.find(x => x.id === adjustmentDetailId);
   if (!r) return;
-  const roomOpenVs = collectAdjustmentRoomOpenViolations(r);
-  if (roomOpenVs.length) {
-    alert(formatAdjustmentRoomOpenViolationText(roomOpenVs));
+  if (!isAdjustmentApprovalMyTurn(r)) {
+    alert('当前节点尚未轮到您审批');
     return;
+  }
+  // 教室开放强拦仅教务终审前；学院只审不改场地，避免无法改场地却被拦死
+  if (r.status === 'reviewing') {
+    const roomOpenVs = collectAdjustmentRoomOpenViolations(r);
+    if (roomOpenVs.length) {
+      alert(formatAdjustmentRoomOpenViolationText(roomOpenVs));
+      return;
+    }
   }
   adjustmentRejectId = adjustmentDetailId;
   const result = document.getElementById('adjustment-review-result');
@@ -108082,7 +112218,10 @@ function openAdjustmentReview() {
   const c = document.getElementById('adjustment-review-comment');
   if (c) c.value = '';
   const titleEl = document.getElementById('adjustment-review-title');
-  if (titleEl) titleEl.textContent = `录入审批结果 · ${r.no}`;
+  if (titleEl) {
+    const node = r.status === 'pending' ? '学院审批' : '教务审批';
+    titleEl.textContent = `录入审批结果 · ${node} · ${r.no}`;
+  }
   openModal('modal-adjustment-review');
 }
 
@@ -108095,13 +112234,61 @@ function submitAdjustmentReview() {
   }
 }
 
+/**
+ * 提交审批结果。
+ * 学院(pending)通过 → reviewing/教务审批（不写课表）；
+ * 教务(reviewing)通过 → approved + 写课表；
+ * 驳回(returned) → 退回修改，申请人可再提；
+ * 不通过(rejected) → 流程终止，不可再提。
+ */
 function submitAdjustmentReviewCore() {
   const r = ADJUSTMENT_STORE.requests.find(x => x.id === adjustmentRejectId);
   if (!r) { closeModal('modal-adjustment-review'); return; }
+  if (!isAdjustmentApprovalMyTurn(r)) {
+    alert('当前节点尚未轮到您审批');
+    return;
+  }
   const result = document.getElementById('adjustment-review-result')?.value || 'approved';
   const c = (document.getElementById('adjustment-review-comment')?.value || '').trim();
-  if (result === 'rejected' && !c) { alert('驳回时请填写审批意见'); return; }
-  if (result === 'approved') {
+  // 驳回 / 不通过均须意见；二者不是同一状态
+  if ((result === 'returned' || result === 'rejected') && !c) {
+    alert(result === 'returned' ? '驳回时请填写审批意见' : '不通过时请填写审批意见');
+    return;
+  }
+  const actorLabel = (typeof getPrototypeRolePreset === 'function'
+    ? getPrototypeRolePreset()?.label
+    : '') || (r.status === 'pending' ? '学院审批人' : '教务管理员');
+  const now = adjustmentNow();
+
+  if (result === 'returned') {
+    // 驳回：退回修改，可再提（Status=Update Required / Stage=退回修改）
+    r.status = 'returned';
+    r.stage = '退回修改';
+    r.reviewedAt = now;
+    r.reviewer = actorLabel;
+    r.reviewComment = c;
+    r.demoOps = false;
+  } else if (result === 'rejected') {
+    // 不通过：流程终止（Status=Rejected / Stage=不通过）；勿写成「驳回」
+    r.status = 'rejected';
+    r.stage = '不通过';
+    r.reviewedAt = now;
+    r.reviewer = actorLabel;
+    r.reviewComment = c;
+    r.demoOps = false;
+  } else if (r.status === 'pending') {
+    // 学院通过：进入教务节点，不写课表
+    r.collegeReviewedAt = now;
+    r.collegeReviewer = actorLabel;
+    r.collegeReviewComment = c || '同意';
+    r.status = 'reviewing';
+    r.stage = '教务审批';
+    r.reviewedAt = now;
+    r.reviewer = actorLabel;
+    r.reviewComment = c || '同意';
+    // 流程未结束，仍留在审批侧；勿 demoOps=false
+  } else {
+    // 教务通过：终审写课表
     getAdjustmentItems(r).forEach(syncAdjustmentItemRoomFromPrefer);
     if (!assertAdjustmentApproveRoomsReady(r)) return;
     const roomOpenVs = collectAdjustmentRoomOpenViolations(r);
@@ -108109,15 +112296,16 @@ function submitAdjustmentReviewCore() {
       alert(formatAdjustmentRoomOpenViolationText(roomOpenVs));
       return;
     }
-    // 审批通过：以详情中（可能已修改的）调后节次写回课表
+    // 弃用：任意节点通过即 apply。原因：规则003 须教务终审才落课表
     applyAdjustmentApprovedSchedule(r);
+    r.status = 'approved';
+    r.stage = '审批完成';
+    r.reviewedAt = now;
+    r.reviewer = actorLabel;
+    r.reviewComment = c || '同意';
+    r.demoOps = false;
   }
-  r.status = result;
-  r.stage = result === 'approved' ? '审批完成' : '已驳回';
-  r.reviewedAt = adjustmentNow();
-  r.reviewer = '教务管理员';
-  r.reviewComment = c || (result === 'approved' ? '同意' : '不予通过');
-  r.demoOps = false; // 完结后进入申请记录
+
   adjustmentRejectId = null;
   closeModal('modal-adjustment-review');
   closeModal('modal-adjustment-detail');
@@ -108125,7 +112313,7 @@ function submitAdjustmentReviewCore() {
   if (document.getElementById('page-adjustment-record')?.classList.contains('active')) {
     renderAdjustmentRecordPage();
   }
-  if (r.type === 'makeup') {
+  if (r.type === 'makeup' && isAdjustmentApprovalHistoryRow(r)) {
     adjustmentTeacherReplacementSubTab = 'history';
     renderAdjustmentTeacherPage();
   }
@@ -108171,6 +112359,7 @@ function resetAdjustmentHolidayQuery() {
     fillAdjustmentCategoryFilterSelect('adjustment-holiday-category');
   }
   fillAdjustmentTermSelect('adjustment-holiday-term', { includeAll: false });
+  if (typeof resetListPage === 'function') resetListPage('adjustmentHolidayManage');
   renderAdjustmentHolidayManagePage();
 }
 
@@ -108488,18 +112677,22 @@ function renderAdjustmentHolidayManagePage() {
   // 列数：勾选+序号+Ref+名称+Date+Category+Reason+启用+来源+Action = 10
   if (!rows.length) {
     renderScheduleEmptyRow(tbody, 10, '本学期校历暂无公假日，可点击「新增公假日停课」手工加入');
+    if (typeof renderListPagination === 'function') renderListPagination('adjustment-holiday-pagination', 'adjustmentHolidayManage', 0);
     return;
   }
   // 弃用行内 Affected Classes / 创建时间。原因：改为来源列；手动新增可编辑
-  tbody.innerHTML = rows.map((h, i) => {
+  const paged = paginateListItems(rows, 'adjustmentHolidayManage');
+  const rowOffset = (paged.page - 1) * paged.pageSize;
+  tbody.innerHTML = paged.items.map((h, i) => {
+    const globalIdx = rowOffset + i;
     const isManual = h.source === 'manual';
     const editLink = isManual
       ? `<a href="#" onclick="openAdjustmentHolidayModal('${escapeHtml(h.id)}');return false">编辑</a>`
       : '';
     const actionParts = [editLink, entityChangeLogLink('adjustment-holiday', h.id, h.name || h.no)].filter(Boolean);
     return `<tr>
-    <td class="col-check"><input type="checkbox" class="list-export-check" value="${i}" aria-label="选择第${i + 1}行"></td>
-    <td class="col-index">${i + 1}</td>
+    <td class="col-check"><input type="checkbox" class="list-export-check" value="${globalIdx}" aria-label="选择第${globalIdx + 1}行"></td>
+    <td class="col-index">${globalIdx + 1}</td>
     <td class="col-center"><code>${escapeHtml(h.no)}</code></td>
     <td class="col-center">${escapeHtml(h.name)}</td>
     <td class="col-left">${escapeHtml(formatAdjustmentHolidayDateRangeDisplay(h))}</td>
@@ -108512,6 +112705,7 @@ function renderAdjustmentHolidayManagePage() {
   }).join('');
   // 弃用详情入口。原因：课节明细只在「公假日停课记录」查看
   // <a href="#" onclick="openAdjustmentHolidayDetail('${h.id}');return false">详情</a>
+  if (typeof renderListPagination === 'function') renderListPagination('adjustment-holiday-pagination', 'adjustmentHolidayManage', paged.total);
   bindCellFloatTips(tbody, '.adj-reason-cell .cell-ellipsis-tip[data-tip]');
 }
 
@@ -108544,6 +112738,7 @@ function resetAdjustmentHolidayRecordQuery() {
   if (dateEl) dateEl.value = '';
   if (typeof syncAdjFilterDateBtn === 'function') syncAdjFilterDateBtn('adjustment-holiday-record-date');
   fillAdjustmentHolidayRecordFilters();
+  if (typeof resetListPage === 'function') resetListPage('adjustmentHolidayRecord');
   renderAdjustmentHolidayRecordPage();
 }
 
@@ -108590,7 +112785,7 @@ function getAdjustmentHolidayRecordRows() {
           return pickAdjustmentHolidayDemoRoom(r.id || r.no || r.code) || '—';
         })(),
         makeupKey: getAdjustmentHolidayMakeupStatusKey(makeup),
-        // 补课状态：已补 / 未补（与补课申请状态分列）
+        // 补课状态：已安排 / 未补（与补课申请状态分列）
         makeupDoneKey: getAdjustmentHolidayMakeupDoneKey(makeup)
       };
     });
@@ -108644,7 +112839,7 @@ const ADJUSTMENT_HOLIDAY_RECORD_SORT_COLUMNS = {
       : (r.term || ''))
   },
   holidayName: { get: r => r.holidayName || '' },
-  // 补课状态：已补 / 未补
+  // 补课状态：已安排 / 未补
   makeupDone: {
     get: r => formatAdjustmentHolidayMakeupDoneLabel(r.makeup)
   },
@@ -108682,7 +112877,7 @@ function renderAdjustmentHolidayRecordThead(tbody) {
     th('假日名称', 'holidayName', true),
     th('补课状态', 'makeupDone', true),
     // 弃用：th('补课申请状态', 'makeupStatus', true) / th('Status', 'makeupStatus', true)
-    // 原因：列表仅保留补课状态（已补/未补），申请状态改由筛选区使用
+    // 原因：列表仅保留补课状态（已安排/未补），申请状态改由筛选区使用
     th('课号', 'courseCode', true),
     // 原：th('课程班名称', 'course'),
     th('课程组', 'group'),
@@ -108711,7 +112906,7 @@ function getAdjustmentHolidayRecordFilteredRows() {
   let rows = getAdjustmentHolidayRecordRows();
   if (term) rows = rows.filter(r => r.term === term);
   if (name) rows = rows.filter(r => r.holidayName === name);
-  // 补课状态：已补 / 未补
+  // 补课状态：已安排 / 未补
   if (doneKey) {
     rows = rows.filter(r => (r.makeupDoneKey || getAdjustmentHolidayMakeupDoneKey(r.makeup)) === doneKey);
   }
@@ -108816,7 +113011,7 @@ function renderAdjustmentHolidayRecordPage() {
   const rows = getAdjustmentHolidayRecordFilteredRows();
   const doneCount = rows.filter(r => (r.makeupDoneKey || getAdjustmentHolidayMakeupDoneKey(r.makeup)) === 'done').length;
   if (hint) {
-    hint.innerHTML = `<span class="legend-item">共 <strong>${rows.length}</strong> 个停课课节 · 已补 <strong>${doneCount}</strong> 个 · 未补 <strong>${rows.length - doneCount}</strong> 个</span>`;
+    hint.innerHTML = `<span class="legend-item">共 <strong>${rows.length}</strong> 个停课课节 · 已安排 <strong>${doneCount}</strong> 个 · 未补 <strong>${rows.length - doneCount}</strong> 个</span>`;
   }
   renderAdjustmentHolidayRecordThead(tbody);
   resetListExportCheckAll('adjustment-holiday-record-check-all');
@@ -108824,9 +113019,13 @@ function renderAdjustmentHolidayRecordPage() {
   // 原列数 13：教师列叠工号、无独立 Staff ID
   if (!rows.length) {
     renderScheduleEmptyRow(tbody, 14, '暂无公假日停课课节');
+    if (typeof renderListPagination === 'function') renderListPagination('adjustment-holiday-record-pagination', 'adjustmentHolidayRecord', 0);
     return;
   }
-  tbody.innerHTML = rows.map((row, i) => {
+  const paged = paginateListItems(rows, 'adjustmentHolidayRecord');
+  const rowOffset = (paged.page - 1) * paged.pageSize;
+  tbody.innerHTML = paged.items.map((row, i) => {
+    const globalIdx = rowOffset + i;
     const hasMakeup = !!row.makeup;
     const makeupLink = hasMakeup
       ? `<a class="adj-act-makeup" href="#" onclick="openAdjustmentDetail('${row.makeup.id}');return false">补课详情</a>`
@@ -108836,8 +113035,8 @@ function renderAdjustmentHolidayRecordPage() {
       : (row.term || '—');
     const doneLabel = formatAdjustmentHolidayMakeupDoneLabel(row.makeup);
     return `<tr>
-      <td class="col-check"><input type="checkbox" class="list-export-check" value="${i}" aria-label="选择第${i + 1}行"></td>
-      <td class="col-index">${i + 1}</td>
+      <td class="col-check"><input type="checkbox" class="list-export-check" value="${globalIdx}" aria-label="选择第${globalIdx + 1}行"></td>
+      <td class="col-index">${globalIdx + 1}</td>
       <td>${escapeHtml(termText)}</td>
       <td class="col-center">${escapeHtml(row.holidayName || '—')}</td>
       <td class="col-center">${escapeHtml(doneLabel)}</td>
@@ -108860,6 +113059,7 @@ function renderAdjustmentHolidayRecordPage() {
       </td>
     </tr>`;
   }).join('');
+  if (typeof renderListPagination === 'function') renderListPagination('adjustment-holiday-record-pagination', 'adjustmentHolidayRecord', paged.total);
   if (typeof enhanceAllSelects === 'function') enhanceAllSelects(document.getElementById('adjustment-holiday-tab-record'));
 }
 
@@ -110373,6 +114573,8 @@ function onAdjustmentBatchCourseIgnoreSlotsChange(checked) {
       adjustmentBatchCoursePickerSlotDraft = adjustmentBatchCoursePickerSlotDraft
         .filter(k => allow.has(k));
     }
+    // 开关改变安排条数：第二步安排表回到第 1 页
+    resetListPage('adjustmentBatchCoursePickerSlot');
     renderAdjustmentBatchCoursePicker();
   }
   renderAdjustmentBatchCourseSchedule();
@@ -112725,9 +116927,9 @@ function syncAdjustmentBatchCoursePickerChrome() {
   if (scroll) scroll.hidden = tab === 'target';
   const footer = document.getElementById('abcp-picker-footer');
   if (footer) footer.hidden = tab === 'target';
-  // 选课抽屉不分页：始终隐藏分页条（列表全量展示）
+  // 弃用：始终隐藏分页条。原因：第一、二步列表补分页；第三步随底栏 footer 一起隐藏
   const pag = document.getElementById('abcp-picker-pagination');
-  if (pag) pag.hidden = true;
+  if (pag) pag.hidden = tab === 'target';
   const targetPanel = document.getElementById('abcp-target-panel');
   if (targetPanel) targetPanel.hidden = tab !== 'target';
   const hint = document.getElementById('abcp-picker-step-hint');
@@ -112866,10 +117068,14 @@ function renderAdjustmentBatchCoursePickerSlotTabRows(courseRow) {
   const slotDraft = new Set((adjustmentBatchCoursePickerSlotDraft || []).map(String));
   const codeEnc = encodeURIComponent(String(courseRow.code || ''));
   const rowKeyEnc = encodeURIComponent(String(courseRow.rowKey || ''));
+  // 第二步安排表分页：按当前页切片，并刷新底部分页条（与列表标准分页一致，默认每页 20 条）
+  const paged = paginateListItems(cards, 'adjustmentBatchCoursePickerSlot');
+  renderListPagination('abcp-picker-pagination', 'adjustmentBatchCoursePickerSlot', paged.total);
   if (!cards.length) {
     return '<tr><td colspan="9" class="text-muted col-center">该课程班暂无已排课表安排</td></tr>';
   }
-  return cards.map(card => {
+  // 弃用：return cards.map(...) 全量渲染。原因：第二步安排表补分页
+  return paged.items.map(card => {
     const checked = slotDraft.has(card.key);
     const keyEnc = encodeURIComponent(card.key);
     const secondary = !!card.isSecondary;
@@ -112965,12 +117171,14 @@ function renderAdjustmentBatchCoursePicker() {
     return;
   }
 
-  // —— Tab1：课程班列表（全量，不分页） ——
-  // 弃用 paginateListItems + renderListPagination。原因：选课抽屉列表不需要分页
+  // —— Tab1：课程班列表（分页） ——
+  // 弃用「全量不分页」。原因：产品要求选课抽屉课程班列表补分页
+  const coursePaged = paginateListItems(allRows, 'adjustmentBatchCoursePicker');
   if (!allRows.length) {
     tbody.innerHTML = '<tr><td colspan="7" class="text-muted" style="padding:12px;text-align:center">暂无匹配的已排课课程</td></tr>';
   } else {
-    tbody.innerHTML = allRows.map(row => {
+    // 只渲染当前页；选中判断仍按全量 allRows 找首个同课号行
+    tbody.innerHTML = coursePaged.items.map(row => {
       const firstCodeRow = !draft.includes('::')
         ? allRows.find(r => String(r.code).toUpperCase() === draftParsed.code.toUpperCase())
         : null;
@@ -113010,11 +117218,10 @@ function renderAdjustmentBatchCoursePicker() {
       ? `共 ${allRows.length} 门 · 已选 ${selectedText}`
       : `共 ${allRows.length} 门 · 未选择`;
   }
-  const pagEl = document.getElementById('abcp-picker-pagination');
-  if (pagEl) {
-    pagEl.hidden = true;
-    pagEl.innerHTML = '';
-  }
+  // 弃用：隐藏并清空分页条。原因：课程班列表补分页
+  // const pagEl = document.getElementById('abcp-picker-pagination');
+  // if (pagEl) { pagEl.hidden = true; pagEl.innerHTML = ''; }
+  renderListPagination('abcp-picker-pagination', 'adjustmentBatchCoursePicker', coursePaged.total);
 }
 
 /**
@@ -113125,6 +117332,8 @@ function selectAdjustmentBatchCoursePickerRow(rowKey) {
   adjustmentBatchCoursePickerDraft = next;
   if (String(prevCode).toUpperCase() !== String(nextCode).toUpperCase()) {
     adjustmentBatchCoursePickerSlotDraft = [];
+    // 换课程班：第二步安排表回到第 1 页
+    resetListPage('adjustmentBatchCoursePickerSlot');
   }
   // 弃用：停留 Tab1 再点「下一步」。原因：选择后直接进第二步安排表
   // adjustmentBatchCoursePickerTab = 'course';
@@ -115540,21 +119749,26 @@ function adjustmentBatchRoomWeeksOverlap(a, b) {
 /**
  * 批量调教室行冲突检测（日期节次不变，只换目标教室）。
  * 分类：
- * 1. occupied 场地占用冲突 → 不可强排（硬冲突）
+ * 0. teacher / student 师生冲突（规则005）→ 硬拦，不可继续
+ * 1a. occupiedExternal 外系统占用 / 禁排 → 硬拦，不可继续
+ * 1b. occupiedSchedule 仅排课占用（他课/本批）→ 可继续，提交前须弹窗确认（规则006）
  * 2. capacity 容量不匹配 → 可强排（软提示）
  * 3. venueType 场地类型不匹配 → 可强排（软提示）
  */
 function checkAdjustmentBatchRoomRowConflict(row, allRows, idx, occ) {
   const result = {
     occupied: [],
+    occupiedExternal: [],
+    occupiedSchedule: [],
     capacity: [],
     venueType: [],
-    // 兼容旧字段：room 镜像硬冲突（占用/禁排）
+    // 兼容旧字段：room 镜像硬冲突（外系统占用/禁排）
     room: [],
     teacher: [],
     student: [],
     hasConflict: false,
     hasHardConflict: false,
+    hasScheduleOccupancy: false,
     hasSoftConflict: false,
     canContinue: true
   };
@@ -115569,11 +119783,53 @@ function checkAdjustmentBatchRoomRowConflict(row, allRows, idx, occ) {
   const at = formatAdjustmentConflictAtLabel(weekday, period, period);
   const selfSlotId = row?.slot?.id;
   const pushUniq = (arr, msg) => { if (msg && !arr.includes(msg)) arr.push(msg); };
+  const task = row.task || {};
+  // 多教师：与调课程/调时间同口径取命中教师集合
+  const teacherIds = typeof getAdjustmentBatchHitTeacherIds === 'function'
+    ? getAdjustmentBatchHitTeacherIds(row)
+    : [];
+  const teacherIdSet = new Set(teacherIds.map(String).filter(id => id && id !== '—'));
+  const programmeKey = task.programmeKey || '';
+  const intake = task.intake || '';
 
-  // —— 1. 场地占用冲突（他课/本批/禁排）：不可强排 ——
+  // —— 0. 师生冲突（规则005）：与目标时段他课/本批互撞 → 硬拦 ——
+  // 师生与教室无关：同星期同节同周即判，不要求同教室
+  (occ || []).forEach(o => {
+    if (Number(o.weekday) !== weekday || Number(o.period) !== period) return;
+    if (!adjustmentBatchRoomWeeksOverlap(o.weeks, weeksSet)) return;
+    const otherCode = formatScheduleCourseCode(o.code) || o.code || '其它课';
+    if (teacherIdSet.size && o.teacherId && teacherIdSet.has(String(o.teacherId))) {
+      pushUniq(result.teacher, `${at} 教师撞 ${otherCode}`);
+    }
+    if (programmeKey && intake && o.programmeKey === programmeKey && String(o.intake) === String(intake)) {
+      pushUniq(result.student, `${at} 学生撞 ${otherCode}`);
+    }
+  });
+  (allRows || []).forEach((otherRow, j) => {
+    if (j === idx) return;
+    if (Number(otherRow.weekday || otherRow.targetWeekday) !== weekday) return;
+    if (Number(otherRow.period || otherRow.targetPeriod) !== period) return;
+    const oWeek = Number(otherRow.weekNo || otherRow.targetWeekNo) || 0;
+    const oWeeks = oWeek ? new Set([oWeek]) : new Set();
+    if (!adjustmentBatchRoomWeeksOverlap(weeksSet, oWeeks)) return;
+    if (selfSlotId && otherRow?.slot?.id && selfSlotId === otherRow.slot.id) return;
+    const oTask = otherRow.task || {};
+    const oTeacherIds = typeof getAdjustmentBatchHitTeacherIds === 'function'
+      ? getAdjustmentBatchHitTeacherIds(otherRow)
+      : [];
+    const otherCode = formatScheduleCourseCode(oTask.code) || oTask.code || '本批';
+    if (teacherIdSet.size && oTeacherIds.some(id => teacherIdSet.has(String(id)))) {
+      pushUniq(result.teacher, `${at} 教师撞本批 ${otherCode}`);
+    }
+    if (programmeKey && intake && oTask.programmeKey === programmeKey && String(oTask.intake) === String(intake)) {
+      pushUniq(result.student, `${at} 学生撞本批 ${otherCode}`);
+    }
+  });
+
+  // —— 1a. 外系统占用 / 禁排：硬拦 ——
   if (typeof isScheduleRoomPeriodBlockedByRoomSlot === 'function'
     && isScheduleRoomPeriodBlockedByRoomSlot(room, weekday, period, weeksStr)) {
-    pushUniq(result.occupied, `${at} · ${room} 为禁排时段，不可强排`);
+    pushUniq(result.occupiedExternal, `${at} · ${room} 为禁排时段，不可强排`);
   }
   if (typeof detectScheduleRoomNonScheduleOccupancyConflicts === 'function') {
     detectScheduleRoomNonScheduleOccupancyConflicts({
@@ -115581,14 +119837,16 @@ function checkAdjustmentBatchRoomRowConflict(row, allRows, idx, occ) {
       periodFrom: period,
       periodTo: period,
       weeks: weeksStr
-    }, room).forEach(msg => pushUniq(result.occupied, msg));
+    }, room).forEach(msg => pushUniq(result.occupiedExternal, msg));
   }
+
+  // —— 1b. 仅排课占用（他课 / 本批互占）：可确认后继续 ——
   (occ || []).forEach(o => {
     if (Number(o.weekday) !== weekday || Number(o.period) !== period) return;
     if (!adjustmentBatchRoomWeeksOverlap(o.weeks, weeksSet)) return;
     if (!o.room || o.room !== room) return;
     const other = `${formatScheduleCourseCode(o.code)} ${o.name || ''}${o.group ? `(${o.group})` : ''}`;
-    pushUniq(result.occupied, `${at} · ${room} 已被 ${other} 占用`);
+    pushUniq(result.occupiedSchedule, `${at} · ${room} 已被 ${other} 占用`);
   });
   (allRows || []).forEach((otherRow, j) => {
     if (j === idx) return;
@@ -115602,7 +119860,7 @@ function checkAdjustmentBatchRoomRowConflict(row, allRows, idx, occ) {
     if (selfSlotId && otherRow?.slot?.id && selfSlotId === otherRow.slot.id) return;
     const oTask = otherRow.task || {};
     const other = `${formatScheduleCourseCode(oTask.code)} ${oTask.name || ''}${otherRow.groupLabel ? `(${otherRow.groupLabel})` : ''}（本批其他明细）`;
-    pushUniq(result.occupied, `${at} · ${room} 与 ${other} 同时占用`);
+    pushUniq(result.occupiedSchedule, `${at} · ${room} 与 ${other} 同时占用`);
   });
 
   // —— 2. 容量不匹配：目标有效座位 < 组人数 → 可强排 ——
@@ -115635,11 +119893,19 @@ function checkAdjustmentBatchRoomRowConflict(row, allRows, idx, occ) {
     pushUniq(result.venueType, `原教室 ${originLabel} → 目标 ${targetLabel}，场地类型不匹配`);
   }
 
-  result.room = result.occupied.slice();
-  result.hasHardConflict = result.occupied.length > 0;
-  result.hasSoftConflict = result.capacity.length > 0 || result.venueType.length > 0;
+  result.occupied = result.occupiedExternal.concat(result.occupiedSchedule);
+  // room 仅镜像硬冲突中的外系统占用，避免旧逻辑把排课占用也当成不可继续
+  result.room = result.occupiedExternal.slice();
+  // 硬拦：师生（规则005）+ 外系统占用/禁排
+  result.hasHardConflict = result.teacher.length > 0
+    || result.student.length > 0
+    || result.occupiedExternal.length > 0;
+  result.hasScheduleOccupancy = result.occupiedSchedule.length > 0;
+  result.hasSoftConflict = result.hasScheduleOccupancy
+    || result.capacity.length > 0
+    || result.venueType.length > 0;
   result.hasConflict = result.hasHardConflict || result.hasSoftConflict;
-  // 仅占用/禁排阻断（不可强排）；容量与类型不匹配可强排
+  // 师生/外系统占用阻断；排课占用与容量/类型可继续（排课占用提交前再确认）
   result.canContinue = !result.hasHardConflict;
   return result;
 }
@@ -115658,29 +119924,35 @@ function ensureAdjustmentBatchRoomDemoConflict(list) {
   });
   if (!candidates.length) return;
   const demos = [
-    // 1. 场地占用冲突：不可强排
+    // 1. 排课占用：可确认后继续（规则006）
     (row, room, at) => ({
       occupied: [`${at} · ${room} 已被 MEC101 Calculus I（G1）占用（原型演示）`],
+      occupiedExternal: [],
+      occupiedSchedule: [`${at} · ${room} 已被 MEC101 Calculus I（G1）占用（原型演示）`],
       capacity: [],
       venueType: [],
-      room: [`${at} · ${room} 已被 MEC101 Calculus I（G1）占用（原型演示）`],
+      room: [],
       teacher: [],
       student: [],
-      hasHardConflict: true,
-      hasSoftConflict: false,
+      hasHardConflict: false,
+      hasScheduleOccupancy: true,
+      hasSoftConflict: true,
       hasConflict: true,
-      canContinue: false,
+      canContinue: true,
       demo: true
     }),
     // 2. 容量不匹配：可强排
     (row, room) => ({
       occupied: [],
+      occupiedExternal: [],
+      occupiedSchedule: [],
       capacity: [`${room} 有效座位 18，当前组人数 40，容量不匹配（原型演示）`],
       venueType: [],
       room: [],
       teacher: [],
       student: [],
       hasHardConflict: false,
+      hasScheduleOccupancy: false,
       hasSoftConflict: true,
       hasConflict: true,
       canContinue: true,
@@ -115689,12 +119961,15 @@ function ensureAdjustmentBatchRoomDemoConflict(list) {
     // 3. 场地类型不匹配：可强排
     (row, room) => ({
       occupied: [],
+      occupiedExternal: [],
+      occupiedSchedule: [],
       capacity: [],
       venueType: [`原教室 普通教室 → 目标 实验室，场地类型不匹配（原型演示）`],
       room: [],
       teacher: [],
       student: [],
       hasHardConflict: false,
+      hasScheduleOccupancy: false,
       hasSoftConflict: true,
       hasConflict: true,
       canContinue: true,
@@ -115730,9 +120005,14 @@ function countAdjustmentBatchRoomConflicts(rows) {
   return (rows || []).filter(r => r?.conflict?.hasConflict).length;
 }
 
-/** 仅统计不可强排的硬冲突（场地占用冲突） */
+/** 仅统计不可强排的硬冲突（师生冲突 / 外系统占用 / 禁排） */
 function countAdjustmentBatchRoomHardConflicts(rows) {
   return (rows || []).filter(r => r?.conflict?.hasHardConflict).length;
+}
+
+/** 统计仅排课占用（可确认后继续）条数 */
+function countAdjustmentBatchRoomScheduleOccupancy(rows) {
+  return (rows || []).filter(r => r?.conflict?.hasScheduleOccupancy && !r?.conflict?.hasHardConflict).length;
 }
 
 function refreshAdjustmentBatchRoomConflictTip(rows, source) {
@@ -115743,22 +120023,31 @@ function refreshAdjustmentBatchRoomConflictTip(rows, source) {
     return;
   }
   const hardCount = countAdjustmentBatchRoomHardConflicts(list);
-  const softCount = (list || []).filter(r => r?.conflict?.hasSoftConflict && !r?.conflict?.hasHardConflict).length;
+  const scheduleOccCount = countAdjustmentBatchRoomScheduleOccupancy(list);
+  const softOtherCount = (list || []).filter(r => {
+    const c = r?.conflict;
+    if (!c || c.hasHardConflict || c.hasScheduleOccupancy) return false;
+    return !!(c.capacity?.length || c.venueType?.length);
+  }).length;
   const prefix = source === 'generated'
     ? `已生成 ${list.length} 条调课明细`
     : '已更新目标教室';
   if (hardCount) {
+    const softBits = [];
+    if (scheduleOccCount) softBits.push(`${scheduleOccCount} 条排课占用（确认后可继续）`);
+    if (softOtherCount) softBits.push(`${softOtherCount} 条容量或类型不匹配（可强排）`);
+    // 硬拦含师生（规则005）+ 外系统占用/禁排
     setAdjustmentBatchRoomTip(
-      `${prefix}：${hardCount} 条场地占用冲突（不可强排）${softCount ? `，另有 ${softCount} 条容量或类型不匹配（可强排）` : ''}`,
+      `${prefix}：${hardCount} 条硬冲突（师生或外系统占用/禁排，不可强排）${softBits.length ? `，另有 ${softBits.join('，')}` : ''}`,
       true
     );
     return;
   }
-  if (softCount) {
-    setAdjustmentBatchRoomTip(
-      `${prefix}：${softCount} 条容量或场地类型不匹配（可强排）`,
-      false
-    );
+  if (scheduleOccCount || softOtherCount) {
+    const bits = [];
+    if (scheduleOccCount) bits.push(`${scheduleOccCount} 条排课占用（提交时需确认）`);
+    if (softOtherCount) bits.push(`${softOtherCount} 条容量或场地类型不匹配（可强排）`);
+    setAdjustmentBatchRoomTip(`${prefix}：${bits.join('，')}`, false);
     return;
   }
   setAdjustmentBatchRoomTip(`${prefix}，未检测到冲突`, false);
@@ -115766,7 +120055,7 @@ function refreshAdjustmentBatchRoomConflictTip(rows, source) {
 
 /**
  * 批量调教室冲突单元格。
- * 不展示「有冲突」三字；按占用/容量/类型分类列出，并标注可否强排。
+ * 不展示「有冲突」三字；按师生 / 外系统占用 / 排课占用 / 容量 / 类型分类列出。
  */
 function renderAdjustmentBatchRoomConflictCell(row) {
   const target = String(row?.targetRoom || ADJUSTMENT_BATCH_STATE.room.targetRoom || '').trim();
@@ -115785,8 +120074,21 @@ function renderAdjustmentBatchRoomConflictCell(row) {
       <div class="adj-detail-conflict-detail">${details.map(escapeHtml).join('<br>')}</div>
     </div>`);
   };
-  // 1. 场地占用冲突：不可强排
-  pushBlock('is-blocking', '场地占用冲突（不可强排）', conflict.occupied || conflict.room || []);
+  const external = conflict.occupiedExternal?.length
+    ? conflict.occupiedExternal
+    : [];
+  const scheduleOcc = conflict.occupiedSchedule?.length
+    ? conflict.occupiedSchedule
+    : (conflict.hasScheduleOccupancy
+      ? (conflict.occupied || [])
+      : []);
+  // 0. 师生冲突：不可强排（规则005）
+  pushBlock('is-blocking', '教师冲突（不可调）', conflict.teacher || []);
+  pushBlock('is-blocking', '学生冲突（不可调）', conflict.student || []);
+  // 1a. 外系统占用 / 禁排：不可强排
+  pushBlock('is-blocking', '外系统占用或禁排（不可强排）', external);
+  // 1b. 排课占用：确认后可继续
+  pushBlock('is-soft', '排课占用（确认后可继续）', scheduleOcc);
   // 2. 容量不匹配：可强排
   pushBlock('is-soft', '容量不匹配（可强排）', conflict.capacity || []);
   // 3. 场地类型不匹配：可强排
@@ -116502,32 +120804,65 @@ function confirmAdjustmentBatch(kind) {
   rows.forEach(r => {
     if (!String(r.targetRoom || '').trim()) r.targetRoom = targetRoom;
   });
-  // 仅场地占用冲突阻断提交（不可强排）；容量与场地类型不匹配可强排
+  // 师生 + 外系统占用/禁排硬拦；仅排课占用可确认后继续（规则005/006）；容量/类型可强排
   const hardCount = countAdjustmentBatchRoomHardConflicts(rows);
   if (hardCount) {
-    alert(`存在 ${hardCount} 条场地占用冲突（不可强排），无法提交。请更换目标教室或取消勾选后重试。`);
-    setAdjustmentBatchRoomTip(`存在 ${hardCount} 条场地占用冲突（不可强排），无法提交`, true);
+    alert(`存在 ${hardCount} 条硬冲突（师生冲突或外系统占用/禁排），无法提交。请更换目标教室或取消勾选后重试。`);
+    setAdjustmentBatchRoomTip(`存在 ${hardCount} 条硬冲突（师生或外系统占用/禁排），无法提交`, true);
     return;
   }
   if (!assertAdjustmentReasonAttachmentFiles(getAdjustmentBatchReasonTypeRow('room'), ADJUSTMENT_BATCH_STATE.room.files)) return;
   const fileCount = ADJUSTMENT_BATCH_STATE.room.files.length;
-  if (!confirm(`确认将 ${rows.length} 个课节换到「${targetRoom}」？\n原因：${reason}${fileCount ? `\n附件：${fileCount} 个` : ''}`)) return;
-  rows.forEach(r => {
-    if (r.demo || !r.slot) return;
-    const room = String(r.targetRoom || targetRoom || '').trim();
-    if (!room) return;
-    r.slot.room = room;
-    applyAdjustmentBatchTeacherToTask(r);
-    if (r.task?.id) {
-      persistTaskSchedule(r.task);
-      syncScheduleTaskRoom(r.task);
-    }
-  });
-  saveAdjustmentBatchRecord('room', rows, reason);
-  resetAdjustmentBatchForm('room');
-  closeModal('modal-adjustment-batch');
-  renderAdjustmentBatchRecords();
-  alert(`已生成「批量调教室」调课记录，共处理 ${rows.length} 个课节。`);
+  const scheduleOccCount = countAdjustmentBatchRoomScheduleOccupancy(rows);
+
+  /** 写回勾选课节目标教室并落批量记录（确认链末步） */
+  const commitBatchRoomChange = () => {
+    rows.forEach(r => {
+      if (r.demo || !r.slot) return;
+      const room = String(r.targetRoom || targetRoom || '').trim();
+      if (!room) return;
+      r.slot.room = room;
+      applyAdjustmentBatchTeacherToTask(r);
+      if (r.task?.id) {
+        persistTaskSchedule(r.task);
+        syncScheduleTaskRoom(r.task);
+      }
+    });
+    saveAdjustmentBatchRecord('room', rows, reason);
+    resetAdjustmentBatchForm('room');
+    closeModal('modal-adjustment-batch');
+    renderAdjustmentBatchRecords();
+    alert(`已生成「批量调教室」调课记录，共处理 ${rows.length} 个课节。`);
+  };
+
+  /** 最终执行确认（原因 + 目标教室） */
+  const askFinalBatchRoomConfirm = () => {
+    openDeleteConfirm({
+      title: '确认批量调教室',
+      message: `确认将 ${rows.length} 个课节换到「${escapeHtml(targetRoom)}」？`,
+      hint: `原因：${reason}${fileCount ? `\n附件：${fileCount} 个` : ''}`,
+      confirmLabel: '确认执行',
+      cancelOutline: true,
+      cancelOutlineNeutral: true,
+      onConfirm: commitBatchRoomChange
+    });
+  };
+
+  // 有排课占用：先冲突确认（FD023），再进入最终执行确认
+  if (scheduleOccCount) {
+    openDeleteConfirm({
+      title: '排课占用确认',
+      message: `有 ${scheduleOccCount} 条明细的目标教室存在排课占用。确认后仍继续调整？`,
+      hint: '外系统占用已拦截；此处仅为排课互占，确认后可继续。',
+      confirmLabel: '确认继续',
+      cancelOutline: true,
+      cancelOutlineNeutral: true,
+      hintWarn: true,
+      onConfirm: askFinalBatchRoomConfirm
+    });
+    return;
+  }
+  askFinalBatchRoomConfirm();
 }
 
 /**
@@ -117969,10 +122304,18 @@ function renderAdjustmentRecordPage() {
   renderAdjustmentRequestListThead(tbody, 'adjustmentRecord', { withCheck: true });
   resetListExportCheckAll('adjustment-record-check-all');
   // 列：勾选+No+Status+Stage+Ref+Type+Applicant+Lecturer+StaffID+Affected+Category+Reason+AppTime+Action = 14（已去掉 Date）
-  if (!rows.length) { renderScheduleEmptyRow(tbody, 14, '暂无匹配记录，请先在「调课申请（教师端）」或「调课申请管理」中新增'); return; }
-  tbody.innerHTML = rows.map((r, i) => `<tr>
-    <td class="col-check"><input type="checkbox" class="list-export-check" value="${i}" aria-label="选择第${i + 1}行"></td>
-    <td class="col-index">${i + 1}</td>
+  if (!rows.length) {
+    renderScheduleEmptyRow(tbody, 14, '暂无匹配记录，请先在「调课申请（教师端）」或「调课申请管理」中新增');
+    if (typeof renderListPagination === 'function') renderListPagination('adjustment-record-pagination', 'adjustmentRecord', 0);
+    return;
+  }
+  const paged = paginateListItems(rows, 'adjustmentRecord');
+  const rowOffset = (paged.page - 1) * paged.pageSize;
+  tbody.innerHTML = paged.items.map((r, i) => {
+    const globalIdx = rowOffset + i;
+    return `<tr>
+    <td class="col-check"><input type="checkbox" class="list-export-check" value="${globalIdx}" aria-label="选择第${globalIdx + 1}行"></td>
+    <td class="col-index">${globalIdx + 1}</td>
     <td class="col-center">${adjustmentTeacherStatusBadge(r.status)}</td>
     <td class="col-center">${escapeHtml(getAdjustmentStageLabel(r))}</td>
     <td class="col-center">${formatAdjustmentRefIdHtml(r)}</td>
@@ -117985,7 +122328,9 @@ function renderAdjustmentRecordPage() {
     <td class="adj-reason-cell">${formatOfferingGroupingEllipsisCell(r.reason || '—')}</td>
     <td class="col-center">${escapeHtml(formatAdjustmentDateDisplay(r.submittedAt) || '—')}</td>
     <td class="col-center actions"><a href="#" onclick="openAdjustmentDetail('${r.id}');return false">详情</a></td>
-  </tr>`).join('');
+  </tr>`;
+  }).join('');
+  if (typeof renderListPagination === 'function') renderListPagination('adjustment-record-pagination', 'adjustmentRecord', paged.total);
   bindCellFloatTips(tbody, '.adj-reason-cell .cell-ellipsis-tip[data-tip]');
 }
 
@@ -118001,6 +122346,7 @@ function resetAdjustmentRecordQuery() {
   const termSel = document.getElementById('adjustment-record-term');
   if (termSel) termSel.value = '';
   ensureAdjustmentRecordTermSelect();
+  if (typeof resetListPage === 'function') resetListPage('adjustmentRecord');
   renderAdjustmentRecordPage();
 }
 
@@ -118096,8 +122442,11 @@ function getScheduleAutoConstraintCatalog(side) {
     { key: 'teacher', name: '教师冲突', mode: 'force', priority: 10, enabled: true },
     { key: 'student', name: '学生冲突', mode: 'force', priority: 20, enabled: true },
     { key: 'blackout', name: '不排课', mode: 'force', priority: 30, enabled: true },
-    { key: 'elective', name: '选修占位', mode: 'force', priority: 40, enabled: true },
-    { key: 'teacherSlot', name: '教师排课时间', mode: 'force', priority: 50, enabled: true },
+    // 选修占位：冲突提示可继续，自动排课按 avoid（尽量避开，非硬禁）
+    // 原 name「选修占位」。原因：简写歧义
+    { key: 'elective', name: '选修课占位时段', mode: 'avoid', priority: 40, enabled: true },
+    // 原 name「教师排课时间」。原因：与完整名对齐
+    { key: 'teacherSlot', name: '教师排课时段', mode: 'force', priority: 50, enabled: true },
     { key: 'prereq', name: '先修', mode: 'avoid', priority: 60, enabled: true },
     { key: 'retake', name: '预重修', mode: 'avoid', priority: 70, enabled: true },
     { key: 'lunch', name: '午休', mode: 'avoid', priority: 80, enabled: true },
@@ -118703,8 +123052,9 @@ function ensureScheduleAutoTermSelect(selectId, preserveValue = true) {
   const terms = typeof getScheduleTermCodes === 'function'
     ? getScheduleTermCodes()
     : [...new Set((COURSE_TIME_SETTINGS || []).map(r => r.termCode))].sort();
-  const defaultTerm = (typeof getActiveOfferingTermSetting === 'function'
-    ? getActiveOfferingTermSetting()?.termCode
+  // 弃用先开课学期。原因：自动排课/冲突等入口默认跟规则008
+  const defaultTerm = (typeof getPreferredScheduleQueryTermCode === 'function'
+    ? getPreferredScheduleQueryTermCode()
     : '')
     || (typeof getDefaultOfferingTermCode === 'function' ? getDefaultOfferingTermCode() : '')
     || terms[terms.length - 1]
@@ -119520,8 +123870,8 @@ function applyScheduleAutoTimeSuccess(unit, job, rule) {
     const codes = ['teacher', 'student', 'blackout', 'teacherSlot', 'hours'];
     const code = codes[Math.floor(Math.random() * codes.length)];
     const labels = {
-      teacher: '教师冲突', student: '学生冲突', blackout: '不排课时间',
-      teacherSlot: '教师排课时间', hours: '学时超排'
+      teacher: '教师冲突', student: '学生冲突', blackout: '课表不排课时段',
+      teacherSlot: '教师排课时段', hours: '学时超排'
     };
     return buildScheduleAutoTimeResultBase(
       unit,

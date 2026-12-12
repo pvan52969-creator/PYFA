@@ -1,0 +1,19 @@
+# 排课 PRD：改 md 必须同步 docx
+
+Human 审阅以同目录 **`.docx`** 为准。只要改了 `参考文档/3、排课管理/**/**20261209V0.md` 的正文（字段、业务规则、枚举、附录等），**同一回合内**必须用渲染脚本重出对应 `.docx`，不得只交 md。
+
+```bash
+node scripts/render-md-schedule-prd-docx.mjs "<改过的.md路径>"
+```
+
+批量（本回合改过多份时）：
+
+```bash
+# 对每个改过的 md 各跑一遍 render；或 find 扫全部 *20261209V0.md 全量重渲
+```
+
+## 注意
+
+- 禁止只改 md 就宣称「文档已更新」。
+- 全局约定仅 md、无成套菜单 docx 时，在回复里说明；菜单 PRD 必须有配对 docx。
+- 不要用会清空/覆盖正文的 `generate-schedule-menu-prds.mjs` 代替本次增量渲染，除非 Human 明确要求整包重生成。

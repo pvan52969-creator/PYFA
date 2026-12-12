@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
-  <meta name="portal-build" content="a78d077">
+  <meta name="portal-build" content="07216f1">
 </head>
 <body>
 <div id="sch-detail-boot-loading" class="sch-detail-boot-loading" aria-live="polite" aria-busy="true">
@@ -253,7 +253,7 @@
               <div class="portal-app-grid" id="portal-app-grid"></div>
             </div> --> <!-- 原单区块展示全部应用，改 Basic Service / 教学运行 分组 -->
           </div>
-          <div class="portal-build-version" aria-label="原型版本" title="git a78d077">1208排课2</div>
+          <div class="portal-build-version" aria-label="原型版本" title="git 07216f1">1212排课</div>
         </div>
       </div>
     </section>
@@ -2311,14 +2311,14 @@
                 <p class="slt-info-item"><strong>【3】调课权限</strong></p>
                 <p class="slt-info-formula">禁用勾选时：可以设置板块1&amp;2。<br>不勾选时：开放老师申请调课的板块，板块1&amp;2自动禁用。</p>
                 -->
+                <!-- 弃用旧 tip（可并存、不联动 / 不互斥可同时开且不联动调课）。原因：已拍板「排课时间设置 ↔ 调课管理同开同关」并立刻自动联动；同开时靠时间窗隔绝，非模块层互斥 -->
                 <p class="slt-info-item"><strong>勾选 = 禁用</strong>，取消勾选 = 开放。下表勾选会按规则联动；侧栏业务读写仍不拦截。<br>默认（最新学期）：排课时间设置、排课权限、调课管理均开放；可否实际调课再由学期开放时间窗口控制。</p>
-                <!-- 弃用：排课与调课互斥、调课默认关闭、以及独立「调课时间设置」列说明。原因：产品改为可并存，用时间窗口约束；手动关掉调课管理才真不可用 -->
                 <p class="slt-info-item"><strong>【1】时间权限 · 排课时间设置</strong></p>
-                <p class="slt-info-formula">只约束排课/排教室起止等<strong>排课侧</strong>规则。<br>勾选禁用：忽略排课侧时间限制，以排课权限为准。<br>不勾选：优先按排课时段约束；开放时排课权限列默认一并开放（不联动关掉调课管理）。</p>
+                <p class="slt-info-formula">只约束排课/排教室起止等<strong>排课侧</strong>规则。<br>勾选禁用：忽略排课侧时间限制，以排课权限为准；并与「调课管理」同步禁用（同开同关）。<br>不勾选（开放）：优先按排课时段约束；排课权限列默认一并开放；「调课管理」同步开放。</p>
                 <p class="slt-info-item"><strong>【2】排课权限</strong></p>
-                <p class="slt-info-formula">排课表时间 / 排课表教室。<br>勾选禁用任一列时：排课时间设置一并禁用。<br>与调课管理<strong>不互斥</strong>，可同时开放。</p>
+                <p class="slt-info-formula">排课表时间 / 排课表教室。<br>勾选禁用任一列时：排课时间设置一并禁用，调课管理同步关闭。<br>允许与调课管理同时开放的前提：排课时间设置也开放；实际可写靠排课/排教室窗与调课窗<strong>正式禁止重合</strong>隔绝。</p>
                 <p class="slt-info-item"><strong>【3】调课权限 · 调课管理</strong></p>
-                <p class="slt-info-formula">控制申请调/停/补/加按钮是否可用（教师端 Replace/Cancel/Apply/Additional；管理端代发起调/停/补/加），与排课权限可同时开放。<br><strong>勾选禁用（关闭）</strong>：上述按钮强行不可用。<br><strong>不勾选（开放）</strong>：再按「排课时间设置」页的教师调课开放时间、调/补/加可选日期范围等窗口控制能否发起；未到窗口则不可用，无需再单独「调课时间设置」列。</p>
+                <p class="slt-info-formula">控制申请调/停/补/加按钮是否可用（教师端 Replace/Cancel/Apply/Additional；管理端代发起调/停/补/加）。与「排课时间设置」<strong>同开同关</strong>，不可单独强开。<br><strong>勾选禁用（关闭）</strong>：上述按钮强行不可用；排课时间设置同步关闭。<br><strong>不勾选（开放）</strong>：排课时间设置同步开放；再按「排课时间设置」页的教师调课开放时间、调/补/加可选日期范围等窗口控制能否发起；未到窗口则不可用。<br><strong>强开排课</strong>（关时间设置、仅开排课权限）时：调课管理必须关闭。</p>
               </div>
             </div>
           </div>
@@ -2468,10 +2468,14 @@
       -->
       <div class="tab-bar" id="schedule-time-setting-tabs">
         <button type="button" class="tab active" data-schedule-time-tab="term" onclick="activateScheduleTimeSettingTab('term')">学期排课时间</button>
-        <button type="button" class="tab" data-schedule-time-tab="blackout" onclick="activateScheduleTimeSettingTab('blackout')">课表不排课时间</button>
-        <button type="button" class="tab" data-schedule-time-tab="elective" onclick="activateScheduleTimeSettingTab('elective')">选修课排课时间</button>
-        <button type="button" class="tab" data-schedule-time-tab="teacher-slot" onclick="activateScheduleTimeSettingTab('teacher-slot')">教师排课时间</button>
-        <button type="button" class="tab" data-schedule-time-tab="room-slot" onclick="activateScheduleTimeSettingTab('room-slot')">教室排课时间</button>
+        <!-- 原「课表不排课时间」。原因：简写不全，易与教室不排课混淆；改为完整名「课表不排课时段」 -->
+        <button type="button" class="tab" data-schedule-time-tab="blackout" onclick="activateScheduleTimeSettingTab('blackout')">课表不排课时段</button>
+        <!-- 原「选修课排课时间」。原因：「排课时间」易误解为排选修课；改为「选修课占位时段」 -->
+        <button type="button" class="tab" data-schedule-time-tab="elective" onclick="activateScheduleTimeSettingTab('elective')">选修课占位时段</button>
+        <!-- 原「教师排课时间」。原因：与弹窗/PRD「教师排课时段」对齐，避免简称歧义 -->
+        <button type="button" class="tab" data-schedule-time-tab="teacher-slot" onclick="activateScheduleTimeSettingTab('teacher-slot')">教师排课时段</button>
+        <!-- 原「教室排课时间」。原因：本 Tab 仅维护不排课，简称易误解为排教室；改为「教室不排课时段」 -->
+        <button type="button" class="tab" data-schedule-time-tab="room-slot" onclick="activateScheduleTimeSettingTab('room-slot')">教室不排课时段</button>
       </div>
       <div class="tab-panel active" id="schedule-time-tab-term">
         <div class="card schedule-query-card">
@@ -2536,6 +2540,31 @@
                 <label for="schedule-time-setting-term-blackout">学年学期</label>
                 <select class="input input-sm" id="schedule-time-setting-term-blackout" data-schedule-time-tab="blackout" onchange="onScheduleTimeSettingTermChange('blackout')"></select>
               </div>
+              <!-- 周次：开始-结束数字框（对齐教室页）；空=不过滤 -->
+              <div class="schedule-query-field">
+                <label for="schedule-time-setting-blackout-week-from">周次</label>
+                <div class="range-input-pair">
+                  <input class="input input-sm" id="schedule-time-setting-blackout-week-from" type="number" min="1" step="1" placeholder="开始" inputmode="numeric" aria-label="起始周次" onchange="onScheduleTimeSettingWeekRangeChange('blackout')">
+                  <span class="range-sep">-</span>
+                  <input class="input input-sm" id="schedule-time-setting-blackout-week-to" type="number" min="1" step="1" placeholder="结束" inputmode="numeric" aria-label="截止周次" onchange="onScheduleTimeSettingWeekRangeChange('blackout')">
+                </div>
+              </div>
+              <div class="schedule-query-field">
+                <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                <label id="schedule-time-setting-blackout-weekday-label">星期</label>
+                <!-- 原单选 select。原因：产品确认 Day 改为多选 -->
+                <!-- <select class="input input-sm no-search" id="schedule-time-setting-blackout-weekday"></select> -->
+                <div class="clo-multiselect schedule-time-setting-weekday-ms" id="schedule-time-setting-blackout-weekday-ms" data-sts-weekday-tab="blackout">
+                  <button type="button" class="clo-multiselect-trigger input input-sm" id="schedule-time-setting-blackout-weekday-btn" onclick="toggleScheduleTimeSettingWeekdayMs('blackout', event)" aria-labelledby="schedule-time-setting-blackout-weekday-label" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="clo-multiselect-display placeholder" id="schedule-time-setting-blackout-weekday-display">全部</span>
+                    <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+                  </button>
+                  <div class="clo-multiselect-dropdown" id="schedule-time-setting-blackout-weekday-dropdown" hidden>
+                    <div class="clo-multiselect-options" id="schedule-time-setting-blackout-weekday-options"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- 原周次多选 clo-multiselect 已弃用 -->
             </div>
             <div class="schedule-query-actions">
               <button class="btn btn-primary btn-sm" type="button" onclick="queryScheduleTimeSettingTab('blackout')">查询</button>
@@ -2548,21 +2577,12 @@
             <button class="btn btn-primary btn-sm" type="button" onclick="openScheduleBlackoutModal()">新增</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="deleteSelectedScheduleBlackouts()">删除</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="openScheduleSlotCopyModal('blackout')">复制其他学期</button>
-            <span class="hint">按星期 + 节次维度维护不排课时段；可从其他学期复制</span>
+            <span class="hint">按周次 + 星期 + 节次维护课表不排课时段；可从其他学期复制</span>
           </div>
           <div class="table-scroll">
-            <table class="data-table schedule-time-table">
-              <thead>
-                <tr>
-                  <th class="col-check"><input type="checkbox" id="schedule-blackout-check-all" onchange="toggleScheduleBlackoutCheckAll(this.checked)"></th>
-                  <th class="col-index">序号</th>
-                  <th class="col-center">学年学期</th>
-                  <th class="col-center">Day</th>
-                  <th class="col-center">节次</th>
-                  <th>不排课备注</th>
-                  <th class="col-center">操作</th>
-                </tr>
-              </thead>
+            <table class="data-table schedule-time-table schedule-time-slot-parts-table">
+              <!-- 表头由 renderScheduleBlackoutTable 动态写入（含 th-sortable） -->
+              <thead id="schedule-blackout-head"></thead>
               <tbody id="schedule-blackout-body"></tbody>
             </table>
           </div>
@@ -2576,6 +2596,30 @@
                 <label for="schedule-time-setting-term-elective">学年学期</label>
                 <select class="input input-sm" id="schedule-time-setting-term-elective" data-schedule-time-tab="elective" onchange="onScheduleTimeSettingTermChange('elective')"></select>
               </div>
+              <!-- 周次：开始-结束数字框（对齐教室页）；空=不过滤 -->
+              <div class="schedule-query-field">
+                <label for="schedule-time-setting-elective-week-from">周次</label>
+                <div class="range-input-pair">
+                  <input class="input input-sm" id="schedule-time-setting-elective-week-from" type="number" min="1" step="1" placeholder="开始" inputmode="numeric" aria-label="起始周次" onchange="onScheduleTimeSettingWeekRangeChange('elective')">
+                  <span class="range-sep">-</span>
+                  <input class="input input-sm" id="schedule-time-setting-elective-week-to" type="number" min="1" step="1" placeholder="结束" inputmode="numeric" aria-label="截止周次" onchange="onScheduleTimeSettingWeekRangeChange('elective')">
+                </div>
+              </div>
+              <div class="schedule-query-field">
+                <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                <label id="schedule-time-setting-elective-weekday-label">星期</label>
+                <!-- 原单选 select。原因：产品确认 Day 改为多选 -->
+                <!-- <select class="input input-sm no-search" id="schedule-time-setting-elective-weekday"></select> -->
+                <div class="clo-multiselect schedule-time-setting-weekday-ms" id="schedule-time-setting-elective-weekday-ms" data-sts-weekday-tab="elective">
+                  <button type="button" class="clo-multiselect-trigger input input-sm" id="schedule-time-setting-elective-weekday-btn" onclick="toggleScheduleTimeSettingWeekdayMs('elective', event)" aria-labelledby="schedule-time-setting-elective-weekday-label" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="clo-multiselect-display placeholder" id="schedule-time-setting-elective-weekday-display">全部</span>
+                    <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+                  </button>
+                  <div class="clo-multiselect-dropdown" id="schedule-time-setting-elective-weekday-dropdown" hidden>
+                    <div class="clo-multiselect-options" id="schedule-time-setting-elective-weekday-options"></div>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="schedule-query-actions">
               <button class="btn btn-primary btn-sm" type="button" onclick="queryScheduleTimeSettingTab('elective')">查询</button>
@@ -2588,21 +2632,12 @@
             <button class="btn btn-primary btn-sm" type="button" onclick="openScheduleElectiveSlotModal()">新增</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="deleteSelectedScheduleElectiveSlots()">删除</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="openScheduleSlotCopyModal('elective')">复制其他学期</button>
-            <span class="hint">按星期 + 节次维度维护选修课占位时间；排课时冲突提示「选修课预占位」，可选择继续排课</span>
+            <span class="hint">按周次 + 星期 + 节次维护选修课占位；排课时冲突提示「选修课预占位」，可选择继续排课</span>
           </div>
           <div class="table-scroll">
-            <table class="data-table schedule-time-table">
-              <thead>
-                <tr>
-                  <th class="col-check"><input type="checkbox" id="schedule-elective-check-all" onchange="toggleScheduleElectiveCheckAll(this.checked)"></th>
-                  <th class="col-index">序号</th>
-                  <th class="col-center">学年学期</th>
-                  <th class="col-center">Day</th>
-                  <th class="col-center">节次</th>
-                  <th>占位备注</th>
-                  <th class="col-center">操作</th>
-                </tr>
-              </thead>
+            <table class="data-table schedule-time-table schedule-time-slot-parts-table">
+              <!-- 表头由 renderScheduleElectiveSlotTable 动态写入（含 th-sortable） -->
+              <thead id="schedule-elective-head"></thead>
               <tbody id="schedule-elective-body"></tbody>
             </table>
           </div>
@@ -2624,26 +2659,44 @@
                 <label for="schedule-time-setting-teacher-name">姓名</label>
                 <input class="input input-sm" id="schedule-time-setting-teacher-name" type="text" placeholder="姓名">
               </div>
-                <div class="schedule-query-more">
-            <div class="schedule-query-field">
+              <!-- 所属学院升到第一行第 4 格：条件>4 时第一行必须凑满 4 -->
+              <div class="schedule-query-field">
                 <label for="schedule-time-setting-teacher-school">所属学院</label>
-                <select class="input input-sm" id="schedule-time-setting-teacher-school"></select>
+                <select class="input input-sm" id="schedule-time-setting-teacher-school" onchange="onScheduleTeacherSlotFilterSchoolChange()"></select>
+              </div>
+              <div class="schedule-query-more">
+              <!-- 所属专业：对齐表头；随学院联动可选代号 -->
+              <div class="schedule-query-field">
+                <label for="schedule-time-setting-teacher-programme">所属专业</label>
+                <select class="input input-sm" id="schedule-time-setting-teacher-programme"></select>
               </div>
               <div class="schedule-query-field">
                 <label for="schedule-time-setting-teacher-staff-type">教职工类型</label>
                 <select class="input input-sm" id="schedule-time-setting-teacher-staff-type"></select>
               </div>
+              <!-- 周次：开始-结束数字框（对齐教室页）；空=不过滤 -->
               <div class="schedule-query-field">
-                <label for="schedule-time-setting-teacher-week">Week</label>
-                <select class="input input-sm" id="schedule-time-setting-teacher-week"></select>
+                <label for="schedule-time-setting-teacher-week-from">周次</label>
+                <div class="range-input-pair">
+                  <input class="input input-sm" id="schedule-time-setting-teacher-week-from" type="number" min="1" step="1" placeholder="开始" inputmode="numeric" aria-label="起始周次" onchange="onScheduleTimeSettingWeekRangeChange('teacher-slot')">
+                  <span class="range-sep">-</span>
+                  <input class="input input-sm" id="schedule-time-setting-teacher-week-to" type="number" min="1" step="1" placeholder="结束" inputmode="numeric" aria-label="截止周次" onchange="onScheduleTimeSettingWeekRangeChange('teacher-slot')">
+                </div>
               </div>
               <div class="schedule-query-field">
-                <label for="schedule-time-setting-teacher-weekday">Day</label>
-                <select class="input input-sm" id="schedule-time-setting-teacher-weekday"></select>
-              </div>
-              <div class="schedule-query-field">
-                <label for="schedule-time-setting-teacher-period">节次</label>
-                <select class="input input-sm" id="schedule-time-setting-teacher-period"></select>
+                <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                <label id="schedule-time-setting-teacher-weekday-label">星期</label>
+                <!-- 原单选 select。原因：产品确认 Day 改为多选 -->
+                <!-- <select class="input input-sm no-search" id="schedule-time-setting-teacher-weekday"></select> -->
+                <div class="clo-multiselect schedule-time-setting-weekday-ms" id="schedule-time-setting-teacher-weekday-ms" data-sts-weekday-tab="teacher-slot">
+                  <button type="button" class="clo-multiselect-trigger input input-sm" id="schedule-time-setting-teacher-weekday-btn" onclick="toggleScheduleTimeSettingWeekdayMs('teacher-slot', event)" aria-labelledby="schedule-time-setting-teacher-weekday-label" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="clo-multiselect-display placeholder" id="schedule-time-setting-teacher-weekday-display">全部</span>
+                    <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+                  </button>
+                  <div class="clo-multiselect-dropdown" id="schedule-time-setting-teacher-weekday-dropdown" hidden>
+                    <div class="clo-multiselect-options" id="schedule-time-setting-teacher-weekday-options"></div>
+                  </div>
+                </div>
               </div>
               </div>
             </div>
@@ -2651,7 +2704,7 @@
               <button class="btn btn-primary btn-sm" type="button" onclick="queryScheduleTimeSettingTab('teacher-slot')">查询</button>
               <button class="btn btn-outline btn-sm" type="button" onclick="resetScheduleTimeSettingQuery('teacher-slot')">重置</button>
               <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)"><span class="schedule-query-fold-caret" aria-hidden="true"></span></button>
-          </div>
+            </div>
           </div>
         </div>
         <div class="card schedule-card">
@@ -2659,25 +2712,12 @@
             <button class="btn btn-primary btn-sm" type="button" onclick="openScheduleTeacherSlotModal()">新增</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="deleteSelectedScheduleTeacherProfiles()">删除</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="openScheduleSlotCopyModal('teacher-slot')">复制其他学期</button>
-            <span class="hint">同一页面按教师维护只排课或不排课时段（二者择一），星期与节次支持多选；可从其他学期复制</span>
+            <span class="hint">按教师维护只排/禁排时段；同一教师只排与禁排不可重合，同类已设时段也不允许再设重合范围；可从其他学期复制</span>
           </div>
           <div class="table-scroll">
-            <table class="data-table schedule-time-table">
-              <thead>
-                <tr>
-                  <th class="col-check"><input type="checkbox" id="schedule-teacher-profile-check-all" onchange="toggleScheduleTeacherProfileCheckAll(this.checked)"></th>
-                  <th class="col-index">序号</th>
-                  <th>学年学期</th>
-                  <th class="col-center">教师工号</th>
-                  <th>姓名</th>
-                  <th class="col-center">所属学院</th>
-                  <th class="col-center">教职工类型</th>
-                  <th>只排课时段</th>
-                  <th>不排课时段</th>
-                  <th>备注</th>
-                  <th class="col-center">操作</th>
-                </tr>
-              </thead>
+            <table class="data-table schedule-time-table schedule-time-slot-parts-table">
+              <!-- 表头由 renderScheduleTeacherSlotTable 动态写入（含 th-sortable） -->
+              <thead id="schedule-teacher-profile-head"></thead>
               <tbody id="schedule-teacher-profile-body"></tbody>
             </table>
           </div>
@@ -2695,38 +2735,55 @@
                 <label for="schedule-time-setting-room-name">Venue Name</label>
                 <input class="input input-sm" id="schedule-time-setting-room-name" type="text" placeholder="教室名称">
               </div>
+              <!-- 已去掉楼栋/楼层筛选。原因：列表表头无楼栋楼层，条件对齐表头重要字段。
+                   注意：HTML 块注释不可嵌套；块内说明不要再写注释起止符，否则会提前结束注释并把后续页面顶出 main。
               <div class="schedule-query-field">
-                <label for="schedule-time-setting-room-building">楼栋</label>
+                原「楼栋」。原因：统一英文 Block（确认8）
+                <label for="schedule-time-setting-room-building">Block</label>
                 <select class="input input-sm" id="schedule-time-setting-room-building" onchange="onScheduleRoomSlotBuildingChange()"></select>
               </div>
-                <div class="schedule-query-more">
-            <div class="schedule-query-field">
+              <div class="schedule-query-field">
                 <label for="schedule-time-setting-room-floor">楼层</label>
                 <select class="input input-sm" id="schedule-time-setting-room-floor"></select>
               </div>
+              -->
               <div class="schedule-query-field">
                 <label for="schedule-time-setting-room-type">Venue Type</label>
                 <select class="input input-sm" id="schedule-time-setting-room-type"></select>
               </div>
+              <!-- 周次：1 个筛选项内两个数字框（开始-结束）；与条目周次有交集即命中；两端空=不过滤 -->
               <div class="schedule-query-field">
-                <label for="schedule-time-setting-room-week">Week</label>
-                <select class="input input-sm" id="schedule-time-setting-room-week"></select>
+                <label for="schedule-time-setting-room-week-from">周次</label>
+                <div class="range-input-pair">
+                  <input class="input input-sm" id="schedule-time-setting-room-week-from" type="number" min="1" step="1" placeholder="开始" inputmode="numeric" aria-label="起始周次" onchange="onScheduleTimeSettingWeekRangeChange('room-slot')">
+                  <span class="range-sep">-</span>
+                  <input class="input input-sm" id="schedule-time-setting-room-week-to" type="number" min="1" step="1" placeholder="结束" inputmode="numeric" aria-label="截止周次" onchange="onScheduleTimeSettingWeekRangeChange('room-slot')">
+                </div>
               </div>
-              <div class="schedule-query-field">
-                <label for="schedule-time-setting-room-weekday">Day</label>
-                <select class="input input-sm" id="schedule-time-setting-room-weekday"></select>
-              </div>
-              <div class="schedule-query-field">
-                <label for="schedule-time-setting-room-period">节次</label>
-                <select class="input input-sm" id="schedule-time-setting-room-period"></select>
-              </div>
+              <div class="schedule-query-more">
+                <div class="schedule-query-field">
+                  <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                  <label id="schedule-time-setting-room-weekday-label">星期</label>
+                  <!-- 原单选 select。原因：产品确认 Day 改为多选 -->
+                  <!-- <select class="input input-sm no-search" id="schedule-time-setting-room-weekday"></select> -->
+                  <div class="clo-multiselect schedule-time-setting-weekday-ms" id="schedule-time-setting-room-weekday-ms" data-sts-weekday-tab="room-slot">
+                    <button type="button" class="clo-multiselect-trigger input input-sm" id="schedule-time-setting-room-weekday-btn" onclick="toggleScheduleTimeSettingWeekdayMs('room-slot', event)" aria-labelledby="schedule-time-setting-room-weekday-label" aria-haspopup="listbox" aria-expanded="false">
+                      <span class="clo-multiselect-display placeholder" id="schedule-time-setting-room-weekday-display">全部</span>
+                      <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+                    </button>
+                    <div class="clo-multiselect-dropdown" id="schedule-time-setting-room-weekday-dropdown" hidden>
+                      <div class="clo-multiselect-options" id="schedule-time-setting-room-weekday-options"></div>
+                    </div>
+                  </div>
+                </div>
+                <!-- 已去掉时段起止筛 -->
               </div>
             </div>
             <div class="schedule-query-actions">
               <button class="btn btn-primary btn-sm" type="button" onclick="queryScheduleTimeSettingTab('room-slot')">查询</button>
               <button class="btn btn-outline btn-sm" type="button" onclick="resetScheduleTimeSettingQuery('room-slot')">重置</button>
               <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)"><span class="schedule-query-fold-caret" aria-hidden="true"></span></button>
-          </div>
+            </div>
           </div>
         </div>
         <div class="card schedule-card">
@@ -2737,22 +2794,9 @@
             <span class="hint">按教室维护不排课时段；可从其他学期复制</span>
           </div>
           <div class="table-scroll">
-            <table class="data-table schedule-time-table">
-              <thead>
-                <tr>
-                  <th class="col-check"><input type="checkbox" id="schedule-room-profile-check-all" onchange="toggleScheduleRoomProfileCheckAll(this.checked)"></th>
-                  <th class="col-index">序号</th>
-                  <th>学年学期</th>
-                  <th>Venue</th>
-                  <th class="col-center">楼栋</th>
-                  <th class="col-center">楼层</th>
-                  <th class="col-center">Venue Type</th>
-                  <th class="col-center">座位数</th>
-                  <th>不排课时段</th>
-                  <th>备注</th>
-                  <th class="col-center">操作</th>
-                </tr>
-              </thead>
+            <table class="data-table schedule-time-table schedule-time-slot-parts-table">
+              <!-- 表头由 renderScheduleRoomSlotTable 动态写入（含 th-sortable；原双行「不排课时段」合并组表头已改为单行便于排序） -->
+              <thead id="schedule-room-profile-head"></thead>
               <tbody id="schedule-room-profile-body"></tbody>
             </table>
           </div>
@@ -2806,7 +2850,8 @@
             <!-- 第一行固定 4：学期 / 学院 / 专业 / 专业批次；学院起允许多选 -->
             <!-- 原因：产品要求「专业批次」与「入学批次」对调——专业批次上第一行，入学批次进展开行 -->
             <div class="schedule-query-field">
-              <label for="schedule-time-filter-term">学期</label>
+              <!-- 原「学期」。原因：与全站「学年学期」统一（确认5=A） -->
+              <label for="schedule-time-filter-term">学年学期</label>
               <select class="input input-sm" id="schedule-time-filter-term"></select>
             </div>
             <!-- 原因：产品要求学院/专业/入学批次/专业批次允许多选 -->
@@ -2902,7 +2947,8 @@
               </div>
             </div>
             <div class="schedule-query-field">
-              <label for="schedule-time-filter-status">是否已排完</label>
+              <!-- 原「是否已排完」。原因：与列表列「排课状态」统一（确认10=B） -->
+              <label for="schedule-time-filter-status">排课状态</label>
               <select class="input input-sm" id="schedule-time-filter-status">
                 <option value="">全部</option>
                 <option value="done">已排完</option>
@@ -3035,7 +3081,8 @@
                 </div>
                 <!-- 排时间 / 排教室共用：场地类型、场地偏好（收在 more 区） -->
                 <div class="schedule-detail-course-search-row">
-                  <label>场地类型</label>
+                  <!-- 原「场地类型」。原因：统一英文 Venue Type（确认8） -->
+                  <label>Venue Type</label>
                   <div class="clo-multiselect" id="schedule-course-search-venue-type-multiselect">
                     <button type="button" class="clo-multiselect-trigger input input-sm" id="schedule-course-search-venue-type-btn" onclick="toggleScheduleCourseSearchVenueTypeDropdown(event)">
                       <span class="clo-multiselect-display placeholder" id="schedule-course-search-venue-type-display">全部</span>
@@ -3149,7 +3196,7 @@
                   <!-- 弃用：排课周次/上课教师/场地类型/已排教室原插在名称后。原因：与查询课卡顺序不一致 -->
                   <!-- <label class="schedule-view-opt"><input type="checkbox" id="sch-card-weeks" onchange="onScheduleViewSettingChange()"> 排课周次</label> -->
                   <!-- <label class="schedule-view-opt"><input type="checkbox" id="sch-card-teacher" onchange="onScheduleViewSettingChange()"> 上课教师</label> -->
-                  <!-- <label class="schedule-view-opt"><input type="checkbox" id="sch-card-room" onchange="onScheduleViewSettingChange()"> <span id="sch-card-room-label">场地类型</span></label> -->
+                  <!-- <label class="schedule-view-opt"><input type="checkbox" id="sch-card-room" onchange="onScheduleViewSettingChange()"> <span id="sch-card-room-label">Venue Type</span></label> -->
                   <!-- <label class="schedule-view-opt" id="sch-card-venue-remark-opt"><input type="checkbox" id="sch-card-venue-remark" onchange="onScheduleViewSettingChange()"> 已排教室</label> -->
                   <label class="schedule-view-opt"><input type="checkbox" id="sch-card-hourtype" onchange="onScheduleViewSettingChange()"> 学时类型</label>
                   <!-- 弃用单一「课程组」勾选。原因：拆成简称/全称；都选→全称，都不选→不显示，默认简称 -->
@@ -3157,7 +3204,8 @@
                   <label class="schedule-view-opt"><input type="checkbox" id="sch-card-group-short" checked onchange="onScheduleViewSettingChange()"> 课程组（简称）</label>
                   <label class="schedule-view-opt"><input type="checkbox" id="sch-card-group-full" onchange="onScheduleViewSettingChange()"> 课程组（全称）</label>
                   <label class="schedule-view-opt"><input type="checkbox" id="sch-card-teacher" onchange="onScheduleViewSettingChange()"> 教师</label>
-                  <label class="schedule-view-opt"><input type="checkbox" id="sch-card-room" onchange="onScheduleViewSettingChange()"> <span id="sch-card-room-label">场地类型</span></label>
+                  <!-- 原「场地类型」。原因：统一英文 Venue Type（确认8） -->
+                  <label class="schedule-view-opt"><input type="checkbox" id="sch-card-room" onchange="onScheduleViewSettingChange()"> <span id="sch-card-room-label">Venue Type</span></label>
                   <label class="schedule-view-opt" id="sch-card-venue-remark-opt"><input type="checkbox" id="sch-card-venue-remark" onchange="onScheduleViewSettingChange()"> 教室</label>
                   <label class="schedule-view-opt"><input type="checkbox" id="sch-card-weeks" onchange="onScheduleViewSettingChange()"> 周次</label>
                 </div>
@@ -3181,7 +3229,8 @@
               </div>
               <!-- 排时间/联合场地设置：固定在「排课周次」正下方；左侧选课排入或点选已排节次后展示；排入态可改类型/偏好草稿，锁定教室与撤销所选节次仅已选节次可用 -->
               <div class="schedule-detail-field schedule-detail-venue-field" id="schedule-detail-venue-field" hidden>
-                <label class="schedule-detail-field-label" id="schedule-detail-venue-field-label">场地类型</label>
+                <!-- 原「场地类型」。原因：统一英文 Venue Type（确认8） -->
+                <label class="schedule-detail-field-label" id="schedule-detail-venue-field-label">Venue Type</label>
                 <div class="schedule-detail-venue-controls" id="schedule-detail-venue-type-block">
                   <div class="clo-multiselect" id="schedule-detail-venue-types-multiselect">
                     <button type="button" class="clo-multiselect-trigger input input-sm" id="schedule-detail-venue-types-btn" onclick="toggleScheduleVenueTypeDropdown(event)">
@@ -3326,7 +3375,8 @@
               <div class="schedule-room-filter-grid schedule-room-timetable-filter-grid">
                 <div class="srf-item"><label for="srtf-room">Venue</label><input class="input input-sm" id="srtf-room" type="text" placeholder="教室名称"></div>
                 <div class="srf-item">
-                  <label>楼栋</label>
+                  <!-- 原「楼栋」。原因：统一英文 Block（确认8） -->
+                  <label>Block</label>
                   <div class="clo-multiselect" id="srtf-building-multiselect">
                     <button type="button" class="clo-multiselect-trigger input input-sm" id="srtf-building-btn" onclick="toggleScheduleRoomTimetableMsDropdown('building', event)">
                       <span class="clo-multiselect-display placeholder" id="srtf-building-display">全部</span>
@@ -3350,7 +3400,8 @@
                   </div>
                 </div>
                 <div class="srf-item">
-                  <label>场地类型</label>
+                  <!-- 原「场地类型」。原因：统一英文 Venue Type（确认8） -->
+                  <label>Venue Type</label>
                   <div class="clo-multiselect" id="srtf-venue-type-multiselect">
                     <button type="button" class="clo-multiselect-trigger input input-sm" id="srtf-venue-type-btn" onclick="toggleScheduleRoomTimetableVenueTypeDropdown(event)">
                       <span class="clo-multiselect-display placeholder" id="srtf-venue-type-display">全部</span>
@@ -3794,9 +3845,10 @@
                 <option value="teacher">教师冲突</option>
                 <option value="student">学生冲突</option>
                 <option value="linkStudent">联动组学生冲突</option>
-                <option value="blackout">不排课时间</option>
-                <option value="elective">选修课占位</option>
-                <option value="teacherSlot">教师排课时间</option>
+                <!-- 原「不排课时间 / 选修课占位 / 教师排课时间」。原因：简写有歧义，与设置页完整名称对齐 -->
+                <option value="blackout">课表不排课时段</option>
+                <option value="elective">选修课占位时段</option>
+                <option value="teacherSlot">教师排课时段</option>
                 <option value="prereq">先修冲突</option>
                 <option value="retake">预重修冲突</option>
                 <option value="lunch">午休规则</option>
@@ -3840,11 +3892,13 @@
                 <input class="input input-sm" id="schedule-time-conflict-filter-teacher" placeholder="教师工号 / 姓名">
               </div>
               <div class="schedule-query-field">
-                <label for="schedule-time-conflict-filter-week">Week</label>
+                <!-- 原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留 -->
+                <label for="schedule-time-conflict-filter-week">周次</label>
                 <input class="input input-sm" id="schedule-time-conflict-filter-week" type="number" min="1" placeholder="如 5" onchange="onScheduleTimeConflictWeekWeekdayChange()">
               </div>
               <div class="schedule-query-field">
-                <label for="schedule-time-conflict-filter-weekday">Day</label>
+                <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                <label for="schedule-time-conflict-filter-weekday">星期</label>
                 <select class="input input-sm" id="schedule-time-conflict-filter-weekday" onchange="onScheduleTimeConflictWeekWeekdayChange()">
                   <option value="">全部</option>
                   <option value="1">周一</option>
@@ -3925,8 +3979,10 @@
               <tr>
                 <!-- 原因：产品要求「学期」「Date」列居中 -->
                 <th class="col-center">学期</th>
-                <th>Week</th>
-                <th>Day</th>
+                <!-- 原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留 -->
+                <th>周次</th>
+                <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                <th>星期</th>
                 <th class="col-center">节次</th>
                 <th class="col-center">Date</th>
                 <th class="col-center">Course Code</th>
@@ -4161,9 +4217,10 @@
         <div class="schedule-query-row">
           <div class="schedule-query-fields">
             <!-- 原因：Day 允许多选 -->
-            <!--
+            <!-- 原单选 Day 已弃用（改为多选）。块注释内勿再套注释起止符。
             <div class="schedule-query-field">
-              <label for="schedule-room-intake-filter-weekday">Day</label>
+              原「Day」。原因：中文统一「星期」，英文名 Day（确认9）
+              <label for="schedule-room-intake-filter-weekday">星期</label>
               <select class="input input-sm" id="schedule-room-intake-filter-weekday">
                 <option value="">全部</option>
                 <option value="1">周一</option>
@@ -4177,7 +4234,8 @@
             </div>
             -->
             <div class="schedule-query-field">
-              <label>Day</label>
+              <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+              <label>星期</label>
               <div class="clo-multiselect schedule-list-ms" id="schedule-room-intake-filter-weekday-ms">
                 <button type="button" class="clo-multiselect-trigger input input-sm" id="schedule-room-intake-filter-weekday-btn" onclick="toggleScheduleListMs('schedule-room-intake-filter-weekday', event)">
                   <span class="clo-multiselect-display placeholder" id="schedule-room-intake-filter-weekday-display">全部</span>
@@ -4222,7 +4280,8 @@
           <th class="col-index">序号</th>
           <!-- 原因：产品要求隐藏列表「学期」列 -->
           <!-- <th class="col-center">学期</th> -->
-          <th class="col-center">Day</th>
+          <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+          <th class="col-center">星期</th>
           <th class="col-center">课程数</th>
           <th class="col-center">小组数</th>
           <th class="col-center">已排完</th>
@@ -4243,7 +4302,8 @@
         <div class="schedule-query-row">
           <div class="schedule-query-fields">
             <div class="schedule-query-field">
-              <label for="schedule-room-teacher-filter-venue">场地类型</label>
+              <!-- 原「场地类型」。原因：统一英文 Venue Type（确认8） -->
+              <label for="schedule-room-teacher-filter-venue">Venue Type</label>
               <select class="input input-sm" id="schedule-room-teacher-filter-venue">
                 <option value="">全部</option>
                 <option value="lecture_room">普通教室</option>
@@ -4284,7 +4344,8 @@
           <th class="col-index">序号</th>
           <!-- 原因：产品要求隐藏列表「学期」列 -->
           <!-- <th class="col-center">学期</th> -->
-          <th class="col-center">场地类型</th>
+          <!-- 原「场地类型」。原因：统一英文 Venue Type（确认8） -->
+          <th class="col-center">Venue Type</th>
           <th class="col-center">课程数</th>
           <th class="col-center">小组数</th>
           <th class="col-center">已排完</th>
@@ -4341,7 +4402,8 @@
             </div>
             -->
             <div class="schedule-query-field">
-              <label for="schedule-room-conflict-filter-venue-type">场地类型</label>
+              <!-- 原「场地类型」。原因：统一英文 Venue Type（确认8） -->
+              <label for="schedule-room-conflict-filter-venue-type">Venue Type</label>
               <select class="input input-sm" id="schedule-room-conflict-filter-venue-type">
                 <option value="">全部</option>
               </select>
@@ -4352,23 +4414,27 @@
             </div>
             <div class="schedule-query-more">
               <div class="schedule-query-field">
-                <label for="schedule-room-conflict-filter-classroom-type">教室类型</label>
+                <!-- 原「教室类型」。原因：统一英文 Classroom Type，细于 Venue Type（确认8） -->
+                <label for="schedule-room-conflict-filter-classroom-type">Classroom Type</label>
                 <select class="input input-sm" id="schedule-room-conflict-filter-classroom-type">
                   <option value="">全部</option>
                 </select>
               </div>
               <div class="schedule-query-field">
-                <label for="schedule-room-conflict-filter-building">楼栋</label>
+                <!-- 原「楼栋」。原因：统一英文 Block（确认8） -->
+                <label for="schedule-room-conflict-filter-building">Block</label>
                 <select class="input input-sm" id="schedule-room-conflict-filter-building">
                   <option value="">全部</option>
                 </select>
               </div>
               <div class="schedule-query-field">
-                <label for="schedule-room-conflict-filter-week">Week</label>
+                <!-- 原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留 -->
+                <label for="schedule-room-conflict-filter-week">周次</label>
                 <input class="input input-sm" id="schedule-room-conflict-filter-week" type="number" min="1" placeholder="如 5" onchange="onScheduleRoomConflictWeekWeekdayChange()">
               </div>
               <div class="schedule-query-field">
-                <label for="schedule-room-conflict-filter-weekday">Day</label>
+                <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                <label for="schedule-room-conflict-filter-weekday">星期</label>
                 <select class="input input-sm" id="schedule-room-conflict-filter-weekday" onchange="onScheduleRoomConflictWeekWeekdayChange()">
                   <option value="">全部</option>
                   <option value="1">周一</option>
@@ -4441,8 +4507,10 @@
                 <th class="col-center sch-conflict-freeze sch-conflict-freeze-ops" rowspan="2">操作</th>
               </tr>
               <tr>
-                <th>Week</th>
-                <th>Day</th>
+                <!-- 原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留 -->
+                <th>周次</th>
+                <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                <th>星期</th>
                 <th class="col-center">节次</th>
                 <th class="col-center">Date</th>
               </tr>
@@ -4724,7 +4792,8 @@
       <div class="legend-bar" id="schedule-room-hint"></div>
       <div class="card schedule-card"><div class="table-scroll"><table class="data-table">
         <thead><tr>
-          <th class="col-index">序号</th><th>Venue</th><th>楼栋</th><th class="col-center">楼层</th>
+          <!-- 原「楼栋」。原因：统一英文 Block（确认8） -->
+          <th class="col-index">序号</th><th>Venue</th><th>Block</th><th class="col-center">楼层</th>
           <th class="col-center">Venue Type</th><th class="col-center">是否公共场地</th><th class="col-center">操作</th>
         </tr></thead>
         <tbody id="schedule-room-body"></tbody>
@@ -4768,7 +4837,8 @@
               <!-- 原因：选项为「专业名 · 入学批次」，实际选的是专业批次，非纯入学批次 -->
               <!-- <label for="schedule-intake-tt-batch">入学批次</label> -->
               <label for="schedule-intake-tt-batch">专业批次</label>
-              <select class="input input-sm" id="schedule-intake-tt-batch"></select>
+              <!-- 原下拉选择；产品要求改为输入联想（无倒三角，按专业名/入学批次模糊检索） -->
+              <select class="input input-sm" id="schedule-intake-tt-batch" data-ss-suggest="1" data-ss-clearable="1" placeholder="输入专业名或入学批次搜索"></select>
             </div>
             <div class="schedule-query-field">
               <label for="schedule-intake-tt-week">排课周次</label>
@@ -4825,7 +4895,8 @@
             </div>
             <div class="schedule-query-field">
               <label for="schedule-teacher-tt-teacher">教师</label>
-              <select class="input input-sm" id="schedule-teacher-tt-teacher"></select>
+              <!-- 原下拉选择；改为输入联想：工号/姓名均可模糊检索 -->
+              <select class="input input-sm" id="schedule-teacher-tt-teacher" data-ss-suggest="1" data-ss-clearable="1" placeholder="输入工号或姓名搜索"></select>
             </div>
             <div class="schedule-query-field">
               <label for="schedule-teacher-tt-week">排课周次</label>
@@ -4865,7 +4936,8 @@
             </div>
             <div class="schedule-query-field">
               <label for="schedule-student-tt-student">学生</label>
-              <select class="input input-sm" id="schedule-student-tt-student"></select>
+              <!-- 原下拉选择；改为输入联想：学号/姓名均可模糊检索 -->
+              <select class="input input-sm" id="schedule-student-tt-student" data-ss-suggest="1" data-ss-clearable="1" placeholder="输入学号或姓名搜索"></select>
             </div>
             <div class="schedule-query-field">
               <label for="schedule-student-tt-week">排课周次</label>
@@ -4907,7 +4979,8 @@
             </div>
             <div class="schedule-query-field">
               <label for="schedule-course-tt-course">课程班</label>
-              <select class="input input-sm" id="schedule-course-tt-course"></select>
+              <!-- 原下拉选择；改为输入联想：课号/课程班名称模糊检索 -->
+              <select class="input input-sm" id="schedule-course-tt-course" data-ss-suggest="1" data-ss-clearable="1" placeholder="输入课号或课程班名称搜索"></select>
             </div>
             <div class="schedule-query-field">
               <label for="schedule-course-tt-week">排课周次</label>
@@ -4947,7 +5020,8 @@
             </div>
             <div class="schedule-query-field">
               <label for="schedule-room-tt-room">Venue</label>
-              <select class="input input-sm" id="schedule-room-tt-room"></select>
+              <!-- 原下拉选择；改为输入联想：教室号模糊检索 -->
+              <select class="input input-sm" id="schedule-room-tt-room" data-ss-suggest="1" data-ss-clearable="1" placeholder="输入教室号搜索"></select>
             </div>
             <div class="schedule-query-field">
               <label for="schedule-room-tt-week">排课周次</label>
@@ -5108,11 +5182,13 @@
               <input class="input input-sm" id="schedule-time-tt-term" readonly placeholder="—">
             </div>
             <div class="schedule-query-field">
-              <label for="schedule-time-tt-f-week">Week</label>
+              <!-- 原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留 -->
+              <label for="schedule-time-tt-f-week">周次</label>
               <input class="input input-sm" id="schedule-time-tt-f-week" type="number" min="1" placeholder="如 3（第3周）">
             </div>
             <div class="schedule-query-field">
-              <label for="schedule-time-tt-f-date">Day</label>
+              <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+              <label for="schedule-time-tt-f-date">星期</label>
               <select class="input input-sm" id="schedule-time-tt-f-date"><option value="">全部</option></select>
             </div>
             <div class="schedule-query-more">
@@ -5187,7 +5263,8 @@
           <table class="data-table schedule-time-tt-table">
             <thead><tr>
               <th class="col-check"><input type="checkbox" id="schedule-time-tt-check-all" aria-label="全选" onchange="toggleListExportCheckAll('schedule-time-tt-body', this.checked)"></th>
-              <th class="col-index">序号</th><th class="col-center">Date</th><th>Week</th><th class="col-center">Day</th><th class="col-center">节次</th>
+              <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+              <th class="col-index">序号</th><th class="col-center">Date</th><th>周次</th><th class="col-center">星期</th><th class="col-center">节次</th>
               <th>Course Code</th><th>课程班名称</th><th class="col-center">开课单位</th><th class="col-center">教师工号</th><th>教师姓名</th>
               <th>所属单位</th><th>课程组</th><th class="col-center">人数</th><th class="col-center">入学批次</th><th>专业名称</th>
               <th>上课单位</th><th class="col-center">Venue</th>
@@ -5474,8 +5551,9 @@
                   <label for="adjustment-teacher-makeup-stage">Stage</label>
                   <select class="input input-sm" id="adjustment-teacher-makeup-stage">
                     <option value="">全部</option>
-                    <option value="教务初审">教务初审</option>
-                    <option value="学院审核">学院审核</option>
+                    <!-- 弃用教务初审/学院审核。原因：链改为 学院审批→教务审批 -->
+                    <option value="学院审批">学院审批</option>
+                    <option value="教务审批">教务审批</option>
                     <option value="审批完成">审批完成</option>
                     <option value="退回修改">退回修改</option>
                     <option value="不通过">不通过</option>
@@ -5506,7 +5584,7 @@
                 </div>
               </div>
               <div class="schedule-query-actions">
-                <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentTeacherMakeupCancelTable()">查询</button>
+                <button class="btn btn-primary btn-sm" type="button" onclick="resetListPage('adjustmentTeacherMakeupCancel');renderAdjustmentTeacherMakeupCancelTable()">查询</button>
                 <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentTeacherMakeupCancelQuery()">重置</button>
                 <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
                   <span class="schedule-query-fold-caret" aria-hidden="true"></span>
@@ -5516,7 +5594,8 @@
                 <!-- 弃用 Week / Venue。原因：Pending 筛选不再提供周次、场地条件 -->
                 <!--
                 <div class="schedule-query-field">
-                  <label for="adjustment-teacher-makeup-week">Week</label>
+                  原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留
+                  <label for="adjustment-teacher-makeup-week">周次</label>
                   <input class="input input-sm" id="adjustment-teacher-makeup-week" type="number" min="1" placeholder="Week">
                 </div>
                 <div class="schedule-query-field">
@@ -5564,6 +5643,7 @@
               <!-- 表头由 syncAdjustmentTeacherMakeupCancelSortThead 重绘：按停课申请汇总，课节明细改详情查看 -->
               <thead><tr>
                 <th class="col-center srf-col-pick"><input type="checkbox" id="adjustment-teacher-makeup-cancel-check-all" aria-label="全选当前结果" onclick="event.stopPropagation();toggleAdjustmentTeacherMakeupCancelAll(this.checked)"></th>
+                <th class="col-index">No.</th>
                 <th class="col-center adj-makeup-status-col">Status</th>
                 <th class="col-center">Stage</th>
                 <th class="col-center">Ref. ID</th>
@@ -5579,6 +5659,7 @@
               </tr></thead>
               <tbody id="adjustment-teacher-makeup-cancel-body"></tbody>
             </table></div>
+            <div class="pagination" id="adjustment-teacher-makeup-cancel-pagination"></div>
           </div>
         </div>
         <div class="tab-panel" id="adjustment-teacher-sub-new">
@@ -5604,8 +5685,9 @@
                   <label for="adjustment-teacher-stage">Stage</label>
                   <select class="input input-sm" id="adjustment-teacher-stage">
                     <option value="">全部</option>
-                    <option value="教务初审">教务初审</option>
-                    <option value="学院审核">学院审核</option>
+                    <!-- 弃用教务初审/学院审核。原因：链改为 学院审批→教务审批 -->
+                    <option value="学院审批">学院审批</option>
+                    <option value="教务审批">教务审批</option>
                     <option value="审批完成">审批完成</option>
                     <option value="退回修改">退回修改</option>
                     <option value="不通过">不通过</option>
@@ -5637,7 +5719,7 @@
                 -->
               </div>
               <div class="schedule-query-actions">
-                <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentTeacherReplacementPage()">查询</button>
+                <button class="btn btn-primary btn-sm" type="button" onclick="resetListPage('adjustmentTeacherReplacement');renderAdjustmentTeacherReplacementPage()">查询</button>
                 <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentTeacherQuery()">重置</button>
                 <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
                   <span class="schedule-query-fold-caret" aria-hidden="true"></span>
@@ -5656,7 +5738,8 @@
                   </div>
                 </div>
                 <div class="schedule-query-field">
-                  <label for="adjustment-teacher-week">Week</label>
+                  原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留
+                  <label for="adjustment-teacher-week">周次</label>
                   <input class="input input-sm" id="adjustment-teacher-week" type="number" min="1" placeholder="Week">
                 </div>
                 -->
@@ -5723,7 +5806,9 @@
               <!-- 弃用 Class Date / Total Days / Affected Classes。原因：New Replacement 列表不展示这三列；注释勿插在 th 之间 -->
             </tr></thead>
             <tbody id="adjustment-teacher-body"></tbody>
-          </table></div></div>
+          </table></div>
+            <div class="pagination" id="adjustment-teacher-pagination"></div>
+          </div>
         </div>
         <div class="tab-panel" id="adjustment-teacher-sub-history">
           <div class="card schedule-query-card">
@@ -5749,8 +5834,9 @@
                   <label for="adjustment-teacher-makeup-stage-hist">Stage</label>
                   <select class="input input-sm" id="adjustment-teacher-makeup-stage-hist">
                     <option value="">全部</option>
-                    <option value="教务初审">教务初审</option>
-                    <option value="学院审核">学院审核</option>
+                    <!-- 弃用教务初审/学院审核。原因：链改为 学院审批→教务审批 -->
+                    <option value="学院审批">学院审批</option>
+                    <option value="教务审批">教务审批</option>
                     <option value="审批完成">审批完成</option>
                     <option value="退回修改">退回修改</option>
                     <option value="不通过">不通过</option>
@@ -5781,7 +5867,7 @@
                 -->
               </div>
               <div class="schedule-query-actions">
-                <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentTeacherMakeupRequestTable()">查询</button>
+                <button class="btn btn-primary btn-sm" type="button" onclick="resetListPage('adjustmentTeacherMakeup');renderAdjustmentTeacherMakeupRequestTable()">查询</button>
                 <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentTeacherMakeupRequestQuery()">重置</button>
                 <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
                   <span class="schedule-query-fold-caret" aria-hidden="true"></span>
@@ -5800,7 +5886,8 @@
                   </div>
                 </div>
                 <div class="schedule-query-field">
-                  <label for="adjustment-teacher-makeup-week-hist">Week</label>
+                  原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留
+                  <label for="adjustment-teacher-makeup-week-hist">周次</label>
                   <input class="input input-sm" id="adjustment-teacher-makeup-week-hist" type="number" min="1" placeholder="Week">
                 </div>
                 -->
@@ -5850,7 +5937,9 @@
               <!-- 弃用 Class Date / Total Days / Affected Classes。原因：与 New Replacement 列表列保持一致；注释勿插在 th 之间以免表头错位 -->
             </tr></thead>
             <tbody id="adjustment-teacher-makeup-body"></tbody>
-          </table></div></div>
+          </table></div>
+            <div class="pagination" id="adjustment-teacher-makeup-pagination"></div>
+          </div>
         </div>
       </div>
       <div class="tab-panel" id="adjustment-teacher-tab-addition">
@@ -5861,7 +5950,7 @@
         </div>
         <div class="card schedule-query-card">
           <div class="schedule-query-row">
-            <!-- 与 Class Replacement（New）对齐：Session → Status → Stage；Category 在展开行。
+            <!-- 第一行凑满 4 条件：Session → Status → Stage → Category；展开行 Lecturer / Staff ID。
                  不加 Course Code/Name/Class Date/Week：一条加课可含多门课，列表不展明细列 -->
             <div class="schedule-query-fields">
               <div class="schedule-query-field">
@@ -5883,12 +5972,20 @@
                 <label for="adjustment-teacher-addition-stage">Stage</label>
                 <select class="input input-sm" id="adjustment-teacher-addition-stage">
                   <option value="">全部</option>
-                  <option value="教务初审">教务初审</option>
-                  <option value="学院审核">学院审核</option>
+                  <!-- 弃用教务初审/学院审核。原因：链改为 学院审批→教务审批；驳回=退回修改，不通过=终止 -->
+                  <option value="学院审批">学院审批</option>
+                  <option value="教务审批">教务审批</option>
                   <option value="审批完成">审批完成</option>
                   <option value="退回修改">退回修改</option>
                   <option value="不通过">不通过</option>
                   <option value="已撤销">已撤销</option>
+                </select>
+              </div>
+              <!-- Category 上移第一行凑满 4 格（query-filter-list-layout）；原在展开行 -->
+              <div class="schedule-query-field">
+                <label for="adjustment-teacher-addition-category">Category</label>
+                <select class="input input-sm" id="adjustment-teacher-addition-category">
+                  <option value="">全部</option>
                 </select>
               </div>
               <!-- 弃用 Course Code。原因：加课申请可含多门课，筛选项与列表列一并精简 -->
@@ -5900,7 +5997,7 @@
               -->
             </div>
             <div class="schedule-query-actions">
-              <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentTeacherAdditionPage()">查询</button>
+              <button class="btn btn-primary btn-sm" type="button" onclick="resetListPage('adjustmentTeacherAddition');renderAdjustmentTeacherAdditionPage()">查询</button>
               <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentTeacherAdditionQuery()">重置</button>
               <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
                 <span class="schedule-query-fold-caret" aria-hidden="true"></span>
@@ -5924,16 +6021,12 @@
                 </div>
               </div>
               <div class="schedule-query-field">
-                <label for="adjustment-teacher-addition-week">Week</label>
+                原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留
+                <label for="adjustment-teacher-addition-week">周次</label>
                 <input class="input input-sm" id="adjustment-teacher-addition-week" type="number" min="1" placeholder="Week">
               </div>
               -->
-              <div class="schedule-query-field">
-                <label for="adjustment-teacher-addition-category">Category</label>
-                <select class="input input-sm" id="adjustment-teacher-addition-category">
-                  <option value="">全部</option>
-                </select>
-              </div>
+              <!-- 弃用展开行 Category。原因：已上移第一行凑满 4 条件 -->
               <div class="schedule-query-field">
                 <label for="adjustment-teacher-addition-lecturer">Lecturer</label>
                 <input class="input input-sm" id="adjustment-teacher-addition-lecturer" type="text" placeholder="Lecturer">
@@ -5977,7 +6070,9 @@
             <!-- 弃用 Class Date / Total Days / Affected Classes。原因：一条加课可含多门课，列表不展明细列 -->
           </tr></thead>
           <tbody id="adjustment-teacher-addition-body"></tbody>
-        </table></div></div>
+        </table></div>
+          <div class="pagination" id="adjustment-teacher-addition-pagination"></div>
+        </div>
       </div>
     </section>
 
@@ -5987,7 +6082,8 @@
     <!-- ═══ 调课管理 · 教室开放时间设置 ═══ -->
     <section class="page-list page adjustment-page" id="page-adjustment-room-open">
       <div class="page-header">
-        <div><h1>教室开放时间设置</h1><p class="subtitle">新增时选择教室并设置开放时间；每间教室仅一条记录，之后通过修改维护；未维护教室不限制。仅调课申请审批按开放时间限制，批量调课管理不受限制</p></div>
+        <!-- 弃用副标题末句「调课申请/审批与批量调课选教室均须落在开放时间内，否则强拦」。原因：已拍板开放时间只约束调课申请（含代申请）及审批，批量调课为管理员操作不受限 -->
+        <div><h1>教室开放时间设置</h1><p class="subtitle">新增时选择教室并设置开放时间；每间教室仅一条记录，之后通过修改维护；未维护教室不限制。调课申请（含代申请）审批选教室时须落在开放时间内，否则不可选；批量调课不受此限制</p></div>
       </div>
       <div class="card schedule-query-card">
         <div class="schedule-query-row">
@@ -5997,14 +6093,16 @@
               <select class="input input-sm" id="adjustment-room-open-term"></select>
             </div>
             <div class="schedule-query-field">
-              <label for="adjustment-room-open-venue">场地类型</label>
+              <!-- 原「场地类型」。原因：统一英文 Venue Type（确认8） -->
+              <label for="adjustment-room-open-venue">Venue Type</label>
               <select class="input input-sm" id="adjustment-room-open-venue">
                 <option value="">全部</option>
               </select>
             </div>
             <!-- Venue Name 与楼栋对调：楼栋在前 -->
             <div class="schedule-query-field">
-              <label for="adjustment-room-open-building">楼栋</label>
+              <!-- 原「楼栋」。原因：统一英文 Block（确认8） -->
+              <label for="adjustment-room-open-building">Block</label>
               <select class="input input-sm" id="adjustment-room-open-building" onchange="onAdjustmentRoomOpenBuildingChange()">
                 <option value="">全部</option>
               </select>
@@ -6033,12 +6131,12 @@
               </div>
               <div class="schedule-query-field">
                 <label for="adjustment-room-open-filter-week">开放周次</label>
-                <input class="input input-sm" id="adjustment-room-open-filter-week" type="number" min="1" placeholder="如 1" onkeydown="if(event.key==='Enter'){event.preventDefault();renderAdjustmentRoomOpenPage();}">
+                <input class="input input-sm" id="adjustment-room-open-filter-week" type="number" min="1" placeholder="如 1" onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentRoomOpenPage();}">
               </div>
             </div>
           </div>
           <div class="schedule-query-actions">
-            <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentRoomOpenPage()">查询</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryAdjustmentRoomOpenPage()">查询</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentRoomOpenQuery()">重置</button>
             <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)"><span class="schedule-query-fold-caret" aria-hidden="true"></span></button>
           </div>
@@ -6056,10 +6154,13 @@
           <th class="col-check" rowspan="2"><input type="checkbox" id="adjustment-room-open-check-all" aria-label="全选" onchange="toggleAdjustmentRoomOpenListAll(this.checked)"></th>
           <th class="col-index" rowspan="2">序号</th>
           <th class="col-center" rowspan="2">Venue Name</th>
-          <th class="col-center" rowspan="2">楼栋</th>
+          <!-- 原「楼栋」。原因：统一英文 Block（确认8） -->
+          <th class="col-center" rowspan="2">Block</th>
           <th class="col-center" rowspan="2">楼层</th>
-          <th class="col-center" rowspan="2">场地类型</th>
+          <!-- 原「场地类型」。原因：统一英文 Venue Type（确认8）；对应 JS venueType 一级 -->
           <th class="col-center" rowspan="2">Venue Type</th>
+          <!-- 原静态「Venue Type」实为 roomType 二级。原因：统一英文 Classroom Type，细于 Venue Type（确认8） -->
+          <th class="col-center" rowspan="2">Classroom Type</th>
           <!-- 弃用单列「开放时间」。原因：拆为日期范围 / 周次 / 星期 / 节次，上挂统一合并表头 -->
           <!-- <th>开放时间</th> -->
           <th class="col-center adj-room-open-group" colspan="4">开放时间</th>
@@ -6072,7 +6173,10 @@
           <th class="col-center">开放时段</th>
         </tr></thead>
         <tbody id="adjustment-room-open-body"></tbody>
-      </table></div></div>
+      </table></div>
+        <!-- 列表翻页：与排课时间等列表同口径 -->
+        <div class="pagination" id="adjustment-room-open-pagination"></div>
+      </div>
     </section>
 
     <!-- ═══ 调课管理 · 调课原因类型（管理端维护） ═══ -->
@@ -6111,7 +6215,7 @@
             </div>
           </div>
           <div class="schedule-query-actions">
-            <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentReasonTypePage()">查询</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryAdjustmentReasonTypePage()">查询</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentReasonTypeQuery()">重置</button>
           </div>
         </div>
@@ -6134,7 +6238,9 @@
           <th class="col-center">操作</th>
         </tr></thead>
         <tbody id="adjustment-reason-type-body"></tbody>
-      </table></div></div>
+      </table></div>
+        <div class="pagination" id="adjustment-reason-type-pagination"></div>
+      </div>
     </section>
 
     <!-- ═══ 调课管理 · 调课申请管理（管理员代申请） ═══ -->
@@ -6179,7 +6285,7 @@
             </div>
           </div>
           <div class="schedule-query-actions">
-            <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentAdminPage()">查询</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="resetListPage('adjustmentAdmin');renderAdjustmentAdminPage()">查询</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentAdminQuery()">重置</button>
             <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)"><span class="schedule-query-fold-caret" aria-hidden="true"></span></button>
           </div>
@@ -6252,6 +6358,7 @@
           </tr></thead>
           <tbody id="adjustment-admin-body"></tbody>
         </table></div>
+        <div class="pagination" id="adjustment-admin-pagination"></div>
       </div>
     </section>
 
@@ -6311,7 +6418,7 @@
             -->
           </div>
           <div class="schedule-query-actions">
-            <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentApprovalPage()">查询</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="resetListPage('adjustmentApproval');renderAdjustmentApprovalPage()">查询</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentApprovalQuery()">重置</button>
             <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
               <span class="schedule-query-fold-caret" aria-hidden="true"></span>
@@ -6331,7 +6438,8 @@
               </div>
             </div>
             <div class="schedule-query-field">
-              <label for="adjustment-approval-week">Week</label>
+              原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留
+              <label for="adjustment-approval-week">周次</label>
               <input class="input input-sm" id="adjustment-approval-week" type="number" min="1" placeholder="Week">
             </div>
             -->
@@ -6339,9 +6447,9 @@
               <label for="adjustment-approval-stage">Stage</label>
               <select class="input input-sm" id="adjustment-approval-stage">
                 <option value="">全部</option>
-                <option value="教务初审">教务初审</option>
-                <option value="学院审核">学院审核</option>
-                <option value="教务复核">教务复核</option>
+                <!-- 弃用教务初审/学院审核/教务复核。原因：已确认链为 学生申请→学院审批→教务审批 -->
+                <option value="学院审批">学院审批</option>
+                <option value="教务审批">教务审批</option>
                 <option value="审批完成">审批完成</option>
                 <option value="退回修改">退回修改</option>
                 <option value="不通过">不通过</option>
@@ -6396,7 +6504,9 @@
           <th class="col-center">Application Time</th><th class="col-center">Action</th>
         </tr></thead>
         <tbody id="adjustment-approval-body"></tbody>
-      </table></div></div>
+      </table></div>
+        <div class="pagination" id="adjustment-approval-pagination"></div>
+      </div>
     </section>
 
     <!-- ═══ 调课管理 · 公假日停课 ═══ -->
@@ -6448,7 +6558,7 @@
               -->
             </div>
             <div class="schedule-query-actions">
-              <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentHolidayManagePage()">查询</button>
+              <button class="btn btn-primary btn-sm" type="button" onclick="resetListPage('adjustmentHolidayManage');renderAdjustmentHolidayManagePage()">查询</button>
               <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentHolidayQuery()">重置</button>
               <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
                 <span class="schedule-query-fold-caret" aria-hidden="true"></span>
@@ -6507,7 +6617,9 @@
             <th class="col-center">启用</th><th class="col-center">来源</th><th class="col-center">Action</th>
           </tr></thead>
           <tbody id="adjustment-holiday-body"></tbody>
-        </table></div></div>
+        </table></div>
+          <div class="pagination" id="adjustment-holiday-pagination"></div>
+        </div>
       </div>
       <div class="tab-panel" id="adjustment-holiday-tab-record">
         <div class="card schedule-query-card">
@@ -6528,7 +6640,8 @@
                 <label for="adjustment-holiday-record-done">补课状态</label>
                 <select class="input input-sm" id="adjustment-holiday-record-done">
                   <option value="">全部</option>
-                  <option value="done">已补</option>
+                  <!-- 文案：已拍板补课状态为「未补 / 已安排」（不用「已补」）；value 仍 done/pending -->
+                  <option value="done">已安排</option>
                   <option value="pending">未补</option>
                 </select>
               </div>
@@ -6545,7 +6658,7 @@
               </div>
             </div>
             <div class="schedule-query-actions">
-              <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentHolidayRecordPage()">查询</button>
+              <button class="btn btn-primary btn-sm" type="button" onclick="resetListPage('adjustmentHolidayRecord');renderAdjustmentHolidayRecordPage()">查询</button>
               <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentHolidayRecordQuery()">重置</button>
               <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
                 <span class="schedule-query-fold-caret" aria-hidden="true"></span>
@@ -6559,7 +6672,8 @@
                 <button type="button" class="input input-sm adj-pick-btn is-empty" id="adjustment-holiday-record-date-btn" onclick="openAdjFilterDatePicker('adjustment-holiday-record-date', event)">选择日期</button>
               </div>
               <div class="schedule-query-field">
-                <label for="adjustment-holiday-record-weekday">Day</label>
+                <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                <label for="adjustment-holiday-record-weekday">星期</label>
                 <select class="input input-sm" id="adjustment-holiday-record-weekday">
                   <option value="">全部</option>
                   <option value="1">周一</option><option value="2">周二</option><option value="3">周三</option>
@@ -6615,13 +6729,16 @@
             <!-- Staff ID：独立列，放在任课教师右方（不再叠在姓名后） -->
             <th class="col-center">Staff ID</th>
             <th class="col-center">Date</th>
-            <th class="col-center">Day</th>
+            <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+            <th class="col-center">星期</th>
             <th class="col-center">节次</th>
             <th>Venue</th>
             <th class="col-center">操作</th>
           </tr></thead>
           <tbody id="adjustment-holiday-record-body"></tbody>
-        </table></div></div>
+        </table></div>
+          <div class="pagination" id="adjustment-holiday-record-pagination"></div>
+        </div>
       </div>
     </section>
 
@@ -6802,7 +6919,7 @@
             </div>
           </div>
           <div class="schedule-query-actions">
-            <button class="btn btn-primary btn-sm" type="button" onclick="renderAdjustmentRecordPage()">查询</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="resetListPage('adjustmentRecord');renderAdjustmentRecordPage()">查询</button>
             <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentRecordQuery()">重置</button>
             <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
               <span class="schedule-query-fold-caret" aria-hidden="true"></span>
@@ -6860,7 +6977,9 @@
           <th class="col-center">Affected Classes</th><th class="col-center">Category</th><th class="adj-reason-cell">Reason</th><th class="col-center">Application Time</th><th class="col-center">Action</th>
         </tr></thead>
         <tbody id="adjustment-record-body"></tbody>
-      </table></div></div>
+      </table></div>
+        <div class="pagination" id="adjustment-record-pagination"></div>
+      </div>
     </section>
   </main>
 </div>
@@ -10548,8 +10667,11 @@
         <div class="schedule-time-term-section-head">
           <h4 class="schedule-time-term-section-title">场地区间设置</h4>
           <div class="schedule-time-term-section-actions">
+            <!-- 非编辑：编辑；编辑中：取消（丢弃本段改动）+ 保存（校验收起，抽屉底部保存才落库） -->
             <button class="btn btn-outline btn-sm" type="button" id="btn-schedule-venue-band-edit"
-              onclick="toggleScheduleVenueBandEditMode()">编辑</button>
+              onclick="onScheduleVenueBandEditBtnClick()">编辑</button>
+            <button class="btn btn-primary btn-sm" type="button" id="btn-schedule-venue-band-save"
+              onclick="saveScheduleVenueBandEditDraft()" hidden>保存</button>
             <button class="btn btn-outline btn-sm" type="button" id="btn-schedule-venue-band-copy"
               onclick="openScheduleVenueBandCopyModal()" hidden>复制其他学期</button>
           </div>
@@ -10574,7 +10696,7 @@
       </section>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" type="button" onclick="closeScheduleTimeTermModal()">取消</button>
+      <button class="btn btn-outline" type="button" onclick="closeScheduleTimeTermModal()">取消</button>
       <button class="btn btn-primary" type="button" onclick="saveScheduleTimeTermModal()">保存</button>
     </div>
   </div>
@@ -10582,13 +10704,45 @@
 
 <div class="modal-overlay" id="modal-schedule-blackout">
   <div class="modal modal-md">
-    <div class="modal-head"><h3 id="modal-schedule-blackout-title">不排课时间</h3><button class="modal-close" type="button" onclick="closeModal('modal-schedule-blackout')">×</button></div>
+    <!-- 原标题「不排课时间」。原因：缺主体，易与教室不排课混淆 -->
+    <div class="modal-head"><h3 id="modal-schedule-blackout-title">课表不排课时段</h3><button class="modal-close" type="button" onclick="closeModal('modal-schedule-blackout')">×</button></div>
     <div class="modal-body">
       <div class="form-grid">
         <div class="form-item full"><label class="req">学年学期</label><select class="input" id="schedule-modal-blackout-term" onchange="onScheduleModalBlackoutTermChange()"></select></div>
-        <div class="form-item"><label class="req">Day</label><select class="input" id="schedule-modal-blackout-weekday"></select></div>
-        <div class="form-item full"><label class="req">节次（可多选）</label>
+        <div class="form-item"><label class="req">起始周次</label><select class="input" id="schedule-modal-blackout-week-from" onchange="onScheduleModalBlackoutWeekRangeChange()"></select></div>
+        <div class="form-item"><label class="req">截止周次</label><select class="input" id="schedule-modal-blackout-week-to"></select>
+          <!-- 已去掉「全选周次（整学期）」按钮。原因：起止周下拉已可直接选满学期，按钮多余 -->
+          <!-- <p class="form-hint"><button type="button" class="btn btn-ghost btn-sm" onclick="selectScheduleConfigModalAllWeeks('blackout')">全选周次（整学期）</button></p> -->
+        </div>
+        <!-- 原 Day 单选改为下拉多选。原因：一条不排课可覆盖多个星期（与选修占位一致） -->
+        <!-- <div class="form-item"><label class="req">Day</label><select class="input" id="schedule-modal-blackout-weekday"></select></div> -->
+        <div class="form-item">
+          <label class="req">Day（可多选）</label>
+          <div class="clo-multiselect" id="schedule-modal-blackout-weekdays-ms">
+            <button type="button" class="clo-multiselect-trigger input" id="schedule-modal-blackout-weekdays-btn" onclick="toggleScheduleBlackoutWeekdayDropdown(event)" aria-haspopup="listbox" aria-expanded="false">
+              <span class="clo-multiselect-display placeholder" id="schedule-modal-blackout-weekdays-display">请选择</span>
+              <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+            </button>
+            <div class="clo-multiselect-dropdown" id="schedule-modal-blackout-weekdays-dropdown" hidden>
+              <div class="clo-multiselect-options" id="schedule-modal-blackout-weekdays"></div>
+            </div>
+          </div>
+        </div>
+        <!-- 原平铺勾选格子改为下拉多选。原因：节次多时平铺过乱；与选修占位弹窗一致 -->
+        <!-- <div class="form-item full"><label class="req">节次（可多选）</label>
           <div class="schedule-multi-check-grid" id="schedule-modal-blackout-periods"></div>
+        </div> -->
+        <div class="form-item">
+          <label class="req">节次（可多选）</label>
+          <div class="clo-multiselect" id="schedule-modal-blackout-periods-ms">
+            <button type="button" class="clo-multiselect-trigger input" id="schedule-modal-blackout-periods-btn" onclick="toggleScheduleConfigPeriodDropdown('blackout', event)" aria-haspopup="listbox" aria-expanded="false">
+              <span class="clo-multiselect-display placeholder" id="schedule-modal-blackout-periods-display">请选择</span>
+              <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+            </button>
+            <div class="clo-multiselect-dropdown" id="schedule-modal-blackout-periods-dropdown" hidden>
+              <div class="clo-multiselect-options" id="schedule-modal-blackout-periods"></div>
+            </div>
+          </div>
         </div>
         <div class="form-item full">
           <label>备注</label>
@@ -10598,7 +10752,7 @@
       </div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" type="button" onclick="closeModal('modal-schedule-blackout')">取消</button>
+      <button class="btn btn-outline" type="button" onclick="closeModal('modal-schedule-blackout')">取消</button>
       <button class="btn btn-primary" type="button" onclick="saveScheduleBlackoutModal()">保存</button>
     </div>
   </div>
@@ -10606,13 +10760,45 @@
 
 <div class="modal-overlay" id="modal-schedule-elective-slot">
   <div class="modal modal-md">
-    <div class="modal-head"><h3 id="modal-schedule-elective-slot-title">选修课排课时间</h3><button class="modal-close" type="button" onclick="closeModal('modal-schedule-elective-slot')">×</button></div>
+    <!-- 原标题「选修课排课时间」。原因：易误解为排选修课 -->
+    <div class="modal-head"><h3 id="modal-schedule-elective-slot-title">选修课占位时段</h3><button class="modal-close" type="button" onclick="closeModal('modal-schedule-elective-slot')">×</button></div>
     <div class="modal-body">
       <div class="form-grid">
         <div class="form-item full"><label class="req">学年学期</label><select class="input" id="schedule-modal-elective-term" onchange="onScheduleModalElectiveTermChange()"></select></div>
-        <div class="form-item"><label class="req">Day</label><select class="input" id="schedule-modal-elective-weekday"></select></div>
-        <div class="form-item full"><label class="req">节次（可多选）</label>
+        <div class="form-item"><label class="req">起始周次</label><select class="input" id="schedule-modal-elective-week-from" onchange="onScheduleModalElectiveWeekRangeChange()"></select></div>
+        <div class="form-item"><label class="req">截止周次</label><select class="input" id="schedule-modal-elective-week-to" onchange="onScheduleModalElectiveWeekRangeChange()"></select>
+          <!-- 已去掉「全选周次（整学期）」按钮。原因：起止周下拉已可直接选满学期，按钮多余 -->
+          <!-- <p class="form-hint"><button type="button" class="btn btn-ghost btn-sm" onclick="selectScheduleConfigModalAllWeeks('elective')">全选周次（整学期）</button></p> -->
+        </div>
+        <!-- 原 Day 单选改为下拉多选。原因：一条占位可覆盖多个星期 -->
+        <!-- <div class="form-item"><label class="req">Day</label><select class="input" id="schedule-modal-elective-weekday"></select></div> -->
+        <div class="form-item">
+          <label class="req">Day（可多选）</label>
+          <div class="clo-multiselect" id="schedule-modal-elective-weekdays-ms">
+            <button type="button" class="clo-multiselect-trigger input" id="schedule-modal-elective-weekdays-btn" onclick="toggleScheduleElectiveWeekdayDropdown(event)" aria-haspopup="listbox" aria-expanded="false">
+              <span class="clo-multiselect-display placeholder" id="schedule-modal-elective-weekdays-display">请选择</span>
+              <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+            </button>
+            <div class="clo-multiselect-dropdown" id="schedule-modal-elective-weekdays-dropdown" hidden>
+              <div class="clo-multiselect-options" id="schedule-modal-elective-weekdays"></div>
+            </div>
+          </div>
+        </div>
+        <!-- 原平铺勾选格子改为下拉多选。原因：节次多时平铺过乱 -->
+        <!-- <div class="form-item full"><label class="req">节次（可多选）</label>
           <div class="schedule-multi-check-grid" id="schedule-modal-elective-periods"></div>
+        </div> -->
+        <div class="form-item">
+          <label class="req">节次（可多选）</label>
+          <div class="clo-multiselect" id="schedule-modal-elective-periods-ms">
+            <button type="button" class="clo-multiselect-trigger input" id="schedule-modal-elective-periods-btn" onclick="toggleScheduleConfigPeriodDropdown('elective', event)" aria-haspopup="listbox" aria-expanded="false">
+              <span class="clo-multiselect-display placeholder" id="schedule-modal-elective-periods-display">请选择</span>
+              <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+            </button>
+            <div class="clo-multiselect-dropdown" id="schedule-modal-elective-periods-dropdown" hidden>
+              <div class="clo-multiselect-options" id="schedule-modal-elective-periods"></div>
+            </div>
+          </div>
         </div>
         <div class="form-item full">
           <label>占位备注</label>
@@ -10622,7 +10808,7 @@
       </div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" type="button" onclick="closeModal('modal-schedule-elective-slot')">取消</button>
+      <button class="btn btn-outline" type="button" onclick="closeModal('modal-schedule-elective-slot')">取消</button>
       <button class="btn btn-primary" type="button" onclick="saveScheduleElectiveSlotModal()">保存</button>
     </div>
   </div>
@@ -10630,14 +10816,67 @@
 
 <div class="modal-overlay modal-drawer" id="modal-schedule-teacher-slot">
   <div class="modal modal-xl">
-    <div class="modal-head"><h3 id="modal-schedule-teacher-slot-title">教师排课时段</h3><button class="modal-close" type="button" onclick="closeModal('modal-schedule-teacher-slot')">×</button></div>
+    <div class="modal-head"><h3 id="modal-schedule-teacher-slot-title">教师排课时段</h3><button class="modal-close" type="button" onclick="requestCloseScheduleTeacherSlotModal()">×</button></div>
     <div class="modal-body">
       <div class="form-grid">
         <div class="form-item full"><label class="req">学年学期</label><select class="input" id="schedule-modal-ts-term" onchange="onScheduleModalTeacherSlotTermChange()"></select></div>
       </div>
-      <!-- 新增/修改共用：范围筛选 + 工号姓名查询 + 勾选教师 -->
+      <!-- 教师字段 +「选择」打开独立选择器弹窗；原内联筛选列表已迁到 #modal-schedule-teacher-slot-picker -->
       <div id="schedule-modal-ts-teacher-wrap">
-        <div class="schedule-modal-ts-filter-bar" id="schedule-modal-ts-filter-bar">
+        <div class="form-grid">
+          <div class="form-item full">
+            <label class="req">教师</label>
+            <div class="input-with-btn">
+              <div class="schedule-modal-picker-summary-wrap">
+                <div class="input schedule-modal-ts-teacher-summary text-muted" id="schedule-modal-ts-teacher-summary" aria-live="polite">请选择教师</div>
+                <button type="button" class="schedule-modal-picker-summary-clear" id="schedule-modal-ts-teacher-summary-clear" hidden onclick="clearScheduleTeacherSlotModalSelection()" title="取消选择" aria-label="取消选择">×</button>
+              </div>
+              <button class="btn btn-outline" type="button" id="schedule-modal-ts-teacher-pick-btn" onclick="openScheduleTeacherSlotPickerModal()">选择</button>
+            </div>
+            <!-- 原「已选教师」chips 面板已去掉：选中结果只在上方摘要字段展示；可点摘要旁 × 清空 -->
+            <!-- <div class="schedule-modal-ts-selected-panel" id="schedule-modal-ts-selected-panel">...</div> -->
+            <p class="form-hint" id="schedule-modal-ts-teacher-hint">点击「选择」打开选择器，可多选教师；保存时每名教师各生成一条排课配置；摘要旁 × 可取消已选</p>
+          </div>
+        </div>
+      </div>
+      <!-- 原「只排课 / 不排课」双区块已合并为统一列表；每条时段自带类型（只排时段 / 禁排时段） -->
+      <div class="schedule-teacher-slot-form-section">
+        <div class="schedule-slot-section-head">
+          <div class="schedule-slot-section-title">排课时段</div>
+          <button class="btn btn-outline btn-sm" type="button" onclick="addScheduleTeacherSlotEntry()">添加时段</button>
+        </div>
+        <p class="form-hint">卡片「保存」仅校验收起本条；底部「保存」才写入档案。未保存直接关闭会提醒且不落库。同一教师只排与禁排不可重合，同类已设范围也不允许再设</p>
+        <div class="schedule-slot-entry-list" id="schedule-modal-ts-entry-list"></div>
+      </div>
+      <!-- 原档案级备注已迁到各时段卡片内（data-role=slot-remark）；冲突提示按命中条目展示 -->
+      <!-- <div class="form-grid">
+        <div class="form-item full">
+          <label>备注</label>
+          <input type="text" class="input" id="schedule-modal-ts-remark" placeholder="备注">
+          <p class="form-hint">备注内容将展示为冲突提示的说明</p>
+        </div>
+      </div> -->
+      <!-- 原单条固定时段（onlySlot/blockSlot）已改为可多条不连续时段（onlySlots/blockSlots） -->
+    </div>
+    <div class="modal-foot">
+      <!-- 关闭用 outline 带边框；保存一次写入全部完整时段并关弹窗 -->
+      <button class="btn btn-outline" type="button" onclick="requestCloseScheduleTeacherSlotModal()">关闭</button>
+      <button class="btn btn-primary" type="button" onclick="saveScheduleTeacherSlotModal()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 教师排课时段：从主弹窗「选择」打开的教师选择器（筛选 + 列表） -->
+<div class="modal-overlay" id="modal-schedule-teacher-slot-picker">
+  <div class="modal modal-xl">
+    <div class="modal-head">
+      <h3 id="modal-schedule-teacher-slot-picker-title">选择教师</h3>
+      <button class="modal-close" type="button" onclick="cancelScheduleTeacherSlotPicker()">×</button>
+    </div>
+    <div class="modal-body">
+      <!-- 筛选栏：第一行固定 4 条件等宽 + 按钮；第 5 起收进 more（与列表查询标准一致） -->
+      <div class="schedule-modal-ts-filter-bar schedule-query-row" id="schedule-modal-ts-filter-bar">
+        <div class="schedule-query-fields">
           <div class="schedule-query-field">
             <label for="schedule-modal-ts-filter-id">教师工号</label>
             <input class="input input-sm" id="schedule-modal-ts-filter-id" type="text" placeholder="请输入工号" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScheduleTeacherSlotModalFilters();}">
@@ -10658,118 +10897,124 @@
               <option value="Female">Female</option>
             </select>
           </div>
-          <div class="schedule-query-field">
-            <label for="schedule-modal-ts-filter-staff-type">教职工类型</label>
-            <select class="input input-sm" id="schedule-modal-ts-filter-staff-type"></select>
-          </div>
-          <div class="schedule-query-field">
-            <label for="schedule-modal-ts-filter-title">职称</label>
-            <select class="input input-sm" id="schedule-modal-ts-filter-title"></select>
-          </div>
-          <div class="schedule-query-actions">
-            <button class="btn btn-primary btn-sm" type="button" onclick="applyScheduleTeacherSlotModalFilters()">查询</button>
-            <button class="btn btn-ghost btn-sm" type="button" onclick="resetScheduleTeacherSlotModalFilters()">重置</button>
+          <div class="schedule-query-more">
+            <div class="schedule-query-field">
+              <label for="schedule-modal-ts-filter-staff-type">教师类型</label>
+              <select class="input input-sm" id="schedule-modal-ts-filter-staff-type"></select>
+            </div>
+            <div class="schedule-query-field">
+              <label for="schedule-modal-ts-filter-title">职称</label>
+              <select class="input input-sm" id="schedule-modal-ts-filter-title"></select>
+            </div>
           </div>
         </div>
-        <div class="schedule-modal-ts-picker-head">
-          <label class="schedule-modal-ts-checkall" id="schedule-modal-ts-checkall-wrap">
-            <input type="checkbox" id="schedule-modal-ts-check-all" onchange="toggleScheduleTeacherSlotModalTeachersAll(this.checked)">
-            全选当前查询结果
-          </label>
-          <span class="text-muted" id="schedule-modal-ts-selected-count">已选 0 人</span>
-        </div>
-        <div class="schedule-modal-ts-teacher-list" id="schedule-modal-ts-teacher-list"></div>
-        <div class="schedule-modal-ts-selected-panel">
-          <div class="schedule-modal-ts-selected-title">已选教师</div>
-          <div class="schedule-modal-ts-selected-list" id="schedule-modal-ts-selected-list"></div>
-        </div>
-        <p class="form-hint" id="schedule-modal-ts-teacher-hint">可按工号/姓名查询，或按学院 / 性别 / 教职工类型 / 职称筛选后勾选教师</p>
-      </div>
-      <p class="form-hint">只排课时段与不排课时段只能录入其中一类，不能同时维护</p>
-      <div class="schedule-teacher-slot-form-section">
-        <div class="schedule-slot-section-head">
-          <div class="schedule-slot-section-title">只排课时段</div>
-          <button class="btn btn-outline btn-sm" type="button" onclick="addScheduleTeacherSlotEntry('only')">添加时段</button>
-        </div>
-        <p class="form-hint">周次可在日历中点击所在教学周后确定；选择星期后将显示各星期对应日期</p>
-        <div class="schedule-slot-entry-list" id="schedule-modal-ts-only-list"></div>
-      </div>
-      <div class="schedule-teacher-slot-form-section">
-        <div class="schedule-slot-section-head">
-          <div class="schedule-slot-section-title">不排课时段</div>
-          <button class="btn btn-outline btn-sm" type="button" onclick="addScheduleTeacherSlotEntry('block')">添加时段</button>
-        </div>
-        <p class="form-hint">周次可在日历中点击所在教学周后确定；选择星期后将显示各星期对应日期</p>
-        <div class="schedule-slot-entry-list" id="schedule-modal-ts-block-list"></div>
-      </div>
-      <div class="form-grid">
-        <div class="form-item full">
-          <label>备注</label>
-          <input type="text" class="input" id="schedule-modal-ts-remark" placeholder="备注">
-          <p class="form-hint">备注内容将展示为冲突提示的说明</p>
+        <div class="schedule-query-actions">
+          <button class="btn btn-primary btn-sm" type="button" onclick="applyScheduleTeacherSlotModalFilters()">查询</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="resetScheduleTeacherSlotModalFilters()">重置</button>
+          <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)">
+            <span class="schedule-query-fold-caret" aria-hidden="true"></span>
+          </button>
         </div>
       </div>
-      <!-- 原单条固定时段（onlySlot/blockSlot）已改为可多条不连续时段（onlySlots/blockSlots） -->
+      <div class="schedule-modal-ts-picker-head">
+        <!-- 原「全选当前查询结果」已迁到表头 th.col-check -->
+        <!-- <label class="schedule-modal-ts-checkall" id="schedule-modal-ts-checkall-wrap">...</label> -->
+        <span class="text-muted" id="schedule-modal-ts-selected-count">未选择</span>
+      </div>
+      <div class="schedule-modal-ts-teacher-list" id="schedule-modal-ts-teacher-list"></div>
+      <div class="pagination" id="schedule-modal-ts-teacher-pagination"></div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" type="button" onclick="closeModal('modal-schedule-teacher-slot')">取消</button>
-      <button class="btn btn-primary" type="button" onclick="saveScheduleTeacherSlotModal()">保存</button>
+      <button class="btn btn-outline" type="button" onclick="cancelScheduleTeacherSlotPicker()">取消</button>
+      <!-- 未选教师时禁用确定（F038）；取消始终可关 -->
+      <button class="btn btn-primary" type="button" id="schedule-modal-ts-picker-confirm" onclick="confirmScheduleTeacherSlotPicker()" disabled title="请先勾选教师">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 教室不排课时段：从主弹窗「选择」打开的教室选择器（筛选 + 列表） -->
+<div class="modal-overlay" id="modal-schedule-room-slot-picker">
+  <div class="modal modal-xl">
+    <div class="modal-head">
+      <h3 id="modal-schedule-room-slot-picker-title">选择教室</h3>
+      <button class="modal-close" type="button" onclick="cancelScheduleRoomSlotPicker()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="schedule-modal-ts-filter-bar" id="schedule-modal-rs-filter-bar">
+        <div class="schedule-query-field">
+          <label for="schedule-modal-rs-filter-name">Venue Name</label>
+          <input class="input input-sm" id="schedule-modal-rs-filter-name" type="text" placeholder="请输入教室名称" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScheduleRoomSlotModalFilters();}">
+        </div>
+        <div class="schedule-query-field">
+          <!-- 原「楼栋」。原因：统一英文 Block（确认8） -->
+          <label for="schedule-modal-rs-filter-building">Block</label>
+          <select class="input input-sm" id="schedule-modal-rs-filter-building" onchange="onScheduleRoomSlotModalBuildingChange()"></select>
+        </div>
+        <div class="schedule-query-field">
+          <label for="schedule-modal-rs-filter-floor">楼层</label>
+          <select class="input input-sm" id="schedule-modal-rs-filter-floor"></select>
+        </div>
+        <div class="schedule-query-field">
+          <label for="schedule-modal-rs-filter-type">Venue Type</label>
+          <select class="input input-sm" id="schedule-modal-rs-filter-type"></select>
+        </div>
+        <div class="schedule-query-actions">
+          <button class="btn btn-primary btn-sm" type="button" onclick="applyScheduleRoomSlotModalFilters()">查询</button>
+          <!-- 弃用 btn-ghost。原因：功能钮须描边（与教师选择器重置、functional-button-outline 约定一致） -->
+          <button class="btn btn-outline btn-sm" type="button" onclick="resetScheduleRoomSlotModalFilters()">重置</button>
+        </div>
+      </div>
+      <div class="schedule-modal-ts-picker-head">
+        <!-- 原「全选当前查询结果」已迁到表头 th.col-check -->
+        <!-- <label class="schedule-modal-ts-checkall" id="schedule-modal-rs-checkall-wrap">...</label> -->
+        <span class="text-muted" id="schedule-modal-rs-selected-count">未选择</span>
+      </div>
+      <div class="schedule-modal-ts-teacher-list" id="schedule-modal-rs-room-list"></div>
+      <div class="pagination" id="schedule-modal-rs-room-pagination"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" onclick="cancelScheduleRoomSlotPicker()">取消</button>
+      <!-- 未选教室时禁用确定（规则021）；取消始终可关 -->
+      <button class="btn btn-primary" type="button" id="schedule-modal-rs-picker-confirm" onclick="confirmScheduleRoomSlotPicker()" disabled title="请先勾选教室">确定</button>
     </div>
   </div>
 </div>
 
 <div class="modal-overlay modal-drawer" id="modal-schedule-room-slot">
   <div class="modal modal-xl">
-    <div class="modal-head"><h3 id="modal-schedule-room-slot-title">教室不排课时段</h3><button class="modal-close" type="button" onclick="closeModal('modal-schedule-room-slot')">×</button></div>
+    <div class="modal-head"><h3 id="modal-schedule-room-slot-title">教室不排课时段</h3><button class="modal-close" type="button" onclick="requestCloseScheduleRoomSlotModal()">×</button></div>
     <div class="modal-body">
       <div class="form-grid">
         <div class="form-item full"><label class="req">学年学期</label><select class="input" id="schedule-modal-rs-term" onchange="onScheduleModalRoomSlotTermChange()"></select></div>
       </div>
+      <!-- 教室字段 +「选择」打开独立选择器；原内联筛选列表已迁到 #modal-schedule-room-slot-picker -->
       <div id="schedule-modal-rs-room-wrap">
-        <div class="schedule-modal-ts-filter-bar" id="schedule-modal-rs-filter-bar">
-          <div class="schedule-query-field">
-            <label for="schedule-modal-rs-filter-name">Venue Name</label>
-            <input class="input input-sm" id="schedule-modal-rs-filter-name" type="text" placeholder="请输入教室名称" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScheduleRoomSlotModalFilters();}">
-          </div>
-          <div class="schedule-query-field">
-            <label for="schedule-modal-rs-filter-building">楼栋</label>
-            <select class="input input-sm" id="schedule-modal-rs-filter-building" onchange="onScheduleRoomSlotModalBuildingChange()"></select>
-          </div>
-          <div class="schedule-query-field">
-            <label for="schedule-modal-rs-filter-floor">楼层</label>
-            <select class="input input-sm" id="schedule-modal-rs-filter-floor"></select>
-          </div>
-          <div class="schedule-query-field">
-            <label for="schedule-modal-rs-filter-type">Venue Type</label>
-            <select class="input input-sm" id="schedule-modal-rs-filter-type"></select>
-          </div>
-          <div class="schedule-query-actions">
-            <button class="btn btn-primary btn-sm" type="button" onclick="applyScheduleRoomSlotModalFilters()">查询</button>
-            <button class="btn btn-ghost btn-sm" type="button" onclick="resetScheduleRoomSlotModalFilters()">重置</button>
+        <div class="form-grid">
+          <div class="form-item full">
+            <label class="req">教室</label>
+            <div class="input-with-btn">
+              <div class="schedule-modal-picker-summary-wrap">
+                <div class="input schedule-modal-rs-room-summary text-muted" id="schedule-modal-rs-room-summary" aria-live="polite">请选择教室</div>
+                <button type="button" class="schedule-modal-picker-summary-clear" id="schedule-modal-rs-room-summary-clear" hidden onclick="clearScheduleRoomSlotModalSelection()" title="取消选择" aria-label="取消选择">×</button>
+              </div>
+              <button class="btn btn-outline" type="button" id="schedule-modal-rs-room-pick-btn" onclick="openScheduleRoomSlotPickerModal()">选择</button>
+            </div>
+            <!-- 原「已选教室」chips 面板已去掉：选中结果只在上方摘要字段展示；可点摘要旁 × 清空 -->
+            <!-- <div class="schedule-modal-ts-selected-panel" id="schedule-modal-rs-selected-panel">...</div> -->
+            <p class="form-hint" id="schedule-modal-rs-room-hint">点击「选择」打开选择器，可多选教室；保存时每间教室各生成一条不排课配置；摘要旁 × 可取消已选</p>
           </div>
         </div>
-        <div class="schedule-modal-ts-picker-head">
-          <label class="schedule-modal-ts-checkall" id="schedule-modal-rs-checkall-wrap">
-            <input type="checkbox" id="schedule-modal-rs-check-all" onchange="toggleScheduleRoomSlotModalRoomsAll(this.checked)">
-            全选当前查询结果
-          </label>
-          <span class="text-muted" id="schedule-modal-rs-selected-count">已选 0 间</span>
-        </div>
-        <div class="schedule-modal-ts-teacher-list" id="schedule-modal-rs-room-list"></div>
-        <div class="schedule-modal-ts-selected-panel">
-          <div class="schedule-modal-ts-selected-title">已选教室</div>
-          <div class="schedule-modal-ts-selected-list" id="schedule-modal-rs-selected-list"></div>
-        </div>
-        <p class="form-hint" id="schedule-modal-rs-room-hint">可按教室名称 / 楼栋 / 楼层 / 教室类型筛选后勾选教室</p>
       </div>
       <div class="schedule-teacher-slot-form-section">
         <div class="schedule-slot-section-head">
           <div class="schedule-slot-section-title">不排课时段</div>
           <button class="btn btn-outline btn-sm" type="button" onclick="addScheduleRoomSlotEntry()">添加时段</button>
         </div>
-        <p class="form-hint">周次可在日历中点击所在教学周后确定；选择星期后将显示各星期对应日期</p>
+        <p class="form-hint">卡片「保存」仅校验收起本条；底部「保存」才写入档案。未保存直接关闭会提醒且不落库。同一教室不排课已设范围不允许再设重合</p>
         <div class="schedule-slot-entry-list" id="schedule-modal-rs-block-list"></div>
       </div>
+      <!-- 档案级备注已废弃：改为每条时段卡片内 data-role="slot-remark" -->
+      <!--
       <div class="form-grid">
         <div class="form-item full">
           <label>备注</label>
@@ -10777,9 +11022,11 @@
           <p class="form-hint">备注内容将展示为冲突提示的说明</p>
         </div>
       </div>
+      -->
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" type="button" onclick="closeModal('modal-schedule-room-slot')">取消</button>
+      <!-- 与教师弹窗一致：关闭带边框 + 右侧保存 -->
+      <button class="btn btn-outline" type="button" onclick="requestCloseScheduleRoomSlotModal()">关闭</button>
       <button class="btn btn-primary" type="button" onclick="saveScheduleRoomSlotModal()">保存</button>
     </div>
   </div>
@@ -10898,7 +11145,8 @@
     <div class="modal-head"><h3>排课时段</h3><button class="modal-close" type="button" onclick="closeModal('modal-schedule-timeslot')">×</button></div>
     <div class="modal-body">
       <div class="form-grid">
-        <div class="form-item"><label class="req">Day</label><select class="input" id="schedule-modal-slot-weekday"></select></div>
+        <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+        <div class="form-item"><label class="req">星期</label><select class="input" id="schedule-modal-slot-weekday"></select></div>
         <div class="form-item"><label class="req">起始节次</label><select class="input" id="schedule-modal-slot-from"></select></div>
         <div class="form-item"><label class="req">截止节次</label><select class="input" id="schedule-modal-slot-to"></select></div>
         <div class="form-item full"><label>上课周次</label><input type="text" class="input" id="schedule-modal-slot-weeks" placeholder="如 1-12周"></div>
@@ -10986,7 +11234,8 @@
         <div class="schedule-room-filter-grid adj-apply-left-filters">
           <div class="srf-item"><label>Course Code</label><input class="input input-sm" id="asf-course" type="text" placeholder="请输入 Course Code"></div>
           <div class="srf-item"><label>课程组</label><input class="input input-sm" id="asf-group" type="text" placeholder="请输入课程组"></div>
-          <div class="srf-item" data-asf-slot-only><label>Week</label><select class="input input-sm" id="asf-week"></select></div>
+          <!-- 原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留 -->
+          <div class="srf-item" data-asf-slot-only><label>周次</label><select class="input input-sm" id="asf-week"></select></div>
           <!-- 加课无 Week：第三格用 Course Name，保证仍是一行 3 条件 -->
           <div class="srf-item" data-asf-addclass-only hidden>
             <label for="asf-course-name">Course Name</label>
@@ -11007,7 +11256,8 @@
               <button type="button" class="input input-sm adj-pick-btn is-empty" id="asf-date-to-btn" onclick="openAdjFilterDatePicker('asf-date-to', event)">选择日期</button>
             </div>
           </div>
-          <div class="srf-item" data-query-more="1"><label>Day</label><select class="input input-sm" id="asf-weekday"></select></div>
+          <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+          <div class="srf-item" data-query-more="1"><label>星期</label><select class="input input-sm" id="asf-weekday"></select></div>
           <div class="srf-item" data-query-more="1"><label>Venue</label><select class="input input-sm" id="asf-room"></select></div>
           <div class="srf-item" data-adj-admin-filter hidden data-query-more="1">
             <label for="asf-teacher-name">教师姓名</label>
@@ -11025,9 +11275,11 @@
                 <th class="col-center srf-col-pick" aria-label="选择"></th>
                 <th class="col-center adj-col-code">Course Code</th>
                 <th class="adj-col-group">Group Name</th>
-                <th class="col-center adj-slot-col-weeks">Week</th>
+                <!-- 原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留 -->
+                <th class="col-center adj-slot-col-weeks">周次</th>
                 <th class="col-center adj-slot-col-date">Date</th>
-                <th class="col-center adj-slot-col-weekday">Day</th>
+                <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                <th class="col-center adj-slot-col-weekday">星期</th>
                 <th class="col-center adj-slot-col-period">Time</th>
                 <th class="col-center">Venue</th>
               </tr>
@@ -11121,7 +11373,8 @@
     <div class="modal-body">
       <div class="schedule-room-filter-grid adj-density-filter-grid">
         <!-- 第一行凑满 4 条件：学期 / 周次 / 学号 / 姓名；周次从展开区提到首行，默认读申请行 Week -->
-        <div class="srf-item"><label for="adf-term">学期</label><select class="input input-sm" id="adf-term"></select></div>
+        <!-- 原「学期」。原因：与全站「学年学期」统一（确认5=A） -->
+        <div class="srf-item"><label for="adf-term">学年学期</label><select class="input input-sm" id="adf-term"></select></div>
         <div class="srf-item"><label for="adf-week">周次</label><select class="input input-sm no-search" id="adf-week" onchange="onAdjustmentDensityWeekChange()"></select></div>
         <div class="srf-item"><label for="adf-student-id">学生学号</label><input class="input input-sm" id="adf-student-id" type="text" placeholder="请输入学号"></div>
         <div class="srf-item"><label for="adf-student-name">学生姓名</label><input class="input input-sm" id="adf-student-name" type="text" placeholder="请输入姓名"></div>
@@ -11325,17 +11578,116 @@
     <div class="modal-body">
       <div class="form-grid">
         <div class="form-item"><label class="req">审批结果</label>
+          <!-- 驳回≠不通过：驳回=returned 可再提；不通过=rejected 流程终止 -->
           <select class="input" id="adjustment-review-result">
             <option value="approved">通过</option>
-            <option value="rejected">驳回</option>
+            <option value="returned">驳回</option>
+            <option value="rejected">不通过</option>
           </select>
+          <p class="form-hint" style="margin:6px 0 0">驳回：退回修改，申请人可再提；不通过：流程终止，不可再提</p>
         </div>
-        <div class="form-item full"><label>审批意见</label><textarea class="input" id="adjustment-review-comment" rows="3" placeholder="请填写审批意见（驳回时必填）"></textarea></div>
+        <div class="form-item full"><label>审批意见</label><textarea class="input" id="adjustment-review-comment" rows="3" placeholder="请填写审批意见（驳回 / 不通过时必填）"></textarea></div>
       </div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" type="button" onclick="closeModal('modal-adjustment-review')">取消</button>
+      <!-- 弃用 btn-ghost。原因：功能按钮须描边 -->
+      <button class="btn btn-outline" type="button" onclick="closeModal('modal-adjustment-review')">取消</button>
       <button class="btn btn-primary" type="button" onclick="submitAdjustmentReview()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 教室开放时间：从新增抽屉「选择」打开的教室选择器（筛选 + 多选列表；z-index 高于抽屉，见 styles） -->
+<div class="modal-overlay modal-nested" id="modal-adjustment-room-open-picker">
+  <div class="modal modal-xl">
+    <div class="modal-head">
+      <h3>选择教室</h3>
+      <button class="modal-close" type="button" onclick="cancelAdjustmentRoomOpenPicker()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="adj-room-open-picker-query">
+        <div class="schedule-query-row">
+          <div class="schedule-query-fields schedule-query-fields-wide">
+            <div class="schedule-query-field">
+              <label>Venue Type</label>
+              <div class="clo-multiselect schedule-list-ms" id="adjustment-room-open-pick-venue-ms">
+                <button type="button" class="clo-multiselect-trigger input input-sm" id="adjustment-room-open-pick-venue-btn" onclick="toggleScheduleListMs('adjustment-room-open-pick-venue', event)">
+                  <span class="clo-multiselect-display placeholder" id="adjustment-room-open-pick-venue-display">全部</span>
+                  <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+                </button>
+                <div class="clo-multiselect-dropdown" id="adjustment-room-open-pick-venue-dropdown" hidden>
+                  <div class="clo-multiselect-options" id="adjustment-room-open-pick-venue-options"></div>
+                </div>
+              </div>
+            </div>
+            <div class="schedule-query-field">
+              <label>Block</label>
+              <div class="clo-multiselect schedule-list-ms" id="adjustment-room-open-pick-building-ms">
+                <button type="button" class="clo-multiselect-trigger input input-sm" id="adjustment-room-open-pick-building-btn" onclick="toggleScheduleListMs('adjustment-room-open-pick-building', event)">
+                  <span class="clo-multiselect-display placeholder" id="adjustment-room-open-pick-building-display">全部</span>
+                  <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+                </button>
+                <div class="clo-multiselect-dropdown" id="adjustment-room-open-pick-building-dropdown" hidden>
+                  <div class="clo-multiselect-options" id="adjustment-room-open-pick-building-options"></div>
+                </div>
+              </div>
+            </div>
+            <div class="schedule-query-field">
+              <label>Classroom Type</label>
+              <div class="clo-multiselect schedule-list-ms" id="adjustment-room-open-pick-classroom-type-ms">
+                <button type="button" class="clo-multiselect-trigger input input-sm" id="adjustment-room-open-pick-classroom-type-btn" onclick="toggleScheduleListMs('adjustment-room-open-pick-classroom-type', event)">
+                  <span class="clo-multiselect-display placeholder" id="adjustment-room-open-pick-classroom-type-display">全部</span>
+                  <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+                </button>
+                <div class="clo-multiselect-dropdown" id="adjustment-room-open-pick-classroom-type-dropdown" hidden>
+                  <div class="clo-multiselect-options" id="adjustment-room-open-pick-classroom-type-options"></div>
+                </div>
+              </div>
+            </div>
+            <div class="schedule-query-field">
+              <label for="adjustment-room-open-pick-name">Venue Name</label>
+              <input class="input input-sm" id="adjustment-room-open-pick-name" placeholder="教室名称关键字" onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentRoomOpenPicker();}">
+            </div>
+            <div class="schedule-query-more">
+              <div class="schedule-query-field">
+                <label for="adjustment-room-open-pick-floor">楼层</label>
+                <select class="input input-sm" id="adjustment-room-open-pick-floor">
+                  <option value="">全部</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryAdjustmentRoomOpenPicker()">查询</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentRoomOpenPickerQuery()">重置</button>
+            <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)"><span class="schedule-query-fold-caret" aria-hidden="true"></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="legend-bar" id="adjustment-room-open-pick-hint"></div>
+      <div class="table-scroll">
+        <table class="data-table adj-room-open-table">
+          <thead><tr>
+            <th class="col-check"><input type="checkbox" id="adjustment-room-open-pick-all" aria-label="全选" onchange="toggleAdjustmentRoomOpenPickerAll(this.checked)"></th>
+            <!-- 弃用「序号」列。原因：选择器列表以勾选为主，序号占宽且无操作价值 -->
+            <!-- <th class="col-index">序号</th> -->
+            <th>Venue Type</th>
+            <th>Venue Name</th>
+            <th>Block</th>
+            <th class="col-center">楼层</th>
+            <th>Classroom Type</th>
+          </tr></thead>
+          <tbody id="adjustment-room-open-picker-list"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <div class="pagination" id="adjustment-room-open-picker-pagination"></div>
+      </div>
+      <p class="form-hint">已维护日期的教室不再列出；未维护教室默认不限制开放。每间教室仅一条开放时间。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" onclick="cancelAdjustmentRoomOpenPicker()">取消</button>
+      <button class="btn btn-primary" type="button" onclick="confirmAdjustmentRoomOpenPicker()">确定</button>
     </div>
   </div>
 </div>
@@ -11356,159 +11708,103 @@
         <p class="form-hint" id="adjustment-room-open-batch-scope-hint">请选择修改范围</p>
       </div>
       -->
-      <div id="adjustment-room-open-picker-wrap">
-        <div class="adj-room-open-picker-query">
-          <div class="schedule-query-row">
-            <div class="schedule-query-fields schedule-query-fields-wide">
-              <!-- 场地类型 / 楼栋：多选；顺序：场地类型 → 楼栋 → Venue Name（原 Venue Name 与楼栋对调） -->
-              <div class="schedule-query-field">
-                <label>场地类型</label>
-                <!-- 弃用单选 select#adjustment-room-open-pick-venue。原因：产品要求场地类型多选 -->
-                <!-- <select class="input input-sm" id="adjustment-room-open-pick-venue">...</select> -->
-                <div class="clo-multiselect schedule-list-ms" id="adjustment-room-open-pick-venue-ms">
-                  <button type="button" class="clo-multiselect-trigger input input-sm" id="adjustment-room-open-pick-venue-btn" onclick="toggleScheduleListMs('adjustment-room-open-pick-venue', event)">
-                    <span class="clo-multiselect-display placeholder" id="adjustment-room-open-pick-venue-display">全部</span>
-                    <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
-                  </button>
-                  <div class="clo-multiselect-dropdown" id="adjustment-room-open-pick-venue-dropdown" hidden>
-                    <div class="clo-multiselect-options" id="adjustment-room-open-pick-venue-options"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="schedule-query-field">
-                <label>楼栋</label>
-                <!-- 弃用单选 select#adjustment-room-open-pick-building。原因：产品要求楼栋多选，并与 Venue Name 对调位置 -->
-                <!-- <select class="input input-sm" id="adjustment-room-open-pick-building" onchange="onAdjustmentRoomOpenPickBuildingChange()">...</select> -->
-                <div class="clo-multiselect schedule-list-ms" id="adjustment-room-open-pick-building-ms">
-                  <button type="button" class="clo-multiselect-trigger input input-sm" id="adjustment-room-open-pick-building-btn" onclick="toggleScheduleListMs('adjustment-room-open-pick-building', event)">
-                    <span class="clo-multiselect-display placeholder" id="adjustment-room-open-pick-building-display">全部</span>
-                    <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
-                  </button>
-                  <div class="clo-multiselect-dropdown" id="adjustment-room-open-pick-building-dropdown" hidden>
-                    <div class="clo-multiselect-options" id="adjustment-room-open-pick-building-options"></div>
-                  </div>
-                </div>
-              </div>
-              <!-- 原因：第一行凑满 4 条件——场地类型 / 楼栋 / 教室类型 / Venue Name；楼层进展开行 -->
-              <div class="schedule-query-field">
-                <label>教室类型</label>
-                <div class="clo-multiselect schedule-list-ms" id="adjustment-room-open-pick-classroom-type-ms">
-                  <button type="button" class="clo-multiselect-trigger input input-sm" id="adjustment-room-open-pick-classroom-type-btn" onclick="toggleScheduleListMs('adjustment-room-open-pick-classroom-type', event)">
-                    <span class="clo-multiselect-display placeholder" id="adjustment-room-open-pick-classroom-type-display">全部</span>
-                    <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
-                  </button>
-                  <div class="clo-multiselect-dropdown" id="adjustment-room-open-pick-classroom-type-dropdown" hidden>
-                    <div class="clo-multiselect-options" id="adjustment-room-open-pick-classroom-type-options"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="schedule-query-field">
-                <label for="adjustment-room-open-pick-name">Venue Name</label>
-                <input class="input input-sm" id="adjustment-room-open-pick-name" placeholder="教室名称关键字" onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentRoomOpenPicker();}">
-              </div>
-              <div class="schedule-query-more">
-                <div class="schedule-query-field">
-                  <label for="adjustment-room-open-pick-floor">楼层</label>
-                  <select class="input input-sm" id="adjustment-room-open-pick-floor">
-                    <option value="">全部</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-            <div class="schedule-query-actions">
-              <button class="btn btn-primary btn-sm" type="button" onclick="queryAdjustmentRoomOpenPicker()">查询</button>
-              <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentRoomOpenPickerQuery()">重置</button>
-              <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选" onclick="toggleScheduleQueryMore(this)"><span class="schedule-query-fold-caret" aria-hidden="true"></span></button>
-          </div>
-          </div>
+      <!-- 学年学期：对齐教室不排课弹窗 #schedule-modal-rs-term；新增默认取列表查询学期 -->
+      <div class="form-grid" id="adjustment-room-open-modal-term-wrap">
+        <div class="form-item full">
+          <label class="req" for="adjustment-room-open-modal-term">学年学期</label>
+          <select class="input" id="adjustment-room-open-modal-term" onchange="onAdjustmentRoomOpenModalTermChange()"></select>
         </div>
-        <div class="legend-bar" id="adjustment-room-open-pick-hint"></div>
-        <div class="table-scroll">
-          <table class="data-table adj-room-open-table">
-            <thead><tr>
-              <th class="col-check"><input type="checkbox" id="adjustment-room-open-pick-all" aria-label="全选" onchange="toggleAdjustmentRoomOpenPickerAll(this.checked)"></th>
-              <th class="col-index">序号</th>
-              <th>场地类型</th>
-              <th>Venue Name</th>
-              <th>楼栋</th>
-              <th class="col-center">楼层</th>
-              <!-- <th>Venue Type</th> -->
-              <!-- 原因：与筛选/信息栏中文口径一致，改为「教室类型」 -->
-              <th>教室类型</th>
-            </tr></thead>
-            <tbody id="adjustment-room-open-picker-list"></tbody>
-          </table>
-        </div>
-        <div class="table-footer">
-          <div class="pagination" id="adjustment-room-open-picker-pagination"></div>
-        </div>
-        <p class="form-hint">已维护日期的教室不再列出；未维护教室默认不限制开放。每间教室仅一条开放时间。</p>
       </div>
-      <!-- 修改态：教室信息栏（Venue Name 居左，后接场地类型 / 楼栋 / 楼层 / 教室类型） -->
+      <!-- 新增态：不在抽屉内嵌教室列表，改为「摘要 + 选择」打开独立选择器（对齐 #schedule-modal-rs-room-wrap） -->
+      <!-- 原 #adjustment-room-open-picker-wrap 内筛选表+列表已迁到 #modal-adjustment-room-open-picker -->
+      <div id="adjustment-room-open-picker-wrap">
+        <div class="form-grid">
+          <div class="form-item full">
+            <label class="req">教室</label>
+            <div class="input-with-btn">
+              <div class="schedule-modal-picker-summary-wrap">
+                <div class="input schedule-modal-rs-room-summary text-muted" id="adjustment-room-open-room-summary" aria-live="polite">请选择教室</div>
+                <button type="button" class="schedule-modal-picker-summary-clear" id="adjustment-room-open-room-summary-clear" hidden onclick="clearAdjustmentRoomOpenSelection()" title="取消选择" aria-label="取消选择">×</button>
+              </div>
+              <button class="btn btn-outline" type="button" id="adjustment-room-open-room-pick-btn" onclick="openAdjustmentRoomOpenPickerModal()">选择</button>
+            </div>
+            <p class="form-hint" id="adjustment-room-open-room-hint">点击「选择」打开选择器，筛选后勾选教室；摘要旁 × 可取消已选。已维护日期的教室不再列出。</p>
+          </div>
+        </div>
+      </div>
+      <!-- 弃用修改态信息栏（Venue Name/Type/Block/楼层/Classroom Type）。原因：改为与教室不排课同款摘要字段只读锁定，不再铺多字段 -->
+      <!--
       <div class="adj-room-open-info-bar" id="adjustment-room-open-rooms-readonly-wrap" hidden>
-        <!-- 弃用单行 Venue 文案。原因：产品要求信息栏完整呈现列表同维度字段 -->
-        <!-- <label>Venue</label><div class="adj-room-open-rooms-label" id="adjustment-room-open-rooms-label">—</div> -->
-        <!-- Venue Name 放在场地类型左侧 -->
         <div class="adj-room-open-info-item">
           <span class="adj-room-open-info-k">Venue Name</span>
           <span class="adj-room-open-info-v" id="adjustment-room-open-info-room">—</span>
         </div>
-        <div class="adj-room-open-info-item">
-          <span class="adj-room-open-info-k">场地类型</span>
-          <span class="adj-room-open-info-v" id="adjustment-room-open-info-venue">—</span>
-        </div>
-        <div class="adj-room-open-info-item">
-          <span class="adj-room-open-info-k">楼栋</span>
-          <span class="adj-room-open-info-v" id="adjustment-room-open-info-building">—</span>
-        </div>
-        <div class="adj-room-open-info-item">
-          <span class="adj-room-open-info-k">楼层</span>
-          <span class="adj-room-open-info-v" id="adjustment-room-open-info-floor">—</span>
-        </div>
-        <div class="adj-room-open-info-item">
-          <!-- <span class="adj-room-open-info-k">Venue Type</span> -->
-          <span class="adj-room-open-info-k">教室类型</span>
-          <span class="adj-room-open-info-v" id="adjustment-room-open-info-room-type">—</span>
-        </div>
+        ...
       </div>
+      -->
+      <!-- 占位：旧 JS 若仍查 readonly-wrap 不报错；始终 hidden -->
+      <div id="adjustment-room-open-rooms-readonly-wrap" hidden></div>
       <div class="form-grid adj-room-open-form">
         <!-- 字段名对齐列表「开放时间」四子列：开放日期范围 / 开放周次 / 开放星期 / 开放时段 -->
+        <!-- 弃用「开放开始日期 / 开放截止日期」两个按钮。原因：合并为一个区间选择器，日历内点选起止 -->
+        <!--
         <div class="form-item">
-          <!-- 弃用「开始日期」。原因：与列表「开放日期范围」对齐 -->
           <label class="req">开放开始日期</label>
-          <input type="hidden" id="adjustment-room-open-date-from">
           <button type="button" class="input adj-pick-btn" id="adjustment-room-open-date-from-btn" onclick="openAdjustmentRoomOpenDatePicker('from', event)">请选择开放开始日期</button>
         </div>
         <div class="form-item">
-          <!-- 弃用「截止日期」。原因：同上，对应开放日期范围终点 -->
           <label class="req">开放截止日期</label>
-          <input type="hidden" id="adjustment-room-open-date-to">
           <button type="button" class="input adj-pick-btn" id="adjustment-room-open-date-to-btn" onclick="openAdjustmentRoomOpenDatePicker('to', event)">请选择开放截止日期</button>
+        </div>
+        -->
+        <div class="form-item full">
+          <label class="req" for="adjustment-room-open-date-range-btn">开放日期范围</label>
+          <input type="hidden" id="adjustment-room-open-date-from">
+          <input type="hidden" id="adjustment-room-open-date-to">
+          <button type="button" class="input adj-pick-btn is-empty" id="adjustment-room-open-date-range-btn" onclick="openAdjustmentRoomOpenDatePicker(event)">请选择开放日期范围</button>
         </div>
         <!-- 弃用表单项展示周次。原因：产品要求弹窗不显示；仍保留隐藏 input 供起止日期自动带出与保存。文案对齐列表「开放周次」 -->
         <div class="form-item full" hidden aria-hidden="true">
           <label for="adjustment-room-open-weeks">开放周次</label>
           <input class="input" type="text" id="adjustment-room-open-weeks" readonly placeholder="根据开放日期范围自动带出">
         </div>
+        <!-- 开放星期 | 开放时段：并排，对齐教室不排课「星期/节次」多选 -->
+        <div class="form-item">
+          <!-- 弃用「Day」/ 一排 checkbox（#adjustment-room-open-weekdays）。原因：下拉多选 + 全选 -->
+          <!-- <label>开放星期</label> -->
+          <!-- <div class="adj-room-open-weekdays" id="adjustment-room-open-weekdays"></div> -->
+          <!-- 开放星期必填（与开放时段一致）；空选不可保存。全选仍可表示范围内全部星期 -->
+          <label class="req" id="adjustment-room-open-weekday-label">开放星期（可多选）</label>
+          <div class="clo-multiselect" id="adjustment-room-open-weekday-ms">
+            <button type="button" class="clo-multiselect-trigger input" id="adjustment-room-open-weekday-btn" onclick="toggleAdjustmentRoomOpenWeekdayMs(event)" aria-labelledby="adjustment-room-open-weekday-label" aria-haspopup="listbox" aria-expanded="false">
+              <span class="clo-multiselect-display placeholder" id="adjustment-room-open-weekday-display">请选择</span>
+              <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+            </button>
+            <div class="clo-multiselect-dropdown" id="adjustment-room-open-weekday-dropdown" hidden>
+              <div class="clo-multiselect-options" id="adjustment-room-open-weekday-options"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-item">
+          <!-- 弃用「开放开始时段 / 开放结束时段」两个 select。原因：合并为节次多选（对齐 #schedule-modal-rs-block-list 节次） -->
+          <!-- <label class="req" for="adjustment-room-open-period-from">开放开始时段</label> -->
+          <!-- <select class="input" id="adjustment-room-open-period-from" onchange="onAdjustmentRoomOpenPeriodFromChange()"></select> -->
+          <!-- <label class="req" for="adjustment-room-open-period-to">开放结束时段</label> -->
+          <!-- <select class="input" id="adjustment-room-open-period-to"></select> -->
+          <label class="req" id="adjustment-room-open-period-label">开放时段（可多选）</label>
+          <div class="clo-multiselect" id="adjustment-room-open-period-ms">
+            <button type="button" class="clo-multiselect-trigger input" id="adjustment-room-open-period-btn" onclick="toggleAdjustmentRoomOpenPeriodMs(event)" aria-labelledby="adjustment-room-open-period-label" aria-haspopup="listbox" aria-expanded="false">
+              <span class="clo-multiselect-display placeholder" id="adjustment-room-open-period-display">请选择</span>
+              <span class="clo-multiselect-arrow" aria-hidden="true">▾</span>
+            </button>
+            <div class="clo-multiselect-dropdown" id="adjustment-room-open-period-dropdown" hidden>
+              <div class="clo-multiselect-options" id="adjustment-room-open-period-options"></div>
+            </div>
+          </div>
+        </div>
         <div class="form-item full">
-          <!-- 弃用「Day」。原因：与列表「开放星期」对齐 -->
-          <label>开放星期</label>
-          <div class="adj-room-open-weekdays" id="adjustment-room-open-weekdays"></div>
-          <p class="form-hint">默认不选。不选或全选，均表示开放日期范围内的全部星期</p>
-        </div>
-        <div class="form-item">
-          <!-- 弃用「开始时间」「开始节次」。原因：列表子列名为「开放时段」 -->
-          <!-- <label class="req" for="adjustment-room-open-period-from">开始时间</label> -->
-          <!-- <label class="req" for="adjustment-room-open-period-from">开始节次</label> -->
-          <label class="req" for="adjustment-room-open-period-from">开放开始时段</label>
-          <select class="input" id="adjustment-room-open-period-from" onchange="onAdjustmentRoomOpenPeriodFromChange()"></select>
-        </div>
-        <div class="form-item">
-          <!-- 弃用「结束时间」「结束节次」。原因：与开放开始时段成对，对齐列表「开放时段」 -->
-          <!-- <label class="req" for="adjustment-room-open-period-to">结束时间</label> -->
-          <!-- <label class="req" for="adjustment-room-open-period-to">结束节次</label> -->
-          <label class="req" for="adjustment-room-open-period-to">开放结束时段</label>
-          <select class="input" id="adjustment-room-open-period-to"></select>
+          <!-- 弃用「不选或全选表示…」。原因：开放星期改为必填，空选不可保存 -->
+          <p class="form-hint" id="adjustment-room-open-weekday-hint" style="margin:0">请先选择开放日期范围；须至少选一天，全选表示范围内全部星期</p>
         </div>
         <div class="form-item full">
           <label for="adjustment-room-open-remark">备注</label>
@@ -11517,7 +11813,7 @@
       </div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" type="button" onclick="closeModal('modal-adjustment-room-open')">取消</button>
+      <button class="btn btn-outline" type="button" onclick="closeModal('modal-adjustment-room-open')">取消</button>
       <button class="btn btn-primary" type="button" onclick="saveAdjustmentRoomOpenModal()">保存</button>
     </div>
   </div>
@@ -11668,7 +11964,8 @@
           <thead>
             <tr>
               <th class="col-center srf-col-pick"><input type="checkbox" id="adjustment-holiday-confirm-checkall" onchange="toggleAdjustmentHolidayConfirmAll(this.checked)"></th>
-              <th class="col-center">Date</th><th class="col-center">Day</th><th class="col-center">节次</th><th class="col-center">Week</th>
+              <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+              <th class="col-center">Date</th><th class="col-center">星期</th><th class="col-center">节次</th><th class="col-center">周次</th>
               <th class="col-center">Course Code</th><th class="col-left">课程班名称</th>
               <!-- 教师仅姓名；Staff ID 独立列放右方 -->
               <th class="col-center">教师</th><th class="col-center">Staff ID</th>
@@ -11697,7 +11994,8 @@
           <thead>
             <tr>
               <th class="col-index">序号</th>
-              <th class="col-center">Date</th><th class="col-center">Day</th><th class="col-center">节次</th><th class="col-center">Week</th>
+              <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+              <th class="col-center">Date</th><th class="col-center">星期</th><th class="col-center">节次</th><th class="col-center">周次</th>
               <th>课程班名称</th><th>课程组</th><th>任课教师</th><th>Venue</th>
               <th class="col-center">补课申请状态</th>
             </tr>
@@ -11857,15 +12155,19 @@
                   </tr>
                   <tr>
                     <!-- 列序：Week 在 Date 左（产品要求） -->
-                    <th class="col-center adj-detail-sub-prev">Week</th>
+                    <!-- 原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留 -->
+                    <th class="col-center adj-detail-sub-prev">周次</th>
                     <th class="col-center adj-detail-sub-prev">Date</th>
-                    <th class="col-center adj-detail-sub-prev">Day</th>
+                    <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                    <th class="col-center adj-detail-sub-prev">星期</th>
                     <th class="col-center adj-detail-sub-prev">Time</th>
                     <th class="col-center adj-detail-sub-prev">Lecturer</th>
                     <th class="col-center adj-detail-sub-prev">Venue</th>
-                    <th class="col-center adj-detail-to-split adj-detail-sub-new">Week</th>
+                    <!-- 原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留 -->
+                    <th class="col-center adj-detail-to-split adj-detail-sub-new">周次</th>
                     <th class="col-center adj-detail-sub-new">Date</th>
-                    <th class="col-center adj-detail-sub-new">Day</th>
+                    <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                    <th class="col-center adj-detail-sub-new">星期</th>
                     <th class="col-center adj-detail-sub-new">Time</th>
                     <th class="col-center adj-detail-sub-new">Lecturer</th>
                     <th class="col-center adj-detail-sub-new">Venue</th>
@@ -11930,7 +12232,8 @@
                     <select class="input input-sm" id="adjustment-batch-time-week-to" onchange="onAdjustmentBatchWeekdayFieldChange('time')"></select>
                   </div>
                   <div class="adj-batch-weekday-field adj-batch-weekday-field-wide">
-                    <label>Day</label>
+                    <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                    <label>星期</label>
                     <select id="adjustment-batch-time-weekdays" multiple hidden></select>
                     <div id="adjustment-batch-time-weekdays-mount"></div>
                   </div>
@@ -11958,7 +12261,8 @@
                     <select class="input input-sm" id="adjustment-batch-timeTarget-week-to" onchange="onAdjustmentBatchWeekdayFieldChange('timeTarget')"></select>
                   </div>
                   <div class="adj-batch-weekday-field adj-batch-weekday-field-wide">
-                    <label>Day</label>
+                    <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+                    <label>星期</label>
                     <select id="adjustment-batch-timeTarget-weekdays" multiple hidden></select>
                     <div id="adjustment-batch-timeTarget-weekdays-mount"></div>
                   </div>
@@ -12308,8 +12612,8 @@
       </div>
       <div class="picker-table-footer student-picker-table-footer" id="abcp-picker-footer">
         <span id="abcp-picker-count">共 0 条</span>
-        <!-- 弃用分页。原因：选课抽屉课程班列表全量展示，不需要分页 -->
-        <div class="pagination" id="abcp-picker-pagination" hidden></div>
+        <!-- 弃用「不分页」。原因：产品要求第一步课程班、第二步课表安排列表补分页 -->
+        <div class="pagination" id="abcp-picker-pagination"></div>
       </div>
     </div>
     <div class="modal-foot">
@@ -12383,7 +12687,8 @@
     </div>
     <div class="modal-body schedule-detail-main schedule-time-room-preview-body">
       <div class="schedule-time-room-preview-toolbar">
-        <label class="schedule-scope-label" for="srpv-weekday">Day</label>
+        <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
+        <label class="schedule-scope-label" for="srpv-weekday">星期</label>
         <select class="input input-sm" id="srpv-weekday" onchange="onScheduleTimeRoomPreviewWeekdayChange()"></select>
         <span class="form-hint">占用按当前排课周次显示</span>
       </div>
@@ -12392,7 +12697,8 @@
         <div class="schedule-room-filter-grid schedule-room-timetable-filter-grid">
           <div class="srf-item"><label for="srpv-room">Venue</label><input class="input input-sm" id="srpv-room" type="text" placeholder="教室名称"></div>
           <div class="srf-item">
-            <label>楼栋</label>
+            <!-- 原「楼栋」。原因：统一英文 Block（确认8） -->
+            <label>Block</label>
             <div class="clo-multiselect" id="srpv-building-multiselect">
               <button type="button" class="clo-multiselect-trigger input input-sm" id="srpv-building-btn" onclick="toggleScheduleTimeRoomPreviewMsDropdown('building', event)">
                 <span class="clo-multiselect-display placeholder" id="srpv-building-display">全部</span>
@@ -12416,7 +12722,8 @@
             </div>
           </div>
           <div class="srf-item">
-            <label>场地类型</label>
+            <!-- 原「场地类型」。原因：统一英文 Venue Type（确认8） -->
+            <label>Venue Type</label>
             <div class="clo-multiselect" id="srpv-venue-type-multiselect">
               <button type="button" class="clo-multiselect-trigger input input-sm" id="srpv-venue-type-btn" onclick="toggleScheduleTimeRoomPreviewVenueTypeDropdown(event)">
                 <span class="clo-multiselect-display placeholder" id="srpv-venue-type-display">全部</span>
@@ -12536,7 +12843,8 @@
         <div class="srf-item srf-item-room-select"><label>教室</label><select class="input input-sm" id="srf-room"></select></div>
         <div class="srf-item srf-item-room-input"><label>教室</label><input class="input input-sm" id="srf-room-text" type="text" placeholder="请输入教室名称"></div>
         <div class="srf-item">
-          <label>楼栋</label>
+          <!-- 原「楼栋」。原因：统一英文 Block（确认8） -->
+          <label>Block</label>
           <select class="input input-sm srf-native-select" id="srf-building"></select>
           <div class="clo-multiselect srf-approve-ms" id="srf-building-ms">
             <button type="button" class="clo-multiselect-trigger input input-sm" onclick="toggleScheduleApproveRoomMs('building', event)">
@@ -12564,7 +12872,8 @@
           </div>
         </div>
         <div class="srf-item">
-          <label>场地类型</label>
+          <!-- 原「场地类型」。原因：统一英文 Venue Type（确认8） -->
+          <label>Venue Type</label>
           <div class="clo-multiselect" id="srf-type-multiselect">
             <button type="button" class="clo-multiselect-trigger input input-sm" id="srf-type-btn" onclick="toggleScheduleRoomTypeFilterDropdown(event)">
               <span class="clo-multiselect-display placeholder" id="srf-type-display">全部</span>
@@ -12595,7 +12904,8 @@
           </div>
           <div class="srf-item srf-item-classroom-type">
             <!-- 原 label「Venue Type」。原因：与表头「教室类型」统一 -->
-            <label>教室类型</label>
+            <!-- 原「教室类型」。原因：统一英文 Classroom Type，细于 Venue Type（确认8） -->
+            <label>Classroom Type</label>
             <div class="clo-multiselect" id="srf-classroom-type-multiselect">
               <button type="button" class="clo-multiselect-trigger input input-sm" id="srf-classroom-type-btn" onclick="toggleScheduleRoomClassroomTypeFilterDropdown(event)">
                 <span class="clo-multiselect-display placeholder" id="srf-classroom-type-display">全部</span>
@@ -12648,11 +12958,14 @@
             <tr>
               <th class="col-center srf-col-pick" aria-label="选择"></th>
               <th class="col-center srf-col-room">教室</th>
-              <th class="col-center">楼栋</th>
+              <!-- 原「楼栋」。原因：统一英文 Block（确认8） -->
+              <th class="col-center">Block</th>
               <th class="col-center">楼层</th>
               <th class="col-center">有效座位数</th>
-              <th class="col-center">场地类型</th>
-              <th class="col-center">教室类型</th>
+              <!-- 原「场地类型」。原因：统一英文 Venue Type（确认8） -->
+              <th class="col-center">Venue Type</th>
+              <!-- 原「教室类型」。原因：统一英文 Classroom Type，细于 Venue Type（确认8） -->
+              <th class="col-center">Classroom Type</th>
               <th class="col-center">桌椅类型</th>
               <th class="col-center">教室设备</th>
               <th class="col-center">教室软件</th>

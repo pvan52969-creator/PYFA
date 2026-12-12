@@ -16,7 +16,7 @@ const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const OUT_ROOT = path.join(ROOT, '参考文档', '3、排课管理');
 const RENDER = path.join(__dirname, 'render-md-schedule-prd-docx.mjs');
-const VER = '20261209V0';
+const VER = '20261212V1';
 const SKIP_TIME = process.argv.includes('--skip-time-setting');
 const DO_RENDER = process.argv.includes('--render');
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7);

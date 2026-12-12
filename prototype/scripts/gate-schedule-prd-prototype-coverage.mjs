@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const DOC = path.join(ROOT, '参考文档', '3、排课管理');
-const VER = '20261209V0';
+const VER = '20261212V1';
 const fails = [];
 
 function sliceSection(id) {
@@ -58,7 +58,7 @@ function prdNames(mdPath) {
 const STATIC = [
   ['page-schedule-time', path.join(DOC, '02_排课表时间', '01_按入学批次排', `按入学批次排${VER}`, `按入学批次排${VER}.md`)],
   ['page-schedule-teacher', path.join(DOC, '02_排课表时间', '02_按教师排', `按教师排${VER}`, `按教师排${VER}.md`)],
-  ['page-adjustment-room-open', path.join(DOC, '06_调课管理', '01_教室开放时间设置', `教室开放时间设置${VER}`, `教室开放时间设置${VER}.md`)]
+  ['page-adjustment-room-open', path.join(DOC, '05_调课管理', '01_教室开放时间设置', `教室开放时间设置${VER}`, `教室开放时间设置${VER}.md`)]
 ];
 
 let staticHit = 0;
@@ -75,7 +75,7 @@ for (const [sid, md] of STATIC) {
 const cov = staticTot ? staticHit / staticTot : 0;
 if (cov < 0.95) fails.push(`STATIC coverage ${cov.toFixed(2)} < 0.95`);
 
-const density = fs.readFileSync(path.join(DOC, '05_课表查询', '02_课表密度查询', `课表密度查询${VER}`, `课表密度查询${VER}.md`), 'utf8');
+const density = fs.readFileSync(path.join(DOC, '04_课表查询', '02_课表密度查询', `课表密度查询${VER}`, `课表密度查询${VER}.md`), 'utf8');
 for (const k of ['HANDWRITTEN_DENSITY', '学生课表密度', '教师课表密度', '学年学期', '学生学号', '教师工号']) {
   if (!density.includes(k)) fails.push(`DENSITY missing ${k}`);
 }
@@ -87,7 +87,7 @@ for (const k of ['HANDWRITTEN_JOINT', 'modal-schedule-joint-mode', '按入学批
 }
 
 const timeBk = fs.readFileSync(path.join(DOC, '02_排课表时间', '00_排课表时间详情', `排课表时间详情${VER}`, `排课表时间详情${VER}.md`), 'utf8');
-const roomBk = fs.readFileSync(path.join(DOC, '04_排课表教室', '00_排课表教室详情', `排课表教室详情${VER}`, `排课表教室详情${VER}.md`), 'utf8');
+const roomBk = fs.readFileSync(path.join(DOC, '03_排课表教室', '00_排课表教室详情', `排课表教室详情${VER}`, `排课表教室详情${VER}.md`), 'utf8');
 for (const k of ['查看冲突', '设置场地类型', '撤销全部课程', 'P01-CTX-TIME']) {
   if (!timeBk.includes(k)) fails.push(`TIME booklet missing ${k}`);
 }

@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const OUT_ROOT = path.join(ROOT, '参考文档', '3、排课管理');
 const RENDER = path.join(__dirname, 'render-md-schedule-prd-docx.mjs');
-const VER = '20261209V0';
+const VER = '20261212V1';
 const DO_RENDER = process.argv.includes('--render');
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7);
 
@@ -565,7 +565,7 @@ function bookletPaths(phase) {
     const dir = path.join(OUT_ROOT, '02_排课表时间', '00_排课表时间详情', `排课表时间详情${VER}`);
     return { dir, md: path.join(dir, `排课表时间详情${VER}.md`), title: '排课表时间详情' };
   }
-  const dir = path.join(OUT_ROOT, '04_排课表教室', '00_排课表教室详情', `排课表教室详情${VER}`);
+  const dir = path.join(OUT_ROOT, '03_排课表教室', '00_排课表教室详情', `排课表教室详情${VER}`);
   return { dir, md: path.join(dir, `排课表教室详情${VER}.md`), title: '排课表教室详情' };
 }
 
@@ -573,7 +573,7 @@ function appendixEmbed(bookletMd, phase) {
   const title = phase === 'time' ? '排课表时间详情' : '排课表教室详情';
   const src = phase === 'time'
     ? `参考文档/3、排课管理/02_排课表时间/00_排课表时间详情/排课表时间详情${VER}/排课表时间详情${VER}.md`
-    : `参考文档/3、排课管理/04_排课表教室/00_排课表教室详情/排课表教室详情${VER}/排课表教室详情${VER}.md`;
+    : `参考文档/3、排课管理/03_排课表教室/00_排课表教室详情/排课表教室详情${VER}/排课表教室详情${VER}.md`;
   // 内嵌从「## 0.」起，去掉成册文首注释
   const body = bookletMd.replace(/^<!--[\s\S]*?-->\s*/, '');
   return `

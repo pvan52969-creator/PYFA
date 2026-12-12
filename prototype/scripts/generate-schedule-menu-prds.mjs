@@ -20,7 +20,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const OUT_ROOT = path.join(ROOT, '参考文档', '3、排课管理');
 const STYLE_BASE = path.join(ROOT, '参考文档', '0、模板', '开课计划20260915V3-样式基线.docx');
-const VER = '20261209V0';
+const VER = '20261212V1';
 const DATE = '2026-12-09';
 
 const DOC_NS = `xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:mo="http://schemas.microsoft.com/office/mac/office/2008/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:mv="urn:schemas-microsoft-com:mac:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" xmlns:wpi="http://schemas.microsoft.com/office/word/2010/wordprocessingInk" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" mc:Ignorable="w14 wp14"`;
@@ -506,7 +506,7 @@ ${indexRows.join('\n')}
 node scripts/generate-schedule-menu-prds.mjs
 \`\`\`
 `;
-  fs.writeFileSync(path.join(OUT_ROOT, 'README-V0索引.md'), indexMd, 'utf8');
+  fs.writeFileSync(path.join(OUT_ROOT, 'README-V1索引.md'), indexMd, 'utf8');
   console.log('Menus delivered:', deliverMenus.length, '/ total defs:', MENUS.length, '(skipped auto-schedule:', MENUS.length - deliverMenus.length, ')');
 }
 

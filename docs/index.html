@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
-  <meta name="portal-build" content="07216f1">
+  <meta name="portal-build" content="69e6889">
 </head>
 <body>
 <div id="sch-detail-boot-loading" class="sch-detail-boot-loading" aria-live="polite" aria-busy="true">
@@ -253,7 +253,7 @@
               <div class="portal-app-grid" id="portal-app-grid"></div>
             </div> --> <!-- 原单区块展示全部应用，改 Basic Service / 教学运行 分组 -->
           </div>
-          <div class="portal-build-version" aria-label="原型版本" title="git 07216f1">1212排课</div>
+          <div class="portal-build-version" aria-label="原型版本" title="git 69e6889">1212排课2</div>
         </div>
       </div>
     </section>
@@ -4831,7 +4831,8 @@
           <div class="schedule-query-fields">
             <div class="schedule-query-field">
               <label for="schedule-intake-tt-term">学年学期</label>
-              <input class="input input-sm" id="schedule-intake-tt-term" readonly placeholder="—">
+              <!-- 原只读学年学期：<input class="input input-sm" id="schedule-intake-tt-term" readonly placeholder="—"> 原因：产品要求课表查询可切换学年学期 -->
+              <select class="input input-sm" id="schedule-intake-tt-term" onchange="onScheduleTimetableQueryTermChange(this.value)"></select>
             </div>
             <div class="schedule-query-field">
               <!-- 原因：选项为「专业名 · 入学批次」，实际选的是专业批次，非纯入学批次 -->
@@ -4891,7 +4892,8 @@
           <div class="schedule-query-fields">
             <div class="schedule-query-field">
               <label for="schedule-teacher-tt-term">学年学期</label>
-              <input class="input input-sm" id="schedule-teacher-tt-term" readonly placeholder="—">
+              <!-- 原只读学年学期：<input class="input input-sm" id="schedule-teacher-tt-term" readonly placeholder="—"> 原因：产品要求课表查询可切换学年学期 -->
+              <select class="input input-sm" id="schedule-teacher-tt-term" onchange="onScheduleTimetableQueryTermChange(this.value)"></select>
             </div>
             <div class="schedule-query-field">
               <label for="schedule-teacher-tt-teacher">教师</label>
@@ -4932,7 +4934,8 @@
           <div class="schedule-query-fields">
             <div class="schedule-query-field">
               <label for="schedule-student-tt-term">学年学期</label>
-              <input class="input input-sm" id="schedule-student-tt-term" readonly placeholder="—">
+              <!-- 原只读学年学期：<input class="input input-sm" id="schedule-student-tt-term" readonly placeholder="—"> 原因：产品要求课表查询可切换学年学期 -->
+              <select class="input input-sm" id="schedule-student-tt-term" onchange="onScheduleTimetableQueryTermChange(this.value)"></select>
             </div>
             <div class="schedule-query-field">
               <label for="schedule-student-tt-student">学生</label>
@@ -4975,7 +4978,8 @@
           <div class="schedule-query-fields">
             <div class="schedule-query-field">
               <label for="schedule-course-tt-term">学年学期</label>
-              <input class="input input-sm" id="schedule-course-tt-term" readonly placeholder="—">
+              <!-- 原只读学年学期：<input class="input input-sm" id="schedule-course-tt-term" readonly placeholder="—"> 原因：产品要求课表查询可切换学年学期 -->
+              <select class="input input-sm" id="schedule-course-tt-term" onchange="onScheduleTimetableQueryTermChange(this.value)"></select>
             </div>
             <div class="schedule-query-field">
               <label for="schedule-course-tt-course">课程班</label>
@@ -5016,7 +5020,8 @@
           <div class="schedule-query-fields">
             <div class="schedule-query-field">
               <label for="schedule-room-tt-term">学年学期</label>
-              <input class="input input-sm" id="schedule-room-tt-term" readonly placeholder="—">
+              <!-- 原只读学年学期：<input class="input input-sm" id="schedule-room-tt-term" readonly placeholder="—"> 原因：产品要求课表查询可切换学年学期 -->
+              <select class="input input-sm" id="schedule-room-tt-term" onchange="onScheduleTimetableQueryTermChange(this.value)"></select>
             </div>
             <div class="schedule-query-field">
               <label for="schedule-room-tt-room">Venue</label>
@@ -5052,7 +5057,8 @@
           <div class="schedule-query-fields">
             <div class="schedule-query-field">
               <label for="schedule-term-tt-term">学年学期</label>
-              <input class="input input-sm" id="schedule-term-tt-term" readonly placeholder="—">
+              <!-- 原只读学年学期：<input class="input input-sm" id="schedule-term-tt-term" readonly placeholder="—"> 原因：产品要求课表查询可切换学年学期 -->
+              <select class="input input-sm" id="schedule-term-tt-term" onchange="onScheduleTimetableQueryTermChange(this.value)"></select>
             </div>
             <div class="schedule-query-field">
               <label for="schedule-term-tt-f-code">课号</label>
@@ -5179,7 +5185,8 @@
           <div class="schedule-query-fields schedule-query-fields-wide">
             <div class="schedule-query-field">
               <label for="schedule-time-tt-term">学年学期</label>
-              <input class="input input-sm" id="schedule-time-tt-term" readonly placeholder="—">
+              <!-- 原只读学年学期：<input class="input input-sm" id="schedule-time-tt-term" readonly placeholder="—"> 原因：产品要求课表查询可切换学年学期 -->
+              <select class="input input-sm" id="schedule-time-tt-term" onchange="onScheduleTimetableQueryTermChange(this.value)"></select>
             </div>
             <div class="schedule-query-field">
               <!-- 原「Week」。原因：中文统一「周次」类，英文名 Week（确认9）；「排课周次」保留 -->

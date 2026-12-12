@@ -79281,7 +79281,8 @@ function renderScheduleIntakeNoScheduleList(programmeKey, intake) {
   const mount = document.getElementById('schedule-intake-tt-no-schedule');
   const body = document.getElementById('schedule-intake-tt-no-schedule-body');
   if (!mount || !body) return;
-  const rows = getScheduleNoScheduleTasksForBatch(programmeKey, intake);
+  // 不排课课程同样只看课表查询所选学期
+  const rows = filterScheduleTasksByTimetableQueryTerm(getScheduleNoScheduleTasksForBatch(programmeKey, intake));
   mount.hidden = !rows.length;
   if (!rows.length) {
     body.innerHTML = '';
@@ -83195,6 +83196,83 @@ function getScheduleQueryTerm() {
     || getSelectedScheduleTimeSettingTerm();
 }
 
+/** 课表查询页所选学年学期（七个页签共用一份）；空串=用默认查询学期 getScheduleQueryTerm() */
+let scheduleTimetableQueryTermCode = '';
+
+/** 课表查询七个页签的学年学期下拉 id */
+const SCHEDULE_TT_QUERY_TERM_SELECT_IDS = [
+  'schedule-term-tt-term', 'schedule-intake-tt-term', 'schedule-teacher-tt-term', 'schedule-student-tt-term',
+  'schedule-course-tt-term', 'schedule-room-tt-term', 'schedule-time-tt-term'
+];
+
+/**
+ * 课表查询当前学年学期码。示例：未切换时返回默认查询学期 '202604'；切到 2025/09 后返回 '202509'。
+ * @returns {string}
+ */
+function getScheduleTimetableQueryTermCode() {
+  return scheduleTimetableQueryTermCode || getScheduleQueryTerm();
+}
+
+/**
+ * 任务是否属于课表查询所选学期。
+ * 任务没有 termCode 时视为默认查询学期的数据（演示数据兼容），切到其它学期时不显示。
+ */
+function isScheduleTaskInTimetableQueryTerm(task, selected, defaultTerm) {
+  // selected / defaultTerm 由调用方一次算好传入：getScheduleQueryTerm 要遍历全部学期配置，逐条任务重算会卡死页面
+  const sel = selected != null ? selected : getScheduleTimetableQueryTermCode();
+  const code = String(task?.termCode || '').trim();
+  if (!code) return sel === (defaultTerm != null ? defaultTerm : getScheduleQueryTerm());
+  return code === sel;
+}
+
+/** 按课表查询所选学期过滤任务列表（处理效果：只留所选学期的排课，切学期后各页签只看该学期） */
+function filterScheduleTasksByTimetableQueryTerm(tasks) {
+  const list = tasks || [];
+  if (!list.length) return [];
+  const defaultTerm = getScheduleQueryTerm();
+  const selected = scheduleTimetableQueryTermCode || defaultTerm;
+  return list.filter(t => isScheduleTaskInTimetableQueryTerm(t, selected, defaultTerm));
+}
+
+/** 填充七个页签的学年学期下拉（全部学期，无「全部」），选中值为当前所选学期 */
+function ensureScheduleTimetableQueryTermSelects() {
+  const terms = typeof getScheduleTermCodes === 'function' ? getScheduleTermCodes() : [];
+  const cur = getScheduleTimetableQueryTermCode();
+  SCHEDULE_TT_QUERY_TERM_SELECT_IDS.forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel || sel.tagName !== 'SELECT') return;
+    // formatCourseTermDisplay：学期码转展示文案，如 '202604' → '2026/04'
+    sel.innerHTML = terms.map(code =>
+      `<option value="${escapeHtml(code)}">${escapeHtml(formatCourseTermDisplay(code))}</option>`
+    ).join('');
+    sel.value = terms.includes(cur) ? cur : (terms[terms.length - 1] || '');
+    if (typeof syncSearchableSelectLabel === 'function') syncSearchableSelectLabel(sel, true);
+  });
+}
+
+/**
+ * 切换课表查询学年学期：七个页签同步，并按新学期重刷当前页签
+ * （选对象候选按新学期重建，原选对象不在新学期时自动清空）。
+ * @param {string} code 学期码，如 '202509'
+ */
+function onScheduleTimetableQueryTermChange(code) {
+  const next = String(code || '').trim();
+  scheduleTimetableQueryTermCode = next === getScheduleQueryTerm() ? '' : next;
+  ensureScheduleTimetableQueryTermSelects();
+  switchScheduleTimetableQueryTab(scheduleTimetableQueryTab || 'term');
+}
+
+/**
+ * 重置时把学年学期恢复为默认查询学期。
+ * @returns {boolean} 学期是否发生变化（变化时调用方需重刷页签以重建候选）
+ */
+function resetScheduleTimetableQueryTermToDefault() {
+  const changed = !!scheduleTimetableQueryTermCode;
+  scheduleTimetableQueryTermCode = '';
+  ensureScheduleTimetableQueryTermSelects();
+  return changed;
+}
+
 /**
  * 课表查询渲染：对齐排时间详情格子（只读）。
  * 弃用原 schedule-tt-multicol rowspan 表。原因：产品要求参考详情 .schedule-timetable-scroll 改造。
@@ -83400,7 +83478,7 @@ function renderScheduleIntakeTimetableGrid() {
     // 原因：筛选项实际为专业批次
     // if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择入学批次</span>';
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择专业批次</span>';
-    renderScheduleTimetableView('schedule-intake-tt-grid', getScheduleQueryTerm(), []);
+    renderScheduleTimetableView('schedule-intake-tt-grid', getScheduleTimetableQueryTermCode(), []);
     renderScheduleIntakeNoScheduleList('', '');
     return;
   }
@@ -83415,7 +83493,8 @@ function renderScheduleIntakeTimetableGrid() {
    * 弃用：仅 getScheduleTasksForBatch + schedulable。原因：会把排教室垫片课（MEC922–925 等）
    * 一并画进查询格，同节叠出排时间侧栏没有的多门卡。
    */
-  const batchTasks = getScheduleTasksForBatch(programmeKey, intake);
+  // const batchTasks = getScheduleTasksForBatch(programmeKey, intake); // 原不分学期
+  const batchTasks = filterScheduleTasksByTimetableQueryTerm(getScheduleTasksForBatch(programmeKey, intake));
   const tasks = typeof getScheduleTimeArrangeScopeTasks === 'function'
     ? getScheduleTimeArrangeScopeTasks(batchTasks)
     : batchTasks.filter(isScheduleTaskSchedulable);
@@ -83425,23 +83504,21 @@ function renderScheduleIntakeTimetableGrid() {
     const weekNote = week ? ` · 第 <strong>${escapeHtml(week)}</strong> 周` : '';
     hint.innerHTML = `<span class="legend-item">${escapeHtml(m?.nameZh || programmeKey)} · ${escapeHtml(formatIntakeDisplay(intake))} · 共 <strong>${tasks.length}</strong> 门 · 已排 <strong>${scheduled.length}</strong> 门${weekNote}</span>`;
   }
-  renderScheduleTimetableView('schedule-intake-tt-grid', getScheduleQueryTerm(), scheduled, { week });
+  renderScheduleTimetableView('schedule-intake-tt-grid', getScheduleTimetableQueryTermCode(), scheduled, { week });
   renderScheduleIntakeNoScheduleList(programmeKey, intake);
 }
 
 function renderScheduleIntakeTimetablePage() {
   rebuildScheduleTermSelects();
-  const termEl = document.getElementById('schedule-intake-tt-term');
-  if (termEl) {
-    const term = getActiveOfferingTermSetting();
-    termEl.value = term ? formatCourseTermDisplay(term.termCode) : '';
-  }
+  // 原只读写入开课学期：const term = getActiveOfferingTermSetting(); termEl.value = formatCourseTermDisplay(...)
+  // 原因：学年学期改为可切换下拉（七个页签共用所选学期）
+  ensureScheduleTimetableQueryTermSelects();
   renderScheduleTimetableFieldBar('schedule-intake-tt-fields');
   ensureScheduleGlobalDemo();
   if (!ensureScheduleTasksFromOffering()) {
     const hint = document.getElementById('schedule-intake-tt-hint');
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">暂无课程数据，请先在开课管理中完成开课计划</span>';
-    renderScheduleTimetableView('schedule-intake-tt-grid', getScheduleQueryTerm(), []);
+    renderScheduleTimetableView('schedule-intake-tt-grid', getScheduleTimetableQueryTermCode(), []);
     renderScheduleIntakeNoScheduleList('', '');
     return;
   }
@@ -83452,7 +83529,7 @@ function renderScheduleIntakeTimetablePage() {
     // 原因：筛选项实际为专业批次
     // if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择入学批次并点击查询</span>';
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择专业批次并点击查询</span>';
-    renderScheduleTimetableView('schedule-intake-tt-grid', getScheduleQueryTerm(), []);
+    renderScheduleTimetableView('schedule-intake-tt-grid', getScheduleTimetableQueryTermCode(), []);
     renderScheduleIntakeNoScheduleList('', '');
   }
 }
@@ -83468,7 +83545,8 @@ function getScheduleTimetableQueryVisibleTasks() {
     : (getScheduleTaskRows() || []).filter(t =>
       typeof isScheduleTaskSchedulable !== 'function' || isScheduleTaskSchedulable(t)
     );
-  return base.filter(taskHasBatchTime);
+  // return base.filter(taskHasBatchTime); // 原不分学期。原因：学年学期可切换，只看所选学期
+  return filterScheduleTasksByTimetableQueryTerm(base.filter(taskHasBatchTime));
 }
 
 function getScheduleTimetableTeacherOptions() {
@@ -83514,7 +83592,7 @@ function renderScheduleTeacherTimetableGrid() {
   const hint = document.getElementById('schedule-teacher-tt-hint');
   if (!scheduleTeacherTimetableKey) {
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择教师</span>';
-    renderScheduleTimetableView('schedule-teacher-tt-grid', getScheduleQueryTerm(), []);
+    renderScheduleTimetableView('schedule-teacher-tt-grid', getScheduleTimetableQueryTermCode(), []);
     return;
   }
   const week = getScheduleTimetableWeekFilter('schedule-teacher-tt-week');
@@ -83528,22 +83606,20 @@ function renderScheduleTeacherTimetableGrid() {
     const weekNote = week ? ` · 第 <strong>${escapeHtml(week)}</strong> 周` : '';
     hint.innerHTML = `<span class="legend-item">${escapeHtml(teacherName)}（${escapeHtml(teacherId)}） · 已排 <strong>${tasks.length}</strong> 门${weekNote}</span>`;
   }
-  renderScheduleTimetableView('schedule-teacher-tt-grid', getScheduleQueryTerm(), tasks, { week, context: 'teacher' });
+  renderScheduleTimetableView('schedule-teacher-tt-grid', getScheduleTimetableQueryTermCode(), tasks, { week, context: 'teacher' });
 }
 
 function renderScheduleTeacherTimetablePage() {
   rebuildScheduleTermSelects();
-  const termEl = document.getElementById('schedule-teacher-tt-term');
-  if (termEl) {
-    const term = getActiveOfferingTermSetting();
-    termEl.value = term ? formatCourseTermDisplay(term.termCode) : '';
-  }
+  // 原只读写入开课学期：const term = getActiveOfferingTermSetting(); termEl.value = formatCourseTermDisplay(...)
+  // 原因：学年学期改为可切换下拉（七个页签共用所选学期）
+  ensureScheduleTimetableQueryTermSelects();
   renderScheduleTimetableFieldBar('schedule-teacher-tt-fields');
   ensureScheduleGlobalDemo();
   if (!ensureScheduleTasksFromOffering()) {
     const hint = document.getElementById('schedule-teacher-tt-hint');
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">暂无课程数据，请先在开课管理中完成开课计划</span>';
-    renderScheduleTimetableView('schedule-teacher-tt-grid', getScheduleQueryTerm(), []);
+    renderScheduleTimetableView('schedule-teacher-tt-grid', getScheduleTimetableQueryTermCode(), []);
     return;
   }
   rebuildScheduleTeacherTimetableSelect();
@@ -83551,7 +83627,7 @@ function renderScheduleTeacherTimetablePage() {
   else {
     const hint = document.getElementById('schedule-teacher-tt-hint');
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择教师并点击查询</span>';
-    renderScheduleTimetableView('schedule-teacher-tt-grid', getScheduleQueryTerm(), []);
+    renderScheduleTimetableView('schedule-teacher-tt-grid', getScheduleTimetableQueryTermCode(), []);
   }
 }
 
@@ -83667,14 +83743,14 @@ function renderScheduleStudentTimetableGrid() {
   scheduleTimetableCardContext = 'student';
   if (!scheduleStudentTimetableKey) {
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择学生</span>';
-    renderScheduleTimetableView('schedule-student-tt-grid', getScheduleQueryTerm(), [], { context: 'student' });
+    renderScheduleTimetableView('schedule-student-tt-grid', getScheduleTimetableQueryTermCode(), [], { context: 'student' });
     return;
   }
   const week = getScheduleTimetableWeekFilter('schedule-student-tt-week');
   const stu = getScheduleStudentDemoRows().find(s => s.id === scheduleStudentTimetableKey);
   if (!stu) {
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">未找到学生</span>';
-    renderScheduleTimetableView('schedule-student-tt-grid', getScheduleQueryTerm(), [], { context: 'student' });
+    renderScheduleTimetableView('schedule-student-tt-grid', getScheduleTimetableQueryTermCode(), [], { context: 'student' });
     return;
   }
   // 按该生所在开课小组过滤节次（A 组生不看 B 组卡）
@@ -83686,23 +83762,21 @@ function renderScheduleStudentTimetableGrid() {
     const cohortNote = stu.cohort ? ` · ${escapeHtml(stu.cohort)}组` : '';
     hint.innerHTML = `<span class="legend-item">${escapeHtml(stu.name)}（${escapeHtml(stu.id)}）· ${escapeHtml(stu.programmeName)} · ${escapeHtml(formatIntakeDisplay(stu.intake))}${cohortNote} · 已排 <strong>${tasks.length}</strong> 门${weekNote}</span>`;
   }
-  renderScheduleTimetableView('schedule-student-tt-grid', getScheduleQueryTerm(), tasks, { week, context: 'student' });
+  renderScheduleTimetableView('schedule-student-tt-grid', getScheduleTimetableQueryTermCode(), tasks, { week, context: 'student' });
 }
 
 function renderScheduleStudentTimetablePage() {
   rebuildScheduleTermSelects();
-  const termEl = document.getElementById('schedule-student-tt-term');
-  if (termEl) {
-    const term = getActiveOfferingTermSetting();
-    termEl.value = term ? formatCourseTermDisplay(term.termCode) : '';
-  }
+  // 原只读写入开课学期：const term = getActiveOfferingTermSetting(); termEl.value = formatCourseTermDisplay(...)
+  // 原因：学年学期改为可切换下拉（七个页签共用所选学期）
+  ensureScheduleTimetableQueryTermSelects();
   scheduleTimetableCardContext = 'student';
   renderScheduleTimetableFieldBar('schedule-student-tt-fields');
   ensureScheduleGlobalDemo();
   if (!ensureScheduleTasksFromOffering()) {
     const hint = document.getElementById('schedule-student-tt-hint');
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">暂无课程数据，请先在开课管理中完成开课计划</span>';
-    renderScheduleTimetableView('schedule-student-tt-grid', getScheduleQueryTerm(), [], { context: 'student' });
+    renderScheduleTimetableView('schedule-student-tt-grid', getScheduleTimetableQueryTermCode(), [], { context: 'student' });
     return;
   }
   rebuildScheduleStudentTimetableSelect();
@@ -83710,7 +83784,7 @@ function renderScheduleStudentTimetablePage() {
   else {
     const hint = document.getElementById('schedule-student-tt-hint');
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择学生并点击查询</span>';
-    renderScheduleTimetableView('schedule-student-tt-grid', getScheduleQueryTerm(), [], { context: 'student' });
+    renderScheduleTimetableView('schedule-student-tt-grid', getScheduleTimetableQueryTermCode(), [], { context: 'student' });
   }
 }
 
@@ -83776,7 +83850,7 @@ function renderScheduleCourseTimetableGrid() {
   if (!scheduleCourseTimetableKey) {
     // if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择课程</span>';
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择课程班</span>';
-    renderScheduleTimetableView('schedule-course-tt-grid', getScheduleQueryTerm(), []);
+    renderScheduleTimetableView('schedule-course-tt-grid', getScheduleTimetableQueryTermCode(), []);
     return;
   }
   const week = getScheduleTimetableWeekFilter('schedule-course-tt-week');
@@ -83792,22 +83866,20 @@ function renderScheduleCourseTimetableGrid() {
     const weekNote = week ? ` · 第 <strong>${escapeHtml(week)}</strong> 周` : '';
     hint.innerHTML = `<span class="legend-item">${escapeHtml(formatScheduleCourseCode(code))} ${escapeHtml(name)} · 已排 <strong>${tasks.length}</strong> 条记录${weekNote}</span>`;
   }
-  renderScheduleTimetableView('schedule-course-tt-grid', getScheduleQueryTerm(), tasks, { week });
+  renderScheduleTimetableView('schedule-course-tt-grid', getScheduleTimetableQueryTermCode(), tasks, { week });
 }
 
 function renderScheduleCourseTimetablePage() {
   rebuildScheduleTermSelects();
-  const termEl = document.getElementById('schedule-course-tt-term');
-  if (termEl) {
-    const term = getActiveOfferingTermSetting();
-    termEl.value = term ? formatCourseTermDisplay(term.termCode) : '';
-  }
+  // 原只读写入开课学期：const term = getActiveOfferingTermSetting(); termEl.value = formatCourseTermDisplay(...)
+  // 原因：学年学期改为可切换下拉（七个页签共用所选学期）
+  ensureScheduleTimetableQueryTermSelects();
   renderScheduleTimetableFieldBar('schedule-course-tt-fields');
   ensureScheduleGlobalDemo();
   if (!ensureScheduleTasksFromOffering()) {
     const hint = document.getElementById('schedule-course-tt-hint');
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">暂无课程数据，请先在开课管理中完成开课计划</span>';
-    renderScheduleTimetableView('schedule-course-tt-grid', getScheduleQueryTerm(), []);
+    renderScheduleTimetableView('schedule-course-tt-grid', getScheduleTimetableQueryTermCode(), []);
     return;
   }
   rebuildScheduleCourseTimetableSelect();
@@ -83816,7 +83888,7 @@ function renderScheduleCourseTimetablePage() {
     const hint = document.getElementById('schedule-course-tt-hint');
     // if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择课程并点击查询</span>';
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择课程班并点击查询</span>';
-    renderScheduleTimetableView('schedule-course-tt-grid', getScheduleQueryTerm(), []);
+    renderScheduleTimetableView('schedule-course-tt-grid', getScheduleTimetableQueryTermCode(), []);
   }
 }
 
@@ -83867,7 +83939,7 @@ function renderScheduleRoomTimetableGrid() {
   const hint = document.getElementById('schedule-room-tt-hint');
   if (!scheduleRoomTimetableKey) {
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择教室</span>';
-    renderScheduleTimetableView('schedule-room-tt-grid', getScheduleQueryTerm(), []);
+    renderScheduleTimetableView('schedule-room-tt-grid', getScheduleTimetableQueryTermCode(), []);
     return;
   }
   const week = getScheduleTimetableWeekFilter('schedule-room-tt-week');
@@ -83876,22 +83948,20 @@ function renderScheduleRoomTimetableGrid() {
     const weekNote = week ? ` · 第 <strong>${escapeHtml(week)}</strong> 周` : '';
     hint.innerHTML = `<span class="legend-item">${escapeHtml(scheduleRoomTimetableKey)} · 已排 <strong>${tasks.length}</strong> 门${weekNote}</span>`;
   }
-  renderScheduleTimetableView('schedule-room-tt-grid', getScheduleQueryTerm(), tasks, { room: scheduleRoomTimetableKey, week });
+  renderScheduleTimetableView('schedule-room-tt-grid', getScheduleTimetableQueryTermCode(), tasks, { room: scheduleRoomTimetableKey, week });
 }
 
 function renderScheduleRoomTimetablePage() {
   rebuildScheduleTermSelects();
-  const termEl = document.getElementById('schedule-room-tt-term');
-  if (termEl) {
-    const term = getActiveOfferingTermSetting();
-    termEl.value = term ? formatCourseTermDisplay(term.termCode) : '';
-  }
+  // 原只读写入开课学期：const term = getActiveOfferingTermSetting(); termEl.value = formatCourseTermDisplay(...)
+  // 原因：学年学期改为可切换下拉（七个页签共用所选学期）
+  ensureScheduleTimetableQueryTermSelects();
   renderScheduleTimetableFieldBar('schedule-room-tt-fields');
   ensureScheduleGlobalDemo();
   if (!ensureScheduleTasksFromOffering()) {
     const hint = document.getElementById('schedule-room-tt-hint');
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">暂无课程数据，请先在开课管理中完成开课计划</span>';
-    renderScheduleTimetableView('schedule-room-tt-grid', getScheduleQueryTerm(), []);
+    renderScheduleTimetableView('schedule-room-tt-grid', getScheduleTimetableQueryTermCode(), []);
     return;
   }
   rebuildScheduleRoomTimetableSelect();
@@ -83899,7 +83969,7 @@ function renderScheduleRoomTimetablePage() {
   else {
     const hint = document.getElementById('schedule-room-tt-hint');
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择教室并点击查询</span>';
-    renderScheduleTimetableView('schedule-room-tt-grid', getScheduleQueryTerm(), []);
+    renderScheduleTimetableView('schedule-room-tt-grid', getScheduleTimetableQueryTermCode(), []);
   }
 }
 
@@ -83935,11 +84005,12 @@ function getScheduleSlotDateLabel(termStart, weeks, weekday) {
 }
 
 function buildScheduleTimeTimetableRows() {
-  const term = getActiveOfferingTermSetting();
-  const termLabel = term ? formatCourseTermDisplay(term.termCode) : '当前学期';
-  const termStart = getScheduleTermStartDate();
+  // 原取开课学期 getActiveOfferingTermSetting()。原因：学年学期可切换
+  const ttTerm = getScheduleTimetableQueryTermCode();
+  const termLabel = ttTerm ? formatCourseTermDisplay(ttTerm) : '当前学期';
+  const termStart = getScheduleTermStartDate(ttTerm);
   const rows = [];
-  getScheduleTaskRows().filter(taskHasBatchTime).forEach(task => {
+  filterScheduleTasksByTimetableQueryTerm(getScheduleTaskRows()).filter(taskHasBatchTime).forEach(task => {
     const unitCode = getProgrammeSchoolCode(task.programmeKey);
     const teacherId = getScheduleTaskTeacherId(task);
     const offerUnit = unitCode;
@@ -84035,7 +84106,7 @@ function rebuildScheduleTimeTimetableFilterOptions() {
   const periodSel = document.getElementById('schedule-time-tt-f-period');
   if (periodSel) {
     const cur = periodSel.value;
-    const periods = ensureSchedulePeriods(getScheduleQueryTerm());
+    const periods = ensureSchedulePeriods(getScheduleTimetableQueryTermCode());
     periodSel.innerHTML = '<option value="">全部</option>' +
       periods.map(p => `<option value="${p.periodNo}">第${p.periodNo}节</option>`).join('');
     periodSel.value = cur;
@@ -84299,9 +84370,10 @@ function renderScheduleTermTimetableStackedHtml(items, limit) {
  * 人数是该学时下全部上课组人数之和（如 A组 31 + B组 31 = 62），组名本身不带人数。
  */
 function buildScheduleTermTimetableRows() {
-  const termCode = getActiveOfferingTermSetting()?.termCode || '';
+  // 原取开课学期。原因：学年学期可切换，只出所选学期的排课
+  const termCode = getScheduleTimetableQueryTermCode();
   const rows = [];
-  (typeof getScheduleTaskRows === 'function' ? getScheduleTaskRows() : [])
+  filterScheduleTasksByTimetableQueryTerm(typeof getScheduleTaskRows === 'function' ? getScheduleTaskRows() : [])
     .filter(t => typeof taskHasBatchTime !== 'function' || taskHasBatchTime(t))
     .forEach(task => {
       const code = String(task?.code || '').trim();
@@ -84620,11 +84692,9 @@ function renderScheduleTermTimetableTable() {
 
 function renderScheduleTermTimetablePage() {
   rebuildScheduleTermSelects();
-  const termEl = document.getElementById('schedule-term-tt-term');
-  if (termEl) {
-    const term = getActiveOfferingTermSetting();
-    termEl.value = term ? formatCourseTermDisplay(term.termCode) : '';
-  }
+  // 原只读写入开课学期：const term = getActiveOfferingTermSetting(); termEl.value = formatCourseTermDisplay(...)
+  // 原因：学年学期改为可切换下拉（七个页签共用所选学期）
+  ensureScheduleTimetableQueryTermSelects();
   const tbody = document.getElementById('schedule-term-tt-body');
   ensureScheduleGlobalDemo();
   if (!ensureScheduleTasksFromOffering()) {
@@ -84649,8 +84719,8 @@ function renderScheduleTimeTimetableTable() {
   const tbody = document.getElementById('schedule-time-tt-body');
   const hint = document.getElementById('schedule-time-tt-hint');
   if (!tbody) return;
-  const term = getActiveOfferingTermSetting();
-  const termLabel = term ? formatCourseTermDisplay(term.termCode) : '当前学期';
+  const ttTerm = getScheduleTimetableQueryTermCode();
+  const termLabel = ttTerm ? formatCourseTermDisplay(ttTerm) : '当前学期';
   if (!scheduleTimeTimetableQueried) {
     scheduleTimeTimetableFilteredRows = [];
     resetListExportCheckAll('schedule-time-tt-check-all');
@@ -84693,11 +84763,9 @@ function renderScheduleTimeTimetableTable() {
 
 function renderScheduleTimeTimetablePage() {
   rebuildScheduleTermSelects();
-  const termEl = document.getElementById('schedule-time-tt-term');
-  if (termEl) {
-    const term = getActiveOfferingTermSetting();
-    termEl.value = term ? formatCourseTermDisplay(term.termCode) : '';
-  }
+  // 原只读写入开课学期：const term = getActiveOfferingTermSetting(); termEl.value = formatCourseTermDisplay(...)
+  // 原因：学年学期改为可切换下拉（七个页签共用所选学期）
+  ensureScheduleTimetableQueryTermSelects();
   const tbody = document.getElementById('schedule-time-tt-body');
   const hint = document.getElementById('schedule-time-tt-hint');
   ensureScheduleGlobalDemo();
@@ -84715,12 +84783,12 @@ function getScheduleTimetableTasksByKind(kind) {
   if (kind === 'intake') {
     if (!scheduleIntakeTimetableKey) return [];
     const [programmeKey, intake] = scheduleIntakeTimetableKey.split('|');
-    return getScheduleTasksForBatch(programmeKey, intake).filter(taskHasBatchTime);
+    return filterScheduleTasksByTimetableQueryTerm(getScheduleTasksForBatch(programmeKey, intake)).filter(taskHasBatchTime);
   }
   if (kind === 'teacher') {
     if (!scheduleTeacherTimetableKey) return [];
     const teacherId = scheduleTeacherTimetableKey;
-    return getScheduleTaskRows().filter(t =>
+    return filterScheduleTasksByTimetableQueryTerm(getScheduleTaskRows()).filter(t =>
       taskHasScheduleTeacher(t, teacherId) && taskHasBatchTime(t)
     );
   }
@@ -84728,16 +84796,17 @@ function getScheduleTimetableTasksByKind(kind) {
     if (!scheduleStudentTimetableKey) return [];
     const stu = getScheduleStudentDemoRows().find(s => s.id === scheduleStudentTimetableKey);
     if (!stu) return [];
-    return getScheduleTasksForBatch(stu.programmeKey, stu.intake).filter(taskHasBatchTime);
+    return filterScheduleTasksByTimetableQueryTerm(getScheduleTasksForBatch(stu.programmeKey, stu.intake)).filter(taskHasBatchTime);
   }
   if (kind === 'course') {
     if (!scheduleCourseTimetableKey) return [];
     // 课程班课表：key 为 task.id（原先按课号过滤）
     // return getScheduleTaskRows().filter(t => t.code === scheduleCourseTimetableKey && taskHasBatchTime(t));
-    return getScheduleTaskRows().filter(t => t.id === scheduleCourseTimetableKey && taskHasBatchTime(t));
+    return filterScheduleTasksByTimetableQueryTerm(getScheduleTaskRows()).filter(t => t.id === scheduleCourseTimetableKey && taskHasBatchTime(t));
   }
-  if (kind === 'room') return getScheduleTasksForRoom(scheduleRoomTimetableKey);
-  return getScheduleTaskRows().filter(taskHasBatchTime);
+  // 导出取数同样按课表查询所选学期过滤
+  if (kind === 'room') return filterScheduleTasksByTimetableQueryTerm(getScheduleTasksForRoom(scheduleRoomTimetableKey));
+  return filterScheduleTasksByTimetableQueryTerm(getScheduleTaskRows()).filter(taskHasBatchTime);
 }
 
 function getScheduleTimetableKindLabel(kind) {
@@ -85475,6 +85544,8 @@ function exportScheduleTimetableDataRows(kind, tasks) {
 }
 
 function resetScheduleTimetableQuery(kind) {
+  // 重置也把学年学期恢复为默认查询学期；学期变了需重刷页签以重建候选
+  const termChanged = resetScheduleTimetableQueryTermToDefault();
   const term = getScheduleQueryTerm();
   if (kind === 'term') {
     ['schedule-term-tt-f-code', 'schedule-term-tt-f-name', 'schedule-term-tt-f-group',
@@ -85486,6 +85557,7 @@ function resetScheduleTimetableQuery(kind) {
     });
     scheduleTermTimetableQueried = false;
     renderScheduleTermTimetableTable();
+    if (termChanged) switchScheduleTimetableQueryTab(kind);
     return;
   }
   if (kind === 'time') {
@@ -85499,6 +85571,7 @@ function resetScheduleTimetableQuery(kind) {
     });
     scheduleTimeTimetableQueried = false;
     renderScheduleTimeTimetableTable();
+    if (termChanged) switchScheduleTimetableQueryTab(kind);
     return;
   }
   const cfg = {
@@ -85527,6 +85600,7 @@ function resetScheduleTimetableQuery(kind) {
   if (hint) hint.innerHTML = `<span class="legend-item text-muted">${escapeHtml(cfg[4])}</span>`;
   renderScheduleTimetableView(cfg[3], term, []);
   if (kind === 'intake') renderScheduleIntakeNoScheduleList('', '');
+  if (termChanged) switchScheduleTimetableQueryTab(kind);
 }
 
 

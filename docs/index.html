@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
-  <meta name="portal-build" content="ea84a74">
+  <meta name="portal-build" content="15d65fc">
 </head>
 <body>
 <div id="sch-detail-boot-loading" class="sch-detail-boot-loading" aria-live="polite" aria-busy="true">
@@ -253,7 +253,7 @@
               <div class="portal-app-grid" id="portal-app-grid"></div>
             </div> --> <!-- 原单区块展示全部应用，改 Basic Service / 教学运行 分组 -->
           </div>
-          <div class="portal-build-version" aria-label="原型版本" title="git ea84a74">1212排课3</div>
+          <div class="portal-build-version" aria-label="原型版本" title="git 15d65fc">1217公假日停课</div>
         </div>
       </div>
     </section>
@@ -6518,6 +6518,12 @@
 
     <!-- ═══ 调课管理 · 公假日停课 ═══ -->
     <section class="page-list page adjustment-page" id="page-adjustment-holiday">
+      <!-- 进页加载态：对齐排课 sch-detail-boot（转圈+文案），避免种子未完成时老师干等白屏 -->
+      <div id="adjustment-holiday-page-loading" class="adj-page-boot-loading" hidden aria-live="polite" aria-busy="false">
+        <div class="adj-page-boot-spinner" aria-hidden="true"></div>
+        <div class="adj-page-boot-title">公假日停课加载中…</div>
+        <div class="adj-page-boot-sub">正在准备假日与停课数据</div>
+      </div>
       <!-- 弃用 page-header（公假日停课标题+副标题）。原因：产品要求去掉页头，保留 Tab/列表 -->
       <!--
       <div class="page-header">
@@ -6598,9 +6604,17 @@
         <div class="card schedule-card">
           <div class="schedule-tt-export-actions schedule-tt-export-bar adjustment-apply-actions">
             <div class="adj-teacher-list-actions-left">
-              <!-- 弃用「公假日停课确认」主入口。原因：校历假日启用后自动停课，不再勾选课节确认 -->
+              <!-- 弃用「公假日停课确认」人事勾选入口。原因：改为调课来源待办「停课确认」抽屉 -->
               <!-- <button class="btn btn-primary btn-sm" type="button" onclick="openAdjustmentHolidayConfirmModal()">公假日停课确认</button> -->
-              <button class="btn btn-primary btn-sm" type="button" onclick="openAdjustmentHolidayModal()">新增公假日停课</button>
+              <!-- 停课确认：仅调课来源待办；角标=管理页所选学期待确认数 -->
+              <!-- 停课确认 / 新增：均白底描边（原停课确认曾用主色，按产品改回白底） -->
+              <button class="btn btn-outline btn-sm adj-holiday-suspend-confirm-btn" type="button"
+                id="adjustment-holiday-suspend-confirm-btn"
+                onclick="openAdjustmentHolidaySuspendConfirmDrawer()"
+                title="确认调课来源课堂是否因公假日停课">
+                停课确认<span class="adj-holiday-suspend-confirm-badge" id="adjustment-holiday-suspend-confirm-badge" hidden>0</span>
+              </button>
+              <button class="btn btn-outline btn-sm" type="button" onclick="openAdjustmentHolidayModal()">新增公假日停课</button>
               <button class="btn btn-outline btn-sm" type="button" id="adjustment-holiday-enable-all-btn"
                 onclick="enableAllAdjustmentHolidaysForCurrentTerm()" title="仅当前学期可一键启用未启用的公假日">一键启用</button>
             </div>
@@ -11949,43 +11963,115 @@
   </div>
 </div>
 
-<!-- 抽屉：公假日停课确认（对接人事系统） -->
-<div class="modal-overlay modal-drawer" id="modal-adjustment-holiday-confirm">
-  <div class="modal modal-lg">
-    <div class="modal-head"><h3>公假日停课确认</h3><button class="modal-close" type="button" onclick="closeModal('modal-adjustment-holiday-confirm')">×</button></div>
+<!-- 弃用：人事公假日勾选停课确认抽屉。原因：改为调课来源「停课确认」待办抽屉 -->
+<!--
+<div class="modal-overlay modal-drawer" id="modal-adjustment-holiday-confirm">...</div>
+-->
+
+<!-- 抽屉：公假日停课确认（调课来源待办；数据量大用抽屉） -->
+<div class="modal-overlay modal-drawer" id="modal-adjustment-holiday-suspend-confirm">
+  <div class="modal modal-lg modal-adjustment-holiday-suspend-confirm">
+    <div class="modal-head">
+      <h3>停课确认</h3>
+      <button class="modal-close" type="button" onclick="closeAdjustmentHolidaySuspendConfirmDrawer()">×</button>
+    </div>
     <div class="modal-body">
-      <div class="schedule-query-row" style="margin-bottom:12px">
-        <div class="schedule-query-fields">
-          <div class="schedule-query-field">
-            <label for="adjustment-holiday-confirm-date">公假日名称</label>
-            <select class="input input-sm" id="adjustment-holiday-confirm-date" onchange="queryAdjustmentHolidayConfirmSlots()"></select>
+      <!-- 保留 schedule-query-card 布局类；抽屉内用 CSS 去掉 card 底框。
+           首行对齐表头：课号/课程组/Week/Date；折叠行补 Day/Time/Venue/教师/假日/共同授课/联动组（参考调课左侧） -->
+      <div class="card schedule-query-card adj-holiday-suspend-confirm-query">
+        <div class="schedule-query-row">
+          <div class="schedule-query-fields">
+            <div class="schedule-query-field">
+              <label for="adj-hol-suspend-f-code">课号</label>
+              <input class="input input-sm" id="adj-hol-suspend-f-code" placeholder="课号"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentHolidaySuspendConfirm();}">
+            </div>
+            <div class="schedule-query-field">
+              <label for="adj-hol-suspend-f-group">课程组</label>
+              <input class="input input-sm" id="adj-hol-suspend-f-group" placeholder="课程组"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentHolidaySuspendConfirm();}">
+            </div>
+            <!-- 对齐调课左侧「周次」/表头 Week -->
+            <div class="schedule-query-field">
+              <label for="adj-hol-suspend-f-week">Week</label>
+              <select class="input input-sm" id="adj-hol-suspend-f-week">
+                <option value="">全部</option>
+              </select>
+            </div>
+            <div class="schedule-query-field">
+              <label for="adj-hol-suspend-f-date">Date</label>
+              <input type="hidden" id="adj-hol-suspend-f-date" value="">
+              <button type="button" class="input input-sm adj-pick-btn is-empty" id="adj-hol-suspend-f-date-btn"
+                onclick="openAdjFilterDatePicker('adj-hol-suspend-f-date', event)">选择日期</button>
+            </div>
+            <div class="schedule-query-more">
+              <!-- 对齐调课左侧折叠：星期 / Venue；表头另有 Time -->
+              <div class="schedule-query-field">
+                <label for="adj-hol-suspend-f-day">Day</label>
+                <select class="input input-sm" id="adj-hol-suspend-f-day">
+                  <option value="">全部</option>
+                </select>
+              </div>
+              <div class="schedule-query-field">
+                <label for="adj-hol-suspend-f-time">Time</label>
+                <input class="input input-sm" id="adj-hol-suspend-f-time" placeholder="如 10:00"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentHolidaySuspendConfirm();}">
+              </div>
+              <div class="schedule-query-field">
+                <label for="adj-hol-suspend-f-venue">Venue</label>
+                <select class="input input-sm" id="adj-hol-suspend-f-venue">
+                  <option value="">全部</option>
+                </select>
+              </div>
+              <div class="schedule-query-field">
+                <!-- 对齐课表查询·教师：输入工号或姓名联想，选项文案「姓名（工号）」 -->
+                <label for="adj-hol-suspend-f-teacher">授课教师</label>
+                <select class="input input-sm" id="adj-hol-suspend-f-teacher"
+                  data-ss-suggest="1" data-ss-clearable="1" placeholder="输入工号或姓名搜索"></select>
+              </div>
+              <div class="schedule-query-field">
+                <label for="adj-hol-suspend-f-holiday">停课假日名称</label>
+                <input class="input input-sm" id="adj-hol-suspend-f-holiday" placeholder="停课假日名称"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentHolidaySuspendConfirm();}">
+              </div>
+              <!-- 对齐学期课表表头：共同授课课号 / 联动组 -->
+              <div class="schedule-query-field">
+                <label for="adj-hol-suspend-f-shared">共同授课课号</label>
+                <input class="input input-sm" id="adj-hol-suspend-f-shared" placeholder="共同授课课号"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentHolidaySuspendConfirm();}">
+              </div>
+              <div class="schedule-query-field">
+                <label for="adj-hol-suspend-f-link">联动组</label>
+                <input class="input input-sm" id="adj-hol-suspend-f-link" placeholder="联动组"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();queryAdjustmentHolidaySuspendConfirm();}">
+              </div>
+            </div>
+          </div>
+          <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryAdjustmentHolidaySuspendConfirm()">查询</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="resetAdjustmentHolidaySuspendConfirmQuery()">重置</button>
+            <button class="schedule-query-fold-toggle" type="button" aria-expanded="false" aria-label="展开筛选"
+              onclick="toggleScheduleQueryMore(this)"><span class="schedule-query-fold-caret" aria-hidden="true"></span></button>
           </div>
         </div>
-        <div class="schedule-query-actions">
-          <button class="btn btn-primary btn-sm" type="button" onclick="queryAdjustmentHolidayConfirmSlots()">查询课表</button>
-        </div>
       </div>
-      <div class="legend-bar" id="adjustment-holiday-confirm-hint"></div>
+      <div class="legend-bar" id="adjustment-holiday-suspend-confirm-hint"></div>
       <div class="table-scroll">
-        <table class="data-table compact">
+        <!-- 不用 adjustment-table（会冻列）；用带表内框线的专用表，字段口径对齐学期课表 -->
+        <table class="data-table compact adj-holiday-suspend-confirm-table">
           <thead>
-            <tr>
-              <th class="col-center srf-col-pick"><input type="checkbox" id="adjustment-holiday-confirm-checkall" onchange="toggleAdjustmentHolidayConfirmAll(this.checked)"></th>
-              <!-- 原「Day」。原因：中文统一「星期」，英文名 Day（确认9） -->
-              <th class="col-center">Date</th><th class="col-center">星期</th><th class="col-center">节次</th><th class="col-center">周次</th>
-              <th class="col-center">Course Code</th><th class="col-left">课程班名称</th>
-              <!-- 教师仅姓名；Staff ID 独立列放右方 -->
-              <th class="col-center">教师</th><th class="col-center">Staff ID</th>
-              <th class="col-left">课程组</th><th class="col-center">Venue</th>
-            </tr>
+            <!-- 表头由 renderAdjustmentHolidaySuspendConfirmHead 渲染（可排序）；序号不参与排序 -->
+            <tr id="adjustment-holiday-suspend-confirm-head"></tr>
           </thead>
-          <tbody id="adjustment-holiday-confirm-body"></tbody>
+          <tbody id="adjustment-holiday-suspend-confirm-body"></tbody>
         </table>
       </div>
+      <div class="pagination" id="adjustment-holiday-suspend-confirm-pagination"></div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" type="button" onclick="closeModal('modal-adjustment-holiday-confirm')">取消</button>
-      <button class="btn btn-primary" type="button" onclick="submitAdjustmentHolidayConfirm()">确认停课</button>
+      <button class="btn btn-outline" type="button" onclick="closeAdjustmentHolidaySuspendConfirmDrawer()">关闭</button>
+      <button class="btn btn-outline" type="button" onclick="submitAdjustmentHolidaySuspendConfirmSkip()">不停课确认</button>
+      <button class="btn btn-primary" type="button" onclick="submitAdjustmentHolidaySuspendConfirmStop()">停课确认</button>
     </div>
   </div>
 </div>

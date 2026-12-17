@@ -29,7 +29,7 @@
 | 05.04 | 调课管理 | 调课申请审批 | Adjustment Approval | `page-adjustment-approval` | 调课申请审批20261212V1 |
 | 05.05 | 调课管理 | 调课申请管理 | Adjustment Admin | `page-adjustment-admin` | 调课申请管理20261212V1 |
 | 05.06 | 调课管理 | 调课申请记录 | Adjustment Records | `page-adjustment-record` | 调课申请记录20261212V1 |
-| 05.07 | 调课管理 | 公假日停课 | Holiday Suspension | `page-adjustment-holiday` | 公假日停课20261212V1 |
+| 05.07 | 调课管理 | 公假日停课 | Holiday Suspension | `page-adjustment-holiday` | 公假日停课20261217V2（现行；V1 见同目录 公假日停课20261212V1） |
 | 05.08 | 调课管理 | 批量调课管理 | Batch Adjustment | `page-adjustment-batch` | 批量调课管理20261212V1 |
 
 ## 全局约定

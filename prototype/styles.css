@@ -9174,6 +9174,169 @@ input#group-assign-recorded-hours {
 .adj-apply-title-item:focus-within .slt-info-popover {
   display: block;
 }
+/* 公假日停课进页加载态：对齐排课「排课界面加载中…」视觉，盖住主内容区（侧栏可点走） */
+.adj-page-boot-loading {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--sidebar-w, 220px);
+  z-index: 80;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  background: #eef2f7;
+  color: #334155;
+  font-size: 14px;
+}
+.adj-page-boot-loading.is-open,
+#page-adjustment-holiday.is-booting > .adj-page-boot-loading {
+  display: flex;
+}
+.adj-page-boot-loading[hidden] {
+  display: none !important;
+}
+.adj-page-boot-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #cbd5e1;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: adj-page-boot-spin .8s linear infinite;
+}
+.adj-page-boot-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+}
+.adj-page-boot-sub {
+  font-size: 12px;
+  color: #64748b;
+}
+@keyframes adj-page-boot-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 公假日停课 · 停课确认按钮角标 */
+.adj-holiday-suspend-confirm-btn {
+  position: relative;
+}
+.adj-holiday-suspend-confirm-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: #e11d48;
+  vertical-align: middle;
+}
+.adj-holiday-suspend-confirm-badge[hidden] {
+  display: none !important;
+}
+/* 原 960px 偏窄，「上课时间地点」等长字段易换行；加宽后优先单行展示 */
+#modal-adjustment-holiday-suspend-confirm .modal-adjustment-holiday-suspend-confirm {
+  width: min(1280px, 96vw);
+  max-width: 96vw;
+}
+#modal-adjustment-holiday-suspend-confirm .modal-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* 分页贴底后仍留一点空隙（相对 modal-foot） */
+  padding-bottom: 16px;
+}
+/* 抽屉内筛选：去掉 .card 白底描边，仅作表上补充筛选（对齐 table 核心列） */
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-query {
+  margin-bottom: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  flex-shrink: 0;
+  overflow: visible;
+}
+/* 授课教师输入联想候选不被抽屉裁切 */
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-query .ss-wrap.is-open {
+  z-index: 60;
+}
+#modal-adjustment-holiday-suspend-confirm .legend-bar {
+  flex-shrink: 0;
+}
+/* 表区吃满中间剩余高度，分页沉到 modal-body 底部。
+   原 max-height:min(52vh,480px) 会让短列表时分页悬在中部，已弃用。 */
+#modal-adjustment-holiday-suspend-confirm .table-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  /* max-height: min(52vh, 480px); */
+  overflow: auto;
+  border-radius: var(--radius, 8px);
+}
+#modal-adjustment-holiday-suspend-confirm .pagination {
+  margin-top: auto;
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+/* 停课确认表：表内完整框线 + 四角圆角；小组/时间场地教师可换行堆叠 */
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius, 8px);
+  overflow: hidden;
+}
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table th,
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table td {
+  border: 1px solid var(--border);
+  white-space: normal;
+  vertical-align: middle;
+}
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table th + th,
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table td + td {
+  border-left-width: 0;
+}
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table tbody tr td {
+  border-top-width: 0;
+}
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table thead tr:first-child th:first-child {
+  border-top-left-radius: var(--radius, 8px);
+}
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table thead tr:first-child th:last-child {
+  border-top-right-radius: var(--radius, 8px);
+}
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: var(--radius, 8px);
+}
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: var(--radius, 8px);
+}
+/* 课程组/授课教师等多行堆叠；默认左对齐，带 col-center 时居中（课程组、授课教师） */
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table td.adj-holiday-suspend-confirm-lines {
+  line-height: 1.45;
+  white-space: normal;
+  text-align: left;
+}
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table td.col-center.adj-holiday-suspend-confirm-lines {
+  text-align: center;
+}
+/* nowrap 须盖过上方 table td { white-space:normal }（选择器多一层 td/th，否则 Time 会在「-」处断成两行） */
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table th.adj-holiday-suspend-confirm-nowrap,
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table td.adj-holiday-suspend-confirm-nowrap {
+  white-space: nowrap;
+}
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table th.th-sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
 /* Pending Replacement 页签右侧：待补大节次数量角标 */
 .adj-makeup-pending-badge {
   display: inline-flex;
@@ -11701,6 +11864,7 @@ input#group-assign-recorded-hours {
   background: #f1f5f9;
   color: #64748b;
 }
+/* Time 列：调课申请竖排钟点（可溢出可见，左侧表宽可控） */
 #modal-adjustment-apply .adj-slot-col-period {
   white-space: nowrap;
   font-size: 11px;
@@ -11710,7 +11874,20 @@ input#group-assign-recorded-hours {
   padding-right: 4px;
   line-height: 1.2;
 }
-/* 起止钟点竖排：10:00 AM / | / 11:00 AM */
+/* 停课确认 Time：整段单行（例 10:00 AM-12:00 PM）；white-space 再写一次以防被 table td 规则盖掉 */
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table td.adj-slot-col-period,
+#modal-adjustment-holiday-suspend-confirm .adj-holiday-suspend-confirm-table th.adj-slot-col-period {
+  white-space: nowrap;
+  font-size: 11px;
+  width: 1%;
+  min-width: 9.5em;
+  max-width: none;
+  padding-left: 6px;
+  padding-right: 6px;
+  line-height: 1.3;
+  overflow: visible;
+}
+/* 起止钟点竖排：仅调课申请左侧 Time（停课确认已改为单行） */
 #modal-adjustment-apply .adj-slot-period-text {
   margin: 0;
   display: inline-flex;
@@ -11732,6 +11909,8 @@ input#group-assign-recorded-hours {
   opacity: 0.55;
   transform: scale(0.75, 0.85);
 }
+/* 弃用停课确认 .adj-slot-period-text 竖排。原因：产品要求 Time 单行不换行 */
+/* #modal-adjustment-holiday-suspend-confirm .adj-slot-period-text { flex-direction: column; ... } */
 /* 左侧列表「操作」列：拆分/合并与 Time 分离 */
 #modal-adjustment-apply .adj-slot-col-action {
   width: 1%;
@@ -15309,6 +15488,13 @@ code {
 }
 .schedule-term-tt-table td.schedule-term-tt-time-place .schedule-term-tt-time-line + .schedule-term-tt-time-line {
   margin-top: 6px;
+}
+/* 上课时间地点行末来源：（排）/（调），弱化以免抢时段正文 */
+.schedule-term-tt-table td.schedule-term-tt-time-place .schedule-term-tt-source {
+  margin-left: 2px;
+  color: var(--text-muted, #8a94a6);
+  font-weight: 400;
+  white-space: nowrap;
 }
 /* 查询页详情同款格子：补齐 .schedule-detail-main 作用域下的表头/左轴/节次样式 */
 .main .page.schedule-tt-query-page.active > .tab-panel.active .schedule-timetable-grid {

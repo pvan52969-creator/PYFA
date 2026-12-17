@@ -351,6 +351,12 @@ const LIST_SORT_REFRESH = {
   adjustmentHolidayRecord: () => {
     if (typeof renderAdjustmentHolidayRecordPage === 'function') renderAdjustmentHolidayRecordPage();
   },
+  // 公假日停课确认抽屉：表头排序后刷新
+  adjustmentHolidaySuspendConfirm: () => {
+    if (typeof renderAdjustmentHolidaySuspendConfirmDrawer === 'function') {
+      renderAdjustmentHolidaySuspendConfirmDrawer();
+    }
+  },
   scheduleTime: () => {
     if (typeof renderScheduleTimePage === 'function') renderScheduleTimePage();
   },
@@ -526,6 +532,12 @@ const LIST_PAGE_REFRESH = {
   },
   adjustmentHolidayRecord: () => {
     if (typeof renderAdjustmentHolidayRecordPage === 'function') renderAdjustmentHolidayRecordPage();
+  },
+  // 公假日停课确认抽屉分页
+  adjustmentHolidaySuspendConfirm: () => {
+    if (typeof renderAdjustmentHolidaySuspendConfirmDrawer === 'function') {
+      renderAdjustmentHolidaySuspendConfirmDrawer();
+    }
   },
   // 排课表时间列表分页
   scheduleTime: () => { if (typeof renderScheduleTimePage === 'function') renderScheduleTimePage(); },
@@ -84131,13 +84143,15 @@ function rebuildScheduleTimeTimetableFilterOptions() {
 /* ═══════════════ 课表查询 · 学期课表（按安排列表） ═══════════════ */
 let scheduleTermTimetableQueried = false;
 let scheduleTermTimetableFilteredRows = [];
-// 序号 + 课号/班名/组/课程类型/学时类型/人数/教师/上课时间地点/批次/共同授课/联动组/多个负责人 = 13
+// 序号 + 课号/班名/组/课程类型/学时类型/人数/教师/上课时间地点/批次/共同授课/联动组/负责人 = 13
 // 弃用 13 列（周次/星期/节次/教室分列）。原因：合成上课时间地点，并在学时类型右侧加人数
 // const SCHEDULE_TERM_TT_COL_COUNT = 13;
 // 原因：产品要求学时类型左侧增加课程类型，列数 11 → 12
 // const SCHEDULE_TERM_TT_COL_COUNT = 11;
 // 原因：产品要求联动组右侧增加多个负责人，列数 12 → 13
 // const SCHEDULE_TERM_TT_COL_COUNT = 12;
+// 原因：产品要求负责人右侧增加来源列，列数 13 → 14（已弃用：改为挂在上课时间地点后方）
+// const SCHEDULE_TERM_TT_COL_COUNT = 14;
 const SCHEDULE_TERM_TT_COL_COUNT = 13;
 
 /**
@@ -84173,6 +84187,75 @@ function resolveScheduleTermTimetableHourTypeLabel(task, hourKey) {
     return formatScheduleHourTypeShortLabel(full) || full || '—';
   }
   return full.replace(/学时$/, '') || '—';
+}
+
+/**
+ * 学期课表：单节次「来源」文案。
+ * 处理效果：原排时间写入 →「排课」；调课审批写回（slot.fromAdjustmentId）→「调课」。
+ * 示例：无 fromAdjustmentId → 排课；有 adj-xxx → 调课
+ * @param {object} slot 节次
+ * @returns {'排课'|'调课'}
+ */
+function resolveScheduleTermTimetableSlotSource(slot) {
+  // 与批量调课选安排「来源」列同口径（isAdjustmentBatchSecondarySlot）
+  const secondary = typeof isAdjustmentBatchSecondarySlot === 'function'
+    ? isAdjustmentBatchSecondarySlot(slot)
+    : !!String(slot?.fromAdjustmentId || '').trim();
+  return secondary ? '调课' : '排课';
+}
+
+/**
+ * 弃用：组行来源汇总成「排课、调课」单独一列。
+ * 原因：产品改试挂在每条上课时间地点后方（排课）/（调课），混排一行看不清对应哪条时段。
+ */
+// function resolveScheduleTermTimetableRowSource(sourceSet) {
+//   const set = sourceSet instanceof Set ? sourceSet : new Set(sourceSet || []);
+//   const order = ['排课', '调课'];
+//   const list = order.filter(label => set.has(label));
+//   return list.join('、') || '排课';
+// }
+
+/**
+ * 学期课表：按星期/节次/教室/教师/来源折叠周次（来源不同不合并）。
+ * 处理效果：同周三第1节 Week1-14 排课与 Week15 调课各保留一条，便于行末标（排课）/（调课）。
+ * 示例：两条同槽异来源 → 仍输出 2 条 meeting（各自 weeks + source）
+ * @param {Array<{weekday:number,periodFrom:number,periodTo:number,room:string,teacher:string,weeks:*,source?:string}>} meetings
+ * @returns {Array<{weekday:number,periodFrom:number,periodTo:number,room:string,teacher:string,weeks:number[],source:string}>}
+ */
+function foldScheduleTermTimetableMeetingsWithSource(meetings) {
+  const buckets = new Map();
+  (meetings || []).forEach(meeting => {
+    const weekNumbers = Array.isArray(meeting.weeks) ? meeting.weeks : parseWeeksString(meeting.weeks);
+    const room = String(meeting.room || '').trim();
+    const teacher = String(meeting.teacher || '').trim();
+    const periodFrom = Number(meeting.periodFrom);
+    const periodTo = Number(meeting.periodTo || meeting.periodFrom);
+    const weekday = Number(meeting.weekday);
+    // 来源进 foldKey：排课与调课即使同槽也不并周
+    const source = String(meeting.source || '排课').trim() || '排课';
+    const foldKey = [weekday, periodFrom, periodTo, room, teacher, source].join('|');
+    if (!buckets.has(foldKey)) {
+      buckets.set(foldKey, { weekday, periodFrom, periodTo, room, teacher, source, weekSet: new Set() });
+    }
+    weekNumbers.forEach(week => {
+      const weekNumber = Number(week);
+      if (Number.isFinite(weekNumber) && weekNumber > 0) buckets.get(foldKey).weekSet.add(weekNumber);
+    });
+  });
+  return [...buckets.values()].map(bucket => ({
+    weekday: bucket.weekday,
+    periodFrom: bucket.periodFrom,
+    periodTo: bucket.periodTo,
+    room: bucket.room,
+    teacher: bucket.teacher,
+    source: bucket.source,
+    weeks: [...bucket.weekSet].sort((left, right) => left - right)
+  })).sort((left, right) =>
+    left.weekday - right.weekday
+    || left.periodFrom - right.periodFrom
+    || (left.weeks[0] || 0) - (right.weeks[0] || 0)
+    || String(left.source).localeCompare(String(right.source), 'zh-CN')
+  );
 }
 
 /**
@@ -84420,19 +84503,24 @@ function buildScheduleTermTimetableRows() {
               teacherStaffIds: resolveScheduleTermTimetableGroupTeacherStaffIds(task, section, groupId),
               meetings: [],
               seenSlots: new Set()
+              // 弃用 sourceSet。原因：来源改挂每条上课时间地点后方，不再汇总成单独列
+              // sourceSet: new Set()
             });
           }
           const bucket = buckets.get(key);
           const slotId = String(slot.id || `${wd}-${pf}-${slot.periodTo || pf}-${slot.weeks || ''}-${slot.room || ''}`);
           if (bucket.seenSlots.has(slotId)) return;
           bucket.seenSlots.add(slotId);
+          // 来源写入 meeting，供折叠后行末标（排课）/（调课）。示例：有 fromAdjustmentId → 调课
+          const source = resolveScheduleTermTimetableSlotSource(slot);
           bucket.meetings.push({
             weekday: wd,
             periodFrom: pf,
             periodTo: Number(slot.periodTo || pf) || pf,
             room: String(slot.room || task.location || '').trim(),
             teacher: '',
-            weeks: String(slot.weeks || task.weeks || '').trim()
+            weeks: String(slot.weeks || task.weeks || '').trim(),
+            source
           });
         });
       });
@@ -84445,13 +84533,21 @@ function buildScheduleTermTimetableRows() {
         );
       });
       buckets.forEach(bucket => {
-        const folded = typeof foldScheduleTermExportGroupMeetings === 'function'
-          ? foldScheduleTermExportGroupMeetings(bucket.meetings)
-          : bucket.meetings;
-        const timePlace = folded
-          .map(meeting => formatScheduleTermTimetableTimePlaceLine(termCode, meeting))
-          .filter(Boolean)
-          .join('\n') || '—';
+        // 弃用 foldScheduleTermExportGroupMeetings。原因：会丢掉 source，排课/调课同槽被并成一条
+        // const folded = typeof foldScheduleTermExportGroupMeetings === 'function'
+        //   ? foldScheduleTermExportGroupMeetings(bucket.meetings)
+        //   : bucket.meetings;
+        const folded = foldScheduleTermTimetableMeetingsWithSource(bucket.meetings);
+        // 每条时段带 source，渲染时行末加（排课）/（调课）
+        const timePlaceLines = folded
+          .map(meeting => {
+            const line = formatScheduleTermTimetableTimePlaceLine(termCode, meeting);
+            if (!line) return null;
+            return { line, source: meeting.source || '排课' };
+          })
+          .filter(Boolean);
+        // 兼容旧 timePlace 字符串（导出/其它若仍读该字段）
+        const timePlace = timePlaceLines.map(item => item.line).join('\n') || '—';
         const first = folded[0] || {};
         const firstWeeks = Array.isArray(first.weeks) ? first.weeks : parseWeeksString(first.weeks);
         const sortWeek = firstWeeks.length ? Number(firstWeeks[0]) || 999 : 999;
@@ -84466,10 +84562,13 @@ function buildScheduleTermTimetableRows() {
           teachers: bucket.teachers,
           teacherStaffIds: bucket.teacherStaffIds || [],
           timePlace,
+          timePlaceLines,
           batchLabels,
           sharedCode: sharedCode || '—',
           linkGroup: resolveScheduleTermTimetableLinkGroupLabel(task, bucket.hourKey),
           coordinators,
+          // 弃用行级 source 汇总列。原因：改挂上课时间地点后方
+          // source: resolveScheduleTermTimetableRowSource(bucket.sourceSet),
           weekday: Number(first.weekday) || 0,
           periodFrom: Number(first.periodFrom) || 0,
           // 上课时间地点排序：首条的星期 / 开始节次 / 起始周。示例：周一第1节第1周 → 01-01-001
@@ -84595,6 +84694,8 @@ const SCHEDULE_TERM_TT_SORT_COLUMNS = {
   linkGroup: { get: r => r.linkGroup || '' },
   // 负责人按顿号拼接文案排序
   coordinators: { get: r => (r.coordinators || []).join('、') }
+  // 弃用来源列排序。原因：来源改挂上课时间地点后方，不再单独一列
+  // source: { get: r => r.source || '' }
 };
 
 /**
@@ -84632,6 +84733,8 @@ function renderScheduleTermTimetableHead() {
     // 原因：产品要求联动组右侧增加负责人（展示文案去掉「多个」）
     // col('多个负责人', 'coordinators', true)
     col('负责人', 'coordinators', true)
+    // 弃用来源列。原因：改挂每条上课时间地点后方（排课）/（调课）
+    // col('来源', 'source', true)
   ].join('');
 }
 
@@ -84661,17 +84764,30 @@ function renderScheduleTermTimetableTable() {
   tbody.innerHTML = rows.map((r, idx) => {
     // 教师一行一个；批次一行一个，超过 5 个显示 ...，移入看全部
     // 弃用：周次/星期/节次/教室分列，以及教师顿号拼接。原因：已合成上课时间地点并按组拆行
-    // 每条上课时间单独一块，行距由样式拉开；不再用 <br> 贴在一起
-    const timePlaceHtml = String(r.timePlace || '—')
-      .split('\n')
-      .filter(line => line.trim())
-      .map(line => `<span class="schedule-term-tt-time-line">${escapeHtml(line)}</span>`)
-      .join('') || '—';
+    // 每条上课时间单独一块，行距由样式拉开；行末标（排课）/（调课）
+    // 弃用：仅 split timePlace 字符串。原因：需按条带上来源后缀
+    // const timePlaceHtml = String(r.timePlace || '—')
+    //   .split('\n')
+    //   .filter(line => line.trim())
+    //   .map(line => `<span class="schedule-term-tt-time-line">${escapeHtml(line)}</span>`)
+    //   .join('') || '—';
+    const timePlaceItems = Array.isArray(r.timePlaceLines) && r.timePlaceLines.length
+      ? r.timePlaceLines
+      : String(r.timePlace || '—').split('\n').filter(line => line.trim()).map(line => ({ line, source: '' }));
+    const timePlaceHtml = timePlaceItems.map(item => {
+      const src = String(item.source || '').trim();
+      // 行末简称：（排）=原排；（调）=调课写回。内部仍存「排课/调课」
+      const short = src === '调课' ? '调' : (src === '排课' ? '排' : '');
+      const suffix = short ? `<span class="schedule-term-tt-source">（${escapeHtml(short)}）</span>` : '';
+      return `<span class="schedule-term-tt-time-line">${escapeHtml(item.line || '')}${suffix}</span>`;
+    }).join('') || '—';
     const teacherHtml = renderScheduleTermTimetableStackedHtml(r.teachers);
     const batchHtml = renderScheduleTermTimetableStackedHtml(r.batchLabels, 5);
     // 负责人一人一行，与授课教师同口径
     const coordinatorHtml = renderScheduleTermTimetableStackedHtml(r.coordinators);
     const headcount = Number(r.headcount) > 0 ? String(r.headcount) : '—';
+    // 弃用来源列单元格。原因：已挂上课时间地点后方
+    // const sourceLabel = String(r.source || '排课').trim() || '排课';
     return `<tr>
     <td class="col-index">${idx + 1}</td>
     <td class="col-center">${escapeHtml(typeof formatScheduleCourseCode === 'function' ? formatScheduleCourseCode(r.code) : r.code)}</td>
@@ -88588,6 +88704,8 @@ function shouldEnhanceScheduleSearchableSelect(select) {
   if (select.hidden || select.hasAttribute('hidden')) return false;
   if (select.getAttribute('aria-hidden') === 'true') return false;
   if (select.closest('.ss-dropdown')) return false;
+  // 停课确认抽屉：授课教师需工号/姓名输入联想（对齐课表查询·教师；抽屉默认不增强 select）
+  if (select.id === 'adj-hol-suspend-f-teacher' && select.dataset.ssSuggest === '1') return true;
   if (isSearchableSelectModalScope(select)) return false;
   // 排教室 Day 提醒：原生短下拉即可，勿做成全宽可搜索
   if (select.id === 'schedule-room-day-banner-select'
@@ -96140,7 +96258,19 @@ initStatsTree();
 
 
 /* ═══════════════ 调课管理模块 ═══════════════ */
-const ADJUSTMENT_STORE = { seeded: false, requests: [], holidays: [], batchRecords: [], reqSeq: 1, holidaySeq: 1, batchSeq: 1 };
+const ADJUSTMENT_STORE = {
+  seeded: false,
+  requests: [],
+  holidays: [],
+  batchRecords: [],
+  // 公假日·调课来源待停课确认 / 已确认不停（键含假日范围+课节）
+  holidaySuspendPending: [],
+  holidaySuspendSkipped: [],
+  reqSeq: 1,
+  holidaySeq: 1,
+  batchSeq: 1,
+  holidaySuspendPendingSeq: 1
+};
 // 调课用户申请仅存内存；遗留 localStorage key 见 clearScheduleEphemeralBrowserStorage
 let adjustmentActiveTeacherId = '';
 let adjustmentApplyType = 'reschedule';
@@ -103457,6 +103587,11 @@ function ensureAdjustmentMakeupPendingDemoSlots() {
 }
 
 function ensureAdjustmentDemo() {
+  // 同会话只跑一遍。原因：公假日/调课各页每次进入都调本函数，
+  // 内含 ensureScheduleGlobalDemo（已种过仍补丁+ensureTasks）+ syncApprovedAdjustmentsToSchedule，
+  // 且管理页会再调一次，菜单切换极卡。
+  if (ADJUSTMENT_STORE._adjustmentDemoEnsured) return;
+  ADJUSTMENT_STORE._adjustmentDemoEnsured = true;
   ensureScheduleGlobalDemo();
   ensureAdjustmentMultiGroupDemoCourses();
   ensureAdjustmentScheduleSlotsForDemo();
@@ -104195,7 +104330,17 @@ function pickAdjustmentHolidayDemoRoom(seed) {
   return rooms[Math.abs(hash) % rooms.length];
 }
 
-function pushAdjustmentHolidayCancelRequest(holiday, task, slot, dateStr, createdAt, term) {
+/**
+ * 写入公假日系统停课申请。
+ * @param {object} holiday
+ * @param {object} task
+ * @param {object} slot
+ * @param {string} dateStr
+ * @param {string} createdAt
+ * @param {string} term
+ * @param {{ reviewComment?: string }} [opts] 自动停默认「公假日自动停课」；停课确认用「公假日停课确认」
+ */
+function pushAdjustmentHolidayCancelRequest(holiday, task, slot, dateStr, createdAt, term, opts = {}) {
   const rseq = ADJUSTMENT_STORE.reqSeq++;
   const teacherId = getScheduleTaskTeacherId(task);
   const fromStruct = adjustmentSlotStruct(slot, task, dateStr);
@@ -104203,6 +104348,8 @@ function pushAdjustmentHolidayCancelRequest(holiday, task, slot, dateStr, create
   if (fromStruct && !String(fromStruct.room || '').trim()) {
     fromStruct.room = pickAdjustmentHolidayDemoRoom(`${task?.id || ''}:${slot?.id || rseq}`);
   }
+  // 自动停 vs 人工停课确认：reviewComment 区分来源
+  const reviewComment = String(opts.reviewComment || '').trim() || '公假日自动停课';
   ADJUSTMENT_STORE.requests.push({
     id: `adj-${rseq}`,
     no: `TK${String(rseq).padStart(4, '0')}`,
@@ -104237,7 +104384,7 @@ function pushAdjustmentHolidayCancelRequest(holiday, task, slot, dateStr, create
     submittedAt: createdAt,
     reviewedAt: createdAt,
     reviewer: '系统',
-    reviewComment: '公假日自动停课',
+    reviewComment,
     holidayId: holiday.id,
     demoOps: true
   });
@@ -104258,17 +104405,34 @@ function fillAdjustmentHolidayCancelRequests(holiday) {
 }
 
 function ensureAdjustmentHolidayCancelRequests() {
+  // 同会话只处理一次。原因：每次进「公假日停课」页都会全量扫，极慢。
+  // 启用假日仍走 applyAdjustmentHolidayEnabled → runAdjustmentHolidayAutoCancel，不依赖本闸门。
+  if (ADJUSTMENT_STORE._holidayCancelRequestsEnsured) return;
+  ADJUSTMENT_STORE._holidayCancelRequestsEnsured = true;
   (ADJUSTMENT_STORE.holidays || []).forEach(holiday => {
     // 兼容旧种子：无 enabled 字段且已有停课记录的，视为已启用
     if (holiday.enabled == null) {
       holiday.enabled = ADJUSTMENT_STORE.requests.some(r => r.holidayId === holiday.id);
     }
-    fillAdjustmentHolidayCancelRequests(holiday);
-    ADJUSTMENT_STORE.requests.filter(r => r.holidayId === holiday.id).forEach(rebindAdjustmentCancelToLiveSlot);
   });
-  // 每日补跑：已启用且覆盖今日的假日再 upsert
-  runAdjustmentHolidayDailyCatchUp();
+  // seedAdjustmentHolidays 已对启用假日跑过 autoCancel 时，跳过 catchUp 再扫一遍（首进页可省数秒）
+  const hasHolidayCancels = (ADJUSTMENT_STORE.requests || []).some(r => r && r.holidayId);
+  if (!hasHolidayCancels) {
+    runAdjustmentHolidayDailyCatchUp();
+  }
+  // 原：每次对全部 holiday 停课单 rebind。原因：首进页 requests 多时很慢；仅缺 live 绑定时再绑
+  (ADJUSTMENT_STORE.requests || []).forEach(r => {
+    if (!r || !r.holidayId) return;
+    const refs = r.slotRefs || [];
+    const needsRebind = !refs.length || refs.some(ref => {
+      if (typeof resolveAdjustmentSlotLive !== 'function') return false;
+      return !resolveAdjustmentSlotLive(ref);
+    });
+    if (needsRebind) rebindAdjustmentCancelToLiveSlot(r);
+  });
   seedAdjustmentHolidayMakeupDemos();
+  // 演示：确保调课来源待办可点验（幂等）
+  seedAdjustmentHolidaySuspendConfirmDemos();
 }
 
 function getAdjustmentHolidayCancelSlotRefs(cancelReq) {
@@ -105201,10 +105365,481 @@ function findAdjustmentHolidayCancelRequest(holidayId, term, taskId, slotId, dat
 }
 
 /**
- * 对已启用公假日按日期自动停课（upsert：同 holidayId+term+slot+date 不重复）。
+ * 公假日停课确认唯一键：假日 + 日期 + 课节。
+ * 示例：hol-1|2026-04-05|task-1|ts-2
+ * @param {string} holidayId
+ * @param {string} dateStr
+ * @param {string} taskId
+ * @param {string} slotId
+ * @returns {string}
+ */
+function buildAdjustmentHolidaySuspendKey(holidayId, dateStr, taskId, slotId) {
+  return [holidayId, dateStr, taskId, slotId].map(v => String(v || '').trim()).join('|');
+}
+
+/**
+ * 节次是否调课写回（来源=调）。处理效果：true → 不自动停、进待确认。
+ * @param {object} slot
+ * @returns {boolean}
+ */
+function isAdjustmentHolidaySuspendSecondarySlot(slot) {
+  if (typeof isAdjustmentBatchSecondarySlot === 'function') return isAdjustmentBatchSecondarySlot(slot);
+  return !!String(slot?.fromAdjustmentId || '').trim();
+}
+
+/** 是否已对某假日范围课节确认「不停课」 */
+function isAdjustmentHolidaySuspendSkipped(holidayId, dateStr, taskId, slotId) {
+  const key = buildAdjustmentHolidaySuspendKey(holidayId, dateStr, taskId, slotId);
+  return (ADJUSTMENT_STORE.holidaySuspendSkipped || []).some(row => row && row.key === key);
+}
+
+/**
+ * 停课确认：本节次课程组短名列表（一行一个，不用顿号/逗号拼接）。
+ * 示例：['A组','B组']；无组 → ['—']
+ * 原用课程组全称（课程名（组））。原因：产品要求列表用简写，抽屉加宽后仍省横向空间。
+ * @param {object} task
+ * @param {object} slot
+ * @returns {string[]}
+ */
+function listAdjustmentHolidaySuspendGroupLabels(task, slot) {
+  const hourKey = typeof resolveScheduleTermTimetableHourKey === 'function'
+    ? resolveScheduleTermTimetableHourKey(task, slot)
+    : String(slot?.hourType || '').trim();
+  const groups = typeof listScheduleTermTimetableSlotGroups === 'function'
+    ? listScheduleTermTimetableSlotGroups(task, slot, hourKey)
+    : [];
+  const labels = [];
+  groups.forEach(g => {
+    const short = typeof scheduleTermTimetableGroupShortName === 'function'
+      ? scheduleTermTimetableGroupShortName(g)
+      : String(g?.name || '').trim().replace(/（\d+）$/, '');
+    if (!short || short === '—') return;
+    if (!labels.includes(short)) labels.push(short);
+  });
+  if (labels.length) return labels;
+  // 无结构化组：groupLabel 可能是全称或顿号拼接，拆出括号内短名或整段短名
+  const raw = String(task?.groupLabel || '').trim();
+  if (!raw || raw === '—') return ['—'];
+  const parts = raw.split(/[、,，]/).map(s => s.trim()).filter(Boolean);
+  const toShort = text => {
+    const m = String(text || '').match(/（([^）]+)）\s*$/);
+    if (m && m[1]) return m[1].replace(/（\d+）$/, '').trim() || text;
+    return String(text || '').replace(/（\d+）$/, '').trim();
+  };
+  if (parts.length > 1) {
+    return [...new Set(parts.map(toShort).filter(Boolean))];
+  }
+  const one = toShort(raw);
+  return one ? [one] : ['—'];
+}
+
+/**
+ * 停课确认：授课教师姓名列表（对齐学期课表「授课教师」，一人一行）。
+ * @param {object} task
+ * @param {object} slot
+ * @returns {string[]}
+ */
+function listAdjustmentHolidaySuspendTeachers(task, slot) {
+  const section = typeof getScheduleOfferingSection === 'function'
+    ? getScheduleOfferingSection(task)
+    : null;
+  const hourKey = typeof resolveScheduleTermTimetableHourKey === 'function'
+    ? resolveScheduleTermTimetableHourKey(task, slot)
+    : '';
+  const groups = typeof listScheduleTermTimetableSlotGroups === 'function'
+    ? listScheduleTermTimetableSlotGroups(task, slot, hourKey)
+    : [];
+  const names = [];
+  const push = raw => {
+    String(raw || '').split(/[、,，;/；]+/).forEach(part => {
+      const name = part.trim();
+      if (!name || name === '—' || names.includes(name)) return;
+      names.push(name);
+    });
+  };
+  if (groups.length && typeof resolveScheduleTermExportGroupTeacherNames === 'function') {
+    groups.forEach(g => {
+      resolveScheduleTermExportGroupTeacherNames(task, section, String(g?.id || '')).forEach(push);
+    });
+  }
+  if (!names.length && typeof getScheduleTaskTeacherNames === 'function') {
+    getScheduleTaskTeacherNames(task).forEach(push);
+  }
+  if (!names.length) push(slot?.teacher || slot?.teacherName || task?.teachers);
+  return names.length ? names : ['—'];
+}
+
+/**
+ * 从日期串推星期（1=周一…7=周日）。优先 ISO yyyy-mm-dd。
+ * @param {string} dateStr
+ * @returns {number}
+ */
+function weekdayNumberFromAdjustmentHolidaySuspendDate(dateStr) {
+  const raw = String(dateStr || '').trim();
+  if (!raw) return 0;
+  // 优先取前 10 位 ISO；否则整串交给 Date（兼容已格式化日期）
+  const iso = raw.slice(0, 10);
+  let d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T00:00:00`) : new Date(raw);
+  if (isNaN(d.getTime())) return 0;
+  const jsDay = d.getDay();
+  return jsDay === 0 ? 7 : jsDay;
+}
+
+/**
+ * 停课确认：Day（对齐调课左侧 getScheduleWeekdayEnShort）。
+ * 示例：Fri；有日期时不应为空。
+ * 原用英文全称 Friday / 或缺省成 —。原因：产品要求英文缩写，且须由节次或停课日推算。
+ * @param {object} slot
+ * @param {string} [dateStr] 无 slot.weekday 时由停课日期推算
+ * @param {string} [term]
+ * @returns {string}
+ */
+function formatAdjustmentHolidaySuspendWeekday(slot, dateStr, term) {
+  let wd = Number(slot?.weekday) || 0;
+  if (!wd && dateStr) {
+    if (typeof getAdjustmentDateInfoForTerm === 'function' && term) {
+      wd = Number(getAdjustmentDateInfoForTerm(dateStr, term).weekday) || 0;
+    }
+    if (!wd && typeof getAdjustmentDateInfo === 'function') {
+      wd = Number(getAdjustmentDateInfo(dateStr).weekday) || 0;
+    }
+    // 学期起始异常时上述可能给 0，直接按公历星期兜底（有 Date 列就应有 Day）
+    if (!wd) wd = weekdayNumberFromAdjustmentHolidaySuspendDate(dateStr);
+  }
+  if (!wd) return '—';
+  if (typeof getScheduleWeekdayEnShort === 'function') {
+    return getScheduleWeekdayEnShort(wd) || '—';
+  }
+  return '—';
+}
+
+/**
+ * 停课确认：Week（对齐调课左侧：由日期推教学周，否则取 weeks 首个数字）。
+ * 示例：5；无 → —
+ * @param {object} row pending
+ * @param {object} [slot]
+ * @returns {string}
+ */
+function formatAdjustmentHolidaySuspendWeek(row, slot) {
+  const dateStr = String(row?.date || '').trim();
+  const term = String(row?.term || '').trim();
+  if (dateStr) {
+    if (typeof getAdjustmentDateInfoForTerm === 'function' && term) {
+      const week = Number(getAdjustmentDateInfoForTerm(dateStr, term).week) || 0;
+      if (week) return String(week);
+    }
+    if (typeof getAdjustmentDateInfo === 'function') {
+      const week = Number(getAdjustmentDateInfo(dateStr).week) || 0;
+      if (week) return String(week);
+    }
+  }
+  const weeks = String(slot?.weeks || '').trim();
+  const m = weeks.match(/(\d+)/);
+  return m ? m[1] : (weeks || '—');
+}
+
+/**
+ * 把导出紧凑钟点「10.00AM-12.00PM」规范成调课 Time 列「10:00 AM-12:00 PM」，便于竖排且不撑破列宽。
+ * @param {string} raw
+ * @returns {string}
+ */
+function normalizeAdjustmentHolidaySuspendTimeLabel(raw) {
+  const s = String(raw || '').trim();
+  if (!s || s === '—') return '—';
+  // 已是调课口径
+  if (/^\d{1,2}:\d{2}\s*[AP]M\s*-\s*\d{1,2}:\d{2}\s*[AP]M$/i.test(s)) {
+    return s.replace(/\s+/g, ' ').replace(/([ap]m)/gi, m => m.toUpperCase());
+  }
+  // 10.00AM-12.00PM / 10.00am-12.00pm
+  const m = s.match(/^(\d{1,2})\.(\d{2})\s*([AP]M)\s*-\s*(\d{1,2})\.(\d{2})\s*([AP]M)$/i);
+  if (m) {
+    return `${Number(m[1])}:${m[2]} ${m[3].toUpperCase()}-${Number(m[4])}:${m[5]} ${m[6].toUpperCase()}`;
+  }
+  return s;
+}
+
+/**
+ * 停课确认：Time 文案（对齐调课 formatAdjustmentPeriodLabel，例 10:00 AM-12:00 PM）。
+ * @param {object} slot
+ * @param {string} term
+ * @returns {string}
+ */
+function formatAdjustmentHolidaySuspendTimeLabel(slot, term) {
+  const pf = Number(slot?.periodFrom) || 0;
+  const pt = Number(slot?.periodTo || slot?.periodFrom) || 0;
+  if (!pf) return '—';
+  let label = '';
+  if (typeof formatAdjustmentPeriodLabel === 'function') {
+    label = formatAdjustmentPeriodLabel(pf, pt, term) || '';
+  }
+  if (!label && typeof formatScheduleTermExportPeriodRange === 'function') {
+    // 节次表缺钟点时回落导出紧凑串，再规范成调课竖排口径
+    label = formatScheduleTermExportPeriodRange(term, pf, pt) || '';
+  }
+  if (!label) label = pf === pt ? `第${pf}节` : `第${pf}-${pt}节`;
+  return normalizeAdjustmentHolidaySuspendTimeLabel(label);
+}
+
+/**
+ * 停课确认：Venue（教室；未排同调课左侧「未排」）。
+ * @param {object} task
+ * @param {object} slot
+ * @returns {string}
+ */
+function formatAdjustmentHolidaySuspendVenue(task, slot) {
+  const room = String(slot?.room || task?.location || '').trim();
+  if (!room || room === '—') return '未排';
+  return room;
+}
+
+/**
+ * 弃用：上课时间地点整串（曾含/不含星期）。
+ * 原因：产品要求对齐调课，拆成 Week / Date / Day / Time / Venue 分列。
+ * 示例旧值：10.00AM-12.00PM (A3-L015) (Week 1-14)
+ * @param {object} task
+ * @param {object} slot
+ * @param {string} term
+ * @returns {string}
+ */
+function formatAdjustmentHolidaySuspendTimePlace(task, slot, term) {
+  // 保留函数供旧 pending 兼容解析；新展示勿再调用
+  const periodFrom = Number(slot?.periodFrom) || 0;
+  const periodTo = Number(slot?.periodTo || slot?.periodFrom) || 0;
+  const room = String(slot?.room || task?.location || '').trim();
+  const weeks = String(slot?.weeks || task?.weeks || '').trim();
+  const timeRaw = typeof formatScheduleTermExportPeriodRange === 'function'
+    ? formatScheduleTermExportPeriodRange(term, periodFrom, periodTo)
+    : '';
+  const time = String(timeRaw || '').replace(/am/gi, 'AM').replace(/pm/gi, 'PM');
+  const weekLabel = typeof formatScheduleTermExportDiscontinuousWeekLabel === 'function'
+    ? formatScheduleTermExportDiscontinuousWeekLabel(weeks)
+    : '';
+  let line = time || '';
+  if (room && room !== '—') line += ` (${room})`;
+  if (weekLabel) line += ` (${weekLabel})`;
+  return line || '—';
+}
+
+/**
+ * 兼容旧 pending：从「Friday 10.00AM-… (Room) (Week 1-14)」整串拆出分列字段。
+ * @param {string} raw
+ * @returns {{ weekdayLabel: string, timeLabel: string, venueLabel: string, weekLabel: string }}
+ */
+function splitAdjustmentHolidaySuspendTimePlaceParts(raw) {
+  const text = String(raw || '').trim();
+  const empty = { weekdayLabel: '—', timeLabel: '—', venueLabel: '未排', weekLabel: '—' };
+  if (!text || text === '—') return empty;
+  const fullNames = (typeof SCHEDULE_WEEKDAYS !== 'undefined' ? SCHEDULE_WEEKDAYS : [])
+    .map(w => w.enFull)
+    .filter(Boolean)
+    .join('|') || 'Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday';
+  const shortNames = (typeof SCHEDULE_WEEKDAYS !== 'undefined' ? SCHEDULE_WEEKDAYS : [])
+    .map(w => w.en)
+    .filter(Boolean)
+    .join('|') || 'Mon|Tue|Wed|Thu|Fri|Sat|Sun';
+  let rest = text;
+  let weekdayLabel = '—';
+  const mDay = text.match(new RegExp(`^(${fullNames}|${shortNames})\\s+(.+)$`, 'i'));
+  if (mDay) {
+    // 全称 → 短名（与调课 Day 列一致）
+    const rawDay = mDay[1];
+    const hit = (typeof SCHEDULE_WEEKDAYS !== 'undefined' ? SCHEDULE_WEEKDAYS : [])
+      .find(w => w.enFull?.toLowerCase() === rawDay.toLowerCase()
+        || w.en?.toLowerCase() === rawDay.toLowerCase());
+    weekdayLabel = hit?.en || rawDay;
+    rest = mDay[2].trim();
+  }
+  let weekLabel = '—';
+  const mWeek = rest.match(/\((Week\s*[^)]+)\)\s*$/i);
+  if (mWeek) {
+    weekLabel = (mWeek[1].match(/(\d+)/) || [])[1] || mWeek[1];
+    rest = rest.slice(0, mWeek.index).trim();
+  }
+  let venueLabel = '未排';
+  const mRoom = rest.match(/\(([^)]+)\)\s*$/);
+  if (mRoom) {
+    venueLabel = mRoom[1].trim() || '未排';
+    rest = rest.slice(0, mRoom.index).trim();
+  }
+  return {
+    weekdayLabel,
+    timeLabel: rest || '—',
+    venueLabel,
+    weekLabel
+  };
+}
+
+/**
+ * 停课确认：共同授课课号（对齐学期课表，伙伴课号顿号拼接；无则 —）。
+ * @param {object} task
+ * @returns {string}
+ */
+function resolveAdjustmentHolidaySuspendSharedCode(task) {
+  if (!task) return '—';
+  if (typeof getScheduleTaskSharedTeachingPartnerLabel === 'function') {
+    return getScheduleTaskSharedTeachingPartnerLabel(task) || '—';
+  }
+  return '—';
+}
+
+/**
+ * 停课确认：联动组文案（对齐学期课表 resolveScheduleTermTimetableLinkGroupLabel）。
+ * @param {object} task
+ * @param {object} slot
+ * @returns {string}
+ */
+function resolveAdjustmentHolidaySuspendLinkGroup(task, slot) {
+  if (!task || !slot) return '—';
+  const hourKey = typeof resolveScheduleTermTimetableHourKey === 'function'
+    ? resolveScheduleTermTimetableHourKey(task, slot)
+    : String(slot?.hourType || '').trim();
+  if (typeof resolveScheduleTermTimetableLinkGroupLabel === 'function') {
+    return resolveScheduleTermTimetableLinkGroupLabel(task, hourKey) || '—';
+  }
+  return '—';
+}
+
+/**
+ * 停课确认行展示字段（优先活课表重算，兼容旧 pending 仅存字符串）。
+ * 处理效果：对齐调课左侧拆列 Week / Date / Day / Time / Venue；小组/教师分行；含共同授课课号/联动组。
+ * @param {object} row pending
+ * @returns {{ groupLabels: string[], weekLabel: string, dateLabel: string, weekdayLabel: string, timeLabel: string, venueLabel: string, teachers: string[], sharedCode: string, linkGroup: string }}
+ */
+function resolveAdjustmentHolidaySuspendPendingDisplay(row) {
+  const task = (typeof getScheduleTaskRows === 'function' ? getScheduleTaskRows() : [])
+    .find(t => t && t.id === row?.taskId);
+  const slot = task
+    ? normalizeTaskTimeSlots(task).find(s => s && String(s.id) === String(row?.slotId))
+    : null;
+  const dateLabel = row?.date && typeof formatAdjustmentDateDisplay === 'function'
+    ? (formatAdjustmentDateDisplay(row.date) || String(row.date || '').trim())
+    : String(row?.date || '').trim();
+  const term = String(row?.term || '').trim();
+  if (task && slot) {
+    return {
+      groupLabels: listAdjustmentHolidaySuspendGroupLabels(task, slot),
+      // 对齐调课：Week / Date / Day / Time / Venue
+      weekLabel: formatAdjustmentHolidaySuspendWeek(row, slot),
+      dateLabel: dateLabel || '—',
+      weekdayLabel: formatAdjustmentHolidaySuspendWeekday(slot, row?.date, term),
+      timeLabel: formatAdjustmentHolidaySuspendTimeLabel(slot, term),
+      venueLabel: formatAdjustmentHolidaySuspendVenue(task, slot),
+      teachers: listAdjustmentHolidaySuspendTeachers(task, slot),
+      sharedCode: resolveAdjustmentHolidaySuspendSharedCode(task),
+      linkGroup: resolveAdjustmentHolidaySuspendLinkGroup(task, slot)
+    };
+  }
+  // 兼容旧种子：groupLabel / timePlaceTeacher / timePlaceLines 混存
+  const groupLabels = Array.isArray(row?.groupLabels) && row.groupLabels.length
+    ? row.groupLabels
+    : String(row?.groupLabel || '—').split(/[、,，]/).map(s => s.trim()).filter(Boolean);
+  const teachers = Array.isArray(row?.teachers) && row.teachers.length
+    ? row.teachers
+    : [];
+  let timePlace = String(row?.timePlace || '').trim();
+  if (!timePlace && Array.isArray(row?.timePlaceLines) && row.timePlaceLines.length) {
+    // 旧版 timePlaceLines[0] 常为日期、[1] 为时间地点
+    timePlace = row.timePlaceLines.length > 1
+      ? String(row.timePlaceLines[1] || '').trim()
+      : String(row.timePlaceLines[0] || '').trim();
+  }
+  if (!timePlace) timePlace = String(row?.timePlaceTeacher || '—').trim() || '—';
+  const parts = splitAdjustmentHolidaySuspendTimePlaceParts(timePlace);
+  // 优先用 pending 已存分列；否则从旧 timePlace 串拆；Day 必可由停课日期兜底
+  const weekLabel = String(row?.weekLabel || '').trim()
+    || formatAdjustmentHolidaySuspendWeek(row, null)
+    || parts.weekLabel
+    || '—';
+  const weekdayLabel = String(row?.weekdayLabel || '').trim()
+    || formatAdjustmentHolidaySuspendWeekday(null, row?.date, term)
+    || parts.weekdayLabel
+    || '—';
+  // Time：规范成 10:00 AM-12:00 PM，避免 10.00AM 整串撑破与 Venue 交织
+  const timeLabel = normalizeAdjustmentHolidaySuspendTimeLabel(
+    String(row?.timeLabel || '').trim() || parts.timeLabel || '—'
+  );
+  const venueLabel = String(row?.venueLabel || row?.room || '').trim() || parts.venueLabel || '未排';
+  return {
+    groupLabels: groupLabels.length ? groupLabels : ['—'],
+    weekLabel: weekLabel || '—',
+    dateLabel: dateLabel || '—',
+    weekdayLabel: weekdayLabel || '—',
+    timeLabel: timeLabel || '—',
+    venueLabel: venueLabel || '未排',
+    teachers: teachers.length ? teachers : ['—'],
+    sharedCode: String(row?.sharedCode || '').trim() || '—',
+    linkGroup: String(row?.linkGroup || '').trim() || '—'
+  };
+}
+
+/**
+ * 调课来源课堂 upsert 进停课确认待办（已有 cancel / skip / pending 则跳过）。
+ * @param {object} holiday
+ * @param {object} task
+ * @param {object} slot
+ * @param {string} dateStr
+ * @param {string} term
+ * @returns {boolean} 是否新建 pending
+ */
+function upsertAdjustmentHolidaySuspendPending(holiday, task, slot, dateStr, term) {
+  if (!holiday || !task || !slot || !dateStr) return false;
+  const holidayId = holiday.id;
+  const taskId = task.id;
+  const slotId = slot.id;
+  if (findAdjustmentHolidayCancelRequest(holidayId, term, taskId, slotId, dateStr)) return false;
+  if (isAdjustmentHolidaySuspendSkipped(holidayId, dateStr, taskId, slotId)) return false;
+  const key = buildAdjustmentHolidaySuspendKey(holidayId, dateStr, taskId, slotId);
+  if (!Array.isArray(ADJUSTMENT_STORE.holidaySuspendPending)) ADJUSTMENT_STORE.holidaySuspendPending = [];
+  if (ADJUSTMENT_STORE.holidaySuspendPending.some(row => row && row.key === key)) return false;
+  // 对齐学期课表：组短名列表、时间地点、教师列表（渲染时再活算一遍）
+  const groupLabels = listAdjustmentHolidaySuspendGroupLabels(task, slot);
+  const teachers = listAdjustmentHolidaySuspendTeachers(task, slot);
+  const timePlace = formatAdjustmentHolidaySuspendTimePlace(task, slot, term);
+  const seq = ADJUSTMENT_STORE.holidaySuspendPendingSeq || 1;
+  ADJUSTMENT_STORE.holidaySuspendPendingSeq = seq + 1;
+  ADJUSTMENT_STORE.holidaySuspendPending.push({
+    id: `hsp-${seq}`,
+    key,
+    term: String(term || ''),
+    holidayId,
+    holidayName: String(holiday.name || '').trim() || '—',
+    date: dateStr,
+    taskId,
+    slotId,
+    code: String(task.code || '').trim(),
+    className: String(task.name || task.className || '').trim(),
+    groupLabels,
+    // 弃用单行 groupLabel / timePlaceTeacher / timePlaceLines 混排。
+    // 原因：列表改为日期、上课时间地点、授课教师分列
+    // groupLabel: ...,
+    // timePlaceTeacher: ...,
+    // timePlaceLines: [dateLabel, timePlace],
+    teachers,
+    timePlace,
+    createdAt: adjustmentNow()
+  });
+  return true;
+}
+
+/**
+ * 按管理页所选学期统计待确认条数。
+ * @param {string} [termCode]
+ * @returns {number}
+ */
+function countAdjustmentHolidaySuspendPending(termCode) {
+  const term = String(termCode || '').trim();
+  return (ADJUSTMENT_STORE.holidaySuspendPending || []).filter(row => {
+    if (!row) return false;
+    if (!term) return true;
+    return String(row.term || '') === term;
+  }).length;
+}
+
+/**
+ * 对已启用公假日按日期扫描：排课自动停课；调课入待确认（永不自动停）。
  * @param {object} holiday 公假日档案
- * @param {{ onlyDate?: string, createdAt?: string }} [opts] onlyDate 仅补跑某一天
- * @returns {number} 新建停课条数
+ * @param {{ onlyDate?: string, createdAt?: string }} [opts] onlyDate 仅扫某一天（兼容旧调用）
+ * @returns {number} 新建停课条数（不含 pending）
  */
 function runAdjustmentHolidayAutoCancel(holiday, opts = {}) {
   if (!holiday || !holiday.enabled) return 0;
@@ -105213,17 +105848,49 @@ function runAdjustmentHolidayAutoCancel(holiday, opts = {}) {
   const term = holiday.term || getAdjustmentRequestTermCode();
   const onlyDate = opts.onlyDate ? String(opts.onlyDate) : '';
   const createdAt = opts.createdAt || adjustmentNow();
+  // 任务列表外提：避免每个假日日期反复 getScheduleTaskRows
+  const tasks = typeof getScheduleTaskRows === 'function' ? getScheduleTaskRows() : [];
+  // 一次建防重索引（taskId::slotId|date）。原因：原每格 findAdjustmentHolidayCancelRequest 线性扫 requests，进页极慢
+  const existingKeys = new Set();
+  (ADJUSTMENT_STORE.requests || []).forEach(r => {
+    if (!r || r.type !== 'cancel' || r.holidayId !== holiday.id) return;
+    if (term && r.term && String(r.term) !== String(term)) return;
+    const d = (r.items && r.items[0] && r.items[0].from && r.items[0].from.date) || '';
+    const refs = typeof getAdjustmentHolidayCancelSlotRefs === 'function'
+      ? getAdjustmentHolidayCancelSlotRefs(r)
+      : (r.slotRefs || []);
+    refs.forEach(ref => {
+      existingKeys.add(`${ref}|${d}`);
+      // 兼容旧种子无日期快照：同节次视为已建
+      if (!d) existingKeys.add(`${ref}|`);
+    });
+  });
+  const skippedKeys = new Set(
+    (ADJUSTMENT_STORE.holidaySuspendSkipped || [])
+      .filter(row => row && String(row.holidayId || '') === String(holiday.id))
+      .map(row => String(row.key || ''))
+  );
   let created = 0;
   dates.forEach(dateStr => {
     if (onlyDate && dateStr !== onlyDate) return;
     const jd = new Date(`${dateStr}T00:00:00`).getDay();
     const weekday = jd === 0 ? 7 : jd;
     // 与手工新增停课一致：按星期匹配已排节次
-    getScheduleTaskRows().forEach(t => {
+    tasks.forEach(t => {
       normalizeTaskTimeSlots(t).forEach(s => {
         if (Number(s.weekday) !== weekday || !s.periodFrom) return;
-        if (findAdjustmentHolidayCancelRequest(holiday.id, term, t.id, s.id, dateStr)) return;
+        const ref = `${t.id}::${s.id}`;
+        if (existingKeys.has(`${ref}|${dateStr}`) || existingKeys.has(`${ref}|`)) return;
+        // 调课写回：不自动停，进停课确认待办（已 skip 则跳过）
+        if (isAdjustmentHolidaySuspendSecondarySlot(s)) {
+          upsertAdjustmentHolidaySuspendPending(holiday, t, s, dateStr, term);
+          return;
+        }
+        // 已确认不停的排课节次也不再自动停（防御；产品主路径是调课 skip）
+        const skipKey = buildAdjustmentHolidaySuspendKey(holiday.id, dateStr, t.id, s.id);
+        if (skippedKeys.has(skipKey)) return;
         pushAdjustmentHolidayCancelRequest(holiday, t, s, dateStr, createdAt, term);
+        existingKeys.add(`${ref}|${dateStr}`);
         created += 1;
       });
     });
@@ -105234,23 +105901,18 @@ function runAdjustmentHolidayAutoCancel(holiday, opts = {}) {
 }
 
 /**
- * 已启用公假日的每日补跑：对覆盖「今日」的假日再 upsert 一次（迟到排课也能停）。
+ * 每日调度：扫全部已启用假日的全部日期（排课自动停 / 调课进待确认）。
+ * 弃用仅扫「今日」的窄补跑。原因：产品要求所有启用节日每天全量扫一遍。
  * @param {string} [termCode] 限定学期；空则全部已启用
  */
 function runAdjustmentHolidayDailyCatchUp(termCode) {
   const term = termCode ? String(termCode).replace(/\//g, '') : '';
-  const today = (() => {
-    const d = new Date();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    return `${d.getFullYear()}-${mm}-${dd}`;
-  })();
+  // 弃用：仅覆盖今日的假日 + onlyDate=today
+  // const today = ...; if (!dates.includes(today)) return; runAdjustmentHolidayAutoCancel(h, { onlyDate: today });
   (ADJUSTMENT_STORE.holidays || []).forEach(h => {
     if (!h.enabled) return;
     if (term && h.term && h.term !== term) return;
-    const dates = h.dates || (h.date ? [h.date] : []);
-    if (!dates.includes(today)) return;
-    runAdjustmentHolidayAutoCancel(h, { onlyDate: today });
+    runAdjustmentHolidayAutoCancel(h);
   });
 }
 
@@ -105276,6 +105938,85 @@ function seedAdjustmentHolidays() {
     holiday.createdAt = adjustmentDemoTime(spec.hoursAgo || 0);
     runAdjustmentHolidayAutoCancel(holiday, { createdAt: holiday.createdAt });
   });
+  // 演示：植入调课来源节次，使「停课确认」角标可见
+  seedAdjustmentHolidaySuspendConfirmDemos();
+}
+
+/** 停课确认演示种子版本（升版重种；含共同授课/联动组与足量分页数据） */
+const ADJUSTMENT_HOLIDAY_SUSPEND_CONFIRM_SEED_VER = 'v3-fast-index-bulk';
+
+/**
+ * 演示种子：为已启用假日匹配日植入多条调课写回节次并直接入 pending。
+ * 处理效果：角标/列表有足量数据；优先共同授课课（便于验共同授课课号/联动组列）。
+ * 性能：按星期索引候选课，避免「假日日期×全库任务」嵌套；评分只用 raw 授课码（勿调伙伴全库扫描）。
+ */
+function seedAdjustmentHolidaySuspendConfirmDemos() {
+  if (ADJUSTMENT_STORE._holidaySuspendConfirmSeedVer === ADJUSTMENT_HOLIDAY_SUSPEND_CONFIRM_SEED_VER) {
+    return;
+  }
+  ADJUSTMENT_STORE._holidaySuspendConfirmSeedVer = ADJUSTMENT_HOLIDAY_SUSPEND_CONFIRM_SEED_VER;
+  ADJUSTMENT_STORE._holidaySuspendConfirmSeeded = true;
+  if (typeof ensureScheduleTasksFromOffering === 'function') ensureScheduleTasksFromOffering();
+  const holidays = (ADJUSTMENT_STORE.holidays || []).filter(h =>
+    h && h.enabled && Array.isArray(h.dates) && h.dates.length
+  );
+  if (!holidays.length) return;
+  const tasks = typeof getScheduleTaskRows === 'function' ? (getScheduleTaskRows() || []) : [];
+  if (!tasks.length) return;
+  // 轻量评分：有共同授课 raw 码优先（勿调用 getScheduleTaskSharedTeachingPartnerLabel，其对每课扫全库）
+  const scoreTask = task => {
+    const raw = typeof getScheduleTaskSharedTeachingRawCode === 'function'
+      ? getScheduleTaskSharedTeachingRawCode(task)
+      : String(task?.sharedTeachingCode || task?.teachingCode || '').trim();
+    return raw ? 2 : 0;
+  };
+  const ranked = tasks.slice().sort((a, b) => scoreTask(b) - scoreTask(a)
+    || String(a.code || '').localeCompare(String(b.code || ''), 'en'));
+  // weekday → [{ task, base }]：每个任务每个星期只留一条锚点节次
+  const byWeekday = new Map();
+  ranked.forEach(task => {
+    const seenWd = new Set();
+    normalizeTaskTimeSlots(task).forEach(s => {
+      const wd = Number(s?.weekday) || 0;
+      if (!wd || !s.periodFrom || seenWd.has(wd)) return;
+      seenWd.add(wd);
+      if (!byWeekday.has(wd)) byWeekday.set(wd, []);
+      byWeekday.get(wd).push({ task, base: s });
+    });
+  });
+  const TARGET = 28;
+  let planted = 0;
+  for (let hi = 0; hi < holidays.length && planted < TARGET; hi += 1) {
+    const holiday = holidays[hi];
+    const term = holiday.term || '';
+    const dates = holiday.dates || [];
+    for (let di = 0; di < dates.length && planted < TARGET; di += 1) {
+      const raw = String(dates[di] || '').trim();
+      if (!raw) continue;
+      const jd = new Date(`${raw}T00:00:00`).getDay();
+      const weekday = jd === 0 ? 7 : jd;
+      const cands = byWeekday.get(weekday) || [];
+      for (let ci = 0; ci < cands.length && planted < TARGET; ci += 1) {
+        const { task, base } = cands[ci];
+        const demoId = `${String(base.id || 'ts')}-hol-suspend-${holiday.id}-${raw}`;
+        if (!Array.isArray(task.timeSlots)) task.timeSlots = normalizeTaskTimeSlots(task).slice();
+        let plantedSlot = task.timeSlots.find(s => String(s?.id || '') === demoId);
+        if (!plantedSlot) {
+          // 复制同槽为调课写回节次（fromAdjustmentId），供停课确认待办
+          plantedSlot = {
+            ...base,
+            id: demoId,
+            fromAdjustmentId: `adj-demo-holiday-suspend-${planted + 1}`,
+            room: base.room || task.location || 'A3-L015'
+          };
+          task.timeSlots.push(plantedSlot);
+        }
+        if (upsertAdjustmentHolidaySuspendPending(holiday, task, plantedSlot, raw, term)) {
+          planted += 1;
+        }
+      }
+    }
+  }
 }
 
 /* ── 教师端：我的调课申请 ── */
@@ -112437,11 +113178,52 @@ function resetAdjustmentHolidayQuery() {
   renderAdjustmentHolidayManagePage();
 }
 
+/**
+ * 公假日停课页：显示/隐藏进页加载态（对齐排课 boot：转圈+文案）。
+ * 处理效果：主内容区盖灰底加载层，侧栏仍可切换；重种子跑完再揭开。
+ */
+function showAdjustmentHolidayPageLoading() {
+  const page = document.getElementById('page-adjustment-holiday');
+  const el = document.getElementById('adjustment-holiday-page-loading');
+  if (page) page.classList.add('is-booting');
+  if (el) {
+    el.hidden = false;
+    el.classList.add('is-open');
+    el.setAttribute('aria-busy', 'true');
+  }
+}
+
+function hideAdjustmentHolidayPageLoading() {
+  const page = document.getElementById('page-adjustment-holiday');
+  const el = document.getElementById('adjustment-holiday-page-loading');
+  if (page) page.classList.remove('is-booting');
+  if (el) {
+    el.classList.remove('is-open');
+    el.hidden = true;
+    el.setAttribute('aria-busy', 'false');
+  }
+}
+
 function renderAdjustmentHolidayPage() {
-  ensureAdjustmentDemo();
-  ensureScheduleChangeLogDemo();
-  if (adjustmentHolidayPageTab === 'record') renderAdjustmentHolidayRecordPage();
-  else renderAdjustmentHolidayManagePage();
+  // 先亮加载层，再让出主线程画一帧，避免种子/列表同步堵死时老师只见白屏干等
+  showAdjustmentHolidayPageLoading();
+  const paint = () => {
+    if (!document.getElementById('page-adjustment-holiday')?.classList.contains('active')) {
+      hideAdjustmentHolidayPageLoading();
+      return;
+    }
+    try {
+      ensureScheduleChangeLogDemo();
+      if (adjustmentHolidayPageTab === 'record') renderAdjustmentHolidayRecordPage();
+      else renderAdjustmentHolidayManagePage();
+    } finally {
+      // 下一帧再关：保证加载层至少亮过一帧；首进重任务时覆盖整段耗时
+      requestAnimationFrame(() => hideAdjustmentHolidayPageLoading());
+    }
+  };
+  requestAnimationFrame(() => {
+    setTimeout(paint, 0);
+  });
 }
 
 function getAdjustmentHolidayManageFilteredRows() {
@@ -112653,7 +113435,7 @@ function setAdjustmentHolidayEnabled(id, enabled) {
     : (holiday.term || '—');
   openDeleteConfirm({
     title: '确认启用公假日',
-    message: `启用学年学期 <strong>${escapeHtml(termLabel)}</strong> 的公假日「${escapeHtml(name)}」后，系统将定期自动停掉该日期（${escapeHtml(dateLabel)}）下的课堂。是否确认启用？`,
+    message: `启用学年学期 <strong>${escapeHtml(termLabel)}</strong> 的公假日「${escapeHtml(name)}」后，系统将定期自动停掉该日期（${escapeHtml(dateLabel)}）下的<strong>排课</strong>课堂；<strong>调课</strong>课堂进入「停课确认」待办。是否确认启用？`,
     confirmLabel: '确认启用',
     cancelLabel: '取消',
     onConfirm: () => {
@@ -112696,7 +113478,7 @@ function enableAllAdjustmentHolidaysForCurrentTerm() {
     : term;
   openDeleteConfirm({
     title: '一键启用公假日',
-    message: `将启用学年学期 <strong>${escapeHtml(termLabel)}</strong> 共 <strong>${targets.length}</strong> 个尚未启用的公假日，系统将定期自动停掉对应日期下的课堂。是否确认？`,
+    message: `将启用学年学期 <strong>${escapeHtml(termLabel)}</strong> 共 <strong>${targets.length}</strong> 个尚未启用的公假日：排课课堂自动停课，调课课堂进入「停课确认」。是否确认？`,
     confirmLabel: '确认启用',
     cancelLabel: '取消',
     onConfirm: () => {
@@ -112721,6 +113503,8 @@ function renderAdjustmentHolidayManagePage() {
   fillAdjustmentTermSelect('adjustment-holiday-term', { includeAll: false });
   const term = document.getElementById('adjustment-holiday-term')?.value || '';
   if (term) ensureAdjustmentHolidaysForTerm(term);
+  // 停课确认角标：跟随管理页所选学期
+  syncAdjustmentHolidaySuspendConfirmBadge(term);
   // 一键启用：仅当前学期可点
   const enableAllBtn = document.getElementById('adjustment-holiday-enable-all-btn');
   if (enableAllBtn) {
@@ -113251,6 +114035,8 @@ let adjustmentHolidayDates = [];
 let adjustmentHolidayRange = { start: '', end: '' };
 let adjustmentHolidayDraft = { start: '', end: '' };
 let adjustmentHolidayConfirmSelected = new Set();
+/** 停课确认抽屉勾选（pending.id） */
+let adjustmentHolidaySuspendConfirmSelected = new Set();
 
 /** 人事系统公假日（原型对接数据） */
 const HR_HOLIDAY_DATES = [
@@ -113583,19 +114369,565 @@ function renderAdjustmentHolidayPicked() {
   el.innerHTML = `<span class="adj-holiday-chip">${escapeHtml(fmt(r.start))} <em>至</em> ${escapeHtml(fmt(r.end))} <em>共 ${adjustmentHolidayDates.length} 天</em><button type="button" onclick="clearAdjustmentHolidayRange()">×</button></span>`;
 }
 
-/* ── 公假日停课确认（对接人事系统） ── */
-function openAdjustmentHolidayConfirmModal() {
-  ensureAdjustmentDemo();
-  ensureScheduleTasksFromOffering();
-  adjustmentHolidayConfirmSelected = new Set();
-  const sel = document.getElementById('adjustment-holiday-confirm-date');
-  const opts = getHrHolidayNameOptions();
-  if (sel) {
-    sel.innerHTML = opts.map(o => `<option value="${escapeHtml(o.name)}">${escapeHtml(o.label)}</option>`).join('');
-    if (opts[0]) sel.value = opts[0].name;
+/* ── 公假日停课确认（调课来源待办抽屉） ── */
+
+/**
+ * 刷新「停课确认」角标：按管理页学年学期统计 pending；0 隐藏。
+ * @param {string} [termCode]
+ */
+function syncAdjustmentHolidaySuspendConfirmBadge(termCode) {
+  // 升版种子可在 ensure 已闸门后仍补种（幂等按 SEED_VER）
+  if (typeof seedAdjustmentHolidaySuspendConfirmDemos === 'function') {
+    seedAdjustmentHolidaySuspendConfirmDemos();
   }
-  queryAdjustmentHolidayConfirmSlots();
-  openModal('modal-adjustment-holiday-confirm');
+  const term = String(termCode != null ? termCode : (document.getElementById('adjustment-holiday-term')?.value || '')).trim();
+  const badge = document.getElementById('adjustment-holiday-suspend-confirm-badge');
+  if (!badge) return;
+  const n = countAdjustmentHolidaySuspendPending(term);
+  if (n > 0) {
+    badge.hidden = false;
+    badge.textContent = n > 99 ? '99+' : String(n);
+  } else {
+    badge.hidden = true;
+    badge.textContent = '0';
+  }
+}
+
+function getAdjustmentHolidaySuspendConfirmTerm() {
+  return String(document.getElementById('adjustment-holiday-term')?.value || '').trim();
+}
+
+function listAdjustmentHolidaySuspendPendingForTerm(termCode) {
+  const term = String(termCode || '').trim();
+  return (ADJUSTMENT_STORE.holidaySuspendPending || []).filter(row => {
+    if (!row) return false;
+    if (!term) return true;
+    return String(row.term || '') === term;
+  });
+}
+
+function removeAdjustmentHolidaySuspendPendingByIds(ids) {
+  const idSet = new Set((ids || []).map(String));
+  ADJUSTMENT_STORE.holidaySuspendPending = (ADJUSTMENT_STORE.holidaySuspendPending || [])
+    .filter(row => row && !idSet.has(String(row.id)));
+}
+
+/**
+ * 打开停课确认抽屉：列出所选学期调课来源待办。
+ */
+function openAdjustmentHolidaySuspendConfirmDrawer() {
+  ensureAdjustmentDemo();
+  if (typeof ensureScheduleTasksFromOffering === 'function') ensureScheduleTasksFromOffering();
+  // 打开前补种足量待办（含共同授课/联动组演示行；幂等）
+  if (typeof seedAdjustmentHolidaySuspendConfirmDemos === 'function') {
+    seedAdjustmentHolidaySuspendConfirmDemos();
+  }
+  adjustmentHolidaySuspendConfirmSelected = new Set();
+  // 打开抽屉时清空筛选并回第 1 页
+  resetAdjustmentHolidaySuspendConfirmQuery();
+  openModal('modal-adjustment-holiday-suspend-confirm');
+}
+
+function closeAdjustmentHolidaySuspendConfirmDrawer() {
+  closeModal('modal-adjustment-holiday-suspend-confirm');
+  adjustmentHolidaySuspendConfirmSelected = new Set();
+}
+
+/**
+ * 停课确认：待办课堂授课教师候选（工号+姓名），供输入联想。
+ * 处理效果：优先本学期 pending 任务上的教师；无则空列表。
+ * 选项文案示例：王波（T2003）
+ * @param {string} term
+ * @returns {{key:string,id:string,name:string}[]}
+ */
+function listAdjustmentHolidaySuspendConfirmTeacherOptions(term) {
+  const map = new Map();
+  const tasks = typeof getScheduleTaskRows === 'function' ? getScheduleTaskRows() : [];
+  listAdjustmentHolidaySuspendPendingForTerm(term).forEach(row => {
+    const task = (tasks || []).find(t => t && t.id === row?.taskId);
+    if (!task || typeof getScheduleTaskTeacherEntries !== 'function') return;
+    getScheduleTaskTeacherEntries(task).forEach(({ staffId, name }) => {
+      const id = String(staffId || '').trim();
+      if (!id || map.has(id)) return;
+      const label = typeof resolveScheduleTeacherName === 'function'
+        ? resolveScheduleTeacherName(id, name)
+        : String(name || id).trim();
+      map.set(id, { key: id, id, name: label || id });
+    });
+  });
+  return [...map.values()].sort((a, b) => String(a.id).localeCompare(String(b.id), 'zh'));
+}
+
+/**
+ * 重建停课确认「授课教师」输入联想下拉。
+ * 处理效果：选项为 姓名（工号）；保留当前已选工号（若仍在候选中）。
+ * @param {string} [preserveStaffId]
+ */
+function rebuildAdjustmentHolidaySuspendConfirmTeacherSelect(preserveStaffId) {
+  const sel = document.getElementById('adj-hol-suspend-f-teacher');
+  if (!sel) return;
+  const term = getAdjustmentHolidaySuspendConfirmTerm();
+  const opts = listAdjustmentHolidaySuspendConfirmTeacherOptions(term);
+  const keep = String(preserveStaffId != null ? preserveStaffId : (sel.value || '')).trim();
+  const keepOk = keep && opts.some(o => o.key === keep);
+  sel.innerHTML = `<option value="">请选择教师</option>${opts.map(o =>
+    `<option value="${escapeHtml(o.key)}"${keepOk && o.key === keep ? ' selected' : ''}>${escapeHtml(o.name)}（${escapeHtml(o.id)}）</option>`
+  ).join('')}`;
+  if (!keepOk) sel.value = '';
+  // 抽屉内默认不自动增强；此处显式挂载输入联想
+  if (typeof enhanceScheduleSearchableSelect === 'function') {
+    enhanceScheduleSearchableSelect(sel);
+  } else if (typeof syncSearchableSelectLabel === 'function' && sel._ssInput) {
+    syncSearchableSelectLabel(sel, true);
+  }
+}
+
+/**
+ * 重建停课确认 Week / Day / Venue 下拉（对齐调课左侧 buildAdjustmentSlotFilterOptions）。
+ * 处理效果：Week=待办周次；Day=Mon…Sun 英文缩写；Venue=待办教室（含「未排」）；保留当前选中值。
+ */
+function rebuildAdjustmentHolidaySuspendConfirmSlotFilters() {
+  const term = getAdjustmentHolidaySuspendConfirmTerm();
+  const displays = listAdjustmentHolidaySuspendPendingForTerm(term)
+    .map(r => resolveAdjustmentHolidaySuspendPendingDisplay(r));
+  const fillSelect = (id, values, formatLabel) => {
+    const sel = document.getElementById(id);
+    if (!sel || sel.tagName !== 'SELECT') return;
+    const cur = String(sel.value || '');
+    const opts = (values || []).map(v => {
+      const val = String(v);
+      const label = formatLabel ? formatLabel(val) : val;
+      return `<option value="${escapeHtml(val)}">${escapeHtml(label)}</option>`;
+    }).join('');
+    sel.innerHTML = `<option value="">全部</option>${opts}`;
+    if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
+  };
+  // Week：数字周次，展示同调课「第N周」
+  const weeks = [...new Set(displays.map(d => Number(d.weekLabel)).filter(n => Number.isFinite(n) && n > 0))]
+    .sort((a, b) => a - b);
+  fillSelect('adj-hol-suspend-f-week', weeks, w => `第${w}周`);
+  // Day：固定英文缩写（与表列 Day 同口径），不依赖当前页是否有该天数据
+  const days = (typeof SCHEDULE_WEEKDAYS !== 'undefined' ? SCHEDULE_WEEKDAYS : [])
+    .map(w => w.en)
+    .filter(Boolean);
+  fillSelect('adj-hol-suspend-f-day', days);
+  // Venue：待办教室去重；无教室显示「未排」
+  const venues = [...new Set(displays.map(d => String(d.venueLabel || '未排').trim() || '未排'))]
+    .sort((a, b) => a.localeCompare(b, 'zh'));
+  fillSelect('adj-hol-suspend-f-venue', venues);
+}
+
+/**
+ * 读取停课确认抽屉筛选条件。
+ * 处理效果：文本条件去空格小写做包含匹配；Week/Day/Venue/Date 精确；教师为工号或输入框模糊。
+ * 示例：课号 geb → 命中 GEB203；Week=5 → 第 5 周；Day=Fri → 星期五课堂
+ */
+function readAdjustmentHolidaySuspendConfirmFilters() {
+  const v = id => (document.getElementById(id)?.value || '').trim().toLowerCase();
+  const teacherSel = document.getElementById('adj-hol-suspend-f-teacher');
+  const teacherId = String(teacherSel?.value || '').trim();
+  // 未点选候选时：用输入框文字做工号/姓名模糊（对齐课表查询 commit 前的可搜语义）
+  const teacherText = String(teacherSel?._ssInput?.value || teacherSel?.value || '').trim().toLowerCase();
+  return {
+    code: v('adj-hol-suspend-f-code'),
+    group: v('adj-hol-suspend-f-group'),
+    // Week / Day / Venue：下拉原值（Week 为数字串；Day 为 Fri；Venue 含中文「未排」勿 toLowerCase 丢匹配时再规范）
+    week: String(document.getElementById('adj-hol-suspend-f-week')?.value || '').trim(),
+    date: String(document.getElementById('adj-hol-suspend-f-date')?.value || '').trim(),
+    day: String(document.getElementById('adj-hol-suspend-f-day')?.value || '').trim(),
+    time: v('adj-hol-suspend-f-time'),
+    venue: String(document.getElementById('adj-hol-suspend-f-venue')?.value || '').trim(),
+    teacherId,
+    teacherText: teacherId ? '' : teacherText,
+    holiday: v('adj-hol-suspend-f-holiday'),
+    sharedCode: v('adj-hol-suspend-f-shared'),
+    linkGroup: v('adj-hol-suspend-f-link')
+  };
+}
+
+/**
+ * 待办行是否命中授课教师筛选（工号精确或姓名/工号模糊）。
+ * @param {object} row
+ * @param {{teacherId?:string,teacherText?:string}} f
+ * @returns {boolean}
+ */
+function matchAdjustmentHolidaySuspendConfirmTeacher(row, f) {
+  const teacherId = String(f?.teacherId || '').trim();
+  const teacherText = String(f?.teacherText || '').trim().toLowerCase().replace(/\s+/g, '');
+  if (!teacherId && !teacherText) return true;
+  const task = (typeof getScheduleTaskRows === 'function' ? getScheduleTaskRows() : [])
+    .find(t => t && t.id === row?.taskId);
+  if (teacherId) {
+    return typeof taskHasScheduleTeacher === 'function'
+      ? taskHasScheduleTeacher(task, teacherId)
+      : false;
+  }
+  const entries = (task && typeof getScheduleTaskTeacherEntries === 'function')
+    ? getScheduleTaskTeacherEntries(task)
+    : [];
+  if (entries.some(e => {
+    const hay = `${e.name || ''}${e.staffId || ''}`.toLowerCase().replace(/\s+/g, '');
+    return hay.includes(teacherText);
+  })) return true;
+  // 无结构化教师时回退展示姓名列表
+  const display = resolveAdjustmentHolidaySuspendPendingDisplay(row);
+  return (display.teachers || []).some(t => String(t || '').toLowerCase().replace(/\s+/g, '').includes(teacherText));
+}
+
+/**
+ * 按筛选过滤待办行（对齐列表：课号/课程组/Week/Date/Day/Time/Venue/教师/假日/共同授课/联动组）。
+ * @param {object[]} rows
+ * @param {object} f
+ * @returns {object[]}
+ */
+function filterAdjustmentHolidaySuspendConfirmRows(rows, f) {
+  return (rows || []).filter(r => {
+    const display = resolveAdjustmentHolidaySuspendPendingDisplay(r);
+    const codeRaw = String(r.code || '');
+    const codeFmt = typeof formatScheduleCourseCode === 'function'
+      ? formatScheduleCourseCode(codeRaw)
+      : codeRaw;
+    if (f.code
+      && !codeRaw.toLowerCase().includes(f.code)
+      && !String(codeFmt || '').toLowerCase().includes(f.code)) return false;
+    // 课程组：短名模糊命中任一组。示例：A组
+    if (f.group && !(display.groupLabels || []).some(g => String(g || '').toLowerCase().includes(f.group))) {
+      return false;
+    }
+    // Week：与表列周次精确匹配（例 5）
+    if (f.week && String(display.weekLabel || '').trim() !== String(f.week)) return false;
+    // Date：存储 YYYY-MM-DD，与选日控件精确匹配。示例：2026-05-01
+    if (f.date && String(r.date || '').trim() !== f.date) return false;
+    // Day：英文缩写精确匹配（例 Fri）
+    if (f.day && String(display.weekdayLabel || '').trim().toLowerCase() !== String(f.day).toLowerCase()) {
+      return false;
+    }
+    // Time：模糊命中钟点文案。示例：10:00 / 12:00 PM
+    if (f.time && !String(display.timeLabel || '').toLowerCase().includes(f.time)) return false;
+    // Venue：下拉精确（含「未排」）
+    if (f.venue && String(display.venueLabel || '').trim() !== String(f.venue).trim()) return false;
+    if (!matchAdjustmentHolidaySuspendConfirmTeacher(r, f)) return false;
+    if (f.holiday && !String(r.holidayName || '').toLowerCase().includes(f.holiday)) return false;
+    // 共同授课课号 / 联动组：与学期课表同口径模糊命中
+    if (f.sharedCode && !String(display.sharedCode || '').toLowerCase().includes(f.sharedCode)) return false;
+    if (f.linkGroup && !String(display.linkGroup || '').toLowerCase().includes(f.linkGroup)) return false;
+    return true;
+  });
+}
+
+/** 查询：先提交教师联想输入，再回第 1 页并刷新列表 */
+function queryAdjustmentHolidaySuspendConfirm() {
+  if (typeof commitSearchableSuggestSelect === 'function') {
+    commitSearchableSuggestSelect('adj-hol-suspend-f-teacher');
+  }
+  if (typeof resetListPage === 'function') resetListPage('adjustmentHolidaySuspendConfirm');
+  adjustmentHolidaySuspendConfirmSelected = new Set();
+  renderAdjustmentHolidaySuspendConfirmDrawer();
+}
+
+/** 重置筛选：清空条件（含 Week/Day/Time/Venue/日期/教师联想）、回第 1 页并刷新列表 */
+function resetAdjustmentHolidaySuspendConfirmQuery() {
+  ['adj-hol-suspend-f-code', 'adj-hol-suspend-f-group',
+    'adj-hol-suspend-f-week', 'adj-hol-suspend-f-date',
+    'adj-hol-suspend-f-day', 'adj-hol-suspend-f-time', 'adj-hol-suspend-f-venue',
+    'adj-hol-suspend-f-holiday',
+    'adj-hol-suspend-f-shared', 'adj-hol-suspend-f-link'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  if (typeof syncAdjFilterDateBtn === 'function') {
+    syncAdjFilterDateBtn('adj-hol-suspend-f-date');
+  }
+  const teacherSel = document.getElementById('adj-hol-suspend-f-teacher');
+  if (teacherSel) {
+    teacherSel.value = '';
+    if (typeof syncSearchableSelectLabel === 'function' && teacherSel._ssInput) {
+      syncSearchableSelectLabel(teacherSel, true);
+    }
+  }
+  if (typeof resetListPage === 'function') resetListPage('adjustmentHolidaySuspendConfirm');
+  adjustmentHolidaySuspendConfirmSelected = new Set();
+  renderAdjustmentHolidaySuspendConfirmDrawer();
+}
+
+/** 停课确认可排序列（含共同授课课号/联动组，对齐学期课表） */
+const ADJUSTMENT_HOLIDAY_SUSPEND_CONFIRM_SORT_COLUMNS = {
+  code: {
+    get: r => (typeof formatScheduleCourseCode === 'function' ? formatScheduleCourseCode(r.code) : r.code) || ''
+  },
+  // 课程组短名顿号拼接仅用于排序键；展示仍一行一个
+  group: {
+    get: r => {
+      const d = resolveAdjustmentHolidaySuspendPendingDisplay(r);
+      return (d.groupLabels || []).join('、');
+    }
+  },
+  // 对齐调课左侧：Week / Date / Day / Time / Venue
+  week: {
+    get: r => {
+      // 数字周次优先按数值排（例 5）；非数字回落原文
+      const label = resolveAdjustmentHolidaySuspendPendingDisplay(r).weekLabel || '';
+      const n = Number(label);
+      return Number.isFinite(n) && n > 0 ? n : label;
+    }
+  },
+  date: { get: r => String(r.date || '') },
+  day: {
+    get: r => resolveAdjustmentHolidaySuspendPendingDisplay(r).weekdayLabel || ''
+  },
+  time: {
+    get: r => resolveAdjustmentHolidaySuspendPendingDisplay(r).timeLabel || ''
+  },
+  venue: {
+    get: r => resolveAdjustmentHolidaySuspendPendingDisplay(r).venueLabel || ''
+  },
+  teachers: {
+    get: r => (resolveAdjustmentHolidaySuspendPendingDisplay(r).teachers || []).join('、')
+  },
+  sharedCode: {
+    get: r => resolveAdjustmentHolidaySuspendPendingDisplay(r).sharedCode || ''
+  },
+  linkGroup: {
+    get: r => resolveAdjustmentHolidaySuspendPendingDisplay(r).linkGroup || ''
+  },
+  holidayName: { get: r => r.holidayName || '' }
+};
+
+/** 刷新停课确认表头排序箭头。勾选/序号不参与排序 */
+function renderAdjustmentHolidaySuspendConfirmHead() {
+  const head = document.getElementById('adjustment-holiday-suspend-confirm-head');
+  if (!head || typeof renderListSortTh !== 'function') return;
+  const key = 'adjustmentHolidaySuspendConfirm';
+  // extraClass=adj-holiday-suspend-confirm-nowrap：表头文案尽量不换行
+  const col = (label, sortKey, center, extraClass) =>
+    renderListSortTh(key, label, sortKey, { center, extraClass: extraClass || '' });
+  head.innerHTML = [
+    `<th class="col-check"><input type="checkbox" id="adjustment-holiday-suspend-confirm-checkall" aria-label="全选"
+      onchange="toggleAdjustmentHolidaySuspendConfirmAll(this.checked)"></th>`,
+    '<th class="col-index">No.</th>',
+    col('课号', 'code', true),
+    // 课程组短名（A组），表头与单元格均居中；多组仍可 <br> 分行
+    col('课程组', 'group', true),
+    // 对齐调课左侧选课表：Week / Date / Day / Time / Venue（弃用合并「上课时间地点」）
+    col('Week', 'week', true, 'adj-holiday-suspend-confirm-nowrap adj-slot-col-weeks'),
+    col('Date', 'date', true, 'adj-holiday-suspend-confirm-nowrap adj-slot-col-date'),
+    col('Day', 'day', true, 'adj-holiday-suspend-confirm-nowrap adj-slot-col-weekday'),
+    col('Time', 'time', true, 'adj-holiday-suspend-confirm-nowrap adj-slot-col-period'),
+    col('Venue', 'venue', true, 'adj-holiday-suspend-confirm-nowrap'),
+    col('授课教师', 'teachers', true, 'adj-holiday-suspend-confirm-nowrap'),
+    // 对齐学期课表：共同授课课号、联动组；表头不换行
+    col('共同授课课号', 'sharedCode', true, 'adj-holiday-suspend-confirm-nowrap'),
+    // 联动组：表头与单元格居中（原左对齐）
+    col('联动组', 'linkGroup', true, 'adj-holiday-suspend-confirm-nowrap'),
+    col('停课假日名称', 'holidayName', true, 'adj-holiday-suspend-confirm-nowrap')
+  ].join('');
+}
+
+function renderAdjustmentHolidaySuspendConfirmDrawer() {
+  const term = getAdjustmentHolidaySuspendConfirmTerm();
+  // 先重建 Week/Day/Venue 选项（保留当前选中），再读筛选；教师联想另建以免冲掉输入框模糊词
+  if (typeof rebuildAdjustmentHolidaySuspendConfirmSlotFilters === 'function') {
+    rebuildAdjustmentHolidaySuspendConfirmSlotFilters();
+  }
+  const filters = readAdjustmentHolidaySuspendConfirmFilters();
+  const teacherSel = document.getElementById('adj-hol-suspend-f-teacher');
+  const keepTeacherText = (!filters.teacherId && teacherSel?._ssInput)
+    ? String(teacherSel._ssInput.value || '').trim()
+    : '';
+  rebuildAdjustmentHolidaySuspendConfirmTeacherSelect(filters.teacherId);
+  if (keepTeacherText && teacherSel?._ssInput && !teacherSel.value) {
+    teacherSel._ssInput.value = keepTeacherText;
+  }
+  if (typeof syncAdjFilterDateBtn === 'function') {
+    syncAdjFilterDateBtn('adj-hol-suspend-f-date');
+  }
+  const allRows = listAdjustmentHolidaySuspendPendingForTerm(term);
+  let rows = filterAdjustmentHolidaySuspendConfirmRows(allRows, filters);
+  // 表头排序（可点列）；默认保持扫描顺序
+  if (typeof sortListWithState === 'function') {
+    rows = sortListWithState(
+      rows,
+      'adjustmentHolidaySuspendConfirm',
+      ADJUSTMENT_HOLIDAY_SUSPEND_CONFIRM_SORT_COLUMNS
+    );
+  }
+  renderAdjustmentHolidaySuspendConfirmHead();
+  const tbody = document.getElementById('adjustment-holiday-suspend-confirm-body');
+  const hint = document.getElementById('adjustment-holiday-suspend-confirm-hint');
+  const checkAll = document.getElementById('adjustment-holiday-suspend-confirm-checkall');
+  if (checkAll) checkAll.checked = false;
+  const termLabel = term && typeof formatCourseTermDisplay === 'function'
+    ? formatCourseTermDisplay(term)
+    : (term || '—');
+  if (hint) {
+    const filterNote = rows.length !== allRows.length
+      ? ` · 筛选后 <strong>${rows.length}</strong>`
+      : '';
+    hint.innerHTML = `<span class="legend-item">学年学期 <strong>${escapeHtml(termLabel)}</strong> · 待确认 <strong>${allRows.length}</strong>${filterNote} · 仅调课来源课堂；排课课堂已由调度自动停课</span>`;
+  }
+  if (!tbody) return;
+  // 列：勾选+序号+课号+课程组+Week+Date+Day+Time+Venue+授课教师+共同授课课号+联动组+停课假日名称 = 13
+  const COL_COUNT = 13;
+  if (!rows.length) {
+    const emptyMsg = allRows.length
+      ? '未查询到符合条件的待确认课堂'
+      : '本学期暂无待确认的调课来源停课';
+    renderScheduleEmptyRow(tbody, COL_COUNT, emptyMsg);
+    if (typeof renderListPagination === 'function') {
+      renderListPagination('adjustment-holiday-suspend-confirm-pagination', 'adjustmentHolidaySuspendConfirm', 0);
+    }
+    return;
+  }
+  const paged = typeof paginateListItems === 'function'
+    ? paginateListItems(rows, 'adjustmentHolidaySuspendConfirm')
+    : { items: rows, page: 1, pageSize: rows.length, total: rows.length };
+  const rowOffset = (paged.page - 1) * paged.pageSize;
+  const stackHtml = typeof renderScheduleTermTimetableStackedHtml === 'function'
+    ? renderScheduleTermTimetableStackedHtml
+    : (items => (items || []).map(escapeHtml).join('<br>') || '—');
+  tbody.innerHTML = paged.items.map((r, i) => {
+    const globalIdx = rowOffset + i;
+    const checked = adjustmentHolidaySuspendConfirmSelected.has(String(r.id));
+    const code = typeof formatScheduleCourseCode === 'function'
+      ? formatScheduleCourseCode(r.code)
+      : (r.code || '—');
+    // 活课表重算：课程组短名一行一个（<br>）；教师一人一行；共同授课/联动组对齐学期课表
+    const display = resolveAdjustmentHolidaySuspendPendingDisplay(r);
+    const groupHtml = stackHtml(display.groupLabels);
+    const teacherHtml = stackHtml(display.teachers);
+    const sharedCode = display.sharedCode && display.sharedCode !== '—'
+      ? `<code>${escapeHtml(display.sharedCode)}</code>`
+      : '—';
+    // Time：单行不换行（例 10:00 AM-12:00 PM）。原用调课竖排 stack。原因：产品要求停课确认 Time 不换行
+    // const periodCell = `<span class="adj-slot-period-text">${formatAdjustmentSlotPeriodStackHtml(...)}</span>`;
+    const periodCell = escapeHtml(display.timeLabel || '—');
+    // 对齐调课：Week/Date/Day/Time/Venue 分列；课程组/联动组居中；Time nowrap 单行
+    return `<tr>
+      <td class="col-check"><input type="checkbox" value="${escapeHtml(r.id)}" ${checked ? 'checked' : ''}
+        aria-label="选择第${globalIdx + 1}行"
+        onchange="toggleAdjustmentHolidaySuspendConfirmRow('${escapeHtml(r.id)}', this.checked)"></td>
+      <td class="col-index">${globalIdx + 1}</td>
+      <td class="col-center"><code>${escapeHtml(code || '—')}</code></td>
+      <td class="col-center adj-holiday-suspend-confirm-lines">${groupHtml}</td>
+      <td class="col-center adj-holiday-suspend-confirm-nowrap adj-slot-col-weeks">${escapeHtml(display.weekLabel || '—')}</td>
+      <td class="col-center adj-holiday-suspend-confirm-nowrap adj-slot-col-date">${escapeHtml(display.dateLabel || '—')}</td>
+      <td class="col-center adj-holiday-suspend-confirm-nowrap adj-slot-col-weekday">${escapeHtml(display.weekdayLabel || '—')}</td>
+      <td class="col-center adj-holiday-suspend-confirm-nowrap adj-slot-col-period">${periodCell}</td>
+      <td class="col-center adj-holiday-suspend-confirm-nowrap">${escapeHtml(display.venueLabel || '未排')}</td>
+      <td class="col-center adj-holiday-suspend-confirm-lines adj-holiday-suspend-confirm-nowrap">${teacherHtml}</td>
+      <td class="col-center adj-holiday-suspend-confirm-nowrap">${sharedCode}</td>
+      <td class="col-center adj-holiday-suspend-confirm-nowrap">${escapeHtml(display.linkGroup || '—')}</td>
+      <td class="col-center adj-holiday-suspend-confirm-nowrap">${escapeHtml(r.holidayName || '—')}</td>
+    </tr>`;
+  }).join('');
+  if (typeof renderListPagination === 'function') {
+    renderListPagination(
+      'adjustment-holiday-suspend-confirm-pagination',
+      'adjustmentHolidaySuspendConfirm',
+      paged.total
+    );
+  }
+}
+
+function toggleAdjustmentHolidaySuspendConfirmRow(id, checked) {
+  const key = String(id || '');
+  if (!key) return;
+  if (checked) adjustmentHolidaySuspendConfirmSelected.add(key);
+  else adjustmentHolidaySuspendConfirmSelected.delete(key);
+}
+
+function toggleAdjustmentHolidaySuspendConfirmAll(checked) {
+  const tbody = document.getElementById('adjustment-holiday-suspend-confirm-body');
+  if (!tbody) return;
+  tbody.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.checked = checked;
+    toggleAdjustmentHolidaySuspendConfirmRow(cb.value, checked);
+  });
+}
+
+/**
+ * 停课确认：勾选待办生成公假日停课并出队。
+ */
+function submitAdjustmentHolidaySuspendConfirmStop() {
+  const ids = [...adjustmentHolidaySuspendConfirmSelected];
+  if (!ids.length) {
+    alert('请先勾选要停课确认的课堂');
+    return;
+  }
+  const idSet = new Set(ids.map(String));
+  const rows = (ADJUSTMENT_STORE.holidaySuspendPending || []).filter(r => r && idSet.has(String(r.id)));
+  if (!rows.length) {
+    alert('所选待办已不存在，请刷新后重试');
+    renderAdjustmentHolidaySuspendConfirmDrawer();
+    return;
+  }
+  const now = adjustmentNow();
+  let created = 0;
+  rows.forEach(row => {
+    const holiday = (ADJUSTMENT_STORE.holidays || []).find(h => h && h.id === row.holidayId);
+    const task = (typeof getScheduleTaskRows === 'function' ? getScheduleTaskRows() : [])
+      .find(t => t && t.id === row.taskId);
+    const slot = task
+      ? normalizeTaskTimeSlots(task).find(s => s && String(s.id) === String(row.slotId))
+      : null;
+    if (!holiday || !task || !slot) return;
+    if (findAdjustmentHolidayCancelRequest(holiday.id, row.term, task.id, slot.id, row.date)) {
+      created += 0;
+    } else {
+      pushAdjustmentHolidayCancelRequest(holiday, task, slot, row.date, now, row.term, {
+        reviewComment: '公假日停课确认'
+      });
+      created += 1;
+    }
+    holiday.affected = (ADJUSTMENT_STORE.requests || []).filter(r => r.holidayId === holiday.id).length;
+  });
+  removeAdjustmentHolidaySuspendPendingByIds(ids);
+  adjustmentHolidaySuspendConfirmSelected = new Set();
+  syncAdjustmentHolidaySuspendConfirmBadge();
+  renderAdjustmentHolidaySuspendConfirmDrawer();
+  if (adjustmentHolidayPageTab === 'record') renderAdjustmentHolidayRecordPage();
+  alert(created > 0 ? `已停课确认 ${created} 条课堂。` : '所选课堂已处理或无法定位课节。');
+}
+
+/**
+ * 不停课确认：写 skip、出队、不生成停课；同假日范围再扫不回流。
+ */
+function submitAdjustmentHolidaySuspendConfirmSkip() {
+  const ids = [...adjustmentHolidaySuspendConfirmSelected];
+  if (!ids.length) {
+    alert('请先勾选要不停课确认的课堂');
+    return;
+  }
+  const idSet = new Set(ids.map(String));
+  const rows = (ADJUSTMENT_STORE.holidaySuspendPending || []).filter(r => r && idSet.has(String(r.id)));
+  if (!Array.isArray(ADJUSTMENT_STORE.holidaySuspendSkipped)) ADJUSTMENT_STORE.holidaySuspendSkipped = [];
+  const now = adjustmentNow();
+  rows.forEach(row => {
+    const key = row.key || buildAdjustmentHolidaySuspendKey(row.holidayId, row.date, row.taskId, row.slotId);
+    if (ADJUSTMENT_STORE.holidaySuspendSkipped.some(s => s && s.key === key)) return;
+    ADJUSTMENT_STORE.holidaySuspendSkipped.push({
+      key,
+      term: row.term,
+      holidayId: row.holidayId,
+      date: row.date,
+      taskId: row.taskId,
+      slotId: row.slotId,
+      skippedAt: now
+    });
+  });
+  removeAdjustmentHolidaySuspendPendingByIds(ids);
+  adjustmentHolidaySuspendConfirmSelected = new Set();
+  syncAdjustmentHolidaySuspendConfirmBadge();
+  renderAdjustmentHolidaySuspendConfirmDrawer();
+  alert(`已不停课确认 ${rows.length} 条，不再纳入该假日停课范围。`);
+}
+
+/* ── 弃用：公假日停课确认（对接人事系统勾选课节） ── */
+// 原因：产品改为调课来源待办「停课确认」抽屉；旧入口转新抽屉
+function openAdjustmentHolidayConfirmModal() {
+  // 弃用人事勾选弹窗。原因：modal-adjustment-holiday-confirm 已注释移除
+  // ...旧 openModal('modal-adjustment-holiday-confirm')...
+  openAdjustmentHolidaySuspendConfirmDrawer();
 }
 
 function getAdjustmentHolidayConfirmSlotsByName(holidayName) {

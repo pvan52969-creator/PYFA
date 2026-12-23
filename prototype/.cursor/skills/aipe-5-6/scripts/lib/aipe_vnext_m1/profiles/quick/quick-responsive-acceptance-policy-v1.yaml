@@ -1,0 +1,21 @@
+schema_version: AIPE_QUICK_RESPONSIVE_ACCEPTANCE_POLICY_V1
+profile_id: VNEXT_QUICK
+policy_id: QUICK_RESPONSIVE_ACCEPTANCE_POLICY_V1
+responsive_acceptance:
+  required_viewports:
+    - width: 375
+      type: MOBILE
+    - width: 1440
+      type: DESKTOP
+  additional_machine_smoke:
+    allowed: true
+    mandatory: false
+  pixel_perfect_required: false
+full_regression:
+  required_check_formula: CURRENT_PAGE_COUNT_X_REQUIRED_VIEWPORT_COUNT
+human_review:
+  default_evidence: REQUIRED_VIEWPORTS_ONLY
+  additional_smoke: EXCEPTION_EVIDENCE_ONLY
+compatibility:
+  normal_profile_policy_changed: false
+  historical_project_evidence_rewrite_forbidden: true

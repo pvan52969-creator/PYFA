@@ -1,0 +1,30 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V5
+type: object
+additionalProperties: false
+required: [schema_version, pages]
+properties:
+  schema_version: {const: AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V5}
+  pages:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [page_id, application_ref, application_type, topology_hash, page_experience_ref, primary_user_task, experience_archetype, query_projection_ref, result_projection_ref, list_experience_ref, action_placement_refs, renderer_selection_ref, renderer_component_module, actual_route_binding, role_variants, row_action_carrier_bindings]
+      properties:
+        page_id: {type: string, minLength: 1}
+        application_ref: {type: string, pattern: '^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*$'}
+        application_type: {enum: [FRONTEND, BACKEND_API, WORKER, BATCH, INTEGRATION, OTHER_RUNTIME]}
+        topology_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+        page_experience_ref: {type: string, minLength: 1}
+        primary_user_task: {type: object, minProperties: 4}
+        experience_archetype: {type: string, minLength: 1}
+        query_projection_ref: {type: [string, 'null']}
+        result_projection_ref: {type: [string, 'null']}
+        list_experience_ref: {type: [string, 'null']}
+        action_placement_refs: {type: array}
+        renderer_selection_ref: {type: string, minLength: 1}
+        renderer_component_module: {type: string, minLength: 1}
+        actual_route_binding: {type: string, minLength: 1}
+        role_variants: {type: array}
+        row_action_carrier_bindings: {type: array}

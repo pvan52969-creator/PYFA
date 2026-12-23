@@ -1,0 +1,65 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_EXECUTION_GRAPH_V1
+title: AIPE_EXECUTION_GRAPH_V1
+type: object
+additionalProperties: false
+required: [schema_version, graph_id, graph_version, ownership, start_nodes, terminal_nodes, contract_registry, nodes, edges, mandatory_gates]
+properties:
+  schema_version: {const: AIPE_EXECUTION_GRAPH_V1}
+  graph_id: {type: string, minLength: 1}
+  graph_version: {type: string, pattern: '^v[0-9]+$'}
+  ownership: {type: string, enum: [RUNTIME_CORE, CONVERGENCE_PROFILE, SHARED_DELIVERY_CORE]}
+  start_nodes: {type: array, minItems: 1, uniqueItems: true, items: {type: string}}
+  terminal_nodes: {type: array, minItems: 1, uniqueItems: true, items: {type: string}}
+  contract_registry: {type: array, uniqueItems: true, items: {type: string}}
+  nodes:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [node_id, ownership, task_ref, input_contract_refs, output_contract_refs, authorization_requirement]
+      properties:
+        node_id: {type: string, pattern: '^[A-Z][A-Z0-9_]*$'}
+        ownership: {type: string, enum: [RUNTIME_CORE, CONVERGENCE_PROFILE, SHARED_DELIVERY_CORE]}
+        task_ref: {type: string, minLength: 1}
+        input_contract_refs: {type: array, items: {type: string}}
+        output_contract_refs: {type: array, items: {type: string}}
+        machine_gate_ref: {type: string}
+        repair_policy_ref: {type: string}
+        human_gate_policy_ref: {type: string}
+        human_interaction_policy_ref: {type: string, enum: [FUNCTIONAL_RELEASE_CANDIDATE_REVIEW, ENHANCED_SECURITY_OPTION]}
+        external_provider_ref: {type: string}
+        authorization_requirement: {type: string, enum: [NONE, AUTHORIZED_EXECUTION_ENVELOPE]}
+        authorization_scope:
+          type: object
+          additionalProperties: false
+          properties:
+            goals: {type: array, items: {type: string}}
+            slices: {type: array, items: {type: string}}
+            modules: {type: array, items: {type: string}}
+        allowed_delta_refs: {type: array, uniqueItems: true, items: {type: string}}
+        scope: {type: string, enum: [PRODUCT, APPLICATION, DELIVERY]}
+        applicability_policy_ref: {type: string, minLength: 1}
+        application_selector: {type: string, enum: [ALL_APPLICATIONS, APPLICABLE_UI_APPLICATIONS, PROTOTYPE_APPLICATIONS]}
+  edges:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [from, to, 'on']
+      properties:
+        from: {type: string}
+        to: {type: string}
+        'on': {type: string, enum: [PASS, NON_BLOCKING_GAP, REPAIR, HUMAN_ACCEPTED, HUMAN_RETURNED, FUNCTIONAL_REVIEW_PASS, RUN_ENHANCED_SECURITY, SKIP_ENHANCED_SECURITY, EXTERNAL_COMPLETED, QUEUE_REMAINS]}
+        max_traversals: {type: integer, minimum: 1}
+  mandatory_gates: {type: array, uniqueItems: true, items: {type: string}}
+  compatibility_aliases:
+    type: array
+    items:
+      type: object
+      required: [legacy_state, canonical_node, disposition]
+      properties:
+        legacy_state: {type: string}
+        canonical_node: {type: string}
+        disposition: {type: string, enum: [DIRECT_ALIAS, COMPATIBILITY_ONLY, LEGACY_ROUTING_ONLY, UNMAPPED_ERROR]}

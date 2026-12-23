@@ -1,0 +1,20 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_FIELD_WRITE_AUTHORITY_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, field_ref, application_ref, role_refs, page_refs, write_mode, applicable_states, preconditions, source_authority]
+properties:
+  schema_version: {const: AIPE_FIELD_WRITE_AUTHORITY_CONTRACT_V1}
+  field_ref: {$ref: '#/$defs/ref'}
+  application_ref: {type: string, pattern: '^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*$'}
+  role_refs: {$ref: '#/$defs/refs'}
+  page_refs: {$ref: '#/$defs/refs'}
+  write_mode: {enum: [NONE, CREATE_ONLY, EDIT, EDIT_BEFORE_SUBMIT, EDIT_WHEN_RETURNED, REVIEW_COMMENT_ONLY, ADMIN_MAINTENANCE, INLINE_EDIT]}
+  applicable_states: {$ref: '#/$defs/refs'}
+  preconditions: {$ref: '#/$defs/refs'}
+  explicit_override_authority: {type: [string, 'null']}
+  source_authority: {type: object, minProperties: 1}
+$defs:
+  ref: {type: string, minLength: 1}
+  refs: {type: array, uniqueItems: true, items: {$ref: '#/$defs/ref'}}
+

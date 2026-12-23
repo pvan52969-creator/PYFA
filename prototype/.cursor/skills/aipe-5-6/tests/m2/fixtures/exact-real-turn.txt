@@ -1,0 +1,27 @@
+授权。
+
+我明确授权 Scenario A 将 progression control 从 HUMAN 切换为 AGENT（QUICK）。
+
+该授权仅适用于本次：
+M2\_PRODUCT\_LIFECYCLE\_AND\_DRIVING\_CONTROL\_REAL\_VALIDATION\_01
+的 Scenario A。
+
+我确认理解：
+
+1. 该操作仅改变 Q1–Q3 的 progression control；
+2. 不 ACCEPT 当前或任何 Product Gate；
+3. 不改变 Candidate maturity；
+4. 不形成 Product Authority Decision；
+5. 不代表对后续 Q3/Q4 的任何 ACCEPT；
+6. 后续如进行 AGENT → HUMAN takeover，仍需独立 Human turn。
+
+AUTHORIZATION:
+ACCEPT\_MODE\_SWITCH
+
+FROM:
+HUMAN
+
+TO:
+AGENT
+
+MODE: QUICK

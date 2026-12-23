@@ -1,0 +1,35 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: JOURNEY_FEATURE_MAPPING_V1
+title: JOURNEY_FEATURE_MAPPING_V1
+type: object
+additionalProperties: false
+required: [schema_version, mapping_id, journeys]
+properties:
+  schema_version: {const: JOURNEY_FEATURE_MAPPING_V1}
+  mapping_id: {type: string, minLength: 1}
+  journeys:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [journey_id, steps]
+      properties:
+        journey_id: {type: string, minLength: 1}
+        steps:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [step_id, sequence, role, feature_id, action_id, page_id, pre_state, post_state, business_rule_refs]
+            properties:
+              step_id: {type: string, minLength: 1}
+              sequence: {type: integer, minimum: 1}
+              role: {type: string, minLength: 1}
+              feature_id: {type: string, minLength: 1}
+              action_id: {type: string, minLength: 1}
+              page_id: {type: string, minLength: 1}
+              pre_state: {type: string, minLength: 1}
+              post_state: {type: string, minLength: 1}
+              business_rule_refs: {type: array, items: {type: string, minLength: 1}}

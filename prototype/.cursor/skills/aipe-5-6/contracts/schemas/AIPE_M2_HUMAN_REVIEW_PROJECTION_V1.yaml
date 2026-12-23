@@ -1,0 +1,49 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: AIPE_M2_HUMAN_REVIEW_PROJECTION_V1
+title: AIPE_M2_HUMAN_REVIEW_PROJECTION_V1
+type: object
+additionalProperties: false
+required: [schema_version, projection_id, authority_class, mode, lifecycle, activation_state, candidate_ref, sections, decision_refs, finding_refs, attention_item_refs, trace_anchors, support_index_ref, projection_hash]
+properties:
+  schema_version: {const: AIPE_M2_HUMAN_REVIEW_PROJECTION_V1}
+  projection_id: {type: string, minLength: 1}
+  authority_class: {const: DERIVED_NON_AUTHORITATIVE_HUMAN_PROJECTION}
+  mode: {enum: [QUICK, NORMAL]}
+  lifecycle: {const: DRAFT}
+  activation_state: {const: NOT_ACTIVE}
+  executive_summary: {type: string}
+  candidate_ref: {type: object}
+  sections:
+    type: array
+    items:
+      type: object
+      required: [section_id, title, statements]
+      properties:
+        section_id: {type: string}
+        title: {type: string}
+        statements:
+          type: array
+          items:
+            type: object
+            required: [statement_id, statement_type, statement_kind, support_status, text, source_refs, support_atom_refs, human_relevance, attention_level]
+            properties:
+              statement_id: {type: string}
+              statement_type: {enum: [SUPPORTED_FACT, INFERRED_FOR_REVIEW, AGENT_RECOMMENDATION]}
+              statement_kind: {enum: [PRODUCT_CLAIM, ACCEPTED_DECISION, WORKING_ASSUMPTION, FINDING_SUMMARY, AGENT_INTERPRETATION, AGENT_RECOMMENDATION]}
+              support_status: {enum: [SUPPORTED, INFERRED_FOR_REVIEW]}
+              text: {type: string}
+              source_refs: {type: array, items: {type: string}}
+              support_atom_refs: {type: array, items: {type: string}}
+              human_relevance: {type: string}
+              attention_level: {enum: [PRIMARY, SECONDARY, DETAIL]}
+  decision_refs: {type: array, items: {type: string}}
+  finding_refs: {type: array, items: {type: string}}
+  attention_item_refs: {type: array, items: {type: string}}
+  trace_anchors: {type: array, items: {type: object}}
+  support_index_ref:
+    type: object
+    required: [schema_version, support_index_hash]
+    properties:
+      schema_version: {const: AIPE_M2_PROJECTION_SUPPORT_INDEX_V1}
+      support_index_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  projection_hash: {type: string, pattern: "^[a-f0-9]{64}$"}

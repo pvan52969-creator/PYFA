@@ -1,0 +1,14 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_CORRECTIVE_SANITY_PRECHECK_V1
+type: object
+required: [schema_version, status, gates, coverage]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_CORRECTIVE_SANITY_PRECHECK_V1}
+  status: {enum: [PASS, FAIL, BLOCKED]}
+  coverage: {type: integer, minimum: 0}
+  gates:
+    type: object
+    minProperties: 12
+    additionalProperties: {enum: [PASS, FAIL, BLOCKED]}
+  dimensions: {type: array, items: {type: object}}
+additionalProperties: true

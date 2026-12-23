@@ -1,0 +1,25 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_BREADCRUMB_PRESENTATION_CONTRACT_V1
+type: object
+required: [schema_version, breadcrumb]
+properties:
+  schema_version: {const: AIPE_BREADCRUMB_PRESENTATION_CONTRACT_V1}
+  breadcrumb:
+    type: object
+    required: [visibility, items, source, duplication_policy, landing_policy]
+    properties:
+      visibility: {enum: [HIDDEN, VISIBLE, INHERIT, SURFACE_POLICY]}
+      items:
+        type: array
+        items:
+          type: object
+          required: [label, source_ref]
+          properties:
+            label: {type: string, minLength: 1}
+            source_ref: {type: string, minLength: 1}
+          additionalProperties: false
+      source: {enum: [CANONICAL_NAVIGATION, CANONICAL_ROUTE_MODEL, NAVIGATION_AND_ROUTE]}
+      duplication_policy: {const: REJECT_ADJACENT_DUPLICATE_LABEL}
+      landing_policy: {const: HIDE_WHEN_PRIMARY_ENTRY_ALREADY_LOCATES_PAGE}
+    additionalProperties: false
+additionalProperties: false

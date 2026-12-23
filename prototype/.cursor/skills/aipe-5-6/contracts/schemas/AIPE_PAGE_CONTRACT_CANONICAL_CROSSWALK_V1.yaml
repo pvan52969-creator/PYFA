@@ -1,0 +1,22 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PAGE_CONTRACT_CANONICAL_CROSSWALK_V1
+type: object
+required: [schema_version, record_count, records]
+properties:
+  schema_version: {const: AIPE_PAGE_CONTRACT_CANONICAL_CROSSWALK_V1}
+  record_count: {type: integer, minimum: 1}
+  records:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [contract_page_id, object_type, canonical_page_ref, parent_page_ref, mapping_basis, mapping_confidence, provenance_refs]
+      properties:
+        contract_page_id: {type: string, minLength: 1}
+        object_type: {enum: [PAGE, INTERNAL_VIEW, MODAL, DRAWER, EMBEDDED_SECTION]}
+        canonical_page_ref: {type: [string, 'null']}
+        parent_page_ref: {type: [string, 'null']}
+        mapping_basis: {enum: [TRUTH_AUDIT_CONFIRMED, EXISTING_EXACT_REFERENCE]}
+        mapping_confidence: {enum: [HUMAN_CONFIRMED, DETERMINISTIC]}
+        provenance_refs: {type: array, minItems: 1, items: {type: string}}
+additionalProperties: false

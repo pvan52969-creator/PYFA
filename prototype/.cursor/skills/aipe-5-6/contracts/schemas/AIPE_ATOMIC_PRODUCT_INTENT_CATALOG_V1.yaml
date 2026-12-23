@@ -1,0 +1,108 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1
+type: object
+additionalProperties: false
+required: [schema_version, catalog_id, source_bindings, source_units, atomic_intents, product_elements, created_at]
+properties:
+  schema_version: {const: AIPE_ATOMIC_PRODUCT_INTENT_CATALOG_V1}
+  catalog_id: {type: string, minLength: 1}
+  source_bindings:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [requirement_source_id, source_file_ref, source_sha256]
+      properties:
+        requirement_source_id: {type: string, minLength: 1}
+        source_file_ref: {type: string, minLength: 1}
+        source_sha256: {$ref: '#/$defs/hash'}
+  source_units:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [source_unit_id, requirement_source_id, source_file_ref, unit_kind, locator, content_sha256]
+      properties:
+        source_unit_id: {type: string, minLength: 1}
+        requirement_source_id: {type: string, minLength: 1}
+        source_file_ref: {type: string, minLength: 1}
+        unit_kind: {enum: [DOCUMENT, SECTION, PARAGRAPH, ITEM, TABLE_ROW, REQUIREMENT_ITEM]}
+        locator: {type: object, minProperties: 1}
+        content_sha256: {$ref: '#/$defs/hash'}
+  atomic_intents:
+    type: array
+    items: {$ref: '#/$defs/atomic_intent'}
+  product_elements:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [product_element_id, statement, atomic_intent_refs, provenance_classification]
+      properties:
+        product_element_id: {type: string, minLength: 1}
+        statement: {type: string, minLength: 1}
+        atomic_intent_refs: {type: array, items: {type: string, minLength: 1}}
+        provenance_classification: {enum: [SOURCE_EXPLICIT, SAFE_INFERENCE, HUMAN_CONFIRMED]}
+        human_decision_ref: {$ref: '#/$defs/human_decision_ref'}
+  created_at: {type: string, minLength: 1}
+$defs:
+  hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  human_decision_ref:
+    type: object
+    additionalProperties: false
+    required: [gate_id, response_ref, decision_item_id, revision]
+    properties:
+      gate_id: {type: string, minLength: 1}
+      response_ref: {type: string, minLength: 1}
+      decision_item_id: {type: string, minLength: 1}
+      revision: {type: integer, minimum: 1}
+  semantic_dimensions:
+    type: object
+    additionalProperties: false
+    required: [actors, business_roles, business_objects, capabilities, actions, input_or_field_hints, output_or_result_hints, state_hints, transition_hints, business_rule_hints, permission_hints, data_scope_hints, visibility_hints, cross_role_interaction_hints, cross_domain_relationship_hints, external_dependency_hints, negative_or_exception_hints, statistics_or_export_hints, audit_or_traceability_hints]
+    properties:
+      actors: {$ref: '#/$defs/strings'}
+      business_roles: {$ref: '#/$defs/strings'}
+      business_objects: {$ref: '#/$defs/strings'}
+      capabilities: {$ref: '#/$defs/strings'}
+      actions: {$ref: '#/$defs/strings'}
+      input_or_field_hints: {$ref: '#/$defs/strings'}
+      output_or_result_hints: {$ref: '#/$defs/strings'}
+      state_hints: {$ref: '#/$defs/strings'}
+      transition_hints: {$ref: '#/$defs/strings'}
+      business_rule_hints: {$ref: '#/$defs/strings'}
+      permission_hints: {$ref: '#/$defs/strings'}
+      data_scope_hints: {$ref: '#/$defs/strings'}
+      visibility_hints: {$ref: '#/$defs/strings'}
+      cross_role_interaction_hints: {$ref: '#/$defs/strings'}
+      cross_domain_relationship_hints: {$ref: '#/$defs/strings'}
+      external_dependency_hints: {$ref: '#/$defs/strings'}
+      negative_or_exception_hints: {$ref: '#/$defs/strings'}
+      statistics_or_export_hints: {$ref: '#/$defs/strings'}
+      audit_or_traceability_hints: {$ref: '#/$defs/strings'}
+  strings: {type: array, items: {type: string, minLength: 1}, uniqueItems: true}
+  atomic_intent:
+    type: object
+    additionalProperties: false
+    required: [atomic_intent_id, source_unit_refs, domain_hint, statement, semantic_dimensions, provenance_classification, accounting_status, materiality, confidence, reconciliation_refs]
+    properties:
+      atomic_intent_id: {type: string, minLength: 1}
+      source_unit_refs: {type: array, minItems: 1, items: {type: string, minLength: 1}, uniqueItems: true}
+      domain_hint: {type: string}
+      statement: {type: string, minLength: 1}
+      semantic_dimensions: {$ref: '#/$defs/semantic_dimensions'}
+      provenance_classification: {enum: [SOURCE_EXPLICIT, SAFE_INFERENCE, HUMAN_CONFIRMED]}
+      accounting_status: {enum: [COVERED, DEFERRED_WITH_REASON, OUT_OF_SCOPE_CONFIRMED, HUMAN_DECISION_REQUIRED, PARTIALLY_COVERED, DISTORTED, MISSING, OVER_INFERRED]}
+      materiality: {enum: [MATERIAL, NON_MATERIAL]}
+      product_element_refs: {type: array, items: {type: string, minLength: 1}, uniqueItems: true}
+      defer_target: {enum: [POST_Q1_PRODUCT_FUNCTIONAL_MODEL, PRE_HG_Q3, PRE_HG_D1, ENGINEERING_ONLY, EXTERNAL_INTEGRATION_LATER]}
+      reason: {type: string, minLength: 1}
+      human_decision_ref: {$ref: '#/$defs/human_decision_ref'}
+      out_of_scope_ref: {type: string, minLength: 1}
+      reconciliation_refs: {type: array, items: {type: string, minLength: 1}, uniqueItems: true}
+      duplicate_of: {type: string, minLength: 1}
+      merged_with: {type: array, items: {type: string, minLength: 1}, uniqueItems: true}
+      confidence: {type: number, minimum: 0, maximum: 1}
+

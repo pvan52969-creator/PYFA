@@ -1,0 +1,33 @@
+schema_version: AIPE_M2_R10_M1_RETIREMENT_POLICY_V1
+status: SHADOW_RETIRED_IN_R10_TREE
+activation_state: NOT_ACTIVATED
+authority_level: GOVERNANCE_EVIDENCE_ONLY
+authority_principle: AUTHORITY_AS_GUARDRAIL_NOT_GENERATOR
+supported_convergence_modes: [QUICK, NORMAL]
+default_convergence_mode: QUICK
+formal_gates: [HG-Q1, HG-Q2, HG-Q3, HG-D1, HG-D2]
+active_product_candidate_model: AIPE_PRODUCT_CANDIDATE_V1
+active_canonical_baseline: AIPE_M2_CANONICAL_PRODUCT_BASELINE_V1
+legacy_product_composition:
+  supported_api: RETIRED_FAIL_CLOSED
+  fallback: FORBIDDEN
+  feature_flag_reactivation: FORBIDDEN
+  environment_reactivation: FORBIDDEN
+  config_reactivation: FORBIDDEN
+  cli_reactivation: FORBIDDEN
+  expected_page_set_as_product_truth: FORBIDDEN
+  expected_action_set_as_product_truth: FORBIDDEN
+  placement_or_carrier_as_product_generator: FORBIDDEN
+  available_field_implies_rendered_field: FORBIDDEN
+  applicable_action_implies_displayed_action: FORBIDDEN
+  m1_prototype_as_product_authority: FORBIDDEN
+rebased_governance_preserved:
+  C21: EXECUTION_EFFECT_MUTATION_AUTHORITY
+  C22: TARGET_CONTEXT_CARDINALITY_PATH_CLOSURE
+  C23: ROLE_PERMISSION_STATE_DATA_SCOPE_PRECONDITION
+  C30: TYPED_ACTIVE_REFS_SUPERSESSION_NON_ACTION_CROSS_APP
+  C31: REFERENCE_PRESERVATION_HUMAN_NARRATIVE_BOUNDARY
+historical_and_recovery:
+  source: ACCEPTED_R9_AND_INSTALL_ROLLBACK_PACKAGES
+  normal_runtime_discoverable: false
+  supported_product_mode: false

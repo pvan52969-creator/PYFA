@@ -1,0 +1,21 @@
+schema_version: AIPE_M2_R1_RESPONSIBILITY_OWNERSHIP_V1
+scope: R1_CANDIDATE_ONLY
+responsibilities:
+  PRODUCT_CANDIDATE_CONTRACT:
+    owner: aipe_vnext_m2.product.contracts
+  PRODUCT_CANDIDATE_STORE:
+    owner: aipe_vnext_m2.product.store
+  CANDIDATE_COMMITTER:
+    owner: aipe_vnext_m2.product.committer
+  CANDIDATE_STRUCTURED_DIFF:
+    owner: aipe_vnext_m2.product.diff
+  M1_ATOMIC_WRITE_FACADE:
+    owner: aipe_vnext_m2.compatibility.m1_atomic
+forbidden_responsibilities:
+  - PRODUCT_SYNTHESIS
+  - CRITIC
+  - REVISER
+  - GUARDRAIL_REGISTRY
+  - HUMAN_PROJECTION
+  - PROTOTYPE
+  - CANONICAL_PRODUCT_PROMOTION

@@ -1,0 +1,20 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_RECORD_ACTION_CONTEXT_V1
+title: AIPE_RECORD_ACTION_CONTEXT_V1
+type: object
+required: [schema_version, application_ref, page_ref, record_id, business_object_ref, record_state, record_variant, record_owner, record_organization, record_relationship_refs, current_user_role, current_user_permissions, current_user_data_scope]
+properties:
+  schema_version: {const: AIPE_RECORD_ACTION_CONTEXT_V1}
+  application_ref: {type: string, minLength: 1}
+  page_ref: {type: string, minLength: 1}
+  record_id: {type: string, minLength: 1}
+  business_object_ref: {type: string, minLength: 1}
+  record_state: {type: string, minLength: 1}
+  record_variant: {type: string, minLength: 1}
+  record_owner: {type: [string, 'null']}
+  record_organization: {type: [string, 'null']}
+  record_relationship_refs: {type: array, items: {type: string}}
+  current_user_role: {type: string, minLength: 1}
+  current_user_permissions: {type: array, items: {type: string}, uniqueItems: true}
+  current_user_data_scope: {type: array, items: {type: string}, uniqueItems: true}
+additionalProperties: true

@@ -1,0 +1,137 @@
+schema_version: AIPE_M1_COMPATIBILITY_MATRIX_V1
+default_execution_profile: LEGACY_MANUAL
+silent_migration: FORBIDDEN
+profiles:
+  LEGACY_NORMAL: {executable_by_m1: false, policy: LEGACY_MANUAL, mutation: FORBIDDEN}
+  LEGACY_QUICK: {executable_by_m1: false, policy: LEGACY_MANUAL, opt_in_target: VNEXT_QUICK, mutation: FORBIDDEN}
+  VNEXT_QUICK: {executable_by_m1: true, policy: AUTO_UNTIL_HUMAN_GATE, required_opt_in_for_existing_projects: true}
+  VNEXT_NORMAL_RESERVED: {executable_by_m1: false, policy: RESERVED_CONTRACT_ONLY, mutation: FORBIDDEN}
+unknown_profile_policy: FAIL_CLOSED
+runtime_versions:
+  legacy: {readable: true, writable_by_vnext: false}
+  vnext_m1: {readable: true, writable_by_vnext: true}
+design_baseline_compatibility:
+  readable_candidates: [0.1.0-candidate.9, 0.1.0-candidate.10, 0.1.0-candidate.11]
+  old_asset_inputs: [FeatureList menu columns, routes.ts, unpromoted human-confirmed IA]
+  authority_ambiguity: FAIL_CLOSED
+  silent_design_change: FORBIDDEN
+  accepted_hg_q2_without_navigation_shell_binding:
+    classification: HG_Q2_ACCEPTANCE_BASELINE_INCOMPLETE
+    action: REOPEN_HG_Q2_REVISION
+    reopen_hg_q1: false
+    invalidate_full_prototype: true
+  featurelist_role: [PRODUCT_CAPABILITY_TAXONOMY, PAGE_PROJECTION_SOURCE, CROSS_CHECK_ONLY]
+  forbidden_navigation_authority: [FEATURELIST_ONLY, DEMO_ROUTE_ONLY, GENERATOR_DEFAULT, CANONICAL_FEATURELIST_ONLY]
+presentation_baseline_compatibility:
+  readable_candidates: [0.1.0-candidate.9, 0.1.0-candidate.10, 0.1.0-candidate.11, 0.1.0-candidate.12]
+  readable_legacy_states: [NO_PRESENTATION_CONTRACT, GENERATED_FULL_PROTOTYPE, INLINE_ANNOTATIONS, BREADCRUMB_ALWAYS_ON, HG_Q2_OPEN, HG_Q3_OPEN]
+  authority_ambiguity: FAIL_CLOSED
+  silent_product_change: FORBIDDEN
+  incomplete_classification: PROTOTYPE_PRESENTATION_BASELINE_INCOMPLETE
+  hg_q2_not_accepted: ADD_TO_CURRENT_HG_Q2_CANDIDATE
+  hg_q2_accepted_or_hg_q3_open:
+    action: REOPEN_HG_Q2_REVISION
+    invalidate_full_prototype: INVALIDATED_BY_PRESENTATION_BASELINE_REVISION
+    invalidate_product_model: false
+page_composition_baseline_compatibility:
+  readable_candidates: [0.1.0-candidate.9, 0.1.0-candidate.10, 0.1.0-candidate.11, 0.1.0-candidate.12, 0.1.0-candidate.13]
+  readable_legacy_states: [LANDING_WITH_FEATURE_ACTION_UNION, GENERIC_LANDING_PROTOTYPE, HG_Q2_OPEN, HG_Q2_ACCEPTED, HG_Q3_OPEN]
+  authority_ambiguity: FAIL_CLOSED
+  silent_product_change: FORBIDDEN
+  incomplete_classification: HG_Q2_PAGE_COMPOSITION_BASELINE_INCOMPLETE
+  hg_q2_not_accepted: ADD_TO_CURRENT_HG_Q2_CANDIDATE
+  hg_q2_accepted_or_hg_q3_open:
+    action: REOPEN_HG_Q2_REVISION
+    reopen_hg_q1: false
+    invalidate_full_prototype: INVALIDATED_BY_PAGE_COMPOSITION_BASELINE_REVISION
+    semantic_deltas: {product: 0, navigation: 0, route: 0, field: 0}
+special_page_experience_compatibility:
+  readable_candidates: [0.1.0-candidate.9, 0.1.0-candidate.10, 0.1.0-candidate.11, 0.1.0-candidate.12, 0.1.0-candidate.13, 0.1.0-candidate.14]
+  readable_legacy_states: [SPECIAL_PAGE_WITHOUT_EXPERIENCE_CONTRACT, AUTH_ENTRY_GENERIC_RENDERER_FALLBACK, MULTI_FLOW_FIELDS_FLATTENED_INTO_SINGLE_FORM, SPECIAL_PAGE_GENERIC_FIELD_UNION, SPECIAL_PAGE_GENERIC_ACTION_UNION, HG_Q2_OPEN, HG_Q2_ACCEPTED, HG_Q3_OPEN]
+  authority_ambiguity: FAIL_CLOSED
+  silent_product_change: FORBIDDEN
+  incomplete_classification: HG_Q2_SPECIAL_PAGE_EXPERIENCE_BASELINE_INCOMPLETE
+  hg_q2_not_accepted: ADD_TO_CURRENT_HG_Q2_CANDIDATE
+  hg_q2_accepted_or_hg_q3_open:
+    action: REOPEN_HG_Q2_REVISION
+    reopen_hg_q1: false
+    invalidate_full_prototype: INVALIDATED_BY_SPECIAL_PAGE_EXPERIENCE_BASELINE_REVISION
+    semantic_deltas: {product: 0, navigation: 0, route: 0, field: 0}
+design_experience_projection_compatibility:
+  readable_candidates: [0.1.0-candidate.9, 0.1.0-candidate.10, 0.1.0-candidate.11, 0.1.0-candidate.12, 0.1.0-candidate.13, 0.1.0-candidate.14, 0.1.0-candidate.15]
+  readable_legacy_states: [COMPOSITION_WITHOUT_SECTION_EXPERIENCE, SECTION_SCOPED_PRESENTATION_HINT, GENERIC_ENTRY_CARD_FALLBACK, CARRIER_TYPE_WITHOUT_ACTION_EXPERIENCE, PARENT_FIELD_UNION, PARENT_ACTION_UNION, OVERLAY_FILTERED_FROM_REGISTRY, HG_Q2_OPEN, HG_Q2_ACCEPTED, HG_Q3_OPEN]
+  authority_ambiguity: FAIL_CLOSED
+  silent_product_change: FORBIDDEN
+  incomplete_classifications: [HG_Q2_SECTION_EXPERIENCE_BASELINE_INCOMPLETE, HG_Q2_ACTION_CARRIER_BASELINE_INCOMPLETE]
+  hg_q2_not_accepted: ADD_TO_CURRENT_HG_Q2_CANDIDATE
+  hg_q2_accepted_or_hg_q3_open:
+    action: REOPEN_HG_Q2_REVISION
+    reopen_hg_q1: false
+    invalidate_full_prototype: INVALIDATED_BY_DESIGN_EXPERIENCE_PROJECTION_REVISION
+    semantic_deltas: {product: 0, navigation: 0, route: 0, field: 0}
+page_experience_runtime_consumption_compatibility:
+  readable_candidates: [0.1.0-candidate.9, 0.1.0-candidate.10, 0.1.0-candidate.11, 0.1.0-candidate.12, 0.1.0-candidate.13, 0.1.0-candidate.14, 0.1.0-candidate.15, 0.1.0-candidate.16]
+  readable_legacy_states: [PAGE_INTERACTION_WITHOUT_PAGE_EXPERIENCE, STANDARD_PAGE_GENERIC_RENDERER, BUSINESS_OBJECT_FIELD_UNION_LIST, FIRST_N_FIELD_PROJECTION, PAGE_ACTION_UNION_TOOLBAR, CARRIER_WITHOUT_RECORD_CONTEXT, CONTRACT_EXISTS_RUNTIME_NOT_CONSUMED, HG_Q2_OPEN, HG_Q2_ACCEPTED, HG_Q3_OPEN]
+  authority_ambiguity: FAIL_CLOSED
+  silent_product_change: FORBIDDEN
+  incomplete_classification: HG_Q2_PAGE_EXPERIENCE_BASELINE_INCOMPLETE
+  hg_q2_not_accepted: ADD_TO_CURRENT_HG_Q2_CANDIDATE
+  hg_q2_accepted_or_hg_q3_open:
+    action: REOPEN_HG_Q2_REVISION
+    reopen_hg_q1: false
+    invalidate_full_prototype: INVALIDATED_BY_PAGE_EXPERIENCE_BASELINE_REVISION
+    semantic_deltas: {product: 0, navigation: 0, route: 0, field: 0}
+page_experience_semantic_coherence_compatibility:
+  readable_candidates: [0.1.0-candidate.9, 0.1.0-candidate.10, 0.1.0-candidate.11, 0.1.0-candidate.12, 0.1.0-candidate.13, 0.1.0-candidate.14, 0.1.0-candidate.15, 0.1.0-candidate.16, 0.1.0-candidate.17]
+  previous_stage_b_result: PASS
+  post_migration_semantic_defect: DETECTED
+  effective_status: SUPERSEDED_BY_PAGE_EXPERIENCE_SEMANTIC_DEFECT
+  incomplete_classification: PAGE_EXPERIENCE_ROLE_PROJECTION_DEFECT
+  authority_ambiguity: HUMAN_DECISION_REQUIRED
+  silent_product_change: FORBIDDEN
+  action: REOPEN_HG_Q2_REVISION
+  reopen_hg_q1: false
+  invalidate_full_prototype: INVALIDATED_BY_PAGE_EXPERIENCE_SEMANTIC_REVISION
+  historical_evidence: SUPERSEDED_NOT_DELETED
+  semantic_deltas: {product: 0, navigation: 0, route: 0, field: 0}
+page_task_action_executability_compatibility:
+  readable_candidates: [0.1.0-candidate.9, 0.1.0-candidate.10, 0.1.0-candidate.11, 0.1.0-candidate.12, 0.1.0-candidate.13, 0.1.0-candidate.14, 0.1.0-candidate.15, 0.1.0-candidate.16, 0.1.0-candidate.17, 0.1.0-candidate.18, 0.1.0-candidate.19, 0.1.0-candidate.20]
+  candidate20_field_authority: UPSTREAM_PRESERVED
+  incomplete_classification: HG_Q2_TASK_ACTION_EXECUTABILITY_BASELINE_INCOMPLETE
+  authority_ambiguity: HUMAN_DECISION_REQUIRED
+  silent_product_change: FORBIDDEN
+  action: REOPEN_HG_Q2_REVISION
+  reopen_hg_q1: false
+  invalidate_full_prototype: INVALIDATED_BY_TASK_ACTION_EXECUTABILITY_REVISION
+  stage_b_auto_remediation: DESIGN_PROJECTION_ONLY
+  semantic_deltas: {product: 0, navigation: 0, route: 0, field: 0}
+action_placement_semantic_integrity_compatibility:
+  readable_candidates: [0.1.0-candidate.9, 0.1.0-candidate.10, 0.1.0-candidate.11, 0.1.0-candidate.12, 0.1.0-candidate.13, 0.1.0-candidate.14, 0.1.0-candidate.15, 0.1.0-candidate.16, 0.1.0-candidate.17, 0.1.0-candidate.18, 0.1.0-candidate.19, 0.1.0-candidate.20, 0.1.0-candidate.21]
+  candidate21_executability: UPSTREAM_PRESERVED
+  candidate20_field_authority: UPSTREAM_PRESERVED
+  candidate19_application_topology: UPSTREAM_PRESERVED
+  registry_v5: READABLE_COMPATIBLE
+  incomplete_classification: HG_Q2_ACTION_PLACEMENT_SEMANTIC_BASELINE_INCOMPLETE
+  authority_ambiguity: HUMAN_DECISION_REQUIRED
+  silent_product_change: FORBIDDEN
+  stage_b_auto_remediation: DESIGN_PROJECTION_ONLY
+  stage_b_executed: false
+  semantic_deltas: {product: 0, navigation: 0, route: 0, field: 0}
+record_action_visibility_compatibility:
+  readable_candidates: [0.1.0-candidate.9, 0.1.0-candidate.10, 0.1.0-candidate.11, 0.1.0-candidate.12, 0.1.0-candidate.13, 0.1.0-candidate.14, 0.1.0-candidate.15, 0.1.0-candidate.16, 0.1.0-candidate.17, 0.1.0-candidate.18, 0.1.0-candidate.19, 0.1.0-candidate.20, 0.1.0-candidate.21, 0.1.0-candidate.22]
+  candidate22_placement: UPSTREAM_PRESERVED
+  incomplete_classification: PRODUCT_ACTION_APPLICABILITY_SEMANTIC_GAP
+  candidate23_stage_b_result: PRESERVED_AS_HISTORICAL_EVIDENCE
+  stage_b_resume_before_product_fix: FORBIDDEN
+product_action_lifecycle_compatibility:
+  readable_candidates: [0.1.0-candidate.9, 0.1.0-candidate.10, 0.1.0-candidate.11, 0.1.0-candidate.12, 0.1.0-candidate.13, 0.1.0-candidate.14, 0.1.0-candidate.15, 0.1.0-candidate.16, 0.1.0-candidate.17, 0.1.0-candidate.18, 0.1.0-candidate.19, 0.1.0-candidate.20, 0.1.0-candidate.21, 0.1.0-candidate.22, 0.1.0-candidate.23]
+  candidate19_application_topology: PRESERVED
+  candidate20_field_authority: PRESERVED
+  candidate21_effect_and_execution: PRESERVED_WHERE_PRODUCT_SEMANTIC_UNCHANGED_INVALIDATED_WHERE_CORRECTED
+  candidate22_scope_and_placement: TARGETED_RECOMPUTE_IF_EFFECT_OR_SCOPE_SENSITIVE
+  candidate23_visibility: RERUN_AFTER_PRODUCT_UPSTREAM_READINESS
+  historical_action_ids: SUPERSESSION_PREFERRED_OVER_UNSAFE_DELETE
+  stage_a_real_project_mutation: FORBIDDEN
+  stage_b_product_semantic_delta: EXPLICIT_AUTHORITY_REQUIRED
+  hg_q2: REMAINS_OPEN_DURING_MAINTENANCE
+  full_prototype: REMAINS_INVALIDATED_UNTIL_HG_Q2_ACCEPT

@@ -1,0 +1,25 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PAGE_RENDERER_SELECTION_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, page_id, page_class, experience_ref, composition_ref, experience_archetype, renderer_type, selection_reason, authority_ref]
+properties:
+  schema_version: {const: AIPE_PAGE_RENDERER_SELECTION_CONTRACT_V1}
+  page_id: {type: string, minLength: 1}
+  page_class: {enum: [STANDARD_PAGE, COMPOSITE_PAGE, SPECIAL_PAGE]}
+  experience_ref: {type: [string, 'null']}
+  composition_ref: {type: [string, 'null']}
+  experience_archetype: {type: [string, 'null']}
+  renderer_type: {enum: [SearchDiscoveryRenderer, DirectoryRenderer, ContentDiscoveryRenderer, ContentFeedRenderer, PersonalWorkspaceRenderer, ApplicationCenterRenderer, ApplicationListRenderer, ApplicationFormRenderer, ReviewQueueRenderer, ReviewWorkbenchRenderer, ManagementListRenderer, ManagementCrudRenderer, GenericManagementCrudRenderer, DataQueryRenderer, MasterDataDirectoryRenderer, HistoryListRenderer, DetailRenderer, ServicePortalRenderer, ServiceEntryRenderer, ConfigurationRenderer, AuditLogRenderer, AggregatePageRenderer, SpecialPageRenderer]}
+  selection_reason: {type: array, minItems: 1, uniqueItems: true, items: {type: string, minLength: 1}}
+  authority_ref: {type: string, minLength: 1}
+allOf:
+  - if: {properties: {page_class: {const: SPECIAL_PAGE}}}
+    then:
+      properties: {experience_ref: {type: string, minLength: 1}, renderer_type: {const: SpecialPageRenderer}}
+  - if: {properties: {page_class: {const: COMPOSITE_PAGE}}}
+    then:
+      properties: {composition_ref: {type: string, minLength: 1}, renderer_type: {const: AggregatePageRenderer}}
+  - if: {properties: {page_class: {const: STANDARD_PAGE}}}
+    then:
+      properties: {experience_ref: {type: string, minLength: 1}, experience_archetype: {type: string, minLength: 1}}

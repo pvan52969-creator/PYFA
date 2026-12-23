@@ -1,0 +1,28 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_LIFECYCLE_TRANSITION_CONTRACT_V2
+type: object
+additionalProperties: false
+required: [schema_version, action_ref, feature_ref, business_object_refs, state_dependency, transition_semantic_kind, pre_business_states, precondition_predicates, post_business_state, effect_outcome, state_preserving, role_refs, permission_refs, data_scope_refs, record_variant_refs, business_rule_refs, journey_refs, source_refs, provenance, confidence, resolution_status]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_LIFECYCLE_TRANSITION_CONTRACT_V2}
+  action_ref: {type: string, minLength: 1}
+  feature_ref: {type: string, minLength: 1}
+  business_object_refs: {type: array, minItems: 1, uniqueItems: true, items: {type: string}}
+  state_dependency: {type: string, minLength: 1}
+  transition_semantic_kind: {type: string, minLength: 1}
+  pre_business_states: {type: array, uniqueItems: true, items: {type: string}}
+  precondition_predicates: {type: array, uniqueItems: true, items: {type: string}}
+  post_business_state: {type: [string, 'null']}
+  effect_outcome: {type: [string, 'null']}
+  state_preserving: {type: boolean}
+  role_refs: {type: array, uniqueItems: true, items: {type: string}}
+  permission_refs: {type: array, uniqueItems: true, items: {type: string}}
+  data_scope_refs: {type: array, uniqueItems: true, items: {type: string}}
+  record_variant_refs: {type: array, uniqueItems: true, items: {type: string}}
+  business_rule_refs: {type: array, uniqueItems: true, items: {type: string}}
+  journey_refs: {type: array, uniqueItems: true, items: {type: string}}
+  source_refs: {type: array, uniqueItems: true, items: {type: string}}
+  provenance: {type: object, minProperties: 1}
+  confidence: {enum: [HIGH, MEDIUM, LOW, UNRESOLVED]}
+  resolution_status: {enum: [VALID, NEEDS_NORMALIZATION, INVALID_TRANSITION_MODEL, UNRESOLVED]}
+

@@ -1,0 +1,33 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_M2_AUTHORITY_VIEW_V1
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - view_id
+  - source_snapshot_id
+  - source_snapshot_version
+  - source_snapshot_hash
+  - evaluation_scope
+  - selected_authority_refs
+  - projected_facts
+  - projection_purpose
+  - authority_class
+  - view_hash
+properties:
+  schema_version: {const: AIPE_M2_AUTHORITY_VIEW_V1}
+  view_id: {type: string, minLength: 1}
+  source_snapshot_id: {type: string, minLength: 1}
+  source_snapshot_version: {type: string, minLength: 1}
+  source_snapshot_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  evaluation_scope: {type: string, minLength: 1}
+  selected_authority_refs:
+    type: array
+    uniqueItems: true
+    items: {type: string, minLength: 1}
+  projected_facts:
+    type: array
+    items: {type: object}
+  projection_purpose: {type: string, minLength: 1}
+  authority_class: {const: NON_AUTHORITATIVE_PROJECTION}
+  view_hash: {type: string, pattern: '^[a-f0-9]{64}$'}

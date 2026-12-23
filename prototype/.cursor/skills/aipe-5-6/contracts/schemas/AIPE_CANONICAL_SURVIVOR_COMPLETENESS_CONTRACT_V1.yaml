@@ -1,0 +1,25 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_CANONICAL_SURVIVOR_COMPLETENESS_CONTRACT_V1
+type: object
+required: [schema_version, legacy_action_ref, survivor_action_ref, legacy_capabilities, survivor_capabilities, missing_capabilities, actor_capability_covered, target_covered, trigger_covered, permission_sensitive_operation_covered, precondition_covered, business_result_covered, lifecycle_outcome_covered, relationship_mutation_covered, state_preserving_mutation_covered, visibility_effect_covered, data_scope_covered, coverage_verdict, supersession_safe]
+properties:
+  schema_version: {const: AIPE_CANONICAL_SURVIVOR_COMPLETENESS_CONTRACT_V1}
+  legacy_action_ref: {type: string, minLength: 1}
+  survivor_action_ref: {type: string, minLength: 1}
+  legacy_capabilities: {type: array, items: {type: string}, uniqueItems: true}
+  survivor_capabilities: {type: array, items: {type: string}, uniqueItems: true}
+  missing_capabilities: {type: array, items: {type: string}, uniqueItems: true}
+  actor_capability_covered: {type: boolean}
+  target_covered: {type: boolean}
+  trigger_covered: {type: boolean}
+  permission_sensitive_operation_covered: {type: boolean}
+  precondition_covered: {type: boolean}
+  business_result_covered: {type: boolean}
+  lifecycle_outcome_covered: {type: boolean}
+  relationship_mutation_covered: {type: boolean}
+  state_preserving_mutation_covered: {type: boolean}
+  visibility_effect_covered: {type: boolean}
+  data_scope_covered: {type: boolean}
+  coverage_verdict: {enum: [SURVIVOR_FULLY_COVERS_LEGACY, PARTIAL_COVERAGE_ONLY, NO_COVERAGE, UNRESOLVED_COVERAGE]}
+  supersession_safe: {type: boolean}
+additionalProperties: false

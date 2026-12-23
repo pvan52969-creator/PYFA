@@ -1,0 +1,18 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_MACHINE_EVIDENCE_INDEX_V1
+title: AIPE_MACHINE_EVIDENCE_INDEX_V1
+type: object
+additionalProperties: false
+required: [schema_version, entries]
+properties:
+  schema_version: {const: AIPE_MACHINE_EVIDENCE_INDEX_V1}
+  entries:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [evidence_id, record_ref, sha256]
+      properties:
+        evidence_id: {type: string, minLength: 1}
+        record_ref: {type: string, minLength: 1}
+        sha256: {type: string, pattern: '^[a-f0-9]{64}$'}

@@ -1,0 +1,58 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_CANONICAL_NAVIGATION_MODEL_V1
+type: object
+required: [schema_version, application_ref, topology_hash, surface, version, status, authority, primary_navigation, secondary_entries, hidden_routes, navigation_rules, shell_ref]
+properties:
+  schema_version: {const: AIPE_CANONICAL_NAVIGATION_MODEL_V1}
+  application_ref: {type: string, pattern: '^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*$'}
+  topology_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+  application: {type: string, minLength: 1, deprecated: true}
+  surface: {type: string, minLength: 1}
+  version: {type: string, minLength: 1}
+  status: {enum: [CANDIDATE, ACCEPTED, SUPERSEDED]}
+  authority:
+    type: object
+    required: [authority_type, source_refs, human_decision_refs, provenance_refs]
+    properties:
+      authority_type: {enum: [HUMAN_CONFIRMED_IA, PRODUCT_DERIVED_IA, MIGRATED_LEGACY_IA]}
+      source_refs: {type: array, minItems: 1, items: {type: string, minLength: 1}}
+      human_decision_refs: {type: array, items: {type: string, minLength: 1}}
+      provenance_refs: {type: array, minItems: 1, items: {type: string, minLength: 1}}
+  primary_navigation:
+    type: array
+    minItems: 1
+    items: {$ref: '#/$defs/nav'}
+  secondary_entries:
+    type: array
+    items:
+      allOf:
+        - {$ref: '#/$defs/nav'}
+        - type: object
+          required: [parent_nav_ref, navigation_visibility]
+          properties:
+            parent_nav_ref: {type: string, minLength: 1}
+            navigation_visibility: {enum: [VISIBLE, HOME_DRIVEN, HIDDEN]}
+  hidden_routes:
+    type: array
+    items:
+      type: object
+      required: [route, page_ref, entry_reason]
+      properties:
+        route: {type: string, pattern: '^/'}
+        page_ref: {type: string, minLength: 1}
+        entry_reason: {type: string, minLength: 1}
+  navigation_rules: {type: object}
+  shell_ref: {type: string, minLength: 1}
+$defs:
+  nav:
+    type: object
+    required: [nav_id, label_zh, route, entry_type, page_ref, visible_roles, order]
+    properties:
+      nav_id: {type: string, minLength: 1}
+      label_zh: {type: string, minLength: 1}
+      route: {type: string, pattern: '^/'}
+      entry_type: {enum: [PRIMARY, SECONDARY]}
+      page_ref: {type: string, minLength: 1}
+      visible_roles: {type: array, minItems: 1, items: {type: string}}
+      order: {type: integer, minimum: 0}
+additionalProperties: false

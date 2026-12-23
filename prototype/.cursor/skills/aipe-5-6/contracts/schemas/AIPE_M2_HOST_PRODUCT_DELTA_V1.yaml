@@ -1,0 +1,68 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "AIPE_M2_HOST_PRODUCT_DELTA_V1"
+title: "AIPE M2 Host Product Delta V1 Response Envelope"
+type: object
+additionalProperties: false
+required: [contract_version, proposal]
+properties:
+  contract_version: {const: "AIPE_M2_HOST_PRODUCT_DELTA_V1"}
+  proposal:
+    type: object
+    additionalProperties: false
+    required: [rationale_summary, trace_refs]
+    properties:
+      rationale_summary: {type: string, minLength: 1}
+      trace_refs:
+        type: array
+        minItems: 1
+        items: {type: object}
+      scope: {type: object}
+      additions:
+        type: array
+        items: {$ref: "#/$defs/addition"}
+      modifications:
+        type: array
+        items: {$ref: "#/$defs/modification"}
+      removals:
+        type: array
+        items: {$ref: "#/$defs/removal"}
+      assumption_dependencies:
+        type: array
+        items: {$ref: "#/$defs/reference"}
+      capability_dependencies:
+        type: array
+        items: {$ref: "#/$defs/reference"}
+      affected_entities:
+        type: array
+        items: {type: string, minLength: 1}
+      reconciliation: {type: object}
+      human_projection: {type: object}
+$defs:
+  addition:
+    type: object
+    additionalProperties: false
+    required: [collection, entity]
+    properties:
+      collection: {type: string}
+      entity: {type: object}
+  modification:
+    type: object
+    additionalProperties: false
+    required: [collection, entity_id, changes]
+    properties:
+      collection: {type: string}
+      entity_id: {type: string}
+      changes: {type: object}
+  removal:
+    type: object
+    additionalProperties: false
+    required: [collection, entity_id]
+    properties:
+      collection: {type: string}
+      entity_id: {type: string}
+  reference:
+    type: object
+    required: [ref_id, ref_type]
+    properties:
+      ref_id: {type: string, minLength: 1}
+      ref_type: {type: string, minLength: 1}

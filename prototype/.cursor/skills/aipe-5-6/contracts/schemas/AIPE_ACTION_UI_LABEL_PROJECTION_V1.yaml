@@ -1,0 +1,12 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_ACTION_UI_LABEL_PROJECTION_V1
+type: object
+required: [schema_version, action_ref, business_meaning, human_ui_label, surface, context, source_authority]
+properties:
+  schema_version: {const: AIPE_ACTION_UI_LABEL_PROJECTION_V1}
+  action_ref: {type: string, minLength: 1}
+  business_meaning: {type: string, minLength: 1}
+  human_ui_label: {type: string, minLength: 1}
+  surface: {type: string, minLength: 1}
+  context: {type: string, minLength: 1}
+  source_authority: {type: object, minProperties: 1}

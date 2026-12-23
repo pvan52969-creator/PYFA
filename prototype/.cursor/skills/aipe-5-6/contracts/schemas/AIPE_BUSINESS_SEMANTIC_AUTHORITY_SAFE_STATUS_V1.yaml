@@ -1,0 +1,13 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_BUSINESS_SEMANTIC_AUTHORITY_SAFE_STATUS_V1
+type: object
+required: [schema_version, semantic_ref, structural_coverage, authority_safe, authority_safe_status, blocker]
+properties:
+  schema_version: {const: AIPE_BUSINESS_SEMANTIC_AUTHORITY_SAFE_STATUS_V1}
+  semantic_ref: {type: string, minLength: 1}
+  structural_coverage: {type: boolean}
+  authority_safe: {type: boolean}
+  authority_safe_status:
+    enum: [AUTHORITY_SAFE, SOURCE_FIDELITY_FAILED, PROVENANCE_OPEN, NORMALIZATION_UNSAFE, MACHINE_AUTHORITY_INVERSION, CANONICAL_CONFLICT, NOT_APPLICABLE]
+  blocker: {type: [string, 'null']}
+additionalProperties: true

@@ -1,0 +1,36 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "AIPE_M2_CANDIDATE_LINEAGE_V1"
+title: "Immutable R1 Candidate linear lineage"
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - lineage_hash
+  - candidate_id
+  - candidate_version
+  - previous_version
+  - base_version
+  - delta_id
+  - delta_hash
+  - producer_identity
+  - sequence
+  - trace_refs
+properties:
+  schema_version: {const: AIPE_M2_CANDIDATE_LINEAGE_V1}
+  lineage_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  candidate_id: {type: string, pattern: "^[A-Z][A-Z0-9_]*(?:::[A-Z0-9_]+)*$"}
+  candidate_version: {type: integer, minimum: 1}
+  previous_version: {type: [integer, "null"], minimum: 1}
+  base_version: {type: [integer, "null"], minimum: 1}
+  delta_id: {type: [string, "null"]}
+  delta_hash: {type: [string, "null"], pattern: "^[a-f0-9]{64}$"}
+  producer_identity: {type: string, minLength: 1}
+  sequence: {type: integer, minimum: 1}
+  trace_refs:
+    type: array
+    items:
+      type: object
+      required: [ref_id, ref_type]
+      properties:
+        ref_id: {type: string, minLength: 1}
+        ref_type: {type: string, minLength: 1}

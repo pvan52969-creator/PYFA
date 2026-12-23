@@ -1,0 +1,27 @@
+schema_version: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+policy_ref: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+applicability_values: [REQUIRED, OPTIONAL, NOT_APPLICABLE]
+capability_defaults:
+  non_ui: NOT_APPLICABLE
+  ui_auto: REQUIRED
+  reserved_prototype: OPTIONAL
+no_empty_pass: true
+not_applicable_evidence_required: true
+caller_flags_are_authority: false
+rules:
+  - when: {ui_surface: false, target_category: UI_SPECIFIC}
+    result: NOT_APPLICABLE
+    reason_code: APPLICATION_HAS_NO_UI_SURFACE
+  - when: {ui_surface: true, surface_capability: NOT_APPLICABLE}
+    result: NOT_APPLICABLE
+    reason_code: SURFACE_CAPABILITY_NOT_APPLICABLE
+  - when: {ui_surface: true, surface_capability: [AUTO, REQUIRED]}
+    result: REQUIRED
+    reason_code: UI_SURFACE_CAPABILITY_REQUIRED
+  - when: {implementation_state: [RESERVED, PLANNED], target_category: IMPLEMENTATION_SPECIFIC}
+    result: OPTIONAL
+    reason_code: NON_ACTIVE_APPLICATION_IMPLEMENTATION
+conflict_policy:
+  caller_flag_without_override_authority: FAIL
+  code: APPLICATION_APPLICABILITY_AUTHORITY_CONFLICT
+synthetic_application_fallback: FORBIDDEN

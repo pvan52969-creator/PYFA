@@ -1,0 +1,26 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: AIPE_M2_HUMAN_ATTENTION_ITEM_V1
+title: AIPE_M2_HUMAN_ATTENTION_ITEM_V1
+type: object
+additionalProperties: false
+required: [schema_version, attention_id, authority_class, category, topic, factual_premise, why_human_should_care, current_agent_recommendation, decision_needed, source_refs, premise_atom_refs, support_index_hash, candidate_refs, confidence, status, machine_resolvable, options, attention_hash]
+properties:
+  schema_version: {const: AIPE_M2_HUMAN_ATTENTION_ITEM_V1}
+  attention_id: {type: string, minLength: 1}
+  authority_class: {const: NON_AUTHORITATIVE_HUMAN_REVIEW_ITEM}
+  category:
+    enum: [PRODUCT_DIRECTION, ROLE_RESPONSIBILITY, SCOPE_BOUNDARY, MAJOR_WORKFLOW_CHOICE, ACCEPTED_ASSUMPTION_REVIEW, CRITIC_MAJOR_CONCERN, DECISION_GAP]
+  topic: {type: string}
+  factual_premise: {type: string}
+  why_human_should_care: {type: string}
+  current_agent_recommendation: {type: string}
+  decision_needed: {type: string}
+  source_refs: {type: array, items: {type: string}}
+  premise_atom_refs: {type: array, items: {type: string}}
+  support_index_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  candidate_refs: {type: array, items: {type: object}}
+  confidence: {enum: [HIGH, MEDIUM, LOW]}
+  status: {const: OPEN_FOR_REVIEW}
+  machine_resolvable: {const: false}
+  options: {type: array, maxItems: 4, items: {type: object}}
+  attention_hash: {type: string, pattern: "^[a-f0-9]{64}$"}

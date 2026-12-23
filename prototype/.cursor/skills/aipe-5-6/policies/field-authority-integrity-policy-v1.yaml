@@ -1,0 +1,32 @@
+schema_version: AIPE_FIELD_AUTHORITY_INTEGRITY_POLICY_V1
+policy_id: FIELD_AUTHORITY_AND_PAGE_USAGE_CANDIDATE20
+authority_precedence:
+  - HUMAN_DECISION
+  - HUMAN_CONFIRMED_REQUIREMENTS_OR_IA
+  - EXPLICIT_UPSTREAM_OR_SYSTEM_STATEMENT
+  - JOURNEY_OR_PROCESS
+  - ACTION_OWNERSHIP
+  - PAGE_INTERACTION_AND_ROLE
+  - BUSINESS_OBJECT_SEMANTICS
+  - SAFE_INFERENCE_WITH_PROVENANCE_AND_CONFIDENCE
+default_write_policy: READ_ONLY_WITHOUT_EXPLICIT_WRITE_AUTHORITY
+query_input_is_business_mutation: false
+source_system_is_experience_application: false
+technical_persistence_is_business_maintenance_responsibility: false
+application_key: CANONICAL_APPLICATION_REF_ONLY
+readonly_source_types: [UPSTREAM_MASTER_DATA, SYSTEM_GENERATED, DERIVED, AGGREGATED]
+shared_write:
+  required_responsibility_type: SHARED_WITH_EXPLICIT_AUTHORITY
+  consistency_or_conflict_resolution_required: true
+human_decision:
+  aggregation: BUSINESS_OBJECT_OR_FIELD_AUTHORITY_GROUP
+  no_filename_guessing: true
+  no_application_name_guessing: true
+applicability:
+  field_authority_without_ui: APPLICABLE
+  page_field_usage_without_ui_page: NOT_APPLICABLE_WITH_EVIDENCE
+hg_q2:
+  unresolved_authority_blocks_acceptance: true
+  binding_hashes: [field_source_authority, maintenance_responsibility, visibility_authority, write_authority, page_field_usage, consistency_rule]
+semantic_delta: {product: 0, navigation: 0, route: 0, field: 0}
+

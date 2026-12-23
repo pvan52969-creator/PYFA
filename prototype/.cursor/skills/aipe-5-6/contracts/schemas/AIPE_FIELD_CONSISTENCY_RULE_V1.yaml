@@ -1,0 +1,21 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_FIELD_CONSISTENCY_RULE_V1
+type: object
+additionalProperties: false
+required: [schema_version, rule_ref, field_ref, rule_type, related_field_refs, application_scope, state_scope, conflict_resolution, authority_refs]
+properties:
+  schema_version: {const: AIPE_FIELD_CONSISTENCY_RULE_V1}
+  rule_ref: {$ref: '#/$defs/ref'}
+  field_ref: {$ref: '#/$defs/ref'}
+  rule_type: {enum: [SINGLE_SOURCE_OF_TRUTH, MIRRORED_READ_ONLY, DERIVED_FROM, MUST_MATCH, STATE_DEPENDENT, CROSS_OBJECT_REFERENCE]}
+  related_field_refs: {$ref: '#/$defs/refs'}
+  application_scope: {$ref: '#/$defs/refs'}
+  state_scope: {$ref: '#/$defs/refs'}
+  conflict_resolution: {type: [string, 'null']}
+  explicit_override_authority: {type: [string, 'null']}
+  authority_refs: {$ref: '#/$defs/refs_non_empty'}
+$defs:
+  ref: {type: string, minLength: 1}
+  refs: {type: array, uniqueItems: true, items: {$ref: '#/$defs/ref'}}
+  refs_non_empty: {type: array, minItems: 1, uniqueItems: true, items: {$ref: '#/$defs/ref'}}
+

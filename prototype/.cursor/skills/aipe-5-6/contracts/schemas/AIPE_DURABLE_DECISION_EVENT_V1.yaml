@@ -1,0 +1,271 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Human accepted Durable Decision audit event V1
+type: object
+additionalProperties: false
+required:
+- schema_version
+- authority_type
+- decision_id
+- decision_type
+- decision_payload
+- scope
+- relation
+- decision_hash
+- event_hash
+- source_human_authority
+properties:
+  schema_version:
+    const: AIPE_DURABLE_DECISION_EVENT_V1
+  authority_type:
+    const: DURABLE_PROJECT_DECISION
+  decision_id:
+    $ref: '#/$defs/decision_id'
+  decision_type:
+    enum:
+    - ARCHITECTURE
+    - SCOPE
+    - PRODUCT_BEHAVIOR
+    - BUSINESS_RULE
+    - CONSTRAINT
+    - RISK_ACCEPTANCE
+    - VALIDATION_RETRY_AUTHORIZATION
+  decision_payload:
+    type: object
+    additionalProperties: false
+    required:
+    - statement
+    properties:
+      governance: {type: object}
+      statement:
+        type: string
+        minLength: 1
+        pattern: \S
+  scope:
+    oneOf:
+    - type: object
+      additionalProperties: false
+      required:
+      - scope_type
+      - project_ref
+      properties:
+        scope_type:
+          const: PROJECT
+        project_ref:
+          $ref: '#/$defs/project'
+    - type: object
+      additionalProperties: false
+      required:
+      - scope_type
+      - project_ref
+      - artifact_type
+      - candidate_ref
+      properties:
+        scope_type:
+          const: ARTIFACT
+        project_ref:
+          $ref: '#/$defs/project'
+        artifact_type:
+          const: PRODUCT_CANDIDATE
+        candidate_ref:
+          $ref: '#/$defs/candidate'
+    - type: object
+      additionalProperties: false
+      required:
+      - scope_type
+      - project_ref
+      - gate_id
+      - source_gate_revision
+      - candidate_ref
+      properties:
+        scope_type:
+          const: GATE
+        project_ref:
+          $ref: '#/$defs/project'
+        candidate_ref:
+          $ref: '#/$defs/candidate'
+        gate_id:
+          enum:
+          - HG-Q1
+          - HG-Q2
+          - HG-Q3
+          - HG-Q4
+        source_gate_revision:
+          type: integer
+          minimum: 1
+  relation:
+    oneOf:
+    - type: object
+      additionalProperties: false
+      required:
+      - operation
+      properties:
+        operation:
+          const: NEW
+    - type: object
+      additionalProperties: false
+      required:
+      - operation
+      - reaffirms_decision_id
+      - predecessor_hash
+      properties:
+        operation:
+          const: REAFFIRM
+        reaffirms_decision_id:
+          $ref: '#/$defs/decision_id'
+        predecessor_hash:
+          $ref: '#/$defs/hash'
+    - type: object
+      additionalProperties: false
+      required:
+      - operation
+      - supersedes_decision_id
+      - predecessor_hash
+      properties:
+        operation:
+          const: SUPERSEDE
+        supersedes_decision_id:
+          $ref: '#/$defs/decision_id'
+        predecessor_hash:
+          $ref: '#/$defs/hash'
+  decision_hash: &id001
+    $ref: '#/$defs/hash'
+  event_hash: *id001
+  source_human_authority:
+    type: object
+    additionalProperties: false
+    required:
+    - project_ref
+    - candidate_ref
+    - gate_id
+    - source_gate_revision
+    - context_id
+    - packet_hash
+    - production_binding_hash
+    - response_hash
+    - evidence_hash
+    - response_id
+    - commit_id
+    - receipt_ref
+    properties:
+      project_ref:
+        $ref: '#/$defs/project'
+      candidate_ref:
+        $ref: '#/$defs/candidate'
+      gate_id:
+        enum:
+        - HG-Q1
+        - HG-Q2
+        - HG-Q3
+        - HG-Q4
+      source_gate_revision:
+        type: integer
+        minimum: 1
+      context_id: *id001
+      packet_hash: *id001
+      production_binding_hash: *id001
+      response_hash: *id001
+      evidence_hash: *id001
+      response_id:
+        type: string
+        pattern: ^USER_TURN_[0-9a-f]{64}$
+      commit_id:
+        type: string
+        pattern: ^[0-9a-f]{24}$
+      receipt_ref:
+        type: string
+        pattern: ^human-decisions/receipts/[0-9a-f]{64}\.json$
+$defs:
+  hash:
+    type: string
+    pattern: ^[0-9a-f]{64}$
+  decision_id:
+    type: string
+    pattern: ^DURABLE::[0-9a-f]{64}$
+  project:
+    type: object
+    additionalProperties: false
+    required:
+    - product_session_id
+    - workspace_identity
+    - candidate_id
+    properties:
+      product_session_id:
+        type: string
+        minLength: 1
+      workspace_identity:
+        $ref: '#/$defs/hash'
+      candidate_id:
+        type: string
+        minLength: 1
+  candidate:
+    type: object
+    additionalProperties: false
+    required:
+    - candidate_id
+    - candidate_version
+    - candidate_hash
+    properties:
+      candidate_id:
+        type: string
+        minLength: 1
+      candidate_version:
+        type: integer
+        minimum: 1
+      candidate_hash:
+        $ref: '#/$defs/hash'
+
+allOf:
+- if:
+    properties:
+      decision_type: {enum: [RISK_ACCEPTANCE, VALIDATION_RETRY_AUTHORIZATION]}
+  then:
+    properties:
+      scope:
+        properties:
+          scope_type: {const: ARTIFACT}
+      decision_payload:
+        required: [statement, governance]
+        properties:
+          governance:
+            type: object
+            additionalProperties: false
+            required: [action, expires_at]
+            properties:
+              action: {type: string}
+              expires_at: {type: string, minLength: 1}
+              proposal_ref:
+                type: object
+                additionalProperties: false
+                required: [ref, sha256]
+                properties:
+                  ref: {type: string, minLength: 1}
+                  sha256: {$ref: '#/$defs/hash'}
+              attempt_binding: {type: object, minProperties: 1}
+  else:
+    properties:
+      decision_payload:
+        not: {required: [governance]}
+- if:
+    properties:
+      decision_type: {const: RISK_ACCEPTANCE}
+  then:
+    properties:
+      decision_payload:
+        properties:
+          governance:
+            required: [proposal_ref]
+            not: {required: [attempt_binding]}
+            properties:
+              action: {enum: [ACCEPT_RISK_AND_PROCEED, DO_NOT_ACCEPT, REQUEST_MORE_VALIDATION, REQUEST_CORRECTIVE]}
+- if:
+    properties:
+      decision_type: {const: VALIDATION_RETRY_AUTHORIZATION}
+  then:
+    properties:
+      decision_payload:
+        properties:
+          governance:
+            required: [attempt_binding]
+            not: {required: [proposal_ref]}
+            properties:
+              action: {const: RETRY_ONCE_MORE}

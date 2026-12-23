@@ -1,0 +1,32 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_CANONICAL_ROUTE_MODEL_V1
+type: object
+required: [schema_version, application_ref, topology_hash, version, status, source_navigation_ref, routes]
+properties:
+  schema_version: {const: AIPE_CANONICAL_ROUTE_MODEL_V1}
+  application_ref: {type: string, pattern: '^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*$'}
+  topology_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+  application: {type: string, minLength: 1, deprecated: true}
+  version: {type: string, minLength: 1}
+  status: {enum: [CANDIDATE, ACCEPTED, SUPERSEDED]}
+  source_navigation_ref: {type: string, minLength: 1}
+  routes:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [route_id, application_ref, path, page_ref, route_type, parent_route_ref, navigation_ref, visibility, role_constraints, state_constraints, source_ref]
+      properties:
+        route_id: {type: string, minLength: 1}
+        application_ref: {type: string, pattern: '^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*$'}
+        application: {type: string, minLength: 1, deprecated: true}
+        path: {type: string, pattern: '^/'}
+        page_ref: {type: string, minLength: 1}
+        route_type: {enum: [PRIMARY_HOME, NAVIGATION_PAGE, DETAIL_PAGE, INTERNAL_VIEW, FORM_PAGE, HIDDEN_PAGE]}
+        parent_route_ref: {type: [string, 'null']}
+        navigation_ref: {type: [string, 'null']}
+        visibility: {enum: [NAVIGATION, INTERNAL, HIDDEN]}
+        role_constraints: {type: array, items: {type: string}}
+        state_constraints: {type: array, items: {type: string}}
+        source_ref: {type: string, minLength: 1}
+additionalProperties: false

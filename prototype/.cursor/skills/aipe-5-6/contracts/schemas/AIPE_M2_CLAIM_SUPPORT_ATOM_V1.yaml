@@ -1,0 +1,15 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: AIPE_M2_CLAIM_SUPPORT_ATOM_V1
+title: AIPE_M2_CLAIM_SUPPORT_ATOM_V1
+type: object
+additionalProperties: false
+required: [atom_id, source_type, source_ref, subject_ref, claim_family, canonical_value, canonical_text, support_role]
+properties:
+  atom_id: {type: string, pattern: "^SUPPORT::[a-f0-9]{24}$"}
+  source_type: {enum: [GOAL, INTENT, DECISION, CANDIDATE, FINDING, AUTHORITY, ASSUMPTION, CAPABILITY]}
+  source_ref: {type: string, minLength: 1}
+  subject_ref: {type: string, minLength: 1}
+  claim_family: {enum: [GOAL, ACTOR, TASK_OR_RESPONSIBILITY, PRODUCT_STRUCTURE, JOURNEY, WORKFLOW_RELATION, ACCEPTED_DECISION, R4_FINDING, ASSUMPTION, CAPABILITY_STATE, AUTHORITY_BINDING]}
+  canonical_value: {type: object}
+  canonical_text: {type: string, minLength: 1}
+  support_role: {const: ESTABLISHES_FACT}

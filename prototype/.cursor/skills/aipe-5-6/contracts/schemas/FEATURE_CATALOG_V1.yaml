@@ -1,0 +1,26 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: FEATURE_CATALOG_V1
+title: FEATURE_CATALOG_V1
+type: object
+additionalProperties: false
+required: [schema_version, catalog_id, features]
+properties:
+  schema_version: {const: FEATURE_CATALOG_V1}
+  catalog_id: {type: string, minLength: 1}
+  features:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [feature_id, name, capability, description, business_goal, roles, scope, ui_carrier]
+      properties:
+        feature_id: {type: string, minLength: 1}
+        name: {type: string, minLength: 1}
+        capability: {type: string, minLength: 1}
+        description: {type: string, minLength: 1}
+        business_goal: {type: string, minLength: 1}
+        roles: {type: array, minItems: 1, uniqueItems: true, items: {type: string, minLength: 1}}
+        scope: {type: string, minLength: 1}
+        ui_carrier: {type: string, enum: [PAGE, BACKGROUND, API_ONLY, OTHER_EXPLICIT_NON_UI]}
+        granularity: {type: string, enum: [ATOMIC, COARSE]}

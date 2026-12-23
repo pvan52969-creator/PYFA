@@ -1,0 +1,15 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_MACHINE_SEMANTIC_ENCODING_V1
+type: object
+additionalProperties: false
+required: [schema_version, semantic_ref, normalized_business_semantic_ref, source_provenance_refs, machine_code_semantic_authority, codes, status]
+properties:
+  schema_version: {const: AIPE_MACHINE_SEMANTIC_ENCODING_V1}
+  semantic_ref: {type: string, minLength: 1}
+  normalized_business_semantic_ref: {type: string, minLength: 1}
+  source_provenance_refs: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  machine_code_semantic_authority: {const: false}
+  machine_code_namespace: {type: string}
+  codes: {type: object, minProperties: 1}
+  status: {enum: [MAPPED, NOT_APPLICABLE, CONFLICT]}
+

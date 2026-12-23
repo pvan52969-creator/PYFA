@@ -1,0 +1,26 @@
+schema_version: AIPE_M2_R6_GOAL_DIRECTED_PROTOTYPE_POLICY_V1
+mode: QUICK
+execution: SHADOW_ONLY
+protocol: ARTIFACT_FIRST
+prototype_authority: NON_AUTHORITATIVE
+host_calls: 1
+host_model: ONE_COHERENT_PRODUCT_DESIGNER
+whole_product_skeleton_first: true
+deterministic_product_ui_generator_allowed: false
+prototype_artifact_bundle_is_primary_host_output: true
+thin_semantic_sidecar: prototype-semantic-map.yaml
+host_generates_route_identity: false
+runtime_derives_route_identity: true
+host_generates_manifest_identity: false
+runtime_derives_manifest: true
+fuzzy_semantic_ref_resolution_allowed: false
+candidate_mutation_allowed: false
+accepted_decision_creation_allowed: false
+authority_mutation_allowed: false
+r4_review_context_authority: NON_AUTHORITATIVE_REVIEW_CONTEXT
+r5_review_context_authority: NON_AUTHORITATIVE_REVIEW_CONTEXT
+r4_1_semantic_input_allowed: false
+responsive_widths: [375, 1440]
+fixture_authority: PROTOTYPE_FIXTURE_ONLY
+gate_cutover_allowed: false
+formal_install_allowed: false

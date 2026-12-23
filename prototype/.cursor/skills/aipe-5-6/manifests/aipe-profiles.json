@@ -1,0 +1,172 @@
+{
+  "Skill": {
+    "required_identity": [
+      "skill_id",
+      "version",
+      "main_entry",
+      "required_references",
+      "capabilities",
+      "package members"
+    ],
+    "source": "manifests/aipe-product.json + SKILL.md + actual files",
+    "owner": "product definition / packaging.identity; loaded binding owner separately",
+    "version_semantics": "product version != archive bytes != loaded tree",
+    "freshness_compatibility": "verify current files and original live binding object if supplied",
+    "positive": "consistent manifest/entry/refs + matching actual binding",
+    "negative": "wrong version or loaded root/tree mismatch",
+    "applicability": "install/activate/release need actual separate evidence; never N/A to bypass",
+    "binding": {
+      "skill_id": "aipe-5-2",
+      "version": "5.2.0-dev.1",
+      "main_entry": "SKILL.md",
+      "required_references": [
+        "references/m2-progression-policy.md",
+        "references/e3-b1-interaction.md",
+        "references/e3-b2-compatibility-state.md",
+        "references/internal-authority-roles.md",
+        "references/e2-final-execution-admission.md",
+        "references/aipe-5-2-development.md"
+      ],
+      "capabilities": {
+        "bootstrap": {
+          "entry": "aipe_vnext_m2.interaction.bootstrap:detect_bootstrap",
+          "host": null
+        },
+        "planning": {
+          "entry": "aipe_vnext_m2.production.role_authority:RoleExecution.write_text",
+          "host": null
+        },
+        "implementation": {
+          "entry": "aipe_vnext_m2.production.role_authority:RoleExecution.write_text",
+          "host": null
+        },
+        "validation": {
+          "entry": "aipe_vnext_m2.interaction.compatibility:execute_compatible_validation",
+          "host": "validation_provider"
+        },
+        "corrective": {
+          "entry": "aipe_vnext_m2.production.role_authority:RoleExecution.write_text",
+          "host": null
+        },
+        "review": {
+          "entry": "aipe_vnext_m2.interaction.transitions:transition",
+          "host": "independent_reviewer"
+        },
+        "decision": {
+          "entry": "aipe_vnext_m2.interaction.plan:decision_interaction",
+          "host": null
+        },
+        "risk": {
+          "entry": "aipe_vnext_m2.production.human_risk:acceptance_view",
+          "host": null
+        },
+        "status": {
+          "entry": "aipe_vnext_m2.interaction.state:current_view",
+          "host": null
+        },
+        "package": {
+          "entry": "aipe_vnext_m2.packaging.distribution:build_package",
+          "host": null
+        },
+        "continuity": {
+          "entry": "aipe_vnext_m2.production.validation_recovery:recover_attempts",
+          "host": null
+        },
+        "context_qualification": {
+          "entry": "aipe_vnext_m2.production.host_context:qualification_proposal",
+          "host": null
+        },
+        "outcome": {
+          "entry": "aipe_vnext_m2.interaction.outcome_projection:project",
+          "host": null
+        },
+        "successor": {
+          "entry": "aipe_vnext_m2.production.role_authority:RoleExecution.publish_successor",
+          "host": null
+        }
+      },
+      "payload_tree_identity": "ff9f9b6ef0ca12f0c4853641bbf504e708601aff6581fe6cb2e539ac59fb2648"
+    }
+  },
+  "Candidate": {
+    "required_identity": [
+      "source lineage",
+      "sorted-path SHA256 JSON identity",
+      "validation linkage",
+      "status"
+    ],
+    "source": "actual successor source tree + external candidate-bound test/review report",
+    "owner": "original Producer evidence / independent Reviewer",
+    "version_semantics": "any persistent file change changes identity",
+    "freshness_compatibility": "expected reviewed hash must equal current tree; test PASS is scoped",
+    "positive": "expected hash matches current source",
+    "negative": "file changes after evidence",
+    "applicability": "candidate != released or active",
+    "binding": {
+      "payload_tree_identity": "ff9f9b6ef0ca12f0c4853641bbf504e708601aff6581fe6cb2e539ac59fb2648",
+      "source_lineage": "8cc5869a1328f8499e1a2c50e030f365aa48e9486fdac8396573b0510e6bdd87",
+      "exact_identity_source": "EXTERNAL_CURRENT_CANDIDATE",
+      "status": "PRODUCER_CANDIDATE_NOT_INDEPENDENT_PASS"
+    }
+  },
+  "Docs": {
+    "required_identity": [
+      "docs_version",
+      "CURRENT/HISTORICAL",
+      "linked Skill version",
+      "required sections"
+    ],
+    "source": "docs markers + current_docs manifest + links",
+    "owner": "docs source / package membership",
+    "version_semantics": "current docs same declared product version; content still hashed",
+    "freshness_compatibility": "current graph only; archive cannot satisfy required docs",
+    "positive": "all five current docs linked and version matched",
+    "negative": "historical doc substituted as current or broken required reference",
+    "applicability": "standalone docs activation N/A with type reason; bundled docs affect package",
+    "binding": {
+      "version": "5.2.0-dev.1",
+      "role": "CURRENT",
+      "linked_skill_id": "aipe-5-2",
+      "linked_skill_version": "5.2.0-dev.1",
+      "required_docs": [
+        "docs/user.md",
+        "docs/advanced.md",
+        "docs/authority.md",
+        "docs/lifecycle.md",
+        "docs/examples.md"
+      ],
+      "payload_tree_identity": "ff9f9b6ef0ca12f0c4853641bbf504e708601aff6581fe6cb2e539ac59fb2648"
+    }
+  },
+  "Fixture/Runner": {
+    "required_identity": [
+      "fixture/support pins",
+      "runner actual source/version",
+      "grammar identity",
+      "expected contract"
+    ],
+    "source": "original B2 compatibility declaration",
+    "owner": "interaction.compatibility + original E2 evidence",
+    "version_semantics": "exact supported tuple; no inferred semver compatibility",
+    "freshness_compatibility": "original preflight before provider callback and original rechecks",
+    "positive": "B2 compatible tuple",
+    "negative": "B2 missing or mismatched identity before callback",
+    "applicability": "fixture data activation N/A; executable runner requirements follow delivery purpose",
+    "binding": {
+      "fixture_sha256": "f4e7a22f8a55317a22adca6b11d88e39c930e0a7963426782a883f3bbcf18447",
+      "fixture_version": "B2_FIXTURE_V1",
+      "runner_path": "tests/m2/test_e3_batch2.py",
+      "runner_version": "B2_SYNTHETIC_RUNNER_V1",
+      "runner_sha256": "4a893386d5cc0903be82528fb3cbbfa11d791aa74897b47d7a59e6c1e3c333c3",
+      "grammar": {
+        "version": "AIPE_INTERACTION_GRAMMAR_V1",
+        "sha256": "d86f1cfbedc03b8e741a9977c804a934450f53e2a37983104ac2853b62befd4a"
+      },
+      "expected_contract_version": "B2_EXPECTED_V1",
+      "expected_contract_identity": {
+        "version": "B2_EXPECTED_V1",
+        "sha256": "d723cc73b6e454042602a17f2970eed244b2dd19de25d19d9d85319eb1a291c6"
+      }
+    }
+  }
+}

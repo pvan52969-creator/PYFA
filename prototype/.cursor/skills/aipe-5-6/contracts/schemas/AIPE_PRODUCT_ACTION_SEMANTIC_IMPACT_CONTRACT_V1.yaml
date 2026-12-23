@@ -1,0 +1,26 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_SEMANTIC_IMPACT_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, changed_action_ref, change_types, affected, invalidation_reason, rebuild_required]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_SEMANTIC_IMPACT_CONTRACT_V1}
+  changed_action_ref: {type: string, minLength: 1}
+  change_types: {type: array, minItems: 1, uniqueItems: true, items: {type: string}}
+  affected:
+    type: object
+    required: [effect_authority, execution_path, target_scope, placement, carrier, applicability, visibility, registry, hg_q2]
+    additionalProperties: false
+    properties:
+      effect_authority: {type: boolean}
+      execution_path: {type: boolean}
+      target_scope: {type: boolean}
+      placement: {type: boolean}
+      carrier: {type: boolean}
+      applicability: {type: boolean}
+      visibility: {type: boolean}
+      registry: {type: boolean}
+      hg_q2: {type: boolean}
+  invalidation_reason: {type: string, minLength: 1}
+  rebuild_required: {type: array, uniqueItems: true, items: {type: string}}
+

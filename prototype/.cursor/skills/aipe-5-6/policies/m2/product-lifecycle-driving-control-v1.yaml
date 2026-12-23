@@ -1,0 +1,12 @@
+lifecycle_policy: Q4_ENABLED
+contract_major_version: V1
+change_level: LEVEL_3_LIFECYCLE_AUTHORITY_CHANGE
+formal_gates: [HG-Q1, HG-Q2, HG-Q3, HG-Q4, HG-D1, HG-D2]
+q3_accept_effect: PROTOTYPE_DESIGN_AUTHORIZED
+canonicalization_point: HG-Q4_ACCEPT
+prototype_authorization_root: CANONICAL_HG_Q3_ACCEPT_FACT
+q4_progression_control: HUMAN
+dynamic_control_gates: [HG-Q1, HG-Q2, HG-Q3]
+progression_control_values: [HUMAN, AGENT]
+legacy_consumer: FAIL_CLOSED_REQUIRE_UPGRADE
+historical_baseline_read: PRESERVE_Q3_FACTS_NO_REINTERPRETATION

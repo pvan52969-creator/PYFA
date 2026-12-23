@@ -1,0 +1,53 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HUMAN_REVIEW_TASK_V1
+title: AIPE_HUMAN_REVIEW_TASK_V1
+type: object
+additionalProperties: false
+required: [schema_version, interaction_id, interaction_kind, review_type, status, resume_node, suspended_execution_id, graph_id, graph_version, candidate_hashes, allowed_decisions, created_at, revision, review_surface_ref, review_entry_summary, human_view]
+properties:
+  schema_version: {const: AIPE_HUMAN_REVIEW_TASK_V1}
+  interaction_id: {type: string, minLength: 1}
+  interaction_kind: {const: HUMAN_REVIEW_TASK}
+  review_type: {const: FUNCTIONAL_RELEASE_CANDIDATE_REVIEW}
+  status: {type: string, enum: [OPEN, CLOSED, SUPERSEDED]}
+  resume_node: {type: string, minLength: 1}
+  suspended_execution_id: {type: string, minLength: 1}
+  graph_id: {type: string, minLength: 1}
+  graph_version: {type: string, minLength: 1}
+  candidate_hashes: {type: object, additionalProperties: {type: string, pattern: '^[a-f0-9]{64}$'}}
+  allowed_decisions:
+    type: array
+    const: [FUNCTIONAL_REVIEW_PASS, RETURN_WITH_NOTES]
+  created_at: {type: string, format: date-time}
+  closed_at: {type: string, format: date-time}
+  response_ref: {type: string, minLength: 1}
+  revision: {type: integer, minimum: 1}
+  review_surface_ref: {type: string, minLength: 1}
+  review_entry_summary:
+    type: object
+    additionalProperties: false
+    required: [surface_type, entry, frontend_status, backend_status, fixture_status, identities, instructions]
+    properties:
+      surface_type: {type: string, enum: [LOCAL_WEB_APP, REMOTE_WEB_APP, API_REVIEW, OTHER]}
+      entry: {type: string, minLength: 1}
+      frontend_status: {type: string, enum: [READY, NOT_REQUIRED]}
+      backend_status: {type: string, enum: [READY, NOT_REQUIRED]}
+      fixture_status: {const: READY}
+      identities: {type: array, minItems: 1, items: {type: object}}
+      instructions: {type: array, minItems: 1, items: {type: string, minLength: 1}}
+      scope_notes: {type: array, items: {type: string, minLength: 1}}
+  human_view:
+    type: object
+    required: [language, question, choices]
+    properties:
+      language: {const: zh-CN}
+      question: {type: string, minLength: 1}
+      choices: {type: array, minItems: 2, items: {type: object}}
+      baseline_summary: {type: object}
+      review_entry: {type: object}
+      environment_status: {type: object}
+      test_identities: {type: array, minItems: 1, items: {type: object}}
+      review_guide: {type: array, minItems: 1, items: {type: string}}
+      scope_notes: {type: array, items: {type: string}}
+      cost_notice: {type: string}
+  runtime_context: {type: object}

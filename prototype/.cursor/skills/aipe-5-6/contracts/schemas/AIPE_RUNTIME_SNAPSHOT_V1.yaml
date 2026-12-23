@@ -1,0 +1,41 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_RUNTIME_SNAPSHOT_V1
+title: AIPE_RUNTIME_SNAPSHOT_V1
+type: object
+additionalProperties: false
+required: [schema_version, execution_id, graph_id, current_node, status, updated_at]
+properties:
+  schema_version: {const: AIPE_RUNTIME_SNAPSHOT_V1}
+  execution_id: {type: string, minLength: 1}
+  graph_id: {type: string, minLength: 1}
+  current_node: {type: string, minLength: 1}
+  status: {type: string, enum: [READY, EXECUTING, SUSPENDED, BLOCKED, COMPLETE]}
+  suspended_gate_ref: {type: string}
+  suspended_interaction_ref: {type: string}
+  interaction_kind: {type: string, enum: [HUMAN_REVIEW_TASK, HUMAN_OPTION_DECISION]}
+  suspension_reason: {type: string}
+  resume_node: {type: string}
+  suspended_execution_id: {type: string}
+  human_response_ref: {type: string}
+  next_node: {type: string}
+  node_visits:
+    type: object
+    additionalProperties: {type: integer, minimum: 0}
+  edge_traversals:
+    type: object
+    additionalProperties: {type: integer, minimum: 0}
+  repair_round: {type: integer, minimum: 0, maximum: 3}
+  security_remediation_round: {type: integer, minimum: 0, maximum: 3}
+  enhanced_security_decision: {type: string, enum: [NOT_YET_MADE, REQUESTED_BY_HUMAN, SKIPPED_BY_HUMAN]}
+  human_review_surface:
+    type: object
+    additionalProperties: false
+    required: [surface_id, status, artifact_ref, construction_hash, baseline_validation_ref, fixture_hash]
+    properties:
+      surface_id: {type: string, minLength: 1}
+      status: {type: string, enum: [READY, ACTIVE_FOR_REVIEW, STALE, STOPPED, FAILED, EXTERNAL_OWNERSHIP]}
+      artifact_ref: {type: string, minLength: 1}
+      construction_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+      baseline_validation_ref: {type: string, minLength: 1}
+      fixture_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  updated_at: {type: string, format: date-time}

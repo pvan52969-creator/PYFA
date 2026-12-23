@@ -1,0 +1,11 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_ACTION_SOURCE_COHORT_V1
+type: object
+required: [schema_version, source_cohort_ref, normalized_source_statement, authority_refs, member_refs]
+properties:
+  schema_version: {const: AIPE_ACTION_SOURCE_COHORT_V1}
+  source_cohort_ref: {type: string, minLength: 1}
+  normalized_source_statement: {type: string, minLength: 1}
+  authority_refs: {type: array, items: {type: string}}
+  member_refs: {type: array, items: {type: string}, minItems: 2, uniqueItems: true}
+additionalProperties: false

@@ -1,0 +1,72 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PAGE_EXPERIENCE_CONTRACT_V1
+type: object
+required: [schema_version, page_semantic_key, page_ref, application_ref, topology_hash, route_ref, page_class, primary_user_task, experience_archetype, applicable_roles, role_variants, applicable_states, state_variants, primary_business_object_refs, supporting_business_object_refs, query_projection_ref, result_projection_ref, list_experience_ref, detail_projection_ref, form_projection_ref, action_placement_ref, primary_actions, secondary_actions, carrier_bindings, information_structure, empty_state, loading_state, error_state, responsive_behavior, renderer_selection_ref, editable_scope, source_authority, fallback_policy]
+properties:
+  schema_version: {const: AIPE_PAGE_EXPERIENCE_CONTRACT_V1}
+  page_semantic_key: {type: string, pattern: '^[^:]+::.+$'}
+  page_ref: {type: string, minLength: 1}
+  application_ref: {type: string, pattern: '^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*$'}
+  topology_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+  application: {type: string, minLength: 1, deprecated: true}
+  route_ref: {type: string, minLength: 1}
+  page_class: {enum: [STANDARD_PAGE, COMPOSITE_PAGE, SPECIAL_PAGE]}
+  primary_user_task:
+    type: object
+    additionalProperties: false
+    required: [schema_version, task_id, actor_role_refs, primary_task_type, secondary_task_types, target_object_refs, task_goal, expected_outcome, interaction_mode, mutability, authority_refs, source_provenance]
+    properties:
+      schema_version: {const: AIPE_PRIMARY_USER_TASK_V1}
+      task_id: {type: string, minLength: 1}
+      actor_role_refs: {type: array, minItems: 1, uniqueItems: true}
+      primary_task_type: {enum: [DISCOVER, SEARCH, BROWSE, VIEW_DETAIL, TRACK_STATUS, SUBMIT_APPLICATION, EDIT, MANAGE, REVIEW, APPROVE, REJECT, PUBLISH, CONFIGURE, QUERY_DATA, AUDIT, MAINTAIN_MASTER_DATA, PROCESS_TASK, ACCESS_SERVICE]}
+      secondary_task_types: {type: array, uniqueItems: true}
+      target_object_refs: {type: array, minItems: 1, uniqueItems: true}
+      task_goal: {type: string, minLength: 8}
+      expected_outcome: {type: string, minLength: 1}
+      interaction_mode: {enum: [READ_ONLY, READ_WITH_NAVIGATION, FORM_SUBMISSION, RECORD_MANAGEMENT, REVIEW_PROCESSING, CONFIGURATION, DATA_QUERY, AUDIT_TRACE]}
+      mutability: {enum: [NONE, FORM_ONLY, CARRIER_ONLY, INLINE, PAGE_AND_CARRIER]}
+      authority_refs: {type: array, minItems: 1, uniqueItems: true}
+      source_provenance: {enum: [SOURCE_EXPLICIT, SAFE_INFERENCE, PRODUCT_ASSUMPTION, HUMAN_DECISION_REQUIRED]}
+  secondary_user_tasks: {type: array}
+  experience_archetype: {enum: [SEARCH_AND_DISCOVERY, ENTITY_DIRECTORY, CONTENT_DISCOVERY, CONTENT_FEED, PERSONAL_WORKSPACE, APPLICATION_CENTER, APPLICATION_LIST, APPLICATION_FORM, REVIEW_QUEUE, REVIEW_WORKBENCH, MANAGEMENT_LIST, MANAGEMENT_CRUD, GENERIC_MANAGEMENT_CRUD, DATA_QUERY, MASTER_DATA_DIRECTORY, HISTORY_LIST, DETAIL, SERVICE_PORTAL, SERVICE_ENTRY_PAGE, CONFIGURATION_PAGE, AUDIT_LOG]}
+  applicable_roles: {type: array, minItems: 1, uniqueItems: true}
+  role_variants:
+    type: array
+    items:
+      type: object
+      required: [variant_id, role_ref, data_scope_ref, task_variant_ref, query_projection_ref, result_projection_ref, list_projection_ref, action_placement_refs, editable_scope, carrier_binding_refs, source_authority]
+      properties:
+        variant_id: {type: string, pattern: '^ROLE_VARIANT_[A-Z0-9_]+$'}
+        role_ref: {type: string, minLength: 1}
+        data_scope_ref: {type: string, minLength: 1}
+        task_variant_ref: {type: string, minLength: 1}
+        query_projection_ref: {type: string, minLength: 1}
+        result_projection_ref: {type: string, minLength: 1}
+        list_projection_ref: {type: string, minLength: 1}
+        action_placement_refs: {type: array}
+        editable_scope: {enum: [NONE, FORM_ONLY, CARRIER_ONLY, INLINE, PAGE_AND_CARRIER]}
+        carrier_binding_refs: {type: array}
+        source_authority: {type: object, minProperties: 1}
+  applicable_states: {type: array}
+  state_variants: {type: array}
+  primary_business_object_refs: {type: array}
+  supporting_business_object_refs: {type: array}
+  query_projection_ref: {type: [string, 'null']}
+  result_projection_ref: {type: [string, 'null']}
+  list_experience_ref: {type: [string, 'null']}
+  detail_projection_ref: {type: [string, 'null']}
+  form_projection_ref: {type: [string, 'null']}
+  action_placement_ref: {type: [string, 'null']}
+  primary_actions: {type: array}
+  secondary_actions: {type: array}
+  carrier_bindings: {type: array}
+  information_structure: {type: object}
+  empty_state: {type: object}
+  loading_state: {type: object}
+  error_state: {type: object}
+  responsive_behavior: {type: object}
+  renderer_selection_ref: {type: [string, 'null']}
+  editable_scope: {enum: [NONE, EXPLICIT_INLINE_EDIT, FORM, CARRIER_ONLY, PAGE_AND_CARRIER]}
+  source_authority: {type: object, minProperties: 1}
+  fallback_policy: {const: FAIL_CLOSED}

@@ -1,0 +1,11 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HUMAN_FACING_LANGUAGE_POLICY_V1
+type: object
+required: [schema_version, default_locale, machine_layer, human_layer, surfaces]
+properties:
+  schema_version: {const: AIPE_HUMAN_FACING_LANGUAGE_POLICY_V1}
+  default_locale: {const: zh-CN}
+  machine_layer: {type: object}
+  human_layer: {type: object}
+  surfaces: {type: array, uniqueItems: true}
+additionalProperties: true

@@ -1,0 +1,22 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_SOURCE_LANGUAGE_SEMANTIC_PROVENANCE_V1
+type: object
+additionalProperties: false
+required: [schema_version, semantic_ref, source_applicability, source_ref, exact_source_text, source_language, source_location, source_sha256, authority_class, provenance_refs, preservation_status]
+properties:
+  schema_version: {const: AIPE_SOURCE_LANGUAGE_SEMANTIC_PROVENANCE_V1}
+  semantic_ref: {type: string, minLength: 1}
+  source_applicability:
+    enum: [DIRECT_NATURAL_LANGUAGE_SOURCE, MULTIPLE_NATURAL_LANGUAGE_SOURCES, HUMAN_DECISION_SOURCE, DERIVED_FROM_NATURAL_LANGUAGE_AUTHORITY, MACHINE_ONLY_DERIVED, NO_NATURAL_LANGUAGE_SOURCE_APPLICABLE, SOURCE_MISSING, UNKNOWN]
+  source_ref: {type: string, minLength: 1}
+  source_type: {type: string}
+  source_document_ref: {type: string}
+  exact_source_text: {type: string, minLength: 1}
+  source_language: {enum: [zh-CN, en, MIXED, UNKNOWN]}
+  source_location: {type: object}
+  source_sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+  authority_class: {type: string, minLength: 1}
+  provenance_refs: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  semantic_record_refs: {type: array, items: {type: string}, uniqueItems: true}
+  preservation_status: {enum: [PRESERVED, DERIVED_LINK_ONLY, NOT_APPLICABLE, MISSING, CONFLICT]}
+

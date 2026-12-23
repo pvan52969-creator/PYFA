@@ -1,0 +1,33 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "AIPE_M2_CANDIDATE_COMMIT_RECEIPT_V1"
+title: "Immutable R1 Candidate commit receipt"
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - commit_id
+  - receipt_hash
+  - candidate_id
+  - candidate_version
+  - base_candidate_version
+  - delta_id
+  - delta_hash
+  - candidate_hash
+  - guardrail_verdict_ref
+  - guardrail_binding_hash
+  - idempotency_verdict
+  - shadow_execution_id
+properties:
+  schema_version: {const: AIPE_M2_CANDIDATE_COMMIT_RECEIPT_V1}
+  commit_id: {type: string}
+  receipt_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  candidate_id: {type: string}
+  candidate_version: {type: integer, minimum: 2}
+  base_candidate_version: {type: integer, minimum: 1}
+  delta_id: {type: string}
+  delta_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  candidate_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  guardrail_verdict_ref: {type: string}
+  guardrail_binding_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  idempotency_verdict: {enum: [COMMITTED, IDEMPOTENT_REPLAY]}
+  shadow_execution_id: {type: string}

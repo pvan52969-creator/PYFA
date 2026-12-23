@@ -1,0 +1,27 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HUMAN_RESPONSE_V1
+title: AIPE_HUMAN_RESPONSE_V1
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - response_id
+  - gate_id
+  - suspended_execution_id
+  - decision
+  - responder
+  - responded_at
+  - candidate_hashes
+properties:
+  schema_version: {const: AIPE_HUMAN_RESPONSE_V1}
+  gate_id: {type: string, minLength: 1}
+  decision: {type: string, enum: [ACCEPT, ACCEPT_WITH_NOTES, RETURN_WITH_NOTES, REJECT, PROVIDE_INFORMATION, AUTHORIZE]}
+  responder: {type: string, minLength: 1}
+  responded_at: {type: string, format: date-time}
+  candidate_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  payload: {type: object}
+  response_id: {type: string, minLength: 1}
+  suspended_execution_id: {type: string, minLength: 1}
+  candidate_hashes:
+    type: object
+    additionalProperties: {type: string, pattern: '^[a-f0-9]{64}$'}

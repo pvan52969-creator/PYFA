@@ -1,0 +1,25 @@
+schema_version: AIPE_M2_R2_RESPONSIBILITY_OWNERSHIP_V1
+scope: R2_GUARDRAIL_ONLY
+responsibilities:
+  MACHINE_GUARDRAIL_CONTRACT:
+    owner: aipe_vnext_m2.governance.contracts
+  GUARDRAIL_REGISTRY:
+    owner: aipe_vnext_m2.governance.registry
+  GUARDRAIL_EVALUATOR:
+    owner: aipe_vnext_m2.governance.evaluator
+  M1_HARD_GOVERNANCE_ADAPTER:
+    owner: aipe_vnext_m2.compatibility.m1_guardrail
+    direction: M1_AUTHORITY_FACTS_TO_M2
+    write_capability: NONE
+forbidden_responsibilities:
+  - PRODUCT_SYNTHESIS
+  - PRODUCT_CRITIC
+  - REVISER
+  - HUMAN_PROJECTION
+  - PROTOTYPE
+  - EXPECTED_BINDING_GENERATION
+  - PLACEMENT_GENERATION
+  - DECISION_PROMOTION
+  - CANDIDATE_MUTATION
+  - FORMAL_GATE_CREATION
+  - CURRENT_ACTIVATION

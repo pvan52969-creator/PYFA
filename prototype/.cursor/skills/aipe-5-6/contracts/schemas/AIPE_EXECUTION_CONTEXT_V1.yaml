@@ -1,0 +1,16 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_EXECUTION_CONTEXT_V1
+title: AIPE_EXECUTION_CONTEXT_V1
+type: object
+additionalProperties: false
+required: [schema_version, execution_id, graph_id, node_id, input_hashes]
+properties:
+  schema_version: {const: AIPE_EXECUTION_CONTEXT_V1}
+  execution_id: {type: string, minLength: 1}
+  graph_id: {type: string, minLength: 1}
+  node_id: {type: string, minLength: 1}
+  input_hashes:
+    type: object
+    minProperties: 1
+    additionalProperties: {type: string, pattern: '^[a-f0-9]{64}$'}
+  profile_ref: {type: string}

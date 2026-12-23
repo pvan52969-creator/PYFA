@@ -1,0 +1,51 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_APPLICATION_TOPOLOGY_V1
+type: object
+additionalProperties: false
+required: [schema_version, product_ref, applications, source_authority, topology_hash]
+properties:
+  schema_version: {const: AIPE_APPLICATION_TOPOLOGY_V1}
+  product_ref: {type: string, minLength: 1}
+  applications:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [application_ref, human_name, application_type, project_refs, primary_project_ref, project_path, implementation_state, ui_surface, surface_capabilities, audience_categories, allowed_role_refs, responsibility_tags, source_authority]
+      properties:
+        application_ref: {type: string, pattern: '^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*$'}
+        human_name: {type: string, minLength: 1}
+        application_type: {enum: [FRONTEND, BACKEND_API, WORKER, BATCH, INTEGRATION, OTHER_RUNTIME]}
+        project_refs: {type: array, minItems: 1, uniqueItems: true, items: {type: string, minLength: 1}}
+        primary_project_ref: {type: string, minLength: 1}
+        project_path: {type: [string, 'null']}
+        implementation_state: {enum: [ACTIVE, RESERVED, PLANNED]}
+        ui_surface: {type: boolean}
+        surface_capabilities:
+          type: object
+          additionalProperties: false
+          required: [navigation, page_experience, prototype, responsive]
+          properties:
+            navigation: {enum: [REQUIRED, NOT_APPLICABLE, AUTO]}
+            page_experience: {enum: [REQUIRED, NOT_APPLICABLE, AUTO]}
+            prototype: {enum: [REQUIRED, NOT_APPLICABLE, AUTO]}
+            responsive: {enum: [REQUIRED, NOT_APPLICABLE, AUTO]}
+        audience_categories:
+          type: array
+          uniqueItems: true
+          items: {enum: [END_USER, EXTERNAL_USER, OPERATOR, REVIEWER, ADMINISTRATOR, INTERNAL_SERVICE, SYSTEM]}
+        allowed_role_refs: {type: array, uniqueItems: true, items: {type: string, minLength: 1}}
+        responsibility_tags: {type: array, uniqueItems: true, items: {type: string, minLength: 1}}
+        source_authority:
+          type: object
+          additionalProperties: false
+          required: [authority_type, evidence_refs, provenance]
+          properties:
+            authority_type: {type: string, minLength: 1}
+            evidence_refs: {type: array, minItems: 1, items: {type: string, minLength: 1}}
+            provenance: {type: string, minLength: 1}
+            confidence: {enum: [HIGH, MEDIUM, LOW]}
+            explicit_ui_override: {type: boolean}
+  source_authority: {type: object, minProperties: 1}
+  topology_hash: {type: string, pattern: '^[0-9a-f]{64}$'}

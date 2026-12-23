@@ -1,0 +1,31 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PROPOSED_PRODUCT_ACTION_SEMANTIC_BASELINE_V4
+type: object
+required: [schema_version, generated_from, items]
+properties:
+  schema_version: {const: AIPE_PROPOSED_PRODUCT_ACTION_SEMANTIC_BASELINE_V4}
+  generated_from: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  items:
+    type: array
+    items:
+      type: object
+      required: [action_ref, historical_lineage_status, executability_status, source_statement_kind, triggerability_class, operation_unit_refs, semantic_validity_status, semantic_kind, primary_effect_semantic, business_state_effect, per_action_atomicity, promotion_disposition, authority_refs, independent_revalidation, blocking]
+      properties:
+        action_ref: {type: string, minLength: 1}
+        historical_lineage_status: {enum: [ACTIVE, SUPERSEDED]}
+        executability_status: {enum: [EXECUTABLE, NON_EXECUTABLE_REQUIREMENT, SOURCE_UNRESOLVED]}
+        source_statement_kind: {type: string, minLength: 1}
+        triggerability_class: {type: string, minLength: 1}
+        operation_unit_refs: {type: array, items: {type: string}}
+        semantic_validity_status: {type: string, minLength: 1}
+        semantic_kind: {type: string, minLength: 1}
+        primary_effect_semantic: {type: string, minLength: 1}
+        business_state_effect: {type: string, minLength: 1}
+        per_action_atomicity: {type: string, minLength: 1}
+        promotion_disposition: {type: string, minLength: 1}
+        preservation_target: {type: [string, 'null']}
+        authority_refs: {type: array, items: {type: string}}
+        independent_revalidation: {type: string, minLength: 1}
+        blocking: {type: boolean}
+      additionalProperties: true
+additionalProperties: true

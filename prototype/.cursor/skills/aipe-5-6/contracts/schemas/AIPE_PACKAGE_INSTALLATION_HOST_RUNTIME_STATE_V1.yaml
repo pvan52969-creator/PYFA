@@ -1,0 +1,16 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PACKAGE_INSTALLATION_HOST_RUNTIME_STATE_V1
+type: object
+required: [schema_version, package, installation, host_runtime]
+properties:
+  schema_version: {const: AIPE_PACKAGE_INSTALLATION_HOST_RUNTIME_STATE_V1}
+  package:
+    type: object
+    required: [version, tree_sha256, staging_status]
+  installation:
+    type: object
+    required: [receipt_location, status]
+  host_runtime:
+    type: object
+    required: [loaded_version_source, loaded_tree_sha_source]
+additionalProperties: false

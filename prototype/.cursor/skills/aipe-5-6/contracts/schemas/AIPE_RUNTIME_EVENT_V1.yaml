@@ -1,0 +1,23 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_RUNTIME_EVENT_V1
+title: AIPE_RUNTIME_EVENT_V1
+type: object
+additionalProperties: false
+required: [schema_version, event_id, event_type, occurred_at, project_id, profile, execution_id, correlation_id, causation_id, graph_id, graph_version, node_id, payload, evidence_refs]
+properties:
+  schema_version: {const: AIPE_RUNTIME_EVENT_V1}
+  event_id: {type: string, minLength: 1}
+  event_type:
+    type: string
+    enum: [NODE_STARTED, NODE_COMPLETED, RESULT_COMMITTED, EVIDENCE_RECORDED, EXTERNAL_REQUESTED, EXTERNAL_WAITING, EXTERNAL_COMPLETED, EXTERNAL_FAILED, SNAPSHOT_UPDATED, RECOVERY_STARTED, RECOVERY_COMPLETED, RECOVERY_BLOCKED, GAP_CLASSIFIED, CONTROL_OUTCOME_RESOLVED, MACHINE_GATE_STARTED, MACHINE_GATE_COMPLETED, AUTO_REPAIR_STARTED, AUTO_REPAIR_COMPLETED, AUTO_REPAIR_EXHAUSTED, AUTO_TRANSITION_STARTED, AUTO_TRANSITION_COMPLETED, EXECUTION_SUSPENDED, AUTHORIZED_ENVELOPE_VIOLATION, PROTECTED_BOUNDARY_BLOCKED, HUMAN_GATE_CREATED, HUMAN_INFORMATION_REQUESTED, HUMAN_INFORMATION_RECEIVED, HUMAN_DECISION_REQUESTED, HUMAN_DECISION_RECEIVED, HUMAN_ACCEPTANCE_REQUESTED, HUMAN_ACCEPTANCE_RECEIVED, HUMAN_RESPONSE_COMMIT_PREPARED, HUMAN_RESPONSE_COMMITTED, HUMAN_RESPONSE_REJECTED, HUMAN_RESPONSE_STALE, HUMAN_GATE_CLOSED, HUMAN_INTERACTION_REQUESTED, HUMAN_INTERACTION_RESPONSE_COMMIT_PREPARED, HUMAN_INTERACTION_RESPONSE_RECEIVED, HUMAN_INTERACTION_CLOSED, HUMAN_INTERACTION_RESPONSE_COMMITTED, REVIEW_SURFACE_PREPARATION_STARTED, REVIEW_SURFACE_READY, REVIEW_SURFACE_REVALIDATED, REVIEW_SURFACE_STALE, REVIEW_SURFACE_RELEASED, AUTO_RESUME_STARTED, AUTO_RESUME_COMPLETED, ERROR]
+  occurred_at: {type: string, format: date-time}
+  project_id: {type: string, minLength: 1}
+  profile: {type: string, minLength: 1}
+  execution_id: {type: string, minLength: 1}
+  correlation_id: {type: string, minLength: 1}
+  causation_id: {type: string, minLength: 1}
+  graph_id: {type: string, minLength: 1}
+  graph_version: {type: string, minLength: 1}
+  node_id: {type: string, minLength: 1}
+  payload: {type: object}
+  evidence_refs: {type: array, items: {type: string}}

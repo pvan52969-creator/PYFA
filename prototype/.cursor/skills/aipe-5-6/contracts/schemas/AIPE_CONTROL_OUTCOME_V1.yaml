@@ -1,0 +1,10 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_CONTROL_OUTCOME_V1
+title: AIPE_CONTROL_OUTCOME_V1
+type: object
+additionalProperties: false
+required: [schema_version, outcome]
+properties:
+  schema_version: {const: AIPE_CONTROL_OUTCOME_V1}
+  outcome: {type: string, enum: [CONTINUE, REPAIR, HUMAN_REQUIRED, EXTERNAL_WAIT, BLOCKED, TERMINAL]}
+  reason: {type: string}

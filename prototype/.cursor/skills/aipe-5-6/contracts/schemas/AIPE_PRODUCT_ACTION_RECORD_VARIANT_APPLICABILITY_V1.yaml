@@ -1,0 +1,15 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_RECORD_VARIANT_APPLICABILITY_V1
+type: object
+additionalProperties: false
+required: [schema_version, action_ref, business_object_ref, applicable_record_variant_refs, record_discriminator_ref, variant_authority_refs, applicability_kind, status]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_RECORD_VARIANT_APPLICABILITY_V1}
+  action_ref: {type: string, minLength: 1}
+  business_object_ref: {type: string, minLength: 1}
+  applicable_record_variant_refs: {type: array, uniqueItems: true, items: {type: string}}
+  record_discriminator_ref: {type: [string, 'null']}
+  variant_authority_refs: {type: array, items: {type: string}}
+  applicability_kind: {enum: [ALL, SELECTED, NOT_APPLICABLE]}
+  status: {enum: [VALID, GAP, UNRESOLVED]}
+

@@ -1,0 +1,37 @@
+schema_version: AIPE_M2_R7_Q1_Q2_CONSUMER_CUTOVER_POLICY_V1
+mode: SHADOW_ONLY
+activation: NOT_ACTIVE
+formal_gate_topology: [HG-Q1, HG-Q2, HG-Q3, HG-D1, HG-D2]
+consumer_rules:
+  q1:
+    question: WHAT_ARE_WE_BUILDING
+    allowed_maturity: [FORMING]
+    prototype_required: false
+    accept_result: INTENT_ACCEPTED
+  q2:
+    question: HOW_WILL_PRODUCT_WORK
+    allowed_maturity: [INTENT_ACCEPTED]
+    required_sources: [M2_PRODUCT_CANDIDATE, R5_HUMAN_REVIEW_PROJECTION, R6_GOAL_DIRECTED_PROTOTYPE]
+    accept_result: DIRECTION_ACCEPTED
+    completion_authorized: true
+    canonicalizes_product: false
+authority_rules:
+  gate_review_packet: DERIVED_NON_AUTHORITATIVE_VIEW
+  human_attention_item: NON_AUTHORITATIVE_REVIEW_TOPIC
+  r5_projection: NON_AUTHORITATIVE_REVIEW_CONTEXT
+  r6_prototype: SUPPORTING_EVIDENCE
+  r4_finding: REVIEW_EVIDENCE
+prohibited_sources:
+  - M1_EXPECTED_PAGE_SET
+  - M1_EXPECTED_ACTION_SET
+  - M1_PLACEMENT
+  - M1_FIXED_HUMAN_WORDING
+  - M1_PROTOTYPE_AS_PRODUCT_AUTHORITY
+prohibited_effects:
+  - FORMAL_GATE_ACTIVATION
+  - REAL_HUMAN_DECISION
+  - PRODUCT_CANONICALIZATION
+  - PROTOTYPE_CHOICE_BULK_PROMOTION
+  - CRITIC_RECOMMENDATION_BULK_PROMOTION
+  - R8_Q3_IMPLEMENTATION
+  - R9_NORMAL_IMPLEMENTATION

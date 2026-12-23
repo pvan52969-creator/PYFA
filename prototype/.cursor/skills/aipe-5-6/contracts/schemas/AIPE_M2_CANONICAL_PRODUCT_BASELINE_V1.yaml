@@ -1,0 +1,74 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: AIPE_M2_CANONICAL_PRODUCT_BASELINE_V1
+title: AIPE M2 Canonical Product Baseline V1
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - canonical_baseline_id
+  - source_candidate_ref
+  - source_repository_identity
+  - source_lineage_identity
+  - accepted_decision_bindings
+  - accepted_decision_semantic_set_hash
+  - hg_q3_gate_decision_id
+  - hg_q3_gate_decision_hash
+  - hg_q3_review_packet_id
+  - hg_q3_review_packet_hash
+  - completion_receipt_hash
+  - active_execution_binding_id
+  - active_execution_binding_hash
+  - canonicalization_provenance
+  - created_at
+  - lifecycle
+  - baseline_hash
+properties:
+  schema_version: {const: AIPE_M2_CANONICAL_PRODUCT_BASELINE_V1}
+  canonical_baseline_id: {type: string, pattern: "^[A-Z][A-Z0-9_:.-]+$"}
+  source_candidate_ref:
+    type: object
+    additionalProperties: false
+    required: [candidate_id, candidate_version, candidate_hash]
+    properties:
+      candidate_id: {type: string, minLength: 1}
+      candidate_version: {type: integer, minimum: 1}
+      candidate_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  source_repository_identity: {type: string, minLength: 1}
+  source_lineage_identity: {type: string, minLength: 1}
+  accepted_decision_bindings:
+    type: array
+    uniqueItems: true
+    items:
+      type: object
+      additionalProperties: false
+      required: [decision_item_id, decision_semantic_hash]
+      properties:
+        decision_item_id: {type: string, minLength: 1}
+        decision_semantic_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  accepted_decision_semantic_set_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  hg_q3_gate_decision_id: {type: string, minLength: 1}
+  hg_q3_gate_decision_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  hg_q3_review_packet_id: {type: string, minLength: 1}
+  hg_q3_review_packet_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  completion_receipt_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  active_execution_binding_id: {type: string, minLength: 1}
+  active_execution_binding_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  canonicalization_provenance: {type: string, minLength: 1}
+  created_at: {type: string, format: date-time}
+  lifecycle: {const: IMMUTABLE_ACCEPTED}
+  baseline_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  lifecycle_policy: {const: Q4_ENABLED}
+  hg_q4_gate_decision_id: {type: string, minLength: 1}
+  hg_q4_gate_decision_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  hg_q4_review_packet_id: {type: string, minLength: 1}
+  hg_q4_review_packet_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  accepted_prototype:
+    type: object
+    required: [artifact_id, content_hash, q3_decision_hash, assessment_hash, preview_ref]
+allOf:
+  - if:
+      required: [lifecycle_policy]
+    then:
+      required: [hg_q4_gate_decision_id, hg_q4_gate_decision_hash, hg_q4_review_packet_id, hg_q4_review_packet_hash, accepted_prototype]
+      properties:
+        canonicalization_provenance: {const: FORMAL_HG_Q4_ACCEPTANCE}

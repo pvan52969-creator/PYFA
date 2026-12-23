@@ -1,0 +1,14 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_BUSINESS_SEMANTIC_AUTHORITY_PRECEDENCE_V1
+type: object
+additionalProperties: false
+required: [schema_version, precedence, invariants, conflict_classes]
+properties:
+  schema_version: {const: AIPE_BUSINESS_SEMANTIC_AUTHORITY_PRECEDENCE_V1}
+  precedence: {type: array, items: {type: string}, minItems: 2, uniqueItems: true}
+  invariants: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  conflict_classes:
+    type: array
+    items: {enum: [SOURCE_CANONICAL_CONFLICT, NORMALIZATION_CANONICAL_CONFLICT, MACHINE_ENCODING_CONFLICT, PROVENANCE_CONFLICT, UPSTREAM_CANONICAL_SEMANTIC_CONFLICT]}
+    uniqueItems: true
+

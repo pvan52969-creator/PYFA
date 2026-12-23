@@ -1,0 +1,16 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_NAVIGATION_ROLE_INTEGRITY_RECORD_V1
+title: AIPE Navigation Role Integrity Record V1
+type: object
+required: [schema_version, application_ref, navigation_ref, canonical_roles, expected_roles, verdict]
+properties:
+  schema_version: {const: AIPE_NAVIGATION_ROLE_INTEGRITY_RECORD_V1}
+  application_ref: {type: string, minLength: 1}
+  navigation_ref: {type: string, minLength: 1}
+  page_ref: {type: [string, 'null']}
+  source_role_field: {type: string, minLength: 1}
+  canonical_roles: {type: array, items: {type: string}, uniqueItems: true}
+  expected_roles: {type: array, items: {type: string}, uniqueItems: true}
+  verdict:
+    enum: [VALID_ROLE_SET, CHARACTER_SPLIT_CORRUPTION, UNKNOWN_ROLE, DUPLICATE_ROLE, WRONG_ROLE_COLLECTION_TYPE, CROSS_APPLICATION_ROLE_LEAK, PAGE_ROLE_MISMATCH, EMPTY_ROLE_WITHOUT_PUBLIC_SEMANTICS, AMBIGUOUS_SERIALIZATION]
+additionalProperties: true

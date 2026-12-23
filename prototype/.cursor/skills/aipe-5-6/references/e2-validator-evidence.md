@@ -1,0 +1,22 @@
+# E2 Batch 2 — Minimal provider and evidence consumption
+
+`ValidatorProvider` supports DETERMINISTIC_TESTS and SAME_MODEL_VALIDATION callbacks, plus INDEPENDENT_REVIEW_REFERENCE consuming an existing normalized validation record without changing its original producer. HUMAN_VALIDATION_REFERENCE is representable; missing Human evidence remains missing. Generic report labels cannot establish Human provenance: actual Human reference admission requires a dedicated existing Human-owner adapter and is not implemented here. Real Human Validation remains OPTIONAL_FOLLOW_UP; all test transcript fixtures are synthetic.
+
+| Provider contract field | Owner/location |
+|---|---|
+| provider_type / provider_id / independence_level | result.validator_provider |
+| subject / input evidence | result.subject / request.contract_ref and its source_refs |
+| execution provenance | result.provenance (existing platform adapter) |
+| produced evidence | result.evidence_ref / evidence_bundle |
+| outcome / failure classification | result.unified_outcome / failure_classification |
+| mutability / can_modify_subject / final_authority | READ_ONLY_SUBJECT / false / false |
+
+Independence levels: SAME_CONTEXT, INDEPENDENT_CONTEXT, DETERMINISTIC, HUMAN; NOT_ESTABLISHED when provenance readiness fails. Same-model independence requires verified validator context differing from verified producer-side execution provenance for the exact subject. This is process/context separation, not model diversity; deterministic does not automatically satisfy independent-context requirements. The producer anchor is a pinned Implementation/Corrective evidence ref carried by the sealed, verified Role handoff. Its execution provenance is read at issuance by the existing Codex owner, not supplied by the caller. Request preconditions require this exact handoff ref; result readers and aggregation recheck the original source bytes, subject, producer role and platform prefix. `producer_context` / `subject_producer_context` is DIAGNOSTIC_ONLY. Missing, tampered or mismatched provenance fails closed; same-context string changes cannot establish independence. No enum creates authority. Full cross-model orchestration is deferred.
+
+Evidence is stored via existing `Role.emit` as VALIDATION_RESULT, AUDIT_JUDGEMENT or CORRECTIVE_EVIDENCE, with a versioned JSON claim inside the existing role evidence artifact. No result schema replacement, registry database or index. References pin absolute source paths and SHA-256. Readers validate source bytes, content-bound role evidence ID, producer/subject/provider, source inputs, timestamp/ordering, platform transcript prefix, structured outcome and observation consistency. Prefix pinning allows later transcript append without invalidating earlier evidence. Original producer and original source_ref remain unchanged.
+
+Trust boundary: existing Role issuance uses a process-local seal; portable readers check its presence and content identity, not a portable cryptographic signature. Pinned references must be admitted from the trusted existing role/provider workflow. This is not authentication of arbitrary attacker-authored reports. Live provenance is read through the existing Codex owner. No Host observation or HumanDecisionPort contract change.
+
+`aggregate(refs, expected_subject, required_providers, require_independent)` retains all distinct source records and emits one of ALL_CONSISTENT, CONFLICTING_EVIDENCE, MISSING_REQUIRED_EVIDENCE, INVALID_EVIDENCE, INDEPENDENT_EVIDENCE_ABSENT. The bundle exposes provider evidence, sources, conflicts, missing/invalid sources, original provenance and a generation digest. Duplicate refs are deduplicated, not votes. Same claim with different outcomes is a conflict; Audit returns NEEDS_HUMAN_DECISION and selects no winner. A missing/invalid source cannot be reconstructed by Audit. Multiple distinct consistent claims retain all evidence; the centralized conservative outcome priority determines the scoped aggregate judgement.
+
+Audit reads subject, bundle, validation result and history and emits judgement only. Validation emits observations/evidence. Neither can modify subject or grant independent final release PASS. Unsupported direct Python/shell I/O remains SOFT; supported mutation entries enforce Batch 1 authority. Ref hashes are rechecked after collection; immutable writes use distinct IDs. Source availability is required at read time. No automatic recovery action occurs.

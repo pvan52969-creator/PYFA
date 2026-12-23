@@ -1,0 +1,48 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_AGGREGATE_SECTION_EXPERIENCE_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, application_ref, topology_hash, page_ref, section_ref, experience_role, presentation_pattern, content_density, priority, data_mode, source_mode, item_projection, summary_projection, status_projection, max_items, ordering_rule, primary_action, secondary_actions, action_projection, empty_behavior, loading_behavior, error_behavior, responsive_behavior, source_authority, fallback_policy]
+properties:
+  schema_version: {const: AIPE_AGGREGATE_SECTION_EXPERIENCE_CONTRACT_V1}
+  application_ref: {type: string, pattern: '^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*$'}
+  topology_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+  page_ref: {$ref: '#/$defs/non_empty'}
+  section_ref: {$ref: '#/$defs/non_empty'}
+  experience_role: {enum: [PRIMARY_WORK_CONTEXT, CONTENT_DISCOVERY, PERSONAL_CONTEXT, TASK_CONTEXT, APPLICATION_PROGRESS, SERVICE_ENTRY, ENTITY_DISCOVERY, STATUS_SUMMARY, CONTENT_FEED, QUICK_ACTION_GROUP, ALERT_CONTEXT, RECENT_ACTIVITY, RECOMMENDED_CONTENT, WORK_QUEUE]}
+  presentation_pattern: {enum: [SUMMARY_CARD, SUMMARY_METRICS, RECENT_ITEM_LIST, ENTITY_CARDS, FEATURED_ENTITY_CARDS, CONTENT_CARDS, CONTENT_FEED, STATUS_LIST, TASK_LIST, APPLICATION_PROGRESS_LIST, SERVICE_ENTRY_GRID, QUICK_ACTION_GRID, WORK_QUEUE, TIMELINE, COMPACT_LIST, HERO_SUMMARY]}
+  content_density: {enum: [SPARSE, STANDARD, DENSE]}
+  priority: {enum: [PRIMARY, SECONDARY, TERTIARY]}
+  data_mode: {enum: [SUMMARY, DYNAMIC_LIST, RECENT_ITEMS, FEATURED_ITEMS, STATUS_AGGREGATE, COUNT_AND_PREVIEW, ENTRY_ONLY, STATIC_CONTENT, USER_CONTEXT]}
+  source_mode: {$ref: '#/$defs/non_empty'}
+  item_projection: {type: object}
+  summary_projection: {type: object}
+  status_projection: {type: object}
+  max_items: {type: integer, minimum: 1}
+  ordering_rule: {$ref: '#/$defs/non_empty'}
+  primary_action: {type: [string, 'null']}
+  secondary_actions: {$ref: '#/$defs/refs'}
+  action_projection: {$ref: '#/$defs/refs_non_empty'}
+  empty_behavior: {type: object}
+  loading_behavior: {type: object}
+  error_behavior: {type: object}
+  responsive_behavior: {type: object, minProperties: 1}
+  source_authority:
+    type: object
+    required: [composition_ref, feature_refs, business_object_refs, field_refs, action_refs, journey_refs, human_decision_refs, provenance_refs]
+    properties:
+      composition_ref: {$ref: '#/$defs/non_empty'}
+      feature_refs: {$ref: '#/$defs/refs'}
+      business_object_refs: {$ref: '#/$defs/refs'}
+      field_refs: {$ref: '#/$defs/refs'}
+      action_refs: {$ref: '#/$defs/refs'}
+      journey_refs: {$ref: '#/$defs/refs'}
+      human_decision_refs: {$ref: '#/$defs/refs'}
+      provenance_refs: {$ref: '#/$defs/refs'}
+    additionalProperties: false
+  supersedes: {type: [string, 'null']}
+  fallback_policy: {const: FAIL_CLOSED}
+$defs:
+  non_empty: {type: string, minLength: 1}
+  refs: {type: array, uniqueItems: true, items: {$ref: '#/$defs/non_empty'}}
+  refs_non_empty: {type: array, minItems: 1, uniqueItems: true, items: {$ref: '#/$defs/non_empty'}}

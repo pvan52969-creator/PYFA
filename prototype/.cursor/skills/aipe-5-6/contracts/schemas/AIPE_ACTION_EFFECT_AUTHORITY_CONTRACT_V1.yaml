@@ -1,0 +1,26 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_ACTION_EFFECT_AUTHORITY_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, action_ref, application_ref, effect_types, field_write_authority_refs, state_transition_authority_refs, relationship_authority_refs, create_authority_refs, delete_authority_refs, role_refs, applicable_states, authority_evidence]
+properties:
+  schema_version: {const: AIPE_ACTION_EFFECT_AUTHORITY_CONTRACT_V1}
+  action_ref: {$ref: '#/$defs/ref'}
+  application_ref: {$ref: '#/$defs/ref'}
+  effect_types:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items: {enum: [READ_ONLY, FIELD_MUTATION, STATE_TRANSITION, RELATIONSHIP_MUTATION, CREATE_RECORD, DELETE_OR_ARCHIVE, REVIEW_DECISION, CONFIGURATION, ASSIGNMENT, NAVIGATION, IMPORT_DATA, EXPORT_DATA, SYSTEM_EFFECT]}
+  field_write_authority_refs: {$ref: '#/$defs/refs'}
+  state_transition_authority_refs: {$ref: '#/$defs/refs'}
+  relationship_authority_refs: {$ref: '#/$defs/refs'}
+  create_authority_refs: {$ref: '#/$defs/refs'}
+  delete_authority_refs: {$ref: '#/$defs/refs'}
+  role_refs: {$ref: '#/$defs/refs_non_empty'}
+  applicable_states: {$ref: '#/$defs/refs'}
+  authority_evidence: {type: object, minProperties: 1}
+$defs:
+  ref: {type: string, minLength: 1}
+  refs: {type: array, uniqueItems: true, items: {$ref: '#/$defs/ref'}}
+  refs_non_empty: {type: array, minItems: 1, uniqueItems: true, items: {$ref: '#/$defs/ref'}}

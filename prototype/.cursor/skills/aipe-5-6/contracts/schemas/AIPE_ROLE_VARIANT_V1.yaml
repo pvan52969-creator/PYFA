@@ -1,0 +1,20 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_ROLE_VARIANT_V1
+type: object
+additionalProperties: false
+required: [schema_version, variant_id, role_ref, data_scope_ref, task_variant_ref, query_projection_ref, result_projection_ref, list_projection_ref, action_placement_refs, editable_scope, carrier_binding_refs, source_authority]
+properties:
+  schema_version: {const: AIPE_ROLE_VARIANT_V1}
+  variant_id: {type: string, pattern: '^ROLE_VARIANT_[A-Z0-9_]+$', minLength: 14}
+  role_ref: {type: string, minLength: 1}
+  canonical_role_id: {type: string, minLength: 1}
+  data_scope_ref: {type: string, minLength: 1}
+  task_variant_ref: {type: string, minLength: 1}
+  query_projection_ref: {type: string, minLength: 1}
+  result_projection_ref: {type: string, minLength: 1}
+  list_projection_ref: {type: string, minLength: 1}
+  action_placement_refs: {type: array, items: {type: string, minLength: 1}}
+  editable_scope: {enum: [NONE, FORM_ONLY, CARRIER_ONLY, INLINE, PAGE_AND_CARRIER]}
+  carrier_binding_refs: {type: array, items: {type: string, minLength: 1}}
+  explicit_shared_projection: {type: boolean}
+  source_authority: {type: object, minProperties: 1}

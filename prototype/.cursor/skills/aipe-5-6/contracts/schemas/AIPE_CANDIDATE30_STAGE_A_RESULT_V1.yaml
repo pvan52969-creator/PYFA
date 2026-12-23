@@ -1,0 +1,14 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_CANDIDATE30_STAGE_A_RESULT_V1
+title: AIPE candidate.30 Stage A Result V1
+type: object
+required: [schema_version, candidate_version, status, gates, metrics, protections]
+properties:
+  schema_version: {const: AIPE_CANDIDATE30_STAGE_A_RESULT_V1}
+  candidate_version: {const: 0.1.0-candidate.30.1}
+  status:
+    enum: [PASS, BLOCKED_BY_ACTIVE_SKILL_MISMATCH, SEMANTIC_SUPPORT_STALE, BLOCKED_BY_PAGE_TASK_SEMANTIC_CONFLICT, BLOCKED_BY_BINDING_PRECISION, BLOCKED_BY_BINDING_RECALL, BLOCKED_BY_PLACEMENT_CONFLICT, BLOCKED_BY_APPLICABILITY_CONFLICT, BLOCKED_BY_EXECUTABILITY_LEAKAGE, BLOCKED_BY_NAVIGATION_ROLE_INTEGRITY, BLOCKED_BY_CROSS_APPLICATION_LEAKAGE, HUMAN_DECISION_REQUIRED, BLOCKED_BY_UPSTREAM_C21_C22_C23_CONFLICT, BLOCKED_BY_SEMANTIC_REGRESSION, FAIL]
+  gates: {type: object}
+  metrics: {type: object}
+  protections: {type: object}
+additionalProperties: true

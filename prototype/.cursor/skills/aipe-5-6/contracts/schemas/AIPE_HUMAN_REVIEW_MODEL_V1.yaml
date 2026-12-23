@@ -1,0 +1,33 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HUMAN_REVIEW_MODEL_V1
+type: object
+additionalProperties: false
+required: [schema_version, gate, decision_goal, status, locale, header, decision_context, main_sections, appendices, sections, references, machine_validation, source_gaps, aggregate_model]
+properties:
+  schema_version: {const: AIPE_HUMAN_REVIEW_MODEL_V1}
+  gate: {enum: [HG-Q1, HG-Q2, HG-Q3, HG-D1, HG-D2]}
+  decision_goal: {type: string, minLength: 1}
+  status: {enum: [READY_FOR_HUMAN_REVIEW, SOURCE_GAP]}
+  locale: {const: zh-CN}
+  header: {type: object}
+  decision_context: {type: object}
+  main_sections: {type: array}
+  appendices: {type: array}
+  sections: {type: object, minProperties: 1}
+  applications: {type: array}
+  roles: {type: array}
+  permissions: {type: array}
+  data_scopes: {type: array}
+  navigation: {type: array}
+  pages: {type: array}
+  critical_pages: {type: array}
+  field_responsibilities: {type: array}
+  business_rules: {type: array}
+  lifecycles: {type: array}
+  key_actions: {type: array}
+  review_checklist: {type: array, items: {type: string}}
+  next_step: {type: string}
+  references: {type: array}
+  machine_validation: {type: object}
+  source_gaps: {type: array}
+  aggregate_model: {type: object}

@@ -1,0 +1,21 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_RENDERER_RECORD_ACTION_VISIBILITY_BINDING_V1
+title: AIPE_RENDERER_RECORD_ACTION_VISIBILITY_BINDING_V1
+type: object
+required: [schema_version, application_ref, page_ref, action_ref, target_scope, ui_region, applicability_contract_ref, visibility_projection_ref, evaluator_ref, execution_path_ref, effect_authority_ref, renderer_input_mode]
+properties:
+  schema_version: {const: AIPE_RENDERER_RECORD_ACTION_VISIBILITY_BINDING_V1}
+  application_ref: {type: string, minLength: 1}
+  page_ref: {type: string, minLength: 1}
+  action_ref: {type: string, minLength: 1}
+  target_scope: {const: SINGLE_RECORD}
+  ui_region: {enum: [TABLE_OPERATION_COLUMN, CARD_ITEM_ACTION, DETAIL_ACTION_BAR]}
+  applicability_contract_ref: {type: string, minLength: 1}
+  visibility_projection_ref: {type: string, minLength: 1}
+  evaluator_ref: {const: RECORD_ACTION_VISIBILITY_EVALUATOR}
+  execution_path_ref: {type: string, minLength: 1}
+  effect_authority_ref: {type: string, minLength: 1}
+  carrier_ref: {type: [string, 'null']}
+  carrier_variant_ref: {type: [string, 'null']}
+  renderer_input_mode: {const: RESOLVED_VISIBLE_RECORD_ACTION_SET}
+additionalProperties: false

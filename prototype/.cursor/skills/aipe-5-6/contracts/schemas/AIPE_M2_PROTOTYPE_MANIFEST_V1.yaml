@@ -1,0 +1,18 @@
+schema_version: AIPE_M2_PROTOTYPE_MANIFEST_SCHEMA_V1
+contract: AIPE_M2_PROTOTYPE_MANIFEST_V1
+required:
+  - prototype_run_id
+  - source_candidate_ref
+  - source_candidate_hash
+  - mode
+  - routes
+  - journey_coverage
+  - fixture_declarations
+  - design_context_refs
+  - prototype_artifact_refs
+  - manifest_hash
+authority: NON_AUTHORITATIVE_PROTOTYPE
+activation: NOT_ACTIVE
+author: RUNTIME
+route_identity: RUNTIME_DERIVED_FROM_INSPECTED_LOCATOR
+host_manifest_trusted: false

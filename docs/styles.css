@@ -27840,6 +27840,31 @@ select.input:not(.ss-native):disabled {
   text-align: left;
   white-space: normal;
 }
+/* 学期课表：专业批次表头感叹号说明，对齐按课程班列表 */
+#tab-schedule-term-timetable .sch-course-batch-col-head {
+  gap: 4px;
+}
+#tab-schedule-term-timetable .sch-course-batch-tip-popover {
+  width: min(320px, 70vw);
+  text-align: left;
+  white-space: normal;
+}
+/* 原因：产品要求学期课表「专业批次」说明钮改橙色实心圆+白感叹号，比默认蓝描边更醒目 */
+#tab-schedule-term-timetable .schedule-term-tt-batch-info-btn {
+  width: 16px;
+  height: 16px;
+  border: none;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1;
+}
+#tab-schedule-term-timetable .schedule-term-tt-batch-info-btn:hover {
+  background: #d97706;
+}
 #page-schedule-course .schedule-course-table .sch-course-freeze {
   position: sticky;
   background: #fff;

@@ -84152,7 +84152,9 @@ let scheduleTermTimetableFilteredRows = [];
 // const SCHEDULE_TERM_TT_COL_COUNT = 12;
 // 原因：产品要求负责人右侧增加来源列，列数 13 → 14（已弃用：改为挂在上课时间地点后方）
 // const SCHEDULE_TERM_TT_COL_COUNT = 14;
-const SCHEDULE_TERM_TT_COL_COUNT = 13;
+// 原因：产品要求课程类型右侧增加选课方式，列数 13 → 14
+// const SCHEDULE_TERM_TT_COL_COUNT = 13;
+const SCHEDULE_TERM_TT_COL_COUNT = 14;
 
 /**
  * 学期课表：解析安排对应学时单元 key（可含 @@groupId）。
@@ -84405,6 +84407,28 @@ function listScheduleTermTimetableBatchLabels(task) {
 }
 
 /**
+ * 学期课表「专业批次」列表：必修取上课专业批次；选修（GE/ME）取可选专业批次。
+ * 示例：MC 课 ACC2024/09 → ['ACC2024/09']；GE 课展开校选范围内可选批次。
+ * @param {object} task 排课任务
+ * @param {string} courseTypeCode 课程类型码（GE/ME/MC…）
+ * @returns {string[]}
+ */
+function listScheduleTermTimetableProgrammeBatchLabels(task, courseTypeCode) {
+  const code = String(task?.code || '').trim();
+  if (typeof isScheduleCourseElectiveType === 'function' && isScheduleCourseElectiveType(courseTypeCode)
+    && typeof formatScheduleCourseOptionalProgrammeBatchLabel === 'function') {
+    const label = formatScheduleCourseOptionalProgrammeBatchLabel({
+      code,
+      courseType: courseTypeCode,
+      tasks: [task]
+    });
+    if (!label || label === '—') return [];
+    return label.split(/[、,，]/).map(s => s.trim()).filter(Boolean);
+  }
+  return listScheduleTermTimetableBatchLabels(task);
+}
+
+/**
  * 学期课表「上课时间地点」一行。
  * 示例：Thursday 9.00AM-11.00AM (A3#509) (Week 1-14)。教师不写进本列。
  * 12 小时制字母用大写；括号前留空。导出仍走 formatScheduleTermExportClock 的小写 am/pm，这里不改导出。
@@ -84461,7 +84485,12 @@ function buildScheduleTermTimetableRows() {
     .forEach(task => {
       const code = String(task?.code || '').trim();
       const className = String(task?.name || task?.className || '').trim();
-      const batchLabels = listScheduleTermTimetableBatchLabels(task);
+      // 原上课批次：const batchLabels = listScheduleTermTimetableBatchLabels(task);
+      // 原因：列表改为专业批次；选修走可选专业批次，必修仍用上课专业批次
+      const courseTypeCodeForBatch = typeof getScheduleCourseGroupTypeCode === 'function'
+        ? getScheduleCourseGroupTypeCode({ code, tasks: [task] })
+        : '';
+      const batchLabels = listScheduleTermTimetableProgrammeBatchLabels(task, courseTypeCodeForBatch);
       const sharedCode = typeof getScheduleTaskSharedTeachingPartnerLabel === 'function'
         ? (getScheduleTaskSharedTeachingPartnerLabel(task) || '—')
         : '—';
@@ -84470,12 +84499,16 @@ function buildScheduleTermTimetableRows() {
         : null;
       // 课程类型：与排课列表同一套码（GE/ME/…），列表展示 formatScheduleCourseTypeLabel
       // 示例：MC → Major Core；空 → —
-      const courseTypeCode = typeof getScheduleCourseGroupTypeCode === 'function'
+      const courseTypeCode = courseTypeCodeForBatch || (typeof getScheduleCourseGroupTypeCode === 'function'
         ? getScheduleCourseGroupTypeCode({ code, tasks: [task] })
-        : '';
+        : '');
       const courseType = typeof formatScheduleCourseTypeLabel === 'function'
         ? formatScheduleCourseTypeLabel(courseTypeCode)
         : (courseTypeCode || '—');
+      // 选课方式：GE/ME 为选修，其余为必修。示例：Major Core → 必修
+      const enrolMode = typeof formatScheduleCourseEnrolModeLabel === 'function'
+        ? formatScheduleCourseEnrolModeLabel(courseTypeCode)
+        : '必修';
       // 负责人：课程班级，组行共用同一列表。示例：['林生物']
       const coordinators = listScheduleTermTimetableCoordinators(task, section);
       const buckets = new Map();
@@ -84557,6 +84590,7 @@ function buildScheduleTermTimetableRows() {
           groupLabel: bucket.groupLabel || '—',
           courseTypeCode: courseTypeCode || '',
           courseType: courseType || '—',
+          enrolMode: enrolMode || '必修',
           hourType: bucket.hourType,
           headcount: headcountByHour.get(bucket.hourType) || 0,
           teachers: bucket.teachers,
@@ -84629,6 +84663,8 @@ function readScheduleTermTimetableFilters() {
     teacherId: v('schedule-term-tt-f-teacher-id'),
     courseType,
     hourType,
+    // 选课方式：下拉存「必修/选修」，空=不过滤。示例：选选修只留 GE/ME
+    enrolMode: (document.getElementById('schedule-term-tt-f-enrol-mode')?.value || '').trim(),
     batch: v('schedule-term-tt-f-batch'),
     sharedCode: v('schedule-term-tt-f-shared'),
     coordinators: v('schedule-term-tt-f-coordinators')
@@ -84652,6 +84688,8 @@ function filterScheduleTermTimetableRows(rows, f) {
     if (!scheduleTermTimetableListIncludes(r.teacherStaffIds, f.teacherId)) return false;
     // 课程类型：下拉选中码与行上 courseTypeCode 等值。示例：选 MC 只留 Major Core
     if (f.courseType && String(r.courseTypeCode || '').trim() !== f.courseType) return false;
+    // 选课方式：与列表「必修/选修」等值。示例：选必修不留 GE
+    if (f.enrolMode && String(r.enrolMode || '').trim() !== f.enrolMode) return false;
     // 学时类型：下拉短文案与行展示等值。示例：选「理论」只留 hourType=理论
     // if (f.hourType && !String(r.hourType || '').toLowerCase().includes(f.hourType)) return false;
     if (f.hourType && String(r.hourType || '').trim() !== f.hourType) return false;
@@ -84677,6 +84715,8 @@ const SCHEDULE_TERM_TT_SORT_COLUMNS = {
   groupLabel: { get: r => r.groupLabel || '' },
   // 按展示名排（Major Core / GE），与列表文案一致
   courseType: { get: r => r.courseType || '' },
+  // 选课方式按「必修/选修」文案排序
+  enrolMode: { get: r => r.enrolMode || '' },
   hourType: { get: r => r.hourType || '' },
   headcount: { get: r => Number(r.headcount) || 0, type: 'number' },
   teachers: { get: r => (r.teachers || []).join('、') },
@@ -84689,6 +84729,7 @@ const SCHEDULE_TERM_TT_SORT_COLUMNS = {
       return `${weekday}-${period}-${week}`;
     }
   },
+  // 专业批次按完整批次串排序（必修上课批次 / 选修可选批次）
   batch: { get: r => (r.batchLabels || []).join('、') },
   sharedCode: { get: r => r.sharedCode || '' },
   linkGroup: { get: r => r.linkGroup || '' },
@@ -84710,6 +84751,33 @@ function defaultScheduleTermTimetableCompare(a, b) {
     || ((a.periodFrom || 0) - (b.periodFrom || 0));
 }
 
+/**
+ * 学期课表「专业批次」可排序表头 + 规则说明。
+ * 处理效果：列名改为专业批次；感叹号悬停展示必修/选修取值口径。
+ * 示例：点击表头仍按批次文案排序。
+ * @returns {string}
+ */
+function renderScheduleTermTimetableProgrammeBatchSortTh() {
+  const listKey = 'scheduleTermTimetable';
+  const state = getListSortState(listKey);
+  const cls = ['col-center', 'th-sortable', state.key === 'batch' ? 'is-sorted' : '']
+    .filter(Boolean).join(' ');
+  return `<th class="${cls}" role="button" tabindex="0" ` +
+    `onclick="toggleListSort('${listKey}','batch')" ` +
+    `onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleListSort('${listKey}','batch')}">` +
+    `<span class="schedule-module-col-head sch-course-batch-col-head">` +
+    `专业批次` +
+    `<span class="slt-info-tip schedule-module-col-tip" onclick="event.stopPropagation()">` +
+    // 原因：产品要求学期课表专业批次说明钮改为橙色实心圆+白感叹号，比默认蓝描边更醒目
+    `<button type="button" class="slt-info-btn schedule-term-tt-batch-info-btn" aria-label="专业批次说明" title="专业批次说明">!</button>` +
+    `<div class="slt-info-popover schedule-module-col-tip-popover sch-course-batch-tip-popover" role="note">` +
+    `<p class="slt-info-formula">必修课：上课专业批次</p>` +
+    `<p class="slt-info-formula">选修课：可选专业批次</p>` +
+    `</div></span>` +
+    `<span class="th-sort" aria-hidden="true">${listSortToggleIcon(state, 'batch')}</span>` +
+    `</span></th>`;
+}
+
 /** 刷新学期课表表头排序箭头。序号只标当前行序，不提供排序 */
 function renderScheduleTermTimetableHead() {
   const head = document.getElementById('schedule-term-tt-head');
@@ -84723,11 +84791,15 @@ function renderScheduleTermTimetableHead() {
     col('课程组名称', 'groupLabel', true),
     // 原因：产品要求学时类型左侧增加课程类型
     col('课程类型', 'courseType', true),
+    // 原因：产品要求课程类型右侧增加选课方式（必修/选修）
+    col('选课方式', 'enrolMode', true),
     col('学时类型', 'hourType', true),
     col('人数', 'headcount', true),
     col('授课教师', 'teachers', true),
     col('上课时间地点', 'timePlace', false),
-    col('上课批次', 'batch', true),
+    // 原列名「上课批次」。原因：改为专业批次，表头加规则说明
+    // col('上课批次', 'batch', true),
+    renderScheduleTermTimetableProgrammeBatchSortTh(),
     col('共同授课课号', 'sharedCode', true),
     col('联动组', 'linkGroup', false),
     // 原因：产品要求联动组右侧增加负责人（展示文案去掉「多个」）
@@ -84782,7 +84854,12 @@ function renderScheduleTermTimetableTable() {
       return `<span class="schedule-term-tt-time-line">${escapeHtml(item.line || '')}${suffix}</span>`;
     }).join('') || '—';
     const teacherHtml = renderScheduleTermTimetableStackedHtml(r.teachers);
+    // 专业批次：一行一个；超过 5 个省略，单元格移入显示全部
     const batchHtml = renderScheduleTermTimetableStackedHtml(r.batchLabels, 5);
+    const batchFull = (r.batchLabels || []).map(s => String(s || '').trim()).filter(Boolean);
+    const batchTitle = batchFull.length > 5
+      ? ` title="${escapeHtml(batchFull.join('、'))}"`
+      : '';
     // 负责人一人一行，与授课教师同口径
     const coordinatorHtml = renderScheduleTermTimetableStackedHtml(r.coordinators);
     const headcount = Number(r.headcount) > 0 ? String(r.headcount) : '—';
@@ -84794,11 +84871,12 @@ function renderScheduleTermTimetableTable() {
     <td>${escapeHtml(r.className || '—')}</td>
     <td class="col-center">${escapeHtml(r.groupLabel || '—')}</td>
     <td class="col-center">${escapeHtml(r.courseType || '—')}</td>
+    <td class="col-center">${escapeHtml(r.enrolMode || '—')}</td>
     <td class="col-center">${escapeHtml(r.hourType || '—')}</td>
     <td class="col-center">${escapeHtml(headcount)}</td>
     <td class="col-center schedule-term-tt-lines">${teacherHtml}</td>
     <td class="schedule-term-tt-time-place">${timePlaceHtml}</td>
-    <td class="col-center schedule-term-tt-lines">${batchHtml}</td>
+    <td class="col-center schedule-term-tt-lines"${batchTitle}>${batchHtml}</td>
     <td class="col-center">${escapeHtml(r.sharedCode || '—')}</td>
     <td>${escapeHtml(r.linkGroup || '—')}</td>
     <td class="col-center schedule-term-tt-lines">${coordinatorHtml}</td>
@@ -85666,6 +85744,7 @@ function resetScheduleTimetableQuery(kind) {
   if (kind === 'term') {
     ['schedule-term-tt-f-code', 'schedule-term-tt-f-name', 'schedule-term-tt-f-group',
       'schedule-term-tt-f-teacher', 'schedule-term-tt-f-teacher-id', 'schedule-term-tt-f-course-type',
+      'schedule-term-tt-f-enrol-mode',
       'schedule-term-tt-f-hour', 'schedule-term-tt-f-batch', 'schedule-term-tt-f-shared',
       'schedule-term-tt-f-coordinators'].forEach(id => {
       const el = document.getElementById(id);

@@ -1,0 +1,108 @@
+schema_version: AIPE_REFERENCE_DESCRIPTOR_CATALOG_V1
+status: ACTIVE
+authority: CENTRAL_GOVERNED_REFERENCE_FIELD_DESCRIPTOR_REGISTRY
+discovery_precedence:
+- INLINE_SCHEMA_X_AIPE_REFERENCE
+- CENTRAL_GOVERNED_DESCRIPTOR
+defaults:
+  registry: TYPED_REFERENCE_REGISTRY
+  authority_bearing: true
+  recursive: true
+  lifecycle_policy: ACTIVE_ONLY
+  application_context_policy: WHEN_TARGET_TYPE_REQUIRES
+  alias_policy: EXACT_ONLY
+field_descriptors:
+  action_ref: {expected_target_type: PRODUCT_ACTION, cardinality: SCALAR}
+  action_placement_ref: {expected_target_type: PLACEMENT, cardinality: SCALAR}
+  affected_field_refs: {expected_target_type: FIELD, cardinality: LIST}
+  affected_relationship_refs: {expected_target_type: RELATIONSHIP_AUTHORITY, cardinality: LIST}
+  affected_state_refs: {expected_target_type: STATE, cardinality: LIST}
+  actor_role_refs: {expected_target_type: ROLE, cardinality: LIST}
+  applicable_record_variant_refs: {expected_target_type: RECORD_VARIANT, cardinality: LIST}
+  applicable_role_refs: {expected_target_type: ROLE, cardinality: LIST}
+  applicable_roles: {expected_target_type: ROLE, cardinality: LIST}
+  applicable_states: {expected_target_type: STATE, cardinality: LIST}
+  application_ref: {expected_target_type: APPLICATION, cardinality: SCALAR}
+  authority_refs: {expected_target_type: ANY_AUTHORITY, cardinality: LIST}
+  binding_evidence: {expected_target_type: ANY_AUTHORITY, cardinality: LIST}
+  business_actor: {expected_target_type: ROLE, cardinality: LIST}
+  candidate21_binding_ref: {expected_target_type: EXECUTION_PATH, cardinality: OPTIONAL_SCALAR}
+  candidate22_placement_ref: {expected_target_type: PLACEMENT, cardinality: OPTIONAL_SCALAR}
+  candidate23_applicability_ref: {expected_target_type: APPLICABILITY, cardinality: OPTIONAL_SCALAR}
+  carrier_ref: {expected_target_type: UI_CARRIER, cardinality: OPTIONAL_SCALAR}
+  carrier_refs: {expected_target_type: UI_CARRIER, cardinality: LIST}
+  carrier_variant_ref: {expected_target_type: CARRIER_VARIANT, cardinality: OPTIONAL_SCALAR}
+  create_authority_refs: {expected_target_type: CREATE_AUTHORITY, cardinality: LIST}
+  data_scope: {expected_target_type: DATA_SCOPE, cardinality: FLEXIBLE}
+  data_scope_refs: {expected_target_type: DATA_SCOPE, cardinality: LIST}
+  denied_from_states: {expected_target_type: STATE, cardinality: LIST}
+  delete_authority_refs: {expected_target_type: DELETE_AUTHORITY, cardinality: LIST}
+  detail_projection_ref: {expected_target_type: DETAIL_PROJECTION, cardinality: OPTIONAL_SCALAR}
+  effect_authority_ref: {expected_target_type: ACTION_EFFECT_AUTHORITY, cardinality: SCALAR}
+  evidence_refs: {expected_target_type: ANY_AUTHORITY, cardinality: LIST}
+  execution_path_ref: {expected_target_type: EXECUTION_PATH, cardinality: SCALAR}
+  execution_path_refs: {expected_target_type: EXECUTION_PATH, cardinality: LIST}
+  field_authority_refs: {expected_target_type: FIELD_WRITE_AUTHORITY, cardinality: LIST}
+  field_ref: {expected_target_type: FIELD, cardinality: SCALAR}
+  field_refs: {expected_target_type: FIELD, cardinality: LIST}
+  field_write_authority_refs: {expected_target_type: FIELD_WRITE_AUTHORITY, cardinality: LIST}
+  form: {expected_target_type: PAGE_FORM_PROJECTION, cardinality: OPTIONAL_SCALAR}
+  form_projection_ref: {expected_target_type: PAGE_FORM_PROJECTION, cardinality: OPTIONAL_SCALAR}
+  human_decision_ref: {expected_target_type: HUMAN_DECISION_AUTHORITY, cardinality: OPTIONAL_SCALAR}
+  list_experience_ref: {expected_target_type: LIST_EXPERIENCE, cardinality: OPTIONAL_SCALAR}
+  maintenance_responsibility_ref: {expected_target_type: MAINTENANCE_AUTHORITY, cardinality: SCALAR}
+  normalized_business_semantic_ref: {expected_target_type: NORMALIZED_BUSINESS_SEMANTIC, cardinality: SCALAR}
+  page_experience_ref: {expected_target_type: PAGE_EXPERIENCE, cardinality: SCALAR}
+  page_form_ref: {expected_target_type: PAGE_FORM_PROJECTION, cardinality: OPTIONAL_SCALAR}
+  page_ref: {expected_target_type: PAGE, cardinality: SCALAR}
+  page_refs: {expected_target_type: PAGE, cardinality: LIST}
+  page_task_ref: {expected_target_type: PAGE_TASK, cardinality: OPTIONAL_SCALAR}
+  permission_ref: {expected_target_type: PERMISSION, cardinality: OPTIONAL_SCALAR}
+  permission_refs: {expected_target_type: PERMISSION, cardinality: LIST}
+  primary_actions: {expected_target_type: PRODUCT_ACTION, cardinality: LIST}
+  primary_business_object_refs: {expected_target_type: BUSINESS_OBJECT, cardinality: LIST}
+  primary_task_ref: {expected_target_type: PAGE_TASK, cardinality: SCALAR}
+  query_projection_ref: {expected_target_type: QUERY_PROJECTION, cardinality: OPTIONAL_SCALAR}
+  refs: {expected_target_type: DATA_SCOPE, cardinality: LIST}
+  refresh_target: {expected_target_type: PAGE, cardinality: OPTIONAL_SCALAR}
+  relationship_authority_refs: {expected_target_type: RELATIONSHIP_AUTHORITY, cardinality: LIST}
+  renderer_selection_ref: {expected_target_type: RENDERER_SELECTION, cardinality: OPTIONAL_SCALAR}
+  required_data_scope_refs: {expected_target_type: DATA_SCOPE, cardinality: LIST}
+  role_refs: {expected_target_type: ROLE, cardinality: LIST}
+  route_handoff_refs: {expected_target_type: ROUTE, cardinality: LIST}
+  route_ref: {expected_target_type: ROUTE, cardinality: SCALAR}
+  secondary_actions: {expected_target_type: PRODUCT_ACTION, cardinality: LIST}
+  source_authority: {expected_target_type: ANY_AUTHORITY, cardinality: FLEXIBLE}
+  source_authority_ref: {expected_target_type: SOURCE_AUTHORITY, cardinality: SCALAR}
+  state: {expected_target_type: STATE, cardinality: SCALAR}
+  state_refs: {expected_target_type: STATE, cardinality: LIST}
+  state_scope: {expected_target_type: STATE, cardinality: FLEXIBLE}
+  state_transition_authority_refs: {expected_target_type: STATE_TRANSITION_AUTHORITY, cardinality: LIST}
+  state_transition_refs: {expected_target_type: STATE, cardinality: LIST}
+  supporting_business_object_refs: {expected_target_type: BUSINESS_OBJECT, cardinality: LIST}
+  target_business_object_ref: {expected_target_type: BUSINESS_OBJECT, cardinality: SCALAR}
+  target_page_ref: {expected_target_type: PAGE, cardinality: OPTIONAL_SCALAR}
+  target_route: {expected_target_type: ROUTE, cardinality: OPTIONAL_SCALAR}
+  target_route_ref: {expected_target_type: ROUTE, cardinality: OPTIONAL_SCALAR}
+  target_scope_ref: {expected_target_type: TARGET_SCOPE, cardinality: SCALAR}
+  trigger_context_ref: {expected_target_type: TRIGGER_CONTEXT, cardinality: SCALAR}
+  allowed_from_states: {expected_target_type: STATE, cardinality: LIST}
+  allowed_states: {expected_target_type: STATE, cardinality: LIST}
+  result_state: {expected_target_type: STATE, cardinality: OPTIONAL_SCALAR}
+  write_authority_ref: {expected_target_type: FIELD_WRITE_AUTHORITY, cardinality: SCALAR}
+authority_container_descriptors:
+  field_authority: {expected_target_type: FIELD_WRITE_AUTHORITY}
+  field_authority_refs: {expected_target_type: FIELD_WRITE_AUTHORITY}
+  field_model_ref: {expected_target_type: FIELD_MODEL}
+  human_decision: {expected_target_type: HUMAN_DECISION_AUTHORITY}
+  human_decision_ref: {expected_target_type: HUMAN_DECISION_AUTHORITY}
+  navigation: {expected_target_type: NAVIGATION_AUTHORITY}
+  page_experience: {expected_target_type: PAGE_EXPERIENCE_SET}
+  page_identity: {expected_target_type: PAGE}
+  primary_user_task: {expected_target_type: PAGE_TASK}
+  primary_user_task_ref: {expected_target_type: PAGE_TASK}
+  product_action: {expected_target_type: PRODUCT_ACTION}
+  product_actions: {expected_target_type: PRODUCT_ACTION_SET}
+  topology_ref: {expected_target_type: APPLICATION_TOPOLOGY}
+authority_container_fields: [source_authority, authority_evidence]
+symbolic_non_authority_values: [REQUIRED, OPTIONAL, NOT_APPLICABLE]

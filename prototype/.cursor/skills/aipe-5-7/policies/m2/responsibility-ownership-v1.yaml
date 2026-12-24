@@ -1,0 +1,34 @@
+schema_version: AIPE_M2_RESPONSIBILITY_OWNERSHIP_MANIFEST_V1
+development_identity: M2_R0_FOUNDATION_DEV
+scope: R0_FOUNDATION_ONLY
+responsibilities:
+  SHARED_KERNEL:
+    owner: aipe_vnext_m2.kernel
+    authority: FOUNDATION_CONTRACT
+  COMPATIBILITY_M1_READ:
+    owner: aipe_vnext_m2.compatibility.m1_read
+    direction: M1_READ_EVIDENCE_TO_M2
+    write_capability: NONE
+  ACTIVE_EXECUTION_BINDING:
+    owner: aipe_vnext_m2.kernel.binding
+    r0_lifecycle: DRAFT
+    current_switch_capability: NONE
+  PROTECTED_PATH:
+    owner: aipe_vnext_m2.kernel.protected_paths
+    policy: ALLOWLIST_FIRST_FAIL_CLOSED
+  GRAPH_OWNERSHIP:
+    owner: aipe_vnext_m2.kernel.graph
+    activation_state: NOT_ACTIVE
+  PACKAGING_IDENTITY:
+    owner: aipe_vnext_m2.packaging.identity
+    identity: M2_R0_FOUNDATION_DEV
+forbidden_boundaries:
+  - from: aipe_vnext_m1
+    to: aipe_vnext_m2
+    until: EXPLICIT_CONSUMER_CUTOVER
+  - from: aipe_vnext_m2.kernel
+    to: [aipe_vnext_m2.synthesis, aipe_vnext_m2.review, aipe_vnext_m2.prototype]
+  - from: legacy_product_structure
+    to: m2_product_authority
+compatibility_direction: ONE_WAY
+

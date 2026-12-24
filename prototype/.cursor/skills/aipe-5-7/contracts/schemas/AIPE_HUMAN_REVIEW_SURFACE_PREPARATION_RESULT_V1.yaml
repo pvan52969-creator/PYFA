@@ -1,0 +1,19 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HUMAN_REVIEW_SURFACE_PREPARATION_RESULT_V1
+title: AIPE_HUMAN_REVIEW_SURFACE_PREPARATION_RESULT_V1
+type: object
+additionalProperties: false
+required: [schema_version, execution_id, status, attempt, evidence_refs]
+properties:
+  schema_version: {const: AIPE_HUMAN_REVIEW_SURFACE_PREPARATION_RESULT_V1}
+  execution_id: {type: string, minLength: 1}
+  status: {type: string, enum: [READY, REPAIRABLE, EXTERNAL_WAIT, BLOCKED]}
+  attempt: {type: integer, minimum: 1, maximum: 3}
+  surface: {type: object}
+  blocker:
+    type: object
+    required: [code, message]
+    properties:
+      code: {type: string, enum: [HUMAN_REVIEW_SURFACE_UNAVAILABLE, FRONTEND_START_FAILED, BACKEND_START_FAILED, FRONTEND_HEALTH_FAILED, BACKEND_HEALTH_FAILED, TEST_IDENTITY_UNAVAILABLE, FIXTURE_DATA_NOT_READY, REVIEW_SURFACE_PORT_CONFLICT, REVIEW_SURFACE_STALE]}
+      message: {type: string, minLength: 1}
+  evidence_refs: {type: array, items: {type: string, minLength: 1}, uniqueItems: true}

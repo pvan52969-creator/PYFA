@@ -1,0 +1,25 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_PAIR_RELATIONSHIP_V1
+type: object
+required: [schema_version, pair_ref, member_refs, source_cohort_ref, same_source, same_actor, same_target, operation_relationship, effect_relationship, result_relationship, transaction_boundary_status, pair_relationship, supersession_recommendation, authority_refs, confidence, independent_revalidation]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_PAIR_RELATIONSHIP_V1}
+  pair_ref: {type: string, minLength: 1}
+  member_refs: {type: array, items: {type: string}, minItems: 2, maxItems: 2, uniqueItems: true}
+  source_cohort_ref: {type: string, minLength: 1}
+  same_source: {type: boolean}
+  same_actor: {type: boolean}
+  same_target: {type: boolean}
+  operation_relationship: {type: string, minLength: 1}
+  effect_relationship: {type: string, minLength: 1}
+  result_relationship: {type: string, minLength: 1}
+  transaction_boundary_status: {enum: [CONFIRMED, UNRESOLVED]}
+  pair_relationship:
+    enum: [DISTINCT_CONFIRMED, EXACT_DUPLICATE_CONFIRMED, SEMANTIC_ALIAS_CONFIRMED, SEMANTIC_SUBSUMPTION_ALIAS, TRANSACTION_BOUNDARY_UNRESOLVED, SOURCE_SCOPE_UNRESOLVED, NOT_COMPARABLE]
+  canonical_survivor_ref: {type: [string, 'null']}
+  supersession_recommendation: {type: boolean}
+  authority_refs: {type: array, items: {type: string}}
+  confidence: {enum: [HIGH, MEDIUM, LOW]}
+  human_decision_family_ref: {type: [string, 'null']}
+  independent_revalidation: {type: string, minLength: 1}
+additionalProperties: true

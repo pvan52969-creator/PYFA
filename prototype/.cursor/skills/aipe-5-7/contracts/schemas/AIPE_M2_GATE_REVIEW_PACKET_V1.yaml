@@ -1,0 +1,134 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_M2_GATE_REVIEW_PACKET_V1
+title: AIPE M2 Gate Review Packet V1
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - gate_id
+  - mode
+  - lifecycle
+  - activation_state
+  - real_human_acceptance
+  - authority_class
+  - candidate_ref
+  - candidate_maturity
+  - review_artifact_refs
+  - prototype_refs
+  - decision_refs
+  - attention_refs
+  - readiness
+  - transition_allowed
+  - blocking_reasons
+  - trace_anchors
+  - human_review
+  - effects
+  - packet_hash
+properties:
+  schema_version: {const: AIPE_M2_GATE_REVIEW_PACKET_V1}
+  packet_id: {type: string, minLength: 1}
+  review_purpose: {enum: [COMPLETE_PRODUCT_ACCEPTANCE, PRODUCT_UI_DEFINITION_ACCEPTANCE, PROTOTYPE_INTERACTION_ACCEPTANCE]}
+  gate_id: {enum: [HG-Q1, HG-Q2, HG-Q3, HG-Q4]}
+  mode: {enum: [SHADOW, SHADOW_REPLAY, SYNTHETIC_SHADOW, PRODUCTION]}
+  lifecycle: {const: DRAFT}
+  activation_state: {const: NOT_ACTIVE}
+  real_human_acceptance: {const: false}
+  authority_class: {const: DERIVED_NON_AUTHORITATIVE_VIEW}
+  candidate_ref:
+    type: object
+    required: [candidate_id, candidate_version, candidate_hash]
+    properties:
+      candidate_id: {type: string, minLength: 1}
+      candidate_version: {type: integer, minimum: 1}
+      candidate_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+  candidate_maturity: {enum: [FORMING, INTENT_ACCEPTED, DIRECTION_ACCEPTED, FULL_PRODUCT_CANDIDATE]}
+  review_artifact_refs: {type: array, uniqueItems: true, items: {type: string, minLength: 1}}
+  prototype_refs: {type: array, uniqueItems: true, items: {type: string, minLength: 1}}
+  decision_refs: {type: array, items: {type: string}}
+  attention_refs: {type: array, items: {type: string}}
+  readiness: {enum: [READY_FOR_REVIEW, NOT_READY]}
+  transition_allowed: {type: boolean}
+  blocking_reasons: {type: array, items: {type: string}}
+  trace_anchors:
+    type: object
+    required:
+      - candidate_hash
+      - decision_set_hash
+      - decision_item_bindings
+      - decision_content_set_hash
+      - execution_mode
+      - evidence_trust_domain
+    properties:
+      candidate_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+      decision_set_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+      decision_content_set_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+      execution_mode: {enum: [SHADOW, SHADOW_REPLAY, SYNTHETIC_SHADOW, PRODUCTION]}
+      evidence_trust_domain: {enum: [SHADOW_RUNTIME, TEST_RUNTIME, UNRESOLVED, PRODUCTION_RUNTIME]}
+      decision_item_bindings:
+        type: array
+        minItems: 0
+        uniqueItems: true
+        items:
+          type: object
+          additionalProperties: false
+          required: [decision_item_id, decision_semantic_hash]
+          properties:
+            decision_item_id: {type: string, minLength: 1}
+            decision_semantic_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+  product_projection: {type: object}
+  presentation: {type: object}
+  human_review: {type: object}
+  effects: {type: object}
+  packet_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+allOf:
+  - if:
+      properties: {gate_id: {const: HG-Q2}}
+    then:
+      properties:
+        trace_anchors:
+          required:
+            - trusted_evidence_context_id
+            - trusted_evidence_context_hash
+            - accepted_decision_semantic_set_hash
+            - r5_accepted_composition_hash
+            - r6_accepted_composition_hash
+  - if:
+      properties: {gate_id: {const: HG-Q3}}
+    then:
+      required: [packet_id, review_purpose]
+      properties:
+        candidate_maturity: {const: FULL_PRODUCT_CANDIDATE}
+        review_purpose: {enum: [COMPLETE_PRODUCT_ACCEPTANCE, PRODUCT_UI_DEFINITION_ACCEPTANCE]}
+        trace_anchors:
+          required:
+            - completion_receipt_hash
+            - active_execution_binding_id
+            - active_execution_binding_hash
+            - source_repository_identity
+            - source_lineage_identity
+            - r2_status
+            - reconciliation_hash
+  - if:
+      properties: {gate_id: {const: HG-Q4}}
+    then:
+      required: [product_projection, presentation, review_purpose]
+      properties:
+        candidate_maturity: {const: FULL_PRODUCT_CANDIDATE}
+        review_purpose: {const: PROTOTYPE_INTERACTION_ACCEPTANCE}
+        trace_anchors:
+          required: [lifecycle_policy, prototype_review]
+  - if:
+      properties: {mode: {const: PRODUCTION}}
+    then:
+      required: [product_projection, presentation]
+      properties:
+        trace_anchors:
+          required: [lifecycle_policy]
+          properties:
+            lifecycle_policy: {const: Q4_ENABLED}
+      allOf:
+        - if:
+            properties: {gate_id: {const: HG-Q3}}
+          then:
+            properties:
+              review_purpose: {const: PRODUCT_UI_DEFINITION_ACCEPTANCE}

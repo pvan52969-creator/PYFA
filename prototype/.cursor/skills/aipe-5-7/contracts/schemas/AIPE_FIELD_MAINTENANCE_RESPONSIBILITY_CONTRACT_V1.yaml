@@ -1,0 +1,21 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_FIELD_MAINTENANCE_RESPONSIBILITY_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, field_ref, responsibility_type, maintenance_system_ref, maintenance_application_refs, maintenance_role_refs, maintenance_business_object_ref, maintenance_page_refs, maintenance_mode, lifecycle_scope, source_authority]
+properties:
+  schema_version: {const: AIPE_FIELD_MAINTENANCE_RESPONSIBILITY_CONTRACT_V1}
+  field_ref: {$ref: '#/$defs/ref'}
+  responsibility_type: {enum: [UPSTREAM_OWNED, END_USER_OWNED, EXTERNAL_USER_OWNED, OPERATOR_OWNED, SYSTEM_OWNED, DERIVED, SHARED_WITH_EXPLICIT_AUTHORITY]}
+  maintenance_system_ref: {type: [string, 'null']}
+  maintenance_application_refs: {$ref: '#/$defs/refs'}
+  maintenance_role_refs: {$ref: '#/$defs/refs'}
+  maintenance_business_object_ref: {type: [string, 'null']}
+  maintenance_page_refs: {$ref: '#/$defs/refs'}
+  maintenance_mode: {$ref: '#/$defs/ref'}
+  lifecycle_scope: {$ref: '#/$defs/refs'}
+  source_authority: {type: object, minProperties: 1}
+$defs:
+  ref: {type: string, minLength: 1}
+  refs: {type: array, uniqueItems: true, items: {$ref: '#/$defs/ref'}}
+

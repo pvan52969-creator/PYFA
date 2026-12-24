@@ -1,0 +1,87 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "AIPE_M2_PRODUCT_CANDIDATE_V1"
+title: "AIPE_PRODUCT_CANDIDATE_V1"
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - candidate_id
+  - candidate_version
+  - candidate_hash
+  - maturity
+  - metadata
+  - intent
+  - scope
+  - roles
+  - business_objects
+  - capabilities
+  - journeys
+  - workflows
+  - lifecycles
+  - permissions
+  - data_scopes
+  - applications
+  - navigation
+  - pages
+  - page_responsibilities
+  - actions
+  - fields
+  - exceptions
+  - decisions
+  - assumptions
+  - solution_choices
+  - prototype_refs
+  - finding_refs
+  - traceability_refs
+  - product_capability_refs
+  - execution_capability_refs
+properties:
+  schema_version: {const: AIPE_PRODUCT_CANDIDATE_V1}
+  candidate_id: {$ref: "#/$defs/machine_id"}
+  candidate_version: {type: integer, minimum: 1}
+  candidate_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  maturity:
+    enum: [FORMING, INTENT_ACCEPTED, DIRECTION_ACCEPTED, FULL_PRODUCT_CANDIDATE]
+  metadata: {type: object}
+  parent_version: {type: [integer, "null"], minimum: 1}
+  committed_delta_id: {type: [string, "null"]}
+  committed_delta_hash: {type: [string, "null"]}
+  intent: {type: object}
+  scope: {type: object}
+  roles: {$ref: "#/$defs/entity_store"}
+  business_objects: {$ref: "#/$defs/entity_store"}
+  capabilities: {$ref: "#/$defs/entity_store"}
+  journeys: {$ref: "#/$defs/entity_store"}
+  workflows: {$ref: "#/$defs/entity_store"}
+  lifecycles: {$ref: "#/$defs/entity_store"}
+  permissions: {$ref: "#/$defs/entity_store"}
+  data_scopes: {$ref: "#/$defs/entity_store"}
+  applications: {$ref: "#/$defs/entity_store"}
+  navigation: {$ref: "#/$defs/entity_store"}
+  pages: {$ref: "#/$defs/entity_store"}
+  page_responsibilities: {$ref: "#/$defs/entity_store"}
+  actions: {$ref: "#/$defs/entity_store"}
+  fields: {$ref: "#/$defs/entity_store"}
+  exceptions: {$ref: "#/$defs/entity_store"}
+  decisions: {$ref: "#/$defs/reference_list"}
+  assumptions: {$ref: "#/$defs/reference_list"}
+  solution_choices: {$ref: "#/$defs/entity_store"}
+  prototype_refs: {$ref: "#/$defs/reference_list"}
+  finding_refs: {$ref: "#/$defs/reference_list"}
+  traceability_refs: {$ref: "#/$defs/reference_list"}
+  product_capability_refs: {$ref: "#/$defs/reference_list"}
+  execution_capability_refs: {$ref: "#/$defs/reference_list"}
+$defs:
+  machine_id: {type: string, pattern: "^[A-Z][A-Z0-9_]*(?:::[A-Z0-9_]+)*$"}
+  entity_store:
+    type: object
+    additionalProperties: {type: object}
+  reference_list:
+    type: array
+    items:
+      type: object
+      required: [ref_id, ref_type]
+      properties:
+        ref_id: {type: string, minLength: 1}
+        ref_type: {type: string, minLength: 1}
+

@@ -1,0 +1,15 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_SECURITY_REVIEW_RESULT_V1
+title: AIPE_SECURITY_REVIEW_RESULT_V1
+type: object
+additionalProperties: false
+required: [schema_version, review_id, decision, status, provider_id, finding_count, unresolved_blockers, evidence_refs]
+properties:
+  schema_version: {const: AIPE_SECURITY_REVIEW_RESULT_V1}
+  review_id: {type: string, minLength: 1}
+  decision: {const: REQUESTED_BY_HUMAN}
+  status: {type: string, enum: [PASS, SECURITY_PROVIDER_TECHNICAL_FAILURE, ENHANCED_SECURITY_REVIEW_UNAVAILABLE, SECURITY_FINDING_BLOCKER]}
+  provider_id: {type: [string, 'null']}
+  finding_count: {type: integer, minimum: 0}
+  unresolved_blockers: {type: array, items: {type: string}}
+  evidence_refs: {type: array, items: {type: string}}

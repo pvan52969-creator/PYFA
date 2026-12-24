@@ -1,0 +1,21 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_NAVIGATION_RECONCILIATION_V1
+type: object
+required: [schema_version, expected_primary_menu, actual_primary_menu, expected_routes, actual_routes, missing, extra, renamed, wrong_parent, wrong_level, route_remap, stale_source, demo_inherited, shell_mismatch, status]
+properties:
+  schema_version: {const: AIPE_NAVIGATION_RECONCILIATION_V1}
+  expected_primary_menu: {type: array}
+  actual_primary_menu: {type: array}
+  expected_routes: {type: array}
+  actual_routes: {type: array}
+  missing: {type: array}
+  extra: {type: array}
+  renamed: {type: array}
+  wrong_parent: {type: array}
+  wrong_level: {type: array}
+  route_remap: {type: array}
+  stale_source: {type: array}
+  demo_inherited: {type: array}
+  shell_mismatch: {type: array}
+  status: {enum: [PASS, FAIL]}
+additionalProperties: false

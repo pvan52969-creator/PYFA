@@ -1,0 +1,31 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_NORMALIZED_BUSINESS_SEMANTIC_V1
+type: object
+required: [schema_version, semantic_ref, normalized_business_language, business_text, source_refs, authority_refs, status]
+properties:
+  schema_version: {const: AIPE_NORMALIZED_BUSINESS_SEMANTIC_V1}
+  semantic_ref: {type: string, minLength: 1}
+  normalized_business_language: {enum: [zh-CN, en, MIXED, UNKNOWN]}
+  business_text: {type: string, minLength: 1}
+  business_actor: {type: array, items: {type: string}, uniqueItems: true}
+  business_goal: {type: string}
+  business_operation: {type: object, required: [business_text], properties: {business_text: {type: string}, semantic_code: {type: string}}, additionalProperties: true}
+  business_target: {type: array, items: {type: string}, uniqueItems: true}
+  business_trigger: {type: array, items: {type: string}, uniqueItems: true}
+  business_precondition: {type: array, items: {type: string}, uniqueItems: true}
+  business_input: {type: array, items: {type: string}, uniqueItems: true}
+  business_result: {type: string}
+  business_state_consequence: {type: string}
+  business_permission_meaning: {type: array, items: {type: string}, uniqueItems: true}
+  business_data_scope_meaning: {type: array, items: {type: string}, uniqueItems: true}
+  business_transaction_meaning: {type: string}
+  business_relationship_meaning: {type: string}
+  business_restriction: {type: array, items: {type: string}, uniqueItems: true}
+  business_exception: {type: array, items: {type: string}, uniqueItems: true}
+  connectors: {type: array, items: {type: object}, uniqueItems: true}
+  source_refs: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  human_decision_refs: {type: array, items: {type: string}, uniqueItems: true}
+  authority_refs: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  status: {enum: [FAITHFUL, LOSSY_NORMALIZATION, UNSUPPORTED_NORMALIZATION, CONFLICT]}
+additionalProperties: true
+

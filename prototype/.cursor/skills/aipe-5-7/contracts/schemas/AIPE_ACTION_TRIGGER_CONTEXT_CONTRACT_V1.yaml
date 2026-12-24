@@ -1,0 +1,41 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_ACTION_TRIGGER_CONTEXT_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, action_ref, application_ref, page_ref, target_scope, required_context, context_source, carrier_context_mapping, route_context_mapping, authority_refs]
+properties:
+  schema_version: {const: AIPE_ACTION_TRIGGER_CONTEXT_CONTRACT_V1}
+  action_ref: {type: string, minLength: 1}
+  application_ref: {type: string, minLength: 1}
+  page_ref: {type: string, minLength: 1}
+  target_scope: {enum: [PAGE, SINGLE_RECORD, MULTI_RECORD, CURRENT_OBJECT, FORM, SESSION, GLOBAL, NO_RECORD_CONTEXT]}
+  required_context:
+    type: object
+    additionalProperties: false
+    required: [record_identity, object_instance, selected_record_set, current_state, role, data_scope, form_data, session, auth_mode, wizard_state, query_state]
+    properties:
+      record_identity: {$ref: '#/$defs/requirement'}
+      object_instance: {$ref: '#/$defs/requirement'}
+      selected_record_set: {$ref: '#/$defs/requirement'}
+      current_state: {$ref: '#/$defs/requirement'}
+      role: {$ref: '#/$defs/requirement'}
+      data_scope: {$ref: '#/$defs/requirement'}
+      form_data: {$ref: '#/$defs/requirement'}
+      session: {$ref: '#/$defs/requirement'}
+      auth_mode: {$ref: '#/$defs/requirement'}
+      wizard_state: {$ref: '#/$defs/requirement'}
+      query_state: {$ref: '#/$defs/requirement'}
+  context_source: {type: object}
+  carrier_context_mapping: {type: object}
+  route_context_mapping:
+    type: object
+    properties:
+      source_route:
+        type: [string, 'null']
+        x-aipe-reference: {expected_target_type: ROUTE, cardinality: OPTIONAL_SCALAR, registry: TYPED_REFERENCE_REGISTRY, authority_bearing: true, recursive: true, lifecycle_policy: ACTIVE_ONLY, application_context_policy: SAME_APPLICATION, alias_policy: EXACT_ONLY}
+      target_route:
+        type: [string, 'null']
+        x-aipe-reference: {expected_target_type: ROUTE, cardinality: OPTIONAL_SCALAR, registry: TYPED_REFERENCE_REGISTRY, authority_bearing: true, recursive: true, lifecycle_policy: ACTIVE_ONLY, application_context_policy: SAME_APPLICATION, alias_policy: EXACT_ONLY}
+  authority_refs: {type: array, minItems: 1, items: {type: string}}
+$defs:
+  requirement: {enum: [REQUIRED, OPTIONAL, NOT_APPLICABLE]}

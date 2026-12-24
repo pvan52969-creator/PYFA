@@ -1,0 +1,15 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_SECURITY_FINDING_V1
+title: AIPE_SECURITY_FINDING_V1
+type: object
+additionalProperties: false
+required: [schema_version, finding_id, provider_id, title, severity, classification, status, evidence_refs]
+properties:
+  schema_version: {const: AIPE_SECURITY_FINDING_V1}
+  finding_id: {type: string, minLength: 1}
+  provider_id: {type: string, minLength: 1}
+  title: {type: string, minLength: 1}
+  severity: {type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL]}
+  classification: {type: string, enum: [SECURITY_IMPLEMENTATION_DEFECT, SECURITY_HARDENING_DELTA, SECURITY_POLICY_GAP, ARCHITECTURAL_SECURITY_CHANGE, SECURITY_FINDING_UNVERIFIED]}
+  status: {const: UNVERIFIED}
+  evidence_refs: {type: array, items: {type: string}}

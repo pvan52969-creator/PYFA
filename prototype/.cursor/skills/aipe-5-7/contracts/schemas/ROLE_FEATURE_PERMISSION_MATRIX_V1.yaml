@@ -1,0 +1,23 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: ROLE_FEATURE_PERMISSION_MATRIX_V1
+title: ROLE_FEATURE_PERMISSION_MATRIX_V1
+type: object
+additionalProperties: false
+required: [schema_version, matrix_id, permissions]
+properties:
+  schema_version: {const: ROLE_FEATURE_PERMISSION_MATRIX_V1}
+  matrix_id: {type: string, minLength: 1}
+  permissions:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [role_id, feature_id, action_id, permission, data_scope, state_condition, constraints]
+      properties:
+        role_id: {type: string, minLength: 1}
+        feature_id: {type: string, minLength: 1}
+        action_id: {type: string, minLength: 1}
+        permission: {type: string, enum: [ALLOW, DENY, CONDITIONAL]}
+        data_scope: {type: string, enum: [OWN, RELATIONSHIP, ORGANIZATION, AUTHORIZED_SCOPE, ALL, NOT_APPLICABLE]}
+        state_condition: {type: string, minLength: 1}
+        constraints: {type: array, items: {type: string, minLength: 1}}

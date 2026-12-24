@@ -1,0 +1,36 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PAGE_FIELD_USAGE_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, application_ref, page_ref, page_experience_ref, primary_user_task_ref, field_ref, usage_roles, access_mode, required_for_task, priority, role_variants, state_variants, source_authority_ref, maintenance_responsibility_ref, write_authority_ref, justification, authority_refs]
+properties:
+  schema_version: {const: AIPE_PAGE_FIELD_USAGE_CONTRACT_V1}
+  application_ref: {type: string, pattern: '^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*$'}
+  page_ref: {$ref: '#/$defs/ref'}
+  page_experience_ref: {$ref: '#/$defs/ref'}
+  primary_user_task_ref: {$ref: '#/$defs/ref'}
+  field_ref: {$ref: '#/$defs/ref'}
+  usage_roles:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items: {enum: [QUERY, FILTER, SORT, LIST, CARD, SUMMARY, STATUS, DETAIL, FORM, CONTEXT, EVIDENCE, RESULT, HIDDEN_CONTEXT]}
+  access_mode: {enum: [READ_ONLY, EDITABLE, DERIVED, SYSTEM_CONTROLLED, CONDITIONAL_EDIT, HIDDEN]}
+  required_for_task: {type: boolean}
+  priority: {enum: [PRIMARY, SECONDARY, SUPPORTING]}
+  role_variants: {type: array, items: {type: object}}
+  state_variants: {type: array, items: {type: object}}
+  role_refs: {$ref: '#/$defs/refs'}
+  state_refs: {$ref: '#/$defs/refs'}
+  information_categories: {$ref: '#/$defs/refs'}
+  source_authority_ref: {$ref: '#/$defs/ref'}
+  maintenance_responsibility_ref: {$ref: '#/$defs/ref'}
+  write_authority_ref: {type: [string, 'null']}
+  justification: {$ref: '#/$defs/ref'}
+  authority_refs: {$ref: '#/$defs/refs_non_empty'}
+  explicit_override_authority: {type: [string, 'null']}
+$defs:
+  ref: {type: string, minLength: 1}
+  refs: {type: array, uniqueItems: true, items: {$ref: '#/$defs/ref'}}
+  refs_non_empty: {type: array, minItems: 1, uniqueItems: true, items: {$ref: '#/$defs/ref'}}
+

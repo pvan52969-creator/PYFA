@@ -1,0 +1,28 @@
+schema_version: AIPE_SPECIAL_PAGE_EXPERIENCE_POLICY_V1
+page_family: SPECIAL_PAGE
+experience_types: [AUTH_ENTRY, AUTH_AND_REGISTRATION, MULTI_MODE_FORM, WIZARD, MULTI_STEP_APPLICATION, STATEFUL_ONBOARDING, SPECIAL_INDEPENDENT_PAGE, FLOW_ORIENTED_PAGE, COMPLEX_REVIEW_PAGE]
+classification:
+  evidence: [MUTUALLY_EXCLUSIVE_MODES, MULTI_STEP_FLOW, EXPLICIT_STATE_MACHINE, ROLE_DEPENDENT_FIELDS, STATE_OR_MODE_DEPENDENT_ACTIONS, NON_CRUD_PRIMARY_TASK, FLOW_OR_JOURNEY_RESPONSIBILITY, ROUTE_OR_VIEW_TRANSITIONS]
+  page_name_only: FORBIDDEN
+  over_classification: FORBIDDEN
+authority_precedence: [ACCEPTED_HUMAN_SPECIAL_PAGE_DECISION, ACCEPTED_CANONICAL_SPECIAL_PAGE_EXPERIENCE, HUMAN_CONFIRMED_IA_OR_JOURNEY, CANONICAL_PRODUCT_PAGE_INTERACTION, EXISTING_ENGINEERING_BASELINE, GENERIC_RENDERER_DEFAULT]
+renderer_defaults_are_product_authority: false
+fallback_policy: {mode: FAIL_CLOSED, finding: SPECIAL_PAGE_EXPERIENCE_MISSING}
+structure:
+  auth_and_multi_mode: MODES_REQUIRED
+  wizard_and_onboarding: STEPS_REQUIRED
+  multi_mode_multi_step: MODES_AND_STEPS_REQUIRED
+  special_independent_page: EXPLICIT_EXPERIENCE_STRUCTURE_REQUIRED
+projection:
+  field_scope: FIELD_GROUP_BY_MODE_STEP_STATE
+  action_scope: ACTION_CARRIER_BY_MODE_STEP_STATE
+  page_field_union_is_ui_input: false
+  page_action_union_is_ui_input: false
+renderer_selection:
+  STANDARD_PAGE: StandardRenderer
+  COMPOSITE_PAGE: AggregatePageRenderer
+  SPECIAL_PAGE: SpecialPageRenderer
+  unknown: FAIL_CLOSED
+responsive:
+  acceptance_viewports: [375, 1440]
+  semantics: [mode_selector_behavior, step_layout, field_group_stacking, action_priority, mobile_primary_cta]

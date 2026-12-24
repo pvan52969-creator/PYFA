@@ -1,0 +1,22 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_APPLICATION_APPLICABILITY_POLICY_V1
+type: object
+additionalProperties: false
+required: [schema_version, policy_ref, applicability_values, capability_defaults, no_empty_pass, not_applicable_evidence_required, caller_flags_are_authority]
+properties:
+  schema_version: {const: AIPE_APPLICATION_APPLICABILITY_POLICY_V1}
+  policy_ref: {const: AIPE_APPLICATION_APPLICABILITY_POLICY_V1}
+  applicability_values:
+    type: array
+    const: [REQUIRED, OPTIONAL, NOT_APPLICABLE]
+  capability_defaults:
+    type: object
+    additionalProperties: false
+    required: [non_ui, ui_auto, reserved_prototype]
+    properties:
+      non_ui: {const: NOT_APPLICABLE}
+      ui_auto: {const: REQUIRED}
+      reserved_prototype: {const: OPTIONAL}
+  no_empty_pass: {const: true}
+  not_applicable_evidence_required: {const: true}
+  caller_flags_are_authority: {const: false}

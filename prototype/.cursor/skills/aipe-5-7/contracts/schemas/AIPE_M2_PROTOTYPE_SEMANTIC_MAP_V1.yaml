@@ -1,0 +1,41 @@
+schema_version: AIPE_M2_PROTOTYPE_SEMANTIC_MAP_SCHEMA_V1
+contract: AIPE_M2_PROTOTYPE_SEMANTIC_MAP_V1
+role: THIN_AGENT_TO_RUNTIME_SEMANTIC_BRIDGE
+required:
+  - surfaces
+surface_fields:
+  required:
+    - locator
+    - label
+    - semantic_refs
+  optional:
+    - review_refs
+    - interactions
+interaction_notes:
+  classification: PROTOTYPE_INTERACTION_NOTE
+  authority: NON_AUTHORITATIVE
+  canonical_ref_required: false
+forbidden_agent_fields:
+  - schema_version
+  - route_id
+  - primary_journey_ref
+  - fixtures
+  - reconciliation
+  - manifest_id
+  - manifest_hash
+  - binding_id
+  - binding_hash
+  - artifact_hash
+  - authority_hash
+unknown_semantic_ref_policy: REJECT
+fuzzy_ref_resolution_allowed: false
+authority: NON_AUTHORITATIVE_SEMANTIC_MAPPING
+runtime_owns:
+  - locator_normalization
+  - route_identity
+  - manifest
+  - journey_coverage
+  - primary_journey
+  - fixture_classification
+  - semantic_trace
+  - reconciliation

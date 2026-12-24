@@ -1,0 +1,41 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PAGE_ACTION_BINDING_AUDIT_RECORD_V1
+title: AIPE Page Action Binding Audit Record V1
+type: object
+required:
+  - schema_version
+  - application_ref
+  - page_ref
+  - action_ref
+  - normalized_business_semantic_ref
+  - binding_verdict
+properties:
+  schema_version: {const: AIPE_PAGE_ACTION_BINDING_AUDIT_RECORD_V1}
+  application_ref: {type: string, minLength: 1}
+  page_ref: {type: string, minLength: 1}
+  page_task_ref: {type: [string, 'null']}
+  action_ref: {type: string, minLength: 1}
+  canonical_action_status: {type: string}
+  strict_executability: {type: boolean}
+  normalized_business_semantic_ref: {type: string, minLength: 1}
+  business_actor: {type: array, items: {type: string}, uniqueItems: true}
+  business_operation: {type: [object, string]}
+  business_target:
+    type: array
+    items: {type: string}
+    uniqueItems: true
+    x-aipe-reference: {expected_target_type: BUSINESS_OBJECT, cardinality: LIST, registry: TYPED_REFERENCE_REGISTRY, authority_bearing: true, recursive: true, lifecycle_policy: ACTIVE_ONLY, application_context_policy: NONE, alias_policy: EXACT_ONLY}
+  business_trigger: {type: array, items: {type: string}, uniqueItems: true}
+  business_result: {}
+  transaction_meaning: {type: string}
+  candidate21_binding_ref: {type: [string, 'null']}
+  candidate22_placement_ref: {type: [string, 'null']}
+  candidate23_applicability_ref: {type: [string, 'null']}
+  role_refs: {type: array, items: {type: string}, uniqueItems: true}
+  permission_refs: {type: array, items: {type: string}, uniqueItems: true}
+  data_scope_refs: {type: array, items: {type: string}, uniqueItems: true}
+  ui_carrier_requirement: {enum: [REQUIRED, NOT_REQUIRED, NOT_APPLICABLE]}
+  binding_evidence: {type: array, items: {type: string}}
+  binding_verdict:
+    enum: [VALID_BINDING, LEAKED_BINDING, MISSING_REQUIRED_BINDING, SUPERSEDED_ACTION_BINDING, NON_ACTION_REQUIREMENT_BINDING, COMPOSITE_PARENT_AS_EXECUTABLE_BINDING, WRONG_PAGE_TASK, WRONG_APPLICATION, PLACEMENT_CONFLICT, APPLICABILITY_CONFLICT, ROLE_SCOPE_CONFLICT, SYSTEM_ACTION_EXPOSED_AS_HUMAN_CONTROL, MACHINE_ENUM_ONLY_BINDING, INSUFFICIENT_AUTHORITY, NOT_APPLICABLE]
+additionalProperties: true

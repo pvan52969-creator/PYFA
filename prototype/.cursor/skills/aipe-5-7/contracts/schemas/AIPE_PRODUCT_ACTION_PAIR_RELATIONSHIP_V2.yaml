@@ -1,0 +1,26 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_PAIR_RELATIONSHIP_V2
+type: object
+required: [schema_version, pair_ref, member_refs, source_cohort_ref, operation_unit_refs, same_source, transaction_identity, semantic_overlap, unique_capabilities_by_member, pair_relationship, survivor_candidate, survivor_coverage, human_decision_family_ref, supersession_eligibility, independent_verdict]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_PAIR_RELATIONSHIP_V2}
+  pair_ref: {type: string, minLength: 1}
+  member_refs: {type: array, items: {type: string}, minItems: 2, maxItems: 2, uniqueItems: true}
+  source_cohort_ref: {type: string, minLength: 1}
+  operation_unit_refs: {type: array, items: {type: string}}
+  same_source: {type: boolean}
+  transaction_identity:
+    type: object
+    required: [verdict]
+    properties:
+      verdict: {enum: [SAME_TRANSACTION_CONFIRMED, DISTINCT_TRANSACTION_CONFIRMED, TRANSACTION_BOUNDARY_UNRESOLVED, NOT_APPLICABLE]}
+    additionalProperties: true
+  semantic_overlap: {type: array, items: {type: string}}
+  unique_capabilities_by_member: {type: object}
+  pair_relationship: {enum: [DISTINCT_CONFIRMED, EXACT_DUPLICATE_CONFIRMED, SEMANTIC_ALIAS_CONFIRMED, SEMANTIC_SUBSUMPTION_CONFIRMED, PARTIAL_SEMANTIC_OVERLAP, COMPOUND_SOURCE_DISTINCT_CAPABILITIES, TRANSACTION_BOUNDARY_UNRESOLVED, SOURCE_SCOPE_UNRESOLVED, NOT_COMPARABLE, INSUFFICIENT_SUBSUMPTION_EVIDENCE]}
+  survivor_candidate: {type: [string, 'null']}
+  survivor_coverage: {type: [object, 'null']}
+  human_decision_family_ref: {type: [string, 'null']}
+  supersession_eligibility: {enum: [AUTO_PROMOTABLE_NEW_SUPERSESSION, NOT_ELIGIBLE]}
+  independent_verdict: {type: string, minLength: 1}
+additionalProperties: true

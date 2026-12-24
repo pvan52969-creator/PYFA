@@ -1,0 +1,32 @@
+schema_version: AIPE_M2_RESPONSIBILITY_GRAPH_V1
+graph_id: AIPE_M2_CONVERGENCE_GRAPH_V1
+graph_version: v1-r3-quick-shadow
+development_identity: M2_R3_QUICK_SHADOW_DEV
+graph_status: SHADOW_IMPLEMENTED_NOT_REGISTERED
+authority_level: NON_AUTHORITATIVE
+activation_state: NOT_ACTIVE
+registration_status: NOT_REGISTERED
+formal_gates:
+  - HG-Q1
+  - HG-Q2
+  - HG-Q3
+  - HG-D1
+  - HG-D2
+new_formal_gate_count: 0
+node_families:
+  - {id: SOURCE_BINDING, owner: aipe_vnext_m2.kernel, executable: false}
+  - {id: CONVERGENCE_ENTRY, owner: aipe_vnext_m2.kernel, executable: false}
+  - {id: Q1, owner: future_convergence, executable: false}
+  - {id: HG_Q1, owner: retained_m1_governance, executable: false}
+  - {id: Q2, owner: future_convergence, executable: false}
+  - {id: HG_Q2, owner: retained_m1_governance, executable: false}
+  - {id: COMPLETION, owner: future_completion, executable: false}
+  - {id: HG_Q3, owner: retained_m1_governance, executable: false}
+  - {id: PROMOTION, owner: future_promotion, executable: false}
+  - {id: SHARED_DELIVERY, owner: retained_m1_shared_delivery, executable: false}
+execution_logic: NOT_IMPLEMENTED
+runtime_binding: UNBOUND
+shadow_flow:
+  status: ENGINE_INTERNAL_NON_ROUTING
+  sequence: [M2_SHADOW_ENTRY, QUICK_Q2_SHADOW, SHADOW_RESULT]
+  quick_q2_internal_phases: [CONTEXT, SYNTHESIS, DELTA, R2_GUARDRAIL, R1_COMMIT]

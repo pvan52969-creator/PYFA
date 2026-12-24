@@ -1,0 +1,52 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HUMAN_VIEW_V1
+type: object
+additionalProperties: false
+required: [schema_version, project, profile, phase, progress, current_task, status, human_action, next_human_gate, blocker]
+properties:
+  schema_version: {const: AIPE_HUMAN_VIEW_V1}
+  project: {type: string, minLength: 1}
+  profile: {type: string, minLength: 1}
+  phase: {type: string, minLength: 1}
+  progress:
+    anyOf:
+      - {type: 'null'}
+      - type: object
+        additionalProperties: false
+        required: [completed, total]
+        properties:
+          completed: {type: integer, minimum: 0}
+          total: {type: integer, minimum: 0}
+  current_task: {type: string, minLength: 1}
+  status: {type: string, minLength: 1}
+  human_action: {type: object}
+  next_human_gate: {type: [string, 'null']}
+  blocker: {type: object}
+  gate_navigation:
+    type: object
+    additionalProperties: false
+    required: [gate_id, human_label, stage, progress, completed, current, remaining, remaining_count, decision]
+    properties:
+      gate_id: {type: string, minLength: 1}
+      human_label: {type: object}
+      stage: {type: object}
+      progress:
+        type: object
+        required: [step, total]
+        properties:
+          step: {type: integer, minimum: 1}
+          total: {const: 5}
+      completed: {type: array, items: {type: object}}
+      current: {type: object}
+      remaining: {type: array, items: {type: object}}
+      remaining_count: {type: integer, minimum: 0}
+      decision: {type: object}
+  detail_refs: {type: array, items: {type: string}}
+  decision_summary: {type: object}
+  machine_evidence:
+    type: object
+    additionalProperties: false
+    required: [event_count, snapshot_ref]
+    properties:
+      event_count: {type: integer, minimum: 0}
+      snapshot_ref: {type: [string, 'null']}

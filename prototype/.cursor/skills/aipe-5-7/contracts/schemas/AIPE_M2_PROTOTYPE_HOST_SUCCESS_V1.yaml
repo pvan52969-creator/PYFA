@@ -1,0 +1,14 @@
+schema_version: AIPE_M2_PROTOTYPE_HOST_SUCCESS_SCHEMA_V1
+contract: AIPE_M2_PROTOTYPE_HOST_SUCCESS_V1
+required:
+  - execution_succeeded
+  - artifact_root
+  - required_artifact_files
+  - semantic_sidecar
+forbidden:
+  - routes
+  - route_id
+  - manifest_identity
+  - binding_identity
+  - artifact_hashes
+primary_output: ACTUAL_PROTOTYPE_ARTIFACT_BUNDLE

@@ -1,0 +1,12 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HUMAN_PAGE_QUERY_SUMMARY_V1
+type: object
+additionalProperties: false
+required: [schema_version, page_ref, applicability, field_refs, human_summary, traceability_refs]
+properties:
+  schema_version: {const: AIPE_HUMAN_PAGE_QUERY_SUMMARY_V1}
+  page_ref: {type: string, minLength: 1}
+  applicability: {enum: [REQUIRED, OPTIONAL, NOT_APPLICABLE]}
+  field_refs: {type: array, uniqueItems: true, items: {type: string}}
+  human_summary: {type: string}
+  traceability_refs: {type: array, items: {type: string}}

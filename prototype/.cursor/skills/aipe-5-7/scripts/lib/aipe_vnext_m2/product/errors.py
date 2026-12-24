@@ -1,0 +1,26 @@
+"""Stable error model for the R1 Product Candidate boundary."""
+
+from __future__ import annotations
+
+
+class CandidateError(RuntimeError):
+    """Fail-closed Product Candidate error carrying a stable code."""
+
+    def __init__(self, code: str, detail: str = "") -> None:
+        self.code = code
+        self.detail = detail
+        super().__init__(f"{code}:{detail}" if detail else code)
+
+
+CANDIDATE_NOT_FOUND = "CANDIDATE_NOT_FOUND"
+BASE_VERSION_CONFLICT = "BASE_VERSION_CONFLICT"
+DUPLICATE_DELTA_CONFLICT = "DUPLICATE_DELTA_CONFLICT"
+INVALID_DELTA = "INVALID_DELTA"
+INVALID_MATURITY_TRANSITION = "INVALID_MATURITY_TRANSITION"
+GUARDRAIL_NOT_PASS = "GUARDRAIL_NOT_PASS"
+ATOMIC_COMMIT_FAILED = "ATOMIC_COMMIT_FAILED"
+ARTIFACT_INTEGRITY_VIOLATION = "ARTIFACT_INTEGRITY_VIOLATION"
+TRANSACTION_CLOSURE_VIOLATION = "TRANSACTION_CLOSURE_VIOLATION"
+WRITE_BOUNDARY_VIOLATION = "WRITE_BOUNDARY_VIOLATION"
+TRACE_REFERENCE_INVALID = "TRACE_REFERENCE_INVALID"
+SHADOW_BINDING_VIOLATION = "SHADOW_BINDING_VIOLATION"

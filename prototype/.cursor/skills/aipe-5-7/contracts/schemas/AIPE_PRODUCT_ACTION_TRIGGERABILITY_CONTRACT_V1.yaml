@@ -1,0 +1,19 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_TRIGGERABILITY_CONTRACT_V1
+type: object
+required: [schema_version, action_ref, triggerability_class, independently_triggerable, status]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_TRIGGERABILITY_CONTRACT_V1}
+  action_ref: {type: string, minLength: 1}
+  triggerability_class:
+    enum: [EXPLICIT_TRIGGER, IMPLIED_TRIGGER_WITH_AUTHORITY, PASSIVE_VISIBILITY, PASSIVE_DISPLAY, STATE_DESCRIPTION, RESULT_DESCRIPTION, BUSINESS_RULE, UNKNOWN]
+  source_trigger_evidence: {type: array, items: {type: string}}
+  effect_evidence: {type: array, items: {type: string}}
+  placement_evidence: {type: array, items: {type: string}}
+  execution_path_evidence: {type: array, items: {type: string}}
+  applicability_evidence: {type: array, items: {type: string}}
+  lifecycle_evidence: {type: array, items: {type: string}}
+  business_result_evidence: {type: array, items: {type: string}}
+  independently_triggerable: {type: boolean}
+  status: {enum: [PASS, UNRESOLVED]}
+additionalProperties: true

@@ -1,0 +1,31 @@
+schema_version: AIPE_M2_R7_GATE_EVIDENCE_EXACT_BINDING_PROFILE_V1
+mode: SHADOW_ONLY
+activation_state: NOT_ACTIVE
+formal_gate_topology: [HG-Q1, HG-Q2, HG-Q3, HG-D1, HG-D2]
+packet_contract: AIPE_M2_GATE_REVIEW_PACKET_V1
+decision_contract: AIPE_M2_SHADOW_GATE_DECISION_V1
+decision_semantic_binding:
+  required_fields: [decision_item_id, decision_semantic_hash]
+  missing_hash_policy: FAIL_CLOSED
+  equality: ORDER_INSENSITIVE_EXACT_SET
+reviewed_artifact_binding:
+  equality: ORDER_INSENSITIVE_EXACT_SET
+  applies_to_outcomes: [ACCEPT, REJECT, ADJUST, RETURN, REVISE]
+trusted_source_binding:
+  issuance: RUNTIME_OWNED_SEALED_CONTEXT
+  caller_selected_root_allowed: false
+  packet_self_proof_sufficient: false
+  q2_required_sources:
+    - ACCEPTED_DECISION_SEMANTIC_SET
+    - ACCEPTED_R5_PROJECTION_COMPOSITION
+    - ACCEPTED_R6_EVIDENCE_COMPOSITION
+transition:
+  validate_before_mutation: true
+  partial_promotion_allowed: false
+  duplicate_policy: VALIDATED_IDEMPOTENT_NO_OP
+authority_boundaries:
+  gate_packet_product_authority: false
+  r5_projection_product_authority: false
+  r6_prototype_product_authority: false
+  q2_canonicalizes_product: false
+  canonicalization_gate: HG-Q3

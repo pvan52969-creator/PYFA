@@ -1,0 +1,16 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_AGGREGATE_PAGE_COMPOSITION_PROMOTION_V1
+type: object
+required: [schema_version, source_human_ia_ref, source_hash, source_version, human_decision_ref, target_page_ref, promoted_composition_ref, promoted_hash, supersedes, reconciliation_refs]
+properties:
+  schema_version: {const: AIPE_AGGREGATE_PAGE_COMPOSITION_PROMOTION_V1}
+  source_human_ia_ref: {type: string, minLength: 1}
+  source_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+  source_version: {type: string, minLength: 1}
+  human_decision_ref: {type: string, minLength: 1}
+  target_page_ref: {type: string, minLength: 1}
+  promoted_composition_ref: {type: string, minLength: 1}
+  promoted_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+  supersedes: {type: [string, 'null']}
+  reconciliation_refs: {type: array, minItems: 1, uniqueItems: true, items: {type: string, minLength: 1}}
+additionalProperties: false

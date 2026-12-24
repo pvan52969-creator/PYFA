@@ -1,0 +1,16 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "AIPE_M2_GUARDRAIL_VERDICT_REFERENCE_V1"
+title: "R1 synthetic Guardrail verdict reference port"
+type: object
+additionalProperties: false
+required: [schema_version, verdict_ref, verdict, delta_id, delta_hash, base_candidate_id, base_candidate_version]
+properties:
+  schema_version: {const: AIPE_M2_GUARDRAIL_VERDICT_REFERENCE_V1}
+  verdict_ref: {type: string, minLength: 1}
+  verdict: {enum: [PASS, BLOCK, CONFLICT, REQUIRES_DECISION]}
+  delta_id: {type: string}
+  delta_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  base_candidate_id: {type: string}
+  base_candidate_version: {type: integer, minimum: 1}
+  shadow_execution_id: {type: string}
+

@@ -1,0 +1,31 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_CANONICAL_DESIGN_BASELINE_V1
+type: object
+required: [schema_version, baseline_id, revision, status, representative_design_refs, navigation_refs, route_refs, shell_refs, presentation_contract_ref, breadcrumb_policy_ref, responsive_policy_ref, page_contract_refs, aggregate_page_composition_refs, accepted_hashes]
+properties:
+  schema_version: {const: AIPE_CANONICAL_DESIGN_BASELINE_V1}
+  baseline_id: {type: string, minLength: 1}
+  revision: {type: integer, minimum: 1}
+  status: {const: ACCEPTED}
+  representative_design_refs: {type: array, minItems: 1}
+  navigation_refs: {$ref: '#/$defs/surfaces'}
+  route_refs: {$ref: '#/$defs/surfaces'}
+  shell_refs: {$ref: '#/$defs/surfaces'}
+  presentation_contract_ref: {type: string, minLength: 1}
+  breadcrumb_policy_ref: {type: string, minLength: 1}
+  responsive_policy_ref: {type: string, minLength: 1}
+  page_contract_refs: {type: array, minItems: 1}
+  aggregate_page_composition_refs: {type: array, minItems: 1, uniqueItems: true, items: {type: string, minLength: 1}}
+  accepted_hashes:
+    type: object
+    required: [representative_design_hash, portal_navigation_hash, admin_navigation_hash, portal_route_hash, admin_route_hash, portal_shell_hash, admin_shell_hash, presentation_contract_hash, breadcrumb_policy_hash, aggregate_page_composition_hash]
+    additionalProperties: {type: string, pattern: '^[0-9a-f]{64}$'}
+$defs:
+  surfaces:
+    type: object
+    required: [portal, admin]
+    properties:
+      portal: {type: string, minLength: 1}
+      admin: {type: string, minLength: 1}
+    additionalProperties: false
+additionalProperties: false

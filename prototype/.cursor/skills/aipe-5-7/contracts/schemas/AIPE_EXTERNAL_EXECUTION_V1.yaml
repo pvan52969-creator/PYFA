@@ -1,0 +1,16 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_EXTERNAL_EXECUTION_V1
+title: AIPE_EXTERNAL_EXECUTION_V1
+type: object
+additionalProperties: false
+required: [schema_version, execution_id, provider_ref, request_artifact_ref, status]
+properties:
+  schema_version: {const: AIPE_EXTERNAL_EXECUTION_V1}
+  execution_id: {type: string, minLength: 1}
+  provider_ref: {type: string, minLength: 1}
+  request_artifact_ref: {type: string, minLength: 1}
+  status: {type: string, enum: [REQUESTED, WAITING, COMPLETED, FAILED]}
+  result_artifact_refs: {type: array, items: {type: string, minLength: 1}}
+  result_artifact_hashes:
+    type: object
+    additionalProperties: {type: string, pattern: '^[a-f0-9]{64}$'}

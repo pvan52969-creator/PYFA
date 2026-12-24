@@ -6091,7 +6091,8 @@ code {
   gap: 8px;
   margin-bottom: 0;
   padding: 10px 14px;
-  border-bottom: 1px solid var(--border-light);
+  /* 原：border-bottom: 1px solid var(--border-light); — 全宽底边会伸进表格左右留白，圆角处露出横线 */
+  border-bottom: none;
   background: #fafbfc;
 }
 #page-course-major-offering-task-style2 .mot-style2-toolbar-row {
@@ -6479,13 +6480,23 @@ code {
   min-height: 0;
   overflow: auto;
 }
+/* 原因：专业开课安排列表左右贴齐卡片边，与工具栏 14px 内边距对齐 */
+#page-course-major-offering-task-style2 .mot-style2-course-list {
+  margin-left: 14px;
+  margin-right: 14px;
+  /* 原因：列表加圆角外框，滚动时表头/冻结列仍裁在圆角内 */
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  overflow: auto;
+}
 .mot-style2-empty {
   padding: 48px 24px;
   text-align: center;
 }
 #page-course-major-offering-task-style2 .table-footer {
   padding: 12px 14px 14px;
-  border-top: 1px solid var(--border-light);
+  /* 原：border-top: 1px solid var(--border-light); — 全宽顶边会伸进表格左右留白，圆角处露出横线 */
+  border-top: none;
   background: #fafbfc;
 }
 #page-course-major-offering-task-style2 .mot-style2-table-wrap {
@@ -6601,10 +6612,18 @@ code {
   background: transparent;
   padding: 0;
 }
+/* 原：末列去掉右边框，因表格贴齐卡片；现已留卡片间距，恢复右边框
 #page-course-major-offering-task-style2 .mot-style2-table thead th:last-child,
 #page-course-major-offering-task-style2 .mot-style2-table tbody td:last-child {
   border-right: 0;
 }
+*/
+/* 原：表格内缩后补左边框；现改由列表圆角外框承担左边线，避免双边框
+#page-course-major-offering-task-style2 .mot-style2-table thead th:first-child,
+#page-course-major-offering-task-style2 .mot-style2-table tbody td:first-child {
+  border-left: 1px solid var(--border-light);
+}
+*/
 #page-course-major-offering-task-style2 .mot-style2-table .col-check {
   width: 32px;
   min-width: 32px;
@@ -9703,6 +9722,12 @@ code {
   min-height: 360px;
   overflow: auto;
   padding-bottom: 4px;
+  /* 原因：表格左右贴齐卡片边，与工具栏 14px 内边距对齐，保留卡片与表格间距 */
+  margin-left: 14px;
+  margin-right: 14px;
+  /* 原因：列表加圆角外框 */
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
 }
 #page-course-scheduling-plan .scheduling-plan-table {
   width: max-content;
@@ -9732,6 +9757,7 @@ code {
   line-height: 1.3;
   overflow: visible;
 }
+/* 原：首尾列去掉外边框，因表格贴齐卡片；现已留卡片间距，恢复外边框
 #page-course-scheduling-plan .scheduling-plan-table th:first-child,
 #page-course-scheduling-plan .scheduling-plan-table td:first-child {
   border-left: none;
@@ -9740,6 +9766,7 @@ code {
 #page-course-scheduling-plan .scheduling-plan-table td:last-child {
   border-right: none;
 }
+*/
 #page-course-scheduling-plan .scheduling-plan-table .col-term {
   width: 72px;
   min-width: 64px;
@@ -9817,6 +9844,8 @@ code {
   max-width: 180px;
   white-space: normal;
   word-break: break-word;
+  /* 原因：教室偏好为多值长文案，靠左便于阅读；覆盖本表表头默认居中 */
+  text-align: left;
 }
 #page-course-scheduling-plan .scheduling-plan-table td.col-week code {
   font-size: 12px;
@@ -9834,7 +9863,8 @@ code {
 }
 #page-course-scheduling-plan .table-footer {
   padding: 12px 14px 14px;
-  border-top: 1px solid var(--border-light);
+  /* 原：border-top: 1px solid var(--border-light); — 全宽顶边会伸进表格左右留白，圆角处露出横线 */
+  border-top: none;
   background: #fafbfc;
 }
 
@@ -10251,10 +10281,22 @@ code {
 #page-course-offering-ge .ge-offering-table-wrap {
   flex: 1;
   min-height: 0;
-  width: 100%;
+  width: auto;
   max-width: 100%;
   overflow: auto;
+  /* 原因：选修开课安排列表左右贴齐卡片边，与工具栏 14px 内边距对齐 */
+  margin-left: 14px;
+  margin-right: 14px;
+  /* 原因：列表加圆角外框，滚动时表头/冻结列仍裁在圆角内 */
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
 }
+/* 原：表格内缩后补左边框；现改由列表圆角外框承担左边线，避免双边框
+#page-course-offering-ge .course-ge-offering-task-table.mot-style2-table thead th:first-child,
+#page-course-offering-ge .course-ge-offering-task-table.mot-style2-table tbody td:first-child {
+  border-left: 1px solid var(--border-light);
+}
+*/
 #page-course-offering-ge .course-ge-offering-task-table.mot-style2-table {
   width: max-content;
   min-width: 100%;
@@ -11224,7 +11266,8 @@ code {
   gap: 8px;
   margin: 0;
   padding: 10px 14px;
-  border-bottom: 1px solid var(--border-light);
+  /* 原：border-bottom: 1px solid var(--border-light); — 全宽底边会伸进表格左右留白，圆角处露出横线 */
+  border-bottom: none;
   background: #fafbfc;
 }
 #page-course-offering-ge .mot-style2-toolbar-row {
@@ -11267,7 +11310,8 @@ code {
 }
 #page-course-offering-ge .course-ge-task-list-card > .table-footer {
   padding: 10px 12px;
-  border-top: 1px solid var(--border-light);
+  /* 原：border-top: 1px solid var(--border-light); — 全宽顶边会伸进表格左右留白，圆角处露出横线 */
+  border-top: none;
   background: #fafbfc;
 }
 #page-course-ge-offering-roster.active {

@@ -1,0 +1,55 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_M2_AGENT_ASSISTANCE_PROPOSAL_V1
+title: AIPE M2 Agent Assistance Proposal V1
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - proposal_id
+  - lifecycle
+  - activation_state
+  - authority_class
+  - base_candidate_ref
+  - suggested_changes
+  - questions
+  - alternatives
+  - omission_analysis
+  - rationale
+  - effects
+  - proposal_hash
+properties:
+  schema_version: {const: AIPE_M2_AGENT_ASSISTANCE_PROPOSAL_V1}
+  proposal_id: {type: string, pattern: '^[A-Z][A-Z0-9_:]*$'}
+  lifecycle: {const: DRAFT}
+  activation_state: {const: NOT_ACTIVE}
+  authority_class: {const: NON_AUTHORITATIVE_AGENT_ASSISTANCE}
+  base_candidate_ref:
+    type: object
+    additionalProperties: false
+    required: [candidate_id, candidate_version, candidate_hash]
+    properties:
+      candidate_id: {type: string, minLength: 1}
+      candidate_version: {type: integer, minimum: 1}
+      candidate_hash: {type: string, pattern: '^[0-9a-f]{64}$'}
+  suggested_changes:
+    type: array
+    items:
+      type: object
+      required: [operation, collection]
+      properties:
+        operation: {enum: [additions, modifications, removals]}
+        collection: {type: string, minLength: 1}
+  questions: {type: array, items: {type: string}}
+  alternatives: {type: array, items: {type: string}}
+  omission_analysis: {type: array, items: {type: string}}
+  rationale: {type: string, minLength: 1}
+  effects:
+    type: object
+    additionalProperties: false
+    required: [candidate_mutated, accepted_decision_created, maturity_advanced, canonicalized]
+    properties:
+      candidate_mutated: {const: false}
+      accepted_decision_created: {const: false}
+      maturity_advanced: {const: false}
+      canonicalized: {const: false}
+  proposal_hash: {type: string, pattern: '^[0-9a-f]{64}$'}

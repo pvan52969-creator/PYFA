@@ -1,0 +1,46 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_M2_AUTHORITY_EVALUATION_BINDING_V1
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - binding_id
+  - source_snapshot_id
+  - source_snapshot_hash
+  - subject_candidate_id
+  - subject_candidate_version
+  - subject_candidate_hash
+  - base_candidate_version
+  - delta_id
+  - delta_hash
+  - shadow_execution_id
+  - repository_binding_id
+  - repository_binding_hash
+  - lineage_steps
+  - binding_hash
+properties:
+  schema_version: {const: AIPE_M2_AUTHORITY_EVALUATION_BINDING_V1}
+  binding_id: {type: string, minLength: 1}
+  source_snapshot_id: {type: string, minLength: 1}
+  source_snapshot_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  subject_candidate_id: {type: string, minLength: 1}
+  subject_candidate_version: {type: integer, minimum: 1}
+  subject_candidate_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  base_candidate_version: {type: integer, minimum: 1}
+  delta_id: {type: string, minLength: 1}
+  delta_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  shadow_execution_id: {type: string, minLength: 1}
+  repository_binding_id: {type: string, minLength: 1}
+  repository_binding_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  lineage_steps:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [candidate_version, candidate_hash, lineage, receipt]
+      properties:
+        candidate_version: {type: integer, minimum: 2}
+        candidate_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+        lineage: {type: object}
+        receipt: {type: object}
+  binding_hash: {type: string, pattern: '^[a-f0-9]{64}$'}

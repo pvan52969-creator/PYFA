@@ -1,0 +1,30 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HUMAN_CRITICAL_PAGE_SUMMARY_V2
+type: object
+additionalProperties: false
+required: [schema_version, aggregate_ref, page_ref, human_name, primary_roles, page_purpose, primary_task, business_objects, query_filter_summary, key_information_groups, page_information_group_refs, information_source_applicability, contextual_action_summaries, operation_result_summaries, data_scope_summary, role_data_scope_summaries, interaction_carriers, important_restrictions, related_lifecycle_families, source_refs, traceability, component_applicability]
+properties:
+  schema_version: {const: AIPE_HUMAN_CRITICAL_PAGE_SUMMARY_V2}
+  aggregate_ref: {type: string, minLength: 1}
+  page_ref: {type: string, minLength: 1}
+  human_name: {type: string, minLength: 1}
+  primary_roles: {type: array, minItems: 1, uniqueItems: true, items: {type: string}}
+  page_purpose: {type: string, minLength: 1}
+  primary_task: {type: string, minLength: 1}
+  business_objects: {type: array, items: {type: string}}
+  query_filter_summary: {type: string}
+  key_information_groups: {type: array}
+  page_information_group_refs: {type: array, uniqueItems: true, items: {type: string}}
+  information_source_applicability: {type: object}
+  contextual_action_summaries: {type: array}
+  operation_result_summaries: {type: array}
+  data_scope_summary: {type: string, minLength: 1}
+  role_data_scope_summaries: {type: array}
+  interaction_carriers: {type: array, items: {type: string}}
+  important_restrictions: {type: array, minItems: 1, items: {type: string}}
+  related_lifecycle_families: {type: array}
+  source_refs: {type: array, items: {type: string}}
+  traceability: {type: array}
+  component_applicability:
+    type: object
+    additionalProperties: {enum: [REQUIRED, OPTIONAL, NOT_APPLICABLE]}

@@ -1,0 +1,17 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_EFFECT_SEMANTIC_V2
+type: object
+required: [schema_version, action_ref, semantic_kind, primary_effect_semantic, business_state_effect, authority_refs, status]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_EFFECT_SEMANTIC_V2}
+  action_ref: {type: string, minLength: 1}
+  semantic_kind: {type: string}
+  primary_effect_semantic:
+    enum: [NO_BUSINESS_MUTATION, READ_RESULT, QUERY_RESULT, ANALYTIC_RESULT, EXPORT_RESULT, NAVIGATION_RESULT, BUSINESS_STATE_TRANSITION, STATE_PRESERVING_FIELD_MUTATION, RELATIONSHIP_MUTATION, CONFIGURATION_CHANGE, REVIEW_DECISION, DATA_IMPORT_MUTATION, CREATE_OBJECT, DELETE_OBJECT, SESSION_AUTH_FLOW, SYSTEM_SIDE_EFFECT, COMPOSITE_EFFECT, UNRESOLVED]
+  effect_components: {type: array, items: {type: string}, uniqueItems: true}
+  business_state_effect:
+    enum: [NO_BUSINESS_STATE_EFFECT, TRUE_BUSINESS_STATE_TRANSITION, STATE_PRESERVING_COMMAND, FORM_FLOW_STATE, SESSION_FLOW_STATE, PARENT_OBJECT_STATE_EFFECT, UNRESOLVED]
+  system_side_effects: {type: array, items: {type: string}, uniqueItems: true}
+  authority_refs: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  status: {enum: [CORRECT, DEFECT, UNRESOLVED]}
+additionalProperties: true

@@ -1,0 +1,14 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_SOURCE_STATEMENT_CLASSIFICATION_V1
+type: object
+required: [schema_version, action_ref, source_statement, source_statement_kind, source_refs, status]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_SOURCE_STATEMENT_CLASSIFICATION_V1}
+  action_ref: {type: string, minLength: 1}
+  source_statement: {type: string, minLength: 1}
+  source_statement_kind:
+    enum: [EXECUTABLE_BUSINESS_ACTION, BUSINESS_RULE, PROCESS_DESCRIPTION, DISPLAY_REQUIREMENT, FIELD_REQUIREMENT, FIELD_CONSTRAINT, MIXED_EXECUTABLE_AND_FIELD_CONSTRAINT, RESULT_STATEMENT, DATA_REQUIREMENT, CAPABILITY_STATEMENT, PERMISSION_STATEMENT, RELATIONSHIP_RULE, GENERIC_OPERATION_FRAGMENT, COMPOSITE_REQUIREMENT, UNKNOWN]
+  source_refs: {type: array, items: {type: string}, uniqueItems: true}
+  classification_basis: {type: string}
+  status: {enum: [CLASSIFIED, UNRESOLVED]}
+additionalProperties: true

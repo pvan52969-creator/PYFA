@@ -1,0 +1,55 @@
+schema_version: AIPE_LEGACY_STATE_ALIAS_REGISTRY_V1
+source_registry: AIPE-Quick-vNext-M1-Node-Registry-Current.yaml
+expected_state_count: 48
+expected_compatibility_alias_count: 1
+aliases:
+  - {legacy_state: QUICK_INTAKE, canonical_node: QUICK_CONTEXT_INTAKE, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_MODE_FIT_ASSESSMENT, canonical_node: QUICK_PROFILE_FIT, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_PRODUCT_DEFINITION, canonical_node: PRODUCT_DEFINITION_CONVERGENCE, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_SCOPE_FEATURE_BASELINE, canonical_node: PRODUCT_SCOPE_TRACE, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_SCOPE_ACCEPTANCE, canonical_node: PRODUCT_SCOPE_ACCEPTANCE, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_PAGE_CONTRACT_PLANNING, canonical_node: PAGE_CONTRACT_PLANNING, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_RUN_BUNDLE_PLANNING, canonical_node: PROTOTYPE_EXECUTION_PLANNING, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_RUN_BUNDLE_PLAN_ACCEPTANCE, canonical_node: PROTOTYPE_EXECUTION_PLANNING, disposition: LEGACY_ROUTING_ONLY}
+  - {legacy_state: QUICK_BUNDLE_CONTRACT_GENERATION, canonical_node: BUNDLE_CONTRACT_PREPARATION, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_PROMPT_GENERATION_PREFLIGHT, canonical_node: EXTERNAL_PROMPT_PREFLIGHT, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_OPENDESIGN_PROMPT_GENERATION, canonical_node: EXTERNAL_EXECUTION_REQUEST, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_PROTOTYPE_INTAKE, canonical_node: EXTERNAL_ARTIFACT_INTAKE, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_PROTOTYPE_ALIGNMENT_REVIEW, canonical_node: PROTOTYPE_ALIGNMENT, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_BUNDLE_RECONCILIATION, canonical_node: BUNDLE_RECONCILIATION, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_PROTOTYPE_MODIFICATION, canonical_node: TARGETED_PROTOTYPE_REPAIR, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_PROTOTYPE_BASELINE_ACCEPTANCE, canonical_node: FULL_PRODUCT_BASELINE_ACCEPTANCE, disposition: COMPATIBILITY_ONLY}
+  - {legacy_state: DESIGN_BASELINE_RESOLUTION, canonical_node: DESIGN_BASELINE_RESOLUTION, disposition: DIRECT_ALIAS}
+  - {legacy_state: DESIGN_BASELINE_ACCEPTANCE, canonical_node: DESIGN_CALIBRATION_ACCEPTANCE, disposition: DIRECT_ALIAS}
+  - {legacy_state: GOAL_PROTOTYPE_PLANNING, canonical_node: GOAL_PROTOTYPE_PLANNING, disposition: DIRECT_ALIAS}
+  - {legacy_state: PAGE_GOAL_PREPARE, canonical_node: PAGE_GOAL_PREPARE, disposition: DIRECT_ALIAS}
+  - {legacy_state: PAGE_CANONICAL_PREFLIGHT, canonical_node: PAGE_CANONICAL_PREFLIGHT, disposition: DIRECT_ALIAS}
+  - {legacy_state: PAGE_IMPLEMENTATION_PLAN, canonical_node: PAGE_IMPLEMENTATION_PLAN, disposition: DIRECT_ALIAS}
+  - {legacy_state: PAGE_PROTOTYPE_IMPLEMENTATION, canonical_node: PAGE_PROTOTYPE_IMPLEMENTATION, disposition: DIRECT_ALIAS}
+  - {legacy_state: STATIC_VALIDATION, canonical_node: STATIC_VALIDATION, disposition: DIRECT_ALIAS}
+  - {legacy_state: BROWSER_VALIDATION, canonical_node: BROWSER_VALIDATION, disposition: DIRECT_ALIAS}
+  - {legacy_state: RESPONSIVE_VALIDATION, canonical_node: RESPONSIVE_VALIDATION, disposition: DIRECT_ALIAS}
+  - {legacy_state: PAGE_ALIGNMENT_REVIEW, canonical_node: PAGE_ALIGNMENT_REVIEW, disposition: DIRECT_ALIAS}
+  - {legacy_state: PAGE_MODIFICATION_LOOP, canonical_node: PAGE_MODIFICATION_LOOP, disposition: DIRECT_ALIAS}
+  - {legacy_state: PROVISIONAL_PAGE_BASELINE, canonical_node: PROVISIONAL_PAGE_BASELINE, disposition: DIRECT_ALIAS}
+  - {legacy_state: NEXT_PAGE_GOAL, canonical_node: NEXT_PAGE_GOAL, disposition: DIRECT_ALIAS}
+  - {legacy_state: DESIGN_ESCALATION_GATE, canonical_node: DESIGN_ESCALATION_GATE, disposition: DIRECT_ALIAS}
+  - {legacy_state: DESIGN_ESCALATION_PAGE_ACCEPTANCE, canonical_node: DESIGN_ESCALATION_ACCEPTANCE, disposition: DIRECT_ALIAS}
+  - {legacy_state: BUNDLE_REVIEW, canonical_node: BUNDLE_REVIEW, disposition: DIRECT_ALIAS}
+  - {legacy_state: CROSS_SURFACE_REVIEW, canonical_node: CROSS_APPLICATION_REVIEW, disposition: DIRECT_ALIAS}
+  - {legacy_state: FULL_PROTOTYPE_REVIEW, canonical_node: FULL_PROTOTYPE_REVIEW, disposition: DIRECT_ALIAS}
+  - {legacy_state: FULL_PROTOTYPE_REVIEW_RESULT, canonical_node: FULL_PRODUCT_BASELINE_ACCEPTANCE, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_PRD_PROJECTION_GENERATION, canonical_node: DELIVERY_PRD_PROJECTION, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_PRD_REVIEW, canonical_node: DELIVERY_PRD_RECONCILIATION, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_PRD_BASELINE_ACCEPTANCE, canonical_node: DELIVERY_PRD_BASELINE_MATERIALIZATION, disposition: LEGACY_ROUTING_ONLY}
+  - {legacy_state: QUICK_ENGINEERING_PREFLIGHT, canonical_node: DELIVERY_ENGINEERING_READINESS, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_ENGINEERING_BASELINE_REVIEW, canonical_node: DELIVERY_ENGINEERING_BASELINE_PREPARE, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_ENGINEERING_BASELINE_ACCEPTANCE, canonical_node: DELIVERY_ENGINEERING_BASELINE_FINALIZE, disposition: DIRECT_ALIAS}
+  - {legacy_state: HUMAN_AUTHORIZATION_QUICK_BUILD, canonical_node: DELIVERY_BUILD_AUTHORIZATION, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_CONSTRUCTION_ITERATION, canonical_node: DELIVERY_CONSTRUCTION, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_VERIFICATION, canonical_node: DELIVERY_BASELINE_VALIDATION, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_RELEASE_ACCEPTANCE, canonical_node: DELIVERY_RELEASE_ACCEPTANCE, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_DELIVERY_HANDOFF, canonical_node: DELIVERY_HANDOFF, disposition: DIRECT_ALIAS}
+  - {legacy_state: QUICK_COMPLETE, canonical_node: DELIVERY_COMPLETE, disposition: DIRECT_ALIAS}
+compatibility_aliases:
+  - {legacy_state: FULL_PROTOTYPE_ACCEPTANCE, canonical_node: FULL_PRODUCT_BASELINE_ACCEPTANCE, disposition: COMPATIBILITY_ONLY}

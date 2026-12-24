@@ -1,0 +1,25 @@
+schema_version: AIPE_HUMAN_GATE_REVIEW_SURFACE_POLICY_V1
+candidate_version: 0.1.0-candidate.25
+authority_boundary:
+  machine_truth: YAML_JSON_CANONICAL_BASELINE
+  markdown_role: HUMAN_READABLE_DERIVED_DECISION_DOCUMENT
+  reverse_projection: FORBIDDEN
+  source_gap_result: HUMAN_REVIEW_PROJECTION_SOURCE_GAP
+reading_order: [CURRENT_DECISION, MATERIAL_CHANGE, FULL_BASELINE, ROLE_PERMISSION_DATA_SCOPE, NAVIGATION_PAGE, CRITICAL_PAGE, FIELD_RESPONSIBILITY, BUSINESS_RULE, REVIEW_CHECKLIST, ACCEPT_AFTER_FLOW, HUMAN_DECISION_ENTRY, REFERENCES, MACHINE_SNAPSHOT]
+markdown:
+  language: zh-CN
+  machine_metadata_header: FORBIDDEN
+  reference_before_decision_entry: FORBIDDEN
+  structured_metadata_location: human-view.yaml
+coverage:
+  HG-Q2: [APPLICATION, HUMAN_FACING_ROLE, ROLE_PERMISSION, DATA_SCOPE, NAVIGATION, PAGE, CRITICAL_PAGE_DETAIL, LIFECYCLE_FAMILY, FIELD_RESPONSIBILITY]
+  required_ratio: 1.0
+actions:
+  flat_page_action_union: FORBIDDEN
+  record_projection: RESOLVED_VISIBLE_RECORD_ACTION_SET
+  incomplete_context: FAIL_CLOSED
+revision:
+  current_projection_change: NEXT_SEQUENTIAL_REVISION
+  previous_status: SUPERSEDED
+  new_status: OPEN
+  accept_during_regeneration: FORBIDDEN

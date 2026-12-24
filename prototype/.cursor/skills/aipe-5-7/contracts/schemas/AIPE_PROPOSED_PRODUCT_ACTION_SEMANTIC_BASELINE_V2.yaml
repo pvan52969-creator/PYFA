@@ -1,0 +1,23 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PROPOSED_PRODUCT_ACTION_SEMANTIC_BASELINE_V2
+type: object
+required: [schema_version, generated_from, items]
+properties:
+  schema_version: {const: AIPE_PROPOSED_PRODUCT_ACTION_SEMANTIC_BASELINE_V2}
+  generated_from: {type: array, items: {type: string}, minItems: 1, uniqueItems: true}
+  items:
+    type: array
+    items:
+      type: object
+      required: [action_ref, historical_lineage, executability, semantic_validity, promotion_disposition]
+      properties:
+        action_ref: {type: string, minLength: 1}
+        historical_lineage: {enum: [ACTIVE, SUPERSEDED]}
+        executability: {enum: [EXECUTABLE, NON_EXECUTABLE_REQUIREMENT, SOURCE_UNRESOLVED]}
+        semantic_validity: {enum: [VALID, REPAIRABLE, COMPOSITE_PARENT, INVALID, HUMAN_DECISION_REQUIRED]}
+        promotion_disposition:
+          enum: [KEEP_ACTIVE, KEEP_ACTIVE_WITH_REPAIR, PRESERVE_HISTORICAL_SUPERSESSION, RECLASSIFY_AS_NON_EXECUTABLE, DECOMPOSE_COMPOSITE_PARENT, SUPERSEDE_EXACT_DUPLICATE, SUPERSEDE_SEMANTIC_ALIAS, HUMAN_DECISION_REQUIRED, SOURCE_AUTHORITY_REQUIRED]
+        preservation_target: {type: [string, 'null']}
+        blocking: {type: boolean}
+      additionalProperties: true
+additionalProperties: true

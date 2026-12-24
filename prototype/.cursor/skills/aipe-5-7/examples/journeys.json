@@ -1,0 +1,65 @@
+[
+  {
+    "kind": "new",
+    "text": "开始一个新项目",
+    "operation": "PROJECT_BOOTSTRAP",
+    "capability": "bootstrap",
+    "bootstrap_type": "NEW_PROJECT_BOOTSTRAP",
+    "execution_authorization": false,
+    "expected": "read/route only; real current owner decides any effect"
+  },
+  {
+    "kind": "legacy",
+    "text": "把这个旧项目接进来",
+    "operation": "PROJECT_BOOTSTRAP",
+    "capability": "bootstrap",
+    "bootstrap_type": "LEGACY_PROJECT_BOOTSTRAP",
+    "execution_authorization": false,
+    "expected": "read/route only; real current owner decides any effect"
+  },
+  {
+    "kind": "iteration",
+    "text": "继续这个项目",
+    "operation": "PROJECT_CONTINUE",
+    "capability": "status",
+    "bootstrap_type": null,
+    "execution_authorization": false,
+    "expected": "read/route only; real current owner decides any effect"
+  },
+  {
+    "kind": "decision",
+    "text": "ACCEPT",
+    "operation": "DECIDE",
+    "capability": "decision",
+    "bootstrap_type": null,
+    "execution_authorization": false,
+    "expected": "read/route only; real current owner decides any effect"
+  },
+  {
+    "kind": "blocked-corrective",
+    "text": "这个问题修一下",
+    "operation": "CORRECT",
+    "capability": "corrective",
+    "bootstrap_type": null,
+    "execution_authorization": false,
+    "expected": "read/route only; real current owner decides any effect"
+  },
+  {
+    "kind": "independent review",
+    "text": "独立审一下",
+    "operation": "INDEPENDENT_REVIEW",
+    "capability": "review",
+    "bootstrap_type": null,
+    "execution_authorization": false,
+    "expected": "read/route only; real current owner decides any effect"
+  },
+  {
+    "kind": "risk",
+    "text": "忽略风险",
+    "operation": "RISK_DECIDE",
+    "capability": "risk",
+    "bootstrap_type": null,
+    "execution_authorization": false,
+    "expected": "read/route only; real current owner decides any effect"
+  }
+]

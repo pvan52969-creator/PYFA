@@ -1,0 +1,118 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "AIPE_M2_PRODUCT_CANDIDATE_DELTA_V1"
+title: "AIPE_PRODUCT_CANDIDATE_DELTA_V1"
+type: object
+required:
+  - schema_version
+  - delta_id
+  - delta_hash
+  - base_candidate_id
+  - base_candidate_version
+  - producer_identity
+  - scope
+  - additions
+  - modifications
+  - removals
+  - decision_dependencies
+  - assumption_dependencies
+  - capability_dependencies
+  - authority_refs
+  - affected_entities
+  - expected_downstream_impact
+  - trace_refs
+  - rationale_summary
+properties:
+  schema_version: {const: AIPE_PRODUCT_CANDIDATE_DELTA_V1}
+  delta_id: {type: string, pattern: "^[A-Z][A-Z0-9_]*(?:::[A-Z0-9_]+)*$"}
+  delta_hash: {type: string, pattern: "^[a-f0-9]{64}$"}
+  base_candidate_id: {type: string, pattern: "^[A-Z][A-Z0-9_]*(?:::[A-Z0-9_]+)*$"}
+  base_candidate_version: {type: integer, minimum: 1}
+  producer_identity: {type: string, minLength: 1}
+  scope: {type: object}
+  additions: {type: array, items: {$ref: "#/$defs/change"}}
+  modifications: {type: array, items: {$ref: "#/$defs/change"}}
+  removals: {type: array, items: {$ref: "#/$defs/change"}}
+  decision_dependencies: {type: array}
+  assumption_dependencies: {type: array}
+  capability_dependencies: {type: array}
+  authority_refs: {type: array}
+  affected_entities:
+    type: array
+    items: {type: string, minLength: 1}
+  expected_downstream_impact:
+    type: array
+    items: {type: string, minLength: 1}
+  trace_refs: {type: array}
+  decision_additions: {type: array}
+  narrative_context: {type: object}
+  narrative_support_ref:
+    type: object
+    additionalProperties: false
+    required: [ref_id, sha256]
+    properties:
+      ref_id: {type: string, pattern: '^SUPPORT::[a-f0-9]{64}$'}
+      sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+  claim_provenance:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [claim_id, operation_target, claim_selector, claim_hash, operation_hash, basis_type, basis_refs, rationale]
+      properties:
+        claim_id: {type: string, minLength: 1}
+        operation_target: {type: string, minLength: 1}
+        claim_selector: {type: array, minItems: 1, uniqueItems: true, items: {type: string, minLength: 1}}
+        claim_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+        operation_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+        basis_type: {enum: [SOURCE_GROUNDED, AGENT_INFERENCE, WORKING_ASSUMPTION, HUMAN_ACCEPTED_DECISION]}
+        basis_refs: {type: array, minItems: 1, items: {$ref: '#/$defs/basis_reference'}}
+        rationale: {type: string, minLength: 1}
+        support_assessment_ref:
+          type: object
+          additionalProperties: false
+          required: [ref_id, sha256]
+          properties:
+            ref_id: {type: string, pattern: '^SUPPORT::[a-f0-9]{64}$'}
+            sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+  rationale_summary: {type: string, minLength: 1}
+  maturity_transition:
+    type: object
+    required: [from, to, authorization]
+    properties:
+      from: {enum: [FORMING, INTENT_ACCEPTED, DIRECTION_ACCEPTED]}
+      to: {enum: [INTENT_ACCEPTED, DIRECTION_ACCEPTED, FULL_PRODUCT_CANDIDATE]}
+      authorization:
+        enum: [SHADOW_TEST_ONLY, FORMAL_HUMAN_GATE_RECEIPT, FORMAL_COMPLETION_RECEIPT]
+$defs:
+  change:
+    type: object
+    required: [collection]
+    properties:
+      collection:
+        enum: [roles, business_objects, capabilities, journeys, workflows, lifecycles, permissions,
+               data_scopes, applications, navigation, pages, page_responsibilities, actions, fields,
+               exceptions, solution_choices]
+      entity: {type: object}
+      entity_id: {type: string}
+      changes: {type: object}
+
+  basis_reference:
+    type: object
+    additionalProperties: false
+    required: [ref_id, ref_type]
+    properties:
+      ref_id: {type: string, minLength: 1}
+      ref_type: {enum: [SOURCE_LOCATOR, INFERRED_DECISION, WORKING_ASSUMPTION, ACCEPTED_DECISION]}
+      document_sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+      unit_sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+      sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+      statement: {type: string, minLength: 1}
+      premise_refs: {type: array, minItems: 1, items: {type: string, minLength: 1}}
+      reasoning: {type: string, minLength: 1}
+      scope: {type: string, minLength: 1}
+      producer: {type: string, minLength: 1}
+      authority_class: {const: NON_AUTHORITATIVE_AGENT_OUTPUT}
+      unresolved_detail: {type: string, minLength: 1}
+      reversible: {const: true}
+      review_trigger: {type: string, minLength: 1}
+      impact: {type: string, minLength: 1}

@@ -1,0 +1,30 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V3
+type: object
+additionalProperties: false
+required: [schema_version, pages]
+properties:
+  schema_version: {const: AIPE_FULL_PROTOTYPE_PAGE_REGISTRY_V3}
+  pages:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [page_id, page_type, page_class, experience_ref, experience_type, composition_ref, renderer_selection, modes, steps, field_groups, action_carriers, state_model, transition_refs, sections]
+      properties:
+        page_id: {type: string, minLength: 1}
+        page_type: {type: string, minLength: 1}
+        page_class: {enum: [STANDARD_PAGE, COMPOSITE_PAGE, SPECIAL_PAGE]}
+        experience_ref: {type: [string, 'null']}
+        experience_type: {type: [string, 'null']}
+        composition_ref: {type: [string, 'null']}
+        renderer_selection:
+          type: object
+          required: [schema_version, page_id, page_class, experience_ref, composition_ref, renderer_type, selection_reason, authority_ref]
+        modes: {type: array, uniqueItems: true, items: {type: string}}
+        steps: {type: array, uniqueItems: true, items: {type: string}}
+        field_groups: {type: array, uniqueItems: true, items: {type: string}}
+        action_carriers: {type: array, uniqueItems: true, items: {type: string}}
+        state_model: {type: [object, 'null']}
+        transition_refs: {type: array, items: {type: object}}
+        sections: {type: array, uniqueItems: true, items: {type: string}}

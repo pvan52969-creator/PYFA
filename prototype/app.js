@@ -23224,6 +23224,7 @@ function renderSchedulingPlanTableHeader() {
   const head = document.getElementById('scheduling-plan-table-head');
   if (!head) return;
   const lk = 'schedulingPlan';
+  // 原：教室偏好表头 { center: true, extraClass: 'col-classroom-pref' } — 长文案改为靠左，与单元格对齐
   head.innerHTML = `
     ${renderListSortTh(lk, '开课学期', 'termDisplay', { center: true, extraClass: 'col-term' })}
     ${renderListSortTh(lk, '开课模块', 'offeringModule', { center: true, extraClass: 'col-module' })}
@@ -23238,7 +23239,7 @@ function renderSchedulingPlanTableHeader() {
     ${renderListSortTh(lk, '教师', 'teachers', { center: true, extraClass: 'col-teacher' })}
     ${renderListSortTh(lk, '同时授课', 'simultaneous', { center: true, extraClass: 'col-simul' })}
     ${renderListSortTh(lk, '场地类型', 'classroomAttribute', { center: true, extraClass: 'col-classroom-attr' })}
-    ${renderListSortTh(lk, '教室偏好', 'classroomPreferences', { center: true, extraClass: 'col-classroom-pref' })}
+    ${renderListSortTh(lk, '教室偏好', 'classroomPreferences', { extraClass: 'col-classroom-pref' })}
   `;
 }
 
@@ -23272,7 +23273,8 @@ function renderSchedulingPlanPage() {
         <td class="col-center col-teacher">${row.teachersHtml}</td>
         <td class="col-center col-simul">${row.simultaneousHtml}</td>
         <td class="col-center col-classroom-attr">${row.classroomAttributeHtml}</td>
-        <td class="col-center col-classroom-pref">${row.classroomPreferencesHtml}</td>
+        <!-- 原：col-center col-classroom-pref — 教室偏好改为靠左，不再居中 -->
+        <td class="col-classroom-pref">${row.classroomPreferencesHtml}</td>
       </tr>`).join('')
     : `<tr><td colspan="${colCount}" class="text-muted" style="text-align:center;padding:24px">暂无符合条件的排课计划数据（须任务安排已生效）</td></tr>`;
   renderListPagination('scheduling-plan-pagination', 'schedulingPlan', paged.total);
@@ -42792,7 +42794,8 @@ function syncMajorOfferingEditDrawerReadOnly(sec) {
     if (rosterCapacityEdit) titleEl.textContent = '调整课程名额';
     else if (majorOfferingEditViewOnly) titleEl.textContent = '查看课程信息';
     else if (fullyLocked) titleEl.textContent = '查看教学任务';
-    else if (classroomOnly) titleEl.textContent = '修改教室信息';
+    // 原：else if (classroomOnly) titleEl.textContent = '修改教室信息'; — 产品要求抽屉标题改为「课程信息」
+    else if (classroomOnly) titleEl.textContent = '课程信息';
     else if (majorOfferingEditFromTaskSetup) titleEl.textContent = '开课前期设置';
     else if (majorOfferingEditFromRoster) titleEl.textContent = '课程信息';
     else titleEl.textContent = '修改教学任务';

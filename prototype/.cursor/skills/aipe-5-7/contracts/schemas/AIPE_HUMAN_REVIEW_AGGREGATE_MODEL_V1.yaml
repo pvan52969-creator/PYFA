@@ -1,0 +1,40 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HUMAN_REVIEW_AGGREGATE_MODEL_V1
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - application_summaries
+  - role_capability_summaries
+  - navigation_page_inventory
+  - critical_page_summaries
+  - page_information_groups
+  - field_responsibility_groups
+  - lifecycle_family_summaries
+  - contextual_action_summaries
+  - review_checklist
+  - references
+  - machine_validation_snapshot
+  - coverage_mapping
+  - conflicts
+properties:
+  schema_version: {const: AIPE_HUMAN_REVIEW_AGGREGATE_MODEL_V1}
+  application_summaries: {type: array}
+  role_capability_summaries: {type: array}
+  navigation_page_inventory: {type: array}
+  critical_page_summaries: {type: array}
+  page_information_groups: {type: array}
+  field_responsibility_groups: {type: array}
+  lifecycle_family_summaries: {type: array}
+  contextual_action_summaries: {type: array}
+  data_scope_summaries: {type: array}
+  cross_application_responsibilities: {type: array}
+  review_checklist: {type: array, items: {type: string}}
+  references: {type: array}
+  machine_validation_snapshot: {type: object}
+  coverage_mapping: {type: array}
+  conflicts: {type: array}
+  raw_counts: {type: object}
+  aggregate_counts: {type: object}
+  active_action_refs: {type: array, items: {type: string}}
+  superseded_action_refs: {type: array, items: {type: string}}

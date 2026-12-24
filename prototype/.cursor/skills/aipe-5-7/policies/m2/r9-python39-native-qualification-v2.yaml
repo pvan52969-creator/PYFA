@@ -1,0 +1,34 @@
+schema_version: AIPE_M2_R9_PRODUCTION_RUNTIME_NATIVE_QUALIFICATION_V2
+qualification_kind: PRE_ACCEPTANCE_INSTALLABILITY
+formal_product_gate: false
+required_before_status: READY_FOR_INSTALL_ACTIVATION
+trusted_lifecycle:
+  finalizer_invokes_qualifier_directly: true
+  caller_receipt_path_supported: false
+  caller_receipt_json_supported: false
+  persisted_receipt_is_evidence_not_trust_input: true
+production_runtime:
+  configured_executable: /usr/local/opt/python@3.9/bin/python3.9
+  exact_version_info: [3, 9, 6]
+  implementation: CPython
+  executable_realpath_exact_binding: true
+  executable_binary_sha256_binding: true
+target_binding:
+  executable_file_count_exact: true
+  executable_tree_hash_exact: true
+  relocated_tree_identity_exact: true
+  qualifier_runner_identity_exact: true
+  qualification_profile_identity_exact: true
+  module_provenance_exact: true
+manipulation_flags_required_false:
+  compatibility_shim_used: false
+  monkey_patch_used: false
+  source_rewrite_used: false
+  patched_copy_used: false
+  import_hook_used: false
+  sitecustomize_compatibility_used: false
+  development_source_used: false
+activation_readiness:
+  production_runtime_native_compatibility: REQUIRED_PASS
+  derive_from_validated_runtime_owned_receipt: true
+  fail_closed_on_missing_or_mismatch: true

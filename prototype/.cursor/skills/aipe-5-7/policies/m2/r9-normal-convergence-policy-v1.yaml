@@ -1,0 +1,21 @@
+schema_version: AIPE_M2_R9_NORMAL_CONVERGENCE_POLICY_V1
+convergence_modes: [QUICK, NORMAL]
+assurance_profile_is_separate: true
+formal_gates: [HG-Q1, HG-Q2, HG-Q3, HG-D1, HG-D2]
+normal:
+  product_lead: HUMAN
+  agent_role: ASSISTANCE_ONLY
+  human_batch_adoption: true
+  agent_proposal_auto_commit: false
+  agent_may_create_accepted_decision: false
+  unadopted_proposal_product_effect: NONE
+  shared_candidate_contract: AIPE_PRODUCT_CANDIDATE_V1
+  shared_gate_packet_contract: AIPE_M2_GATE_REVIEW_PACKET_V1
+  shared_q3: true
+  shared_delivery: true
+forbidden_product_sources:
+  - M1_EXPECTED_PAGE_SET
+  - M1_EXPECTED_ACTION_SET
+  - M1_PLACEMENT
+  - M1_PROTOTYPE_AUTHORITY
+activation_state: NOT_ACTIVE

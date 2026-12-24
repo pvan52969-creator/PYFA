@@ -1,0 +1,86 @@
+schema_version: AIPE_EXPERT_REVIEW_TRANSACTION_REMEDIATION_POLICY_V1
+revision: CORRECTIVE_5_REFERENCE_GRAPH_CLOSURE_AND_VALIDATOR_COVERAGE
+stage: STAGE_A_DARK_ONLY
+scope:
+  transaction_families: [TXN-PROJECT-EXPERT-ASSIGNMENT, TXN-PROJECT-EXPERT-SCORING]
+  real_canary: READ_ONLY
+schema_first:
+  required_inputs: [ACTUAL_GOVERNED_SCHEMA, KNOWN_GOOD_PASSING_INSTANCE, CONFIRMED_BUSINESS_SEMANTIC]
+  promotion_contract_classification: CANONICAL_CONTRACT_VALID_ONLY
+  generic_dictionary_as_contract: FORBIDDEN
+canonical_contracts:
+  product: AIPE_FEATURE_ACTION_MODEL_V2
+  field_write_authority: AIPE_FIELD_WRITE_AUTHORITY_CONTRACT_V1
+  page_field_usage: AIPE_PAGE_FIELD_USAGE_CONTRACT_V1
+  candidate21_execution_path: AIPE_ACTION_EXECUTION_PATH_CONTRACT_V1
+  candidate21_page_task: AIPE_PAGE_TASK_EXECUTABILITY_CONTRACT_V1
+  candidate22_target_scope: AIPE_ACTION_TARGET_SCOPE_CONTRACT_V1
+  candidate22_trigger_context: AIPE_ACTION_TRIGGER_CONTEXT_CONTRACT_V1
+  candidate22_placement: AIPE_ACTION_PLACEMENT_CONTRACT_V1
+  candidate23_applicability: AIPE_RECORD_ACTION_APPLICABILITY_CONTRACT_V1
+  candidate30_page_binding: AIPE_PAGE_ACTION_BINDING_AUDIT_RECORD_V1
+  page_form_projection: AIPE_PAGE_EXPERIENCE_CONTRACT_SET_V1#form_projections.item
+reference_graph:
+  roots: DYNAMIC_STAGE_B_PROMOTION_TARGETS
+  discovery: RECURSIVE_SCHEMA_SEMANTIC_REFERENCE_FIELDS
+  target_resolution: EXACT_TYPED_REGISTRY_ONLY
+  lifecycle: ACTIVE_ONLY
+  context: APPLICATION_PAGE_ACTION_WHERE_APPLICABLE
+  fallback: FORBIDDEN
+  unresolved_alias: FAIL_CLOSED
+  cycle_handling: VISITED_NODE_GRAPH_WITH_INVALID_CYCLE_REJECTION
+  validator_coverage: 100_PERCENT_OF_RECURSIVE_AUTHORITY_BEARING_REFS
+  direct_stage_b_promotability:
+    additional_reference_resolution: 0
+    additional_reference_repair: 0
+    additional_materialization: 0
+    additional_schema_translation: 0
+assignment:
+  action_ref: ACT-F-PROJECT-01-03-ACTION
+  application_ref: APP-MANAGEMENT-UI
+  page_ref: PG-ADMIN-PROJECT-APPLICATION
+  actor_roles: [COLLEGE_ADMIN, SCHOOL_BUSINESS_ADMIN]
+  atomic_components: [EXPERT_POOL, REVIEWER_SELECTION]
+scoring:
+  action_ref: ACT-F-PROJECT-04-05-ACTION
+  application_ref: APP-STUDENT-SERVICE-UI
+  page_ref: PG-PORTAL-PROJECT-EXPERT
+  role_refs: [REVIEW_EXPERT]
+  dynamic_field_semantic_roles: [SCORE, COMMENT]
+  field_write_authority:
+    role_refs: [REVIEW_EXPERT]
+    page_refs: [PG-PORTAL-PROJECT-EXPERT]
+    write_mode: EDIT_BEFORE_SUBMIT
+    applicable_states: [DRAFT_OR_RETURNED]
+  page_field_usage:
+    usage_roles: [FORM]
+    information_categories: [FORM_INPUT]
+    required_for_task: true
+    priority: PRIMARY
+  submission_boundary:
+    kind: SCORE_AND_COMMENT_ONE_COMPLETE_REVIEW_TRANSACTION
+    independent_product_actions: 0
+    persistent_draft_capability: false
+    partial_submission_allowed: false
+    post_submit_edit_allowed: false
+semantic_support:
+  upstream_changes_mark_stale: true
+  population: DYNAMICALLY_DISCOVER
+  regeneration_mode: FULL_GOVERNED_BASELINE
+  authority_safe_revalidation: 100_PERCENT
+  downstream_consumption: AFTER_FULL_PASS_ONLY
+future_stage_b_order:
+- PRODUCT_ASSIGNMENT_ACTOR
+- PRODUCT_SCORING_INPUTS
+- FIELD_WRITE_AUTHORITY
+- PAGE_FIELD_USAGE
+- PAGE_TASK_AND_CARRIER
+- MARK_SEMANTIC_SUPPORT_STALE
+- FULL_GOVERNED_SEMANTIC_SUPPORT_REGENERATION
+- FULL_AUTHORITY_SAFE_REVALIDATION
+- CANDIDATE21
+- CANDIDATE22
+- CANDIDATE23
+- CANDIDATE30
+- CANDIDATE31_READINESS_CHECK
+protected: [REAL_CANARY, HUMAN_VIEW, HG_Q2, RUNTIME, PROTOTYPE, CANDIDATE31, FORMAL_INSTALL]

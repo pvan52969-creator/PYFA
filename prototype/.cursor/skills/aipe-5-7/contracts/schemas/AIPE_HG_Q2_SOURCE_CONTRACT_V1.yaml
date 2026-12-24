@@ -1,0 +1,10 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HG_Q2_SOURCE_CONTRACT_V1
+type: object
+required: [schema_version, applications, product_roles, pages]
+properties:
+  schema_version: {const: AIPE_HG_Q2_SOURCE_CONTRACT_V1}
+  applications: {}
+  product_roles: {}
+  pages: {}
+additionalProperties: true

@@ -1,0 +1,13 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_SECURITY_FINDING_VALIDATION_V1
+title: AIPE_SECURITY_FINDING_VALIDATION_V1
+type: object
+additionalProperties: false
+required: [schema_version, finding_id, result, validated_at, evidence_refs]
+properties:
+  schema_version: {const: AIPE_SECURITY_FINDING_VALIDATION_V1}
+  finding_id: {type: string, minLength: 1}
+  result: {type: string, enum: [VALID, INVALID, NEEDS_MORE_EVIDENCE]}
+  validated_at: {type: string, format: date-time}
+  evidence_refs: {type: array, minItems: 1, items: {type: string}}
+  rationale: {type: string}

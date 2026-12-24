@@ -1,0 +1,12 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_CARRIER_RENDERER_SELECTION_CONTRACT_V1
+type: object
+additionalProperties: false
+required: [schema_version, carrier_ref, carrier_type, renderer_type, variant_strategy, authority_ref]
+properties:
+  schema_version: {const: AIPE_CARRIER_RENDERER_SELECTION_CONTRACT_V1}
+  carrier_ref: {type: string, minLength: 1}
+  carrier_type: {enum: [MODAL, DRAWER, CONFIRMATION, INLINE_PANEL, POPOVER, FULL_PAGE_HANDOFF]}
+  renderer_type: {enum: [MODAL_RENDERER, DRAWER_RENDERER, CONFIRMATION_RENDERER, INLINE_PANEL_RENDERER, POPOVER_RENDERER, FULL_PAGE_HANDOFF_RENDERER]}
+  variant_strategy: {const: TRIGGER_ACTION_THEN_CONDITION}
+  authority_ref: {type: string, minLength: 1}

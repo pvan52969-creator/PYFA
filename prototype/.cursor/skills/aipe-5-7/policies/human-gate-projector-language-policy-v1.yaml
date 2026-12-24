@@ -1,0 +1,20 @@
+schema_version: AIPE_HUMAN_GATE_PROJECTOR_LANGUAGE_POLICY_V1
+candidate_version: 0.1.0-candidate.26
+architecture:
+  flow: [CANONICAL_MACHINE_TRUTH, CANONICAL_SOURCE_REGISTRY, GATE_SOURCE_CONTRACT, GATE_PROJECTOR, HUMAN_REVIEW_MODEL, HUMAN_LANGUAGE_PROJECTION, HUMAN_SURFACE]
+  reverse_projection: FORBIDDEN
+applications: {cardinality: 0..N, fixed_names: FORBIDDEN, display_name: CANONICAL_HUMAN_NAME}
+roles: {cardinality: 0..N, machine_roles_in_human_matrix: FORBIDDEN}
+pages: {cardinality: 0..N, identity: application_ref::page_ref, pathname_identity: FORBIDDEN}
+language:
+  default_locale: zh-CN
+  machine_enum_translation: PROJECTION_ONLY
+  phrase_catalog_required: true
+  machine_reason_as_human_summary: FORBIDDEN
+surfaces: [HUMAN_VIEW, DECISION_CARD, DECISION_QUESTION, DECISION_PACKAGE, REVIEW_CHECKLIST, WAITING, BLOCKER, STAGE_SUMMARY, DECISION_EXPLANATION]
+references: {placement: AFTER_DECISION_ENTRY, framework_controlled: true}
+source_gap: {code: HUMAN_REVIEW_PROJECTION_SOURCE_GAP, inference: FORBIDDEN}
+state_model:
+  package: IMMUTABLE_PROVENANCE
+  installation: EXTERNAL_RECEIPT
+  host_runtime: LOADED_VERSION_AND_TREE_SHA

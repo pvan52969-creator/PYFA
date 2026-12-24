@@ -1,0 +1,57 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_HUMAN_GATE_V1
+title: AIPE_HUMAN_GATE_V1
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - gate_id
+  - gate_type
+  - reason
+  - resume_node
+  - interaction_contract
+  - status
+  - suspended_execution_id
+  - graph_id
+  - graph_version
+  - candidate_hashes
+  - allowed_decisions
+  - created_at
+  - revision
+  - card
+properties:
+  schema_version: {const: AIPE_HUMAN_GATE_V1}
+  gate_id: {type: string, minLength: 1}
+  gate_type: {type: string, enum: [CONTEXT, DECISION, ACCEPTANCE, AUTHORIZATION, CONDITIONAL]}
+  reason: {type: string, minLength: 1}
+  resume_node: {type: string, minLength: 1}
+  candidate_hash: {type: string, pattern: '^[a-f0-9]{64}$'}
+  interaction_contract: {type: string, enum: [CONTEXT_FORM, DECISION_CARD, ACCEPTANCE_CARD]}
+  status: {type: string, enum: [OPEN, CLOSED, SUPERSEDED]}
+  suspended_execution_id: {type: string, minLength: 1}
+  graph_id: {type: string, minLength: 1}
+  graph_version: {type: string, minLength: 1}
+  candidate_hashes:
+    type: object
+    additionalProperties: {type: string, pattern: '^[a-f0-9]{64}$'}
+  allowed_decisions:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items: {type: string, enum: [ACCEPT, ACCEPT_WITH_NOTES, RETURN_WITH_NOTES, REJECT, PROVIDE_INFORMATION, AUTHORIZE]}
+  created_at: {type: string, format: date-time}
+  closed_at: {type: string, format: date-time}
+  response_ref: {type: string, minLength: 1}
+  revision: {type: integer, minimum: 1}
+  card:
+    type: object
+    additionalProperties: false
+    required: [card_type, title, summary, required_action]
+    properties:
+      card_type: {type: string, enum: [CONTEXT_FORM, DECISION_CARD, ACCEPTANCE_CARD]}
+      title: {type: string, minLength: 1}
+      summary: {type: string, minLength: 1}
+      required_action: {type: string, minLength: 1}
+      fields: {type: array, items: {type: object}}
+      candidates: {type: array, items: {type: object}}
+      evidence_refs: {type: array, items: {type: string}}

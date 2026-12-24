@@ -1,0 +1,19 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_PRODUCT_ACTION_LIFECYCLE_CLASSIFICATION_V1
+type: object
+additionalProperties: false
+required: [schema_version, action_ref, feature_ref, effect_types, state_dependency, transition_semantic_kind, business_object_refs, record_variant_scope, current_transition_refs, classification_reason, authority_refs, status]
+properties:
+  schema_version: {const: AIPE_PRODUCT_ACTION_LIFECYCLE_CLASSIFICATION_V1}
+  action_ref: {type: string, minLength: 1}
+  feature_ref: {type: string, minLength: 1}
+  effect_types: {type: array, minItems: 1, uniqueItems: true, items: {type: string}}
+  state_dependency: {enum: [STATE_INDEPENDENT, BUSINESS_RECORD_STATE_DEPENDENT, FORM_FLOW_STATE_DEPENDENT, SESSION_FLOW_STATE_DEPENDENT, PARENT_OBJECT_STATE_DEPENDENT, CONTEXT_PREDICATE_ONLY, UNRESOLVED]}
+  transition_semantic_kind: {enum: [TRUE_BUSINESS_STATE_TRANSITION, STATE_PRESERVING_COMMAND, STATE_INDEPENDENT_ACTION, FORM_FLOW_TRANSITION, SESSION_FLOW_TRANSITION, OUTCOME_ONLY, INVALID_PLACEHOLDER_TRANSITION, UNRESOLVED]}
+  business_object_refs: {type: array, minItems: 1, uniqueItems: true, items: {type: string}}
+  record_variant_scope: {type: object}
+  current_transition_refs: {type: array, uniqueItems: true, items: {type: string}}
+  classification_reason: {type: string, minLength: 1}
+  authority_refs: {type: array, items: {type: string}}
+  status: {enum: [VALID, NEEDS_NORMALIZATION, INVALID_TRANSITION_MODEL, UNRESOLVED]}
+

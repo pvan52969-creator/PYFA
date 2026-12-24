@@ -1,0 +1,36 @@
+schema_version: AIPE_M2_R3_QUICK_SHADOW_SYNTHESIS_POLICY_V1
+policy_id: AIPE_M2_R3_QUICK_SHADOW_SYNTHESIS
+policy_version: 1.0.0
+mode: SHADOW
+authority_level: NON_AUTHORITATIVE
+activation_state: NOT_ACTIVE
+execution:
+  profile: QUICK
+  leadership: AGENT_LED_HUMAN_STEERED
+  whole_product_first: true
+  max_guardrail_repair_rounds: 2
+  formal_gate_effect: NONE
+context:
+  global_jit_separated: true
+  provenance_required: true
+  default_exclusions:
+    - HISTORICAL_CANDIDATE_CORRECTIVES
+    - M1_EXPECTED_PAGE_ACTION_SET
+    - M1_EXPECTED_PLACEMENT
+    - M1_FIELD_PLACEMENT_TRUTH
+    - M1_HUMAN_VIEW
+    - VALIDATOR_INTERNALS
+pipeline:
+  - CONTEXT_ASSEMBLY
+  - WHOLE_PRODUCT_SKELETON
+  - SLICE_ELABORATION
+  - PROPOSED_DELTA_VALIDATION
+  - R2_MACHINE_GUARDRAIL
+  - R1_CANDIDATE_COMMITTER
+forbidden:
+  - DIRECT_CANDIDATE_WRITE_BY_PRODUCER
+  - M1_PRODUCT_GENERATOR_FALLBACK
+  - R4_CRITIC
+  - R5_HUMAN_PROJECTION
+  - R6_PROTOTYPE
+  - FORMAL_GATE_CREATION

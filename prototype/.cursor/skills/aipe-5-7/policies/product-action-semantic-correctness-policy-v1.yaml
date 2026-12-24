@@ -1,0 +1,84 @@
+schema_version: AIPE_PRODUCT_ACTION_SEMANTIC_CORRECTNESS_POLICY_V2
+version: 4
+authority_precedence: [HUMAN_DECISION_AUTHORITY, EXPLICIT_PRODUCT_REQUIREMENT, PRODUCT_BUSINESS_RULE, PRODUCT_LIFECYCLE, DERIVED_PAGE_WORDING, ACTION_LABEL, HUMAN_VIEW_WORDING]
+coverage_is_not_correctness: true
+status_dimensions:
+  historical_lineage: [ACTIVE, SUPERSEDED]
+  executability: [EXECUTABLE, NON_EXECUTABLE_REQUIREMENT, SOURCE_UNRESOLVED]
+  semantic_validity: [VALID, REPAIRABLE, COMPOSITE_PARENT, INVALID, HUMAN_DECISION_REQUIRED]
+  promotion_disposition: [KEEP_ACTIVE, KEEP_ACTIVE_WITH_REPAIR, PRESERVE_HISTORICAL_SUPERSESSION, RECLASSIFY_AS_NON_EXECUTABLE, DECOMPOSE_COMPOSITE_PARENT, SUPERSEDE_EXACT_DUPLICATE, SUPERSEDE_SEMANTIC_ALIAS, HUMAN_DECISION_REQUIRED, SOURCE_AUTHORITY_REQUIRED]
+executability:
+  required_dimensions: [WHO, TRIGGER, TARGET, RESULT]
+  optional_dimensions: [CONTEXT, EFFECT]
+  active_read_only_is_first_class: true
+read_only_semantic_kinds: [QUERY, VIEW, SEARCH, ANALYTICS, EXPORT, NAVIGATION]
+read_only_default_business_state_effect: NO_BUSINESS_STATE_EFFECT
+effect_repair_preserves_executability: true
+composite:
+  parent_statement_does_not_block_atomic_child: true
+  multiple_effects_do_not_imply_multiple_operations: true
+semantic_alias_requires_equivalence: [OPERATION, ACTOR, TARGET, PRECONDITION, EFFECT, RESULT, LIFECYCLE, VARIANT, TRANSACTION_BOUNDARY]
+clause_decomposition:
+  connectors_are_signals_not_rules: true
+  source_statement_is_not_transaction_identity: true
+  alternative_operations_never_auto_merge: true
+  compound_operations_require_operation_units: true
+semantic_subsumption_v2:
+  requires_transaction_identity: SAME_TRANSACTION_CONFIRMED
+  requires_survivor_coverage: SURVIVOR_FULLY_COVERS_LEGACY
+  partial_overlap_auto_supersede: false
+  survivor_must_be_pair_member: true
+pair_relationship_v3:
+  source_structure_is_orthogonal: true
+  exact_duplicate_requires: [SAME_TRANSACTION_CONFIRMED, BIDIRECTIONAL_FULL_COVERAGE, SAME_SURFACE]
+  semantic_alias_requires: [SAME_TRANSACTION_CONFIRMED, BIDIRECTIONAL_FULL_COVERAGE, DIFFERENT_SURFACE]
+  semantic_subsumption_requires: [SAME_TRANSACTION_CONFIRMED, DIRECTIONAL_STRICT_FULL_COVERAGE]
+  partial_overlap_requires: [SHARED_CAPABILITY, UNCOVERED_INDEPENDENT_CAPABILITY]
+  compound_distinct_requires: [MULTIPLE_SOURCE_OPERATIONS, INDEPENDENT_OPERATION_RESULTS]
+  decision_precedence:
+    - HUMAN_OR_SOURCE_TRANSACTION_UNRESOLVED
+    - EXACT_CAPABILITY_EQUIVALENCE
+    - DIRECTIONAL_FULL_CAPABILITY_SUBSUMPTION
+    - GENUINE_PARTIAL_OVERLAP
+    - COMPOUND_DISTINCT_OPERATION
+    - DISTINCT_OR_NOT_COMPARABLE
+  resulting_state_metadata_must_be_operation_compatible: true
+  directional_coverage_states: [FULL_COVERAGE, PARTIAL_COVERAGE, NO_COVERAGE, UNRESOLVED]
+view_publish:
+  main_trigger_precedes_object_state_modifier: true
+  published_state_does_not_imply_publish_command: true
+system_semantics:
+  upstream_process_result_is_not_action: true
+  independent_system_trigger_required: true
+historical_lineage:
+  preserve_prior_supersessions: true
+  never_reclassify_as_current_blocker: true
+true_blockers: [SOURCE_AUTHORITY_REQUIRED, HUMAN_DECISION_REQUIRED, TRUE_SEMANTIC_CONTRADICTION]
+machine_gates:
+  - MG-C29-STATUS-DIMENSION-ORTHOGONALITY
+  - MG-C29-HISTORICAL-LINEAGE-PRESERVATION
+  - MG-C29-ACTIVE-REDUCTION-CONSERVATION
+  - MG-C29-TRUE-BLOCKER-PRECISION
+  - MG-C29-ACTIVE-READONLY-SURVIVAL
+  - MG-C29-EFFECT-REPAIR-EXECUTABILITY-PRESERVATION
+  - MG-C29-MULTI-EFFECT-VS-COMPOSITE-SEPARATION
+  - MG-C29-SEMANTIC-ALIAS-PRECISION
+  - MG-C29-REQUIREMENT-SEMANTIC-PRESERVATION
+  - MG-C29-PRODUCT-CAPABILITY-SEMANTIC-CONSERVATION
+  - MG-C29-DOMAIN-CAPABILITY-CONSERVATION
+  - MG-C29-INDEPENDENT-CORRECTIVE-REVALIDATION
+  - MG-C29-COMPOUND-OPERATION-DECOMPOSITION-INTEGRITY
+  - MG-C29-CANONICAL-SURVIVOR-CAPABILITY-COMPLETENESS
+  - MG-C29-NEW-SUPERSESSION-SAFETY-V2
+  - MG-C29-VIEW-PUBLISH-GRAMMAR-INTEGRITY-V2
+  - MG-C29-SYSTEM-ACTION-VS-PROCESS-RESULT-INTEGRITY
+  - MG-C29-HUMAN-DECISION-NECESSITY
+  - MG-C29-PARTIAL-OVERLAP-CLASS-PURITY
+  - MG-C29-SOURCE-STRUCTURE-PAIR-RELATIONSHIP-ORTHOGONALITY
+  - MG-C29-PAIR-BIDIRECTIONAL-CAPABILITY-REVALIDATION
+  - MG-C29-PAIR-RELATIONSHIP-PRECISION-RECALL-BALANCE
+stage_a:
+  real_canary: READ_ONLY
+  proposed_baseline_authority: EVIDENCE_ONLY
+  remediation: FORBIDDEN
+  formal_install: FORBIDDEN

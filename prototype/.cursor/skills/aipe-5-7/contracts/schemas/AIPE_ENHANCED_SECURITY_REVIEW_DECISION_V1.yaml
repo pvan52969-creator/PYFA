@@ -1,0 +1,13 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: AIPE_ENHANCED_SECURITY_REVIEW_DECISION_V1
+title: AIPE_ENHANCED_SECURITY_REVIEW_DECISION_V1
+type: object
+additionalProperties: false
+required: [schema_version, decision, decided_by, decided_at, mandatory_baseline_security]
+properties:
+  schema_version: {const: AIPE_ENHANCED_SECURITY_REVIEW_DECISION_V1}
+  decision: {type: string, enum: [REQUESTED_BY_HUMAN, SKIPPED_BY_HUMAN]}
+  decided_by: {type: string, minLength: 1}
+  decided_at: {type: string, format: date-time}
+  mandatory_baseline_security: {const: PASS}
+  provider_preference: {type: array, items: {type: string}}

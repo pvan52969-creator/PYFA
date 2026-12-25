@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
-  <meta name="portal-build" content="6d1930d">
+  <meta name="portal-build" content="ccc8a3e">
 </head>
 <body>
 <div id="sch-detail-boot-loading" class="sch-detail-boot-loading" aria-live="polite" aria-busy="true">
@@ -253,7 +253,7 @@
               <div class="portal-app-grid" id="portal-app-grid"></div>
             </div> --> <!-- 原单区块展示全部应用，改 Basic Service / 教学运行 分组 -->
           </div>
-          <div class="portal-build-version" aria-label="原型版本" title="git 6d1930d">1224排课2</div>
+          <div class="portal-build-version" aria-label="原型版本" title="git ccc8a3e">1225排课</div>
         </div>
       </div>
     </section>
@@ -11961,7 +11961,8 @@
           <p class="form-hint" id="adjustment-holiday-form-enabled-hint">启用后系统将定期自动停掉该日期下的课堂</p>
         </div>
         <div class="form-item"><label class="req">假日名称</label><input type="text" class="input" id="adjustment-holiday-name" placeholder="如 国庆节"></div>
-        <div class="form-item"><label>原因类型</label>
+        <!-- 原：label 原因类型。原因：该字段是假日类型 Category，不是调课原因类型 -->
+        <div class="form-item"><label for="adjustment-holiday-reason-type">Category</label>
           <select class="input" id="adjustment-holiday-reason-type"></select>
         </div>
         <div class="form-item full"><label class="req">停课日期（起止范围）</label>

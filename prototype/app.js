@@ -35254,7 +35254,8 @@ function registerScheduleChangeLogMetas() {
       { key: 'name', label: '假日名称' },
       { key: 'dateLabel', label: '停课日期' },
       { key: 'weekdayLabel', label: '对应星期' },
-      { key: 'reasonType', label: '原因类型' },
+      // 原：label: '原因类型' — 公假日该字段是假日类型 Category
+      { key: 'reasonType', label: 'Category' },
       { key: 'reason', label: '停课事由' },
       { key: 'affected', label: '影响课节' }
     ]
@@ -113249,9 +113250,8 @@ function resetAdjustmentHolidayQuery() {
   const dateEl = document.getElementById('adjustment-holiday-date');
   if (dateEl) dateEl.value = '';
   if (typeof syncAdjFilterDateBtn === 'function') syncAdjFilterDateBtn('adjustment-holiday-date');
-  if (typeof fillAdjustmentCategoryFilterSelect === 'function') {
-    fillAdjustmentCategoryFilterSelect('adjustment-holiday-category');
-  }
+  // 原：fillAdjustmentCategoryFilterSelect('adjustment-holiday-category') — Category 改为假日类型代码集，不再用调课原因类型
+  fillAdjustmentHolidayCategorySelect('adjustment-holiday-category', { includeAll: true });
   fillAdjustmentTermSelect('adjustment-holiday-term', { includeAll: false });
   if (typeof resetListPage === 'function') resetListPage('adjustmentHolidayManage');
   renderAdjustmentHolidayManagePage();
@@ -113593,10 +113593,8 @@ function renderAdjustmentHolidayManagePage() {
       ? '一键启用当前学期尚未启用的公假日'
       : '仅当前学期可一键启用';
   }
-  // Category 下拉：对齐列表 Category 列
-  if (typeof fillAdjustmentCategoryFilterSelect === 'function') {
-    fillAdjustmentCategoryFilterSelect('adjustment-holiday-category');
-  }
+  // Category 下拉：假日类型代码集（当前仅 Public Holiday）
+  fillAdjustmentHolidayCategorySelect('adjustment-holiday-category', { includeAll: true });
   const tbody = document.getElementById('adjustment-holiday-body');
   const hint = document.getElementById('adjustment-holiday-hint');
   if (!tbody) return;
@@ -114075,7 +114073,8 @@ function openAdjustmentHolidayDetail(id) {
       <div class="adj-detail-field"><span class="adj-detail-k">停课日期</span><span class="adj-detail-v">${escapeHtml(formatAdjustmentDateDisplay(h.dateLabel || h.date) || '—')}</span></div>
       <div class="adj-detail-field"><span class="adj-detail-k">Day</span><span class="adj-detail-v">${escapeHtml(h.weekdayLabel || getScheduleWeekdayLabel(h.weekday))}</span></div>
       <div class="adj-detail-field"><span class="adj-detail-k">影响课节</span><span class="adj-detail-v">${h.affected || reqs.length} 节</span></div>
-      <div class="adj-detail-field"><span class="adj-detail-k">原因类型</span><span class="adj-detail-v">${escapeHtml(h.reasonType || 'Public Holiday')}</span></div>
+      <!-- 原：原因类型。公假日该字段改为 Category（假日类型） -->
+      <div class="adj-detail-field"><span class="adj-detail-k">Category</span><span class="adj-detail-v">${escapeHtml(h.reasonType || 'Public Holiday')}</span></div>
       <div class="adj-detail-field full"><span class="adj-detail-k">停课事由</span><span class="adj-detail-v">${escapeHtml(h.reason || '—')}</span></div>`;
   }
   const tbody = document.getElementById('adjustment-holiday-detail-body');
@@ -114204,6 +114203,59 @@ function syncAdjustmentHolidayFormEnableByTerm() {
   syncAdjustmentHolidayFormEnabledSwitchUI();
 }
 
+/** 公假日 Category（假日类型）代码集。当前仅 Public Holiday；后续类型在代码集维护。 */
+const ADJUSTMENT_HOLIDAY_CATEGORY_CODESET = [
+  { code: 'public-holiday', name: 'Public Holiday' } // 例：下拉展示 Public Holiday
+];
+
+/**
+ * 读取公假日 Category 代码集。
+ * 作用：新增/编辑弹窗与列表筛选共用，不走调课原因类型。
+ * 示例：getAdjustmentHolidayCategoryItems()[0].name === 'Public Holiday'
+ */
+function getAdjustmentHolidayCategoryItems() {
+  return ADJUSTMENT_HOLIDAY_CATEGORY_CODESET.slice();
+}
+
+/**
+ * 按 code 或名称查找假日类型。
+ * 示例：findAdjustmentHolidayCategory('public-holiday').name === 'Public Holiday'
+ */
+function findAdjustmentHolidayCategory(codeOrName) {
+  const key = String(codeOrName || '').trim();
+  if (!key) return null;
+  return getAdjustmentHolidayCategoryItems().find(x => x.code === key || x.name === key) || null;
+}
+
+/**
+ * 填充公假日 Category 下拉。
+ * @param {string|HTMLSelectElement} selOrId 下拉或元素 id
+ * @param {{ includeAll?: boolean, selected?: string }} [opts]
+ * 作用：选项来自假日类型代码集；includeAll 时首项为「全部」（列表筛选）。
+ * 示例：selected 可为 public-holiday 或 Public Holiday
+ */
+function fillAdjustmentHolidayCategorySelect(selOrId, opts = {}) {
+  const sel = typeof selOrId === 'string' ? document.getElementById(selOrId) : selOrId;
+  if (!sel) return;
+  const items = getAdjustmentHolidayCategoryItems();
+  const selected = String(opts.selected != null ? opts.selected : (sel.value || '')).trim();
+  const selectedRow = findAdjustmentHolidayCategory(selected);
+  // 列表筛选 value 用 code，弹窗 value 用名称，与既有落库字段 reasonType / reasonTypeCode 对齐
+  const useCodeValue = !!opts.includeAll;
+  sel.innerHTML = (opts.includeAll ? '<option value="">全部</option>' : '')
+    + items.map(t => {
+      const value = useCodeValue ? t.code : t.name;
+      return `<option value="${escapeHtml(value)}">${escapeHtml(t.name)}</option>`;
+    }).join('');
+  if (opts.includeAll) {
+    sel.value = selectedRow ? selectedRow.code : '';
+  } else if (selectedRow) {
+    sel.value = selectedRow.name;
+  } else {
+    sel.value = items[0]?.name || '';
+  }
+}
+
 /**
  * 打开公假日新增或编辑抽屉（仅手动新增可编辑）。
  * @param {string} [editId] 编辑时传入假日 id；空为新增
@@ -114244,10 +114296,10 @@ function openAdjustmentHolidayModal(editId) {
   const reasonEl = document.getElementById('adjustment-holiday-reason');
   if (nameEl) nameEl.value = editing ? (editing.name || '') : '';
   if (reasonEl) reasonEl.value = editing ? (editing.reason || '') : '';
-  fillAdjustmentReasonTypeNameSelect(
+  // 原：fillAdjustmentReasonTypeNameSelect(...调课原因类型...) — 改为假日类型 Category 代码集
+  fillAdjustmentHolidayCategorySelect(
     document.getElementById('adjustment-holiday-reason-type'),
-    editing ? (editing.reasonType || 'Public Holiday') : 'Public Holiday',
-    { defaultName: 'Public Holiday' }
+    { selected: editing ? (editing.reasonType || 'Public Holiday') : 'Public Holiday' }
   );
   if (typeof enhanceAllSelects === 'function') enhanceAllSelects(document.getElementById('modal-adjustment-holiday'));
   // 回填已选起止日期
@@ -115173,8 +115225,11 @@ function submitAdjustmentHolidayConfirm() {
 function submitAdjustmentHoliday() {
   const name = document.getElementById('adjustment-holiday-name').value.trim();
   const reason = document.getElementById('adjustment-holiday-reason').value.trim();
-  const reasonType = (document.getElementById('adjustment-holiday-reason-type')?.value || '').trim() || 'Public Holiday';
-  const reasonTypeCode = findAdjustmentReasonTypeByCode(reasonType)?.code || 'public-holiday';
+  const reasonTypeRaw = (document.getElementById('adjustment-holiday-reason-type')?.value || '').trim() || 'Public Holiday';
+  // 按假日类型代码集落库名称与 code（例：Public Holiday / public-holiday）
+  const holidayCategory = findAdjustmentHolidayCategory(reasonTypeRaw) || findAdjustmentHolidayCategory('Public Holiday');
+  const reasonType = holidayCategory?.name || 'Public Holiday';
+  const reasonTypeCode = holidayCategory?.code || 'public-holiday';
   // 抽屉内学期优先；兼容旧逻辑回退列表学期
   const term = document.getElementById('adjustment-holiday-form-term')?.value
     || document.getElementById('adjustment-holiday-term')?.value

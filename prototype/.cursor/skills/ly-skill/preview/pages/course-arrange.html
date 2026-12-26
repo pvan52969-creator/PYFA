@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>开课安排</title>
+  <link rel="stylesheet" href="../css/ly.css" />
+</head>
+<body>
+  <div class="ly-app" data-layout="layout-2" data-page="list">
+    <aside class="ly-sidebar" id="ly-sidebar">
+      <div class="ly-brand">
+        <span class="ly-brand-logo">XM</span>
+        <strong>开课管理</strong>
+        <small>Course Management</small>
+      </div>
+      <nav class="ly-nav">
+        <!-- 非专业开课项用 button，点击不跳转 -->
+        <div class="ly-nav-group">
+          <div class="ly-nav-group-label">开课设置</div>
+          <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">操作流程图</span></button>
+          <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">开课时间设置</span></button>
+          <!-- 原型拆成「校选课程管理」「特殊课程设置」，原合并项不再展示 -->
+          <!-- <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">校选/特殊课程设置</span></button> -->
+          <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">校选课程管理</span></button>
+          <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">特殊课程设置</span></button>
+        </div>
+        <div class="ly-nav-group">
+          <div class="ly-nav-group-label">专业开课</div>
+          <a class="ly-nav-item" href="course-plan.html"><span class="ly-nav-icon"></span><span class="ly-nav-label">开课计划</span></a>
+          <a class="ly-nav-item is-current" href="course-arrange.html"><span class="ly-nav-icon"></span><span class="ly-nav-label">开课安排</span></a>
+          <a class="ly-nav-item" href="course-roster.html"><span class="ly-nav-icon"></span><span class="ly-nav-label">开课名单</span></a>
+        </div>
+        <div class="ly-nav-group">
+          <div class="ly-nav-group-label">选修开课</div>
+          <!-- 原型要求带「选修」前缀，原「开课计划 / 开课安排 / 开课名单」不再展示 -->
+          <!-- <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">开课计划</span></button> -->
+          <!-- <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">开课安排</span></button> -->
+          <!-- <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">开课名单</span></button> -->
+          <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">选修开课计划</span></button>
+          <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">选修开课安排</span></button>
+          <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">选修开课名单</span></button>
+        </div>
+        <div class="ly-nav-group">
+          <div class="ly-nav-group-label">课程班管理</div>
+          <!-- 原型菜单为课程班 / Teaching Load / 授课确认管理 / 授课确认（教师端）/ 授课教师替换 / 排课计划，原三项不再展示 -->
+          <!-- <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">课程班信息</span></button> -->
+          <!-- <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">学生分班</span></button> -->
+          <!-- <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">课表查询</span></button> -->
+          <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">课程班</span></button>
+          <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">Teaching Load</span></button>
+          <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">授课确认管理</span></button>
+          <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">授课确认（教师端）</span></button>
+          <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">授课教师替换</span></button>
+          <button type="button" class="ly-nav-item"><span class="ly-nav-icon"></span><span class="ly-nav-label">排课计划</span></button>
+        </div>
+      </nav>
+      <button type="button" class="ly-collapse" id="ly-collapse">收起</button>
+    </aside>
+    <div class="ly-main">
+      <header class="ly-topbar">
+        <div class="ly-breadcrumb">当前位置：专业开课 / <strong>开课安排</strong></div>
+        <div class="ly-topbar-actions">
+          <div class="ly-theme">
+            <button type="button" class="ly-theme-trigger" aria-label="换肤" title="换肤" aria-expanded="false" aria-haspopup="listbox"><span class="ly-theme-icon" aria-hidden="true"></span></button>
+            <div class="ly-theme-pop" role="listbox" aria-label="选择主题颜色" hidden>
+              <button type="button" class="ly-theme-swatch" data-theme-set="navy" role="option" aria-label="藏青" title="藏青"></button>
+              <button type="button" class="ly-theme-swatch" data-theme-set="azure" role="option" aria-label="azure" title="azure"></button>
+              <button type="button" class="ly-theme-swatch" data-theme-set="teal" role="option" aria-label="teal" title="teal"></button>
+              <button type="button" class="ly-theme-swatch" data-theme-set="violet" role="option" aria-label="violet" title="violet"></button>
+              <button type="button" class="ly-theme-swatch" data-theme-set="amber" role="option" aria-label="amber" title="amber"></button>
+              <button type="button" class="ly-theme-swatch" data-theme-set="rose" role="option" aria-label="rose" title="rose"></button>
+            </div>
+          </div>
+          <button type="button" class="ly-topbar-notice has-unread" aria-label="通知" title="通知"><span class="ly-topbar-notice-icon" aria-hidden="true"></span><span class="ly-topbar-notice-dot" aria-hidden="true"></span></button>
+          <button type="button" class="ly-topbar-role" aria-label="角色 任课教师" aria-haspopup="true" aria-expanded="false">任课教师<span class="ly-topbar-role-caret" aria-hidden="true"></span></button>
+          <button type="button" class="ly-topbar-user" aria-label="个人信息 张建校"><span class="ly-avatar" aria-hidden="true">张</span><span class="ly-topbar-user-name">张建校</span></button>
+        </div>
+      </header>
+      <header class="ly-page-head">
+        <h1>开课安排</h1>
+        <p>先确认课程班开课设置，再安排授课师资与共同授课。</p>
+      </header>
+      <div class="ly-body">
+        <!-- 步骤条：开课设置为当前步；ly.js 按序号只显示对应 ly-step-panel -->
+        <div class="ly-steps">
+          <button type="button" class="ly-step is-current">
+            <span class="ly-step-index" aria-hidden="true">1</span>
+            <span class="ly-step-label">开课设置</span>
+          </button>
+          <button type="button" class="ly-step">
+            <span class="ly-step-index" aria-hidden="true">2</span>
+            <span class="ly-step-label">师资安排</span>
+          </button>
+        </div>
+        <div class="ly-step-panels">
+          <div class="ly-step-panel">
+            <div class="ly-toolbar">
+              <div class="ly-toolbar-start">
+                <!-- 未勾选行时生效/撤回/退回不可用，仅示意 -->
+                <button type="button" class="ly-btn" disabled>生效</button>
+                <button type="button" class="ly-btn" disabled>撤回</button>
+                <button type="button" class="ly-btn" disabled>退回</button>
+                <button type="button" class="ly-btn">导入</button>
+                <button type="button" class="ly-btn">一键复制</button>
+                <button type="button" class="ly-btn">一键同步共同授课</button>
+                <button type="button" class="ly-btn">导出</button>
+              </div>
+              <div class="ly-search">
+                <div class="ly-search-scope">
+                  <button type="button" class="ly-search-filter" aria-expanded="false" aria-haspopup="listbox">
+                    <span class="ly-search-filter-label">全部</span>
+                  </button>
+                  <div class="ly-search-scope-pop" role="listbox" hidden>
+                    <button type="button" class="ly-search-scope-opt is-current" role="option">全部</button>
+                    <button type="button" class="ly-search-scope-opt" role="option">课号</button>
+                    <button type="button" class="ly-search-scope-opt" role="option">课名</button>
+                  </div>
+                </div>
+                <label class="ly-search-field">
+                  <input type="search" placeholder="请输入" />
+                  <span class="ly-search-ico" aria-hidden="true"></span>
+                </label>
+                <button type="button" class="ly-btn ly-btn-primary ly-search-submit">查询</button>
+                <button type="button" class="ly-btn ly-search-reset">重置</button>
+                <div class="ly-search-advanced">
+                  <button type="button" class="ly-search-advanced-trigger">高级搜索</button>
+                  <div class="ly-search-pop" hidden>
+                    <div class="ly-search-pop-grid">
+                      <label class="ly-field ly-field-select is-optional"><span>学年学期</span><select><option value="">请选择</option><option>2026/04</option><option>2025/09</option><option>2025/04</option></select></label>
+                      <label class="ly-field ly-field-input is-optional"><span>课号</span><input placeholder="请输入" /></label>
+                      <label class="ly-field ly-field-input is-optional"><span>课名</span><input placeholder="请输入" /></label>
+                      <label class="ly-field ly-field-select is-optional"><span>生效状态</span><select><option value="">请选择</option><option>已生效</option><option>草稿</option></select></label>
+                      <label class="ly-field ly-field-select is-optional"><span>共同授课状态</span><select><option value="">请选择</option><option>已同步</option><option>未同步</option></select></label>
+                      <label class="ly-field ly-field-select is-optional"><span>授课确认</span><select><option value="">请选择</option><option>已确认</option><option>待确认</option></select></label>
+                    </div>
+                    <div class="ly-search-pop-ft">
+                      <button type="button" class="ly-btn ly-search-pop-close">取消</button>
+                      <button type="button" class="ly-btn ly-btn-primary ly-search-pop-close">确定</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+                        <div class="ly-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="ly-col-check"><input type="checkbox" aria-label="全选" /></th>
+                    <th class="ly-col-expand"><span class="ly-th">安排</span></th>
+                    <th>
+                      <button type="button" class="ly-th ly-th-filter" aria-expanded="false" aria-label="按开课状态筛选">
+                        开课状态<svg class="ly-th-ico ly-th-ico-filter" viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M1.4 2h9.2L7.3 6.05v3.15L4.7 10.4V6.05L1.4 2z"/></svg>
+                      </button>
+                      <div class="ly-th-pop" hidden>
+                        <button type="button" class="ly-th-pop-opt is-current">全部</button>
+                        <button type="button" class="ly-th-pop-opt">已开课</button>
+                        <button type="button" class="ly-th-pop-opt">待开课</button>
+                      </div>
+                    </th>
+                    <th>
+                      <button type="button" class="ly-th ly-th-filter" aria-expanded="false" aria-label="按授课确认筛选">
+                        授课确认<svg class="ly-th-ico ly-th-ico-filter" viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M1.4 2h9.2L7.3 6.05v3.15L4.7 10.4V6.05L1.4 2z"/></svg>
+                      </button>
+                      <div class="ly-th-pop" hidden>
+                        <button type="button" class="ly-th-pop-opt is-current">全部</button>
+                        <button type="button" class="ly-th-pop-opt">已确认</button>
+                        <button type="button" class="ly-th-pop-opt">待确认</button>
+                      </div>
+                    </th>
+                    <th>
+                      <button type="button" class="ly-th ly-th-filter" aria-expanded="false" aria-label="按生效状态筛选">
+                        生效状态<svg class="ly-th-ico ly-th-ico-filter" viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M1.4 2h9.2L7.3 6.05v3.15L4.7 10.4V6.05L1.4 2z"/></svg>
+                      </button>
+                      <div class="ly-th-pop" hidden>
+                        <button type="button" class="ly-th-pop-opt is-current">全部</button>
+                        <button type="button" class="ly-th-pop-opt">已生效</button>
+                        <button type="button" class="ly-th-pop-opt">草稿</button>
+                      </div>
+                    </th>
+                    <th>
+                      <button type="button" class="ly-th ly-th-sort" data-sort="none" aria-label="按开课学期排序">
+                        开课学期<svg class="ly-th-ico ly-th-ico-sort" viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><path class="ly-th-sort-up" d="M6 1.75 8.6 4.6H3.4L6 1.75z"/><path class="ly-th-sort-down" d="M6 10.25 3.4 7.4h5.2L6 10.25z"/></svg>
+                      </button>
+                    </th>
+                    <th>
+                      <button type="button" class="ly-th ly-th-sort" data-sort="none" aria-label="按 Course Code 排序">
+                        Course Code<svg class="ly-th-ico ly-th-ico-sort" viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><path class="ly-th-sort-up" d="M6 1.75 8.6 4.6H3.4L6 1.75z"/><path class="ly-th-sort-down" d="M6 10.25 3.4 7.4h5.2L6 10.25z"/></svg>
+                      </button>
+                    </th>
+                    <th><span class="ly-th">课程班名称</span></th>
+                    <th><span class="ly-th">标记</span></th>
+                    <th><span class="ly-th">分类</span></th>
+                    <th><span class="ly-th">所属部门</span></th>
+                    <th><span class="ly-th">操作记录</span></th>
+                    <th><span class="ly-th">Support</span></th>
+                    <th><span class="ly-th">课程信息</span></th>
+                    <th class="ly-ops">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="ly-col-check"><input type="checkbox" aria-label="选择 ACC201" /></td>
+                    <td class="ly-col-expand">
+                      <button type="button" class="ly-row-expand" aria-expanded="false" aria-label="展开安排"></button>
+                    </td>
+                    <td><span class="ly-tag ly-tag-success">已开课</span></td>
+                    <td><span class="ly-tag ly-tag-success">已确认</span></td>
+                    <td><span class="ly-tag ly-tag-success">已生效</span></td>
+                    <td>2026/04</td>
+                    <td>ACC201</td>
+                    <td>ACC201-01 财务会计</td>
+                    <td>必修</td>
+                    <td>专业课</td>
+                    <td>会计学院</td>
+                    <td>2026-03-12 已生效</td>
+                    <td>是</td>
+                    <td><button type="button" class="ly-link">查看</button></td>
+                    <td class="ly-ops"><div class="ly-handle"><button type="button">合班</button><span class="ly-handle-sep">|</span><button type="button">编辑</button></div></td>
+                  </tr>
+                  <tr class="ly-table-detail-row" hidden>
+                    <td colspan="15">
+                    <div class="ly-subpanel">
+                      <div class="ly-subpanel-hd">
+                        <strong>开课任务安排</strong>
+                        <button type="button" class="ly-btn ly-btn-primary" data-goto-step="1">前往修改</button>
+                      </div>
+                      <div class="ly-table ly-subtable">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th><span class="ly-th">序号</span></th>
+                              <th><span class="ly-th">课程组</span></th>
+                              <th><span class="ly-th">学时类型</span></th>
+                              <th><span class="ly-th">起止周</span></th>
+                              <th><span class="ly-th">周学时</span></th>
+                              <th><span class="ly-th">总学时</span></th>
+                              <th><span class="ly-th">教师</span></th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                          <tr>
+                            <td>1</td>
+                            <td>Financial Accounting（Group 1）</td>
+                            <td>总学时</td>
+                            <td>1-14</td>
+                            <td>4</td>
+                            <td>56</td>
+                            <td>Dr. Xavier Tan</td>
+                          </tr>
+                          <tr>
+                            <td>2</td>
+                            <td>Financial Accounting（Group 2）</td>
+                            <td>总学时</td>
+                            <td>1-14</td>
+                            <td>4</td>
+                            <td>56</td>
+                            <td>Dr. Yuki Sato</td>
+                          </tr>
+                          <tr>
+                            <td>3</td>
+                            <td>Financial Accounting（Group 3）</td>
+                            <td>总学时</td>
+                            <td>1-14</td>
+                            <td>4</td>
+                            <td>56</td>
+                            <td>Dr. Zara Malik</td>
+                          </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="ly-col-check"><input type="checkbox" aria-label="选择 FIN302" /></td>
+                    <td class="ly-col-expand">
+                      <button type="button" class="ly-row-expand" aria-expanded="false" aria-label="展开安排"></button>
+                    </td>
+                    <td><span class="ly-tag ly-tag-warning">待开课</span></td>
+                    <td><span class="ly-tag ly-tag-processing">待确认</span></td>
+                    <td><span class="ly-tag ly-tag-muted">草稿</span></td>
+                    <td>2026/04</td>
+                    <td>FIN302</td>
+                    <td>FIN302-02 公司金融</td>
+                    <td>必修</td>
+                    <td>专业课</td>
+                    <td>金融学院</td>
+                    <td>—</td>
+                    <td>否</td>
+                    <td><button type="button" class="ly-link">查看</button></td>
+                    <td class="ly-ops"><div class="ly-handle"><button type="button">合班</button><span class="ly-handle-sep">|</span><button type="button">编辑</button></div></td>
+                  </tr>
+                  <tr class="ly-table-detail-row" hidden>
+                    <td colspan="15">
+                    <div class="ly-subpanel">
+                      <div class="ly-subpanel-hd">
+                        <strong>开课任务安排</strong>
+                        <button type="button" class="ly-btn ly-btn-primary" data-goto-step="1">前往修改</button>
+                      </div>
+                      <div class="ly-table ly-subtable">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th><span class="ly-th">序号</span></th>
+                              <th><span class="ly-th">课程组</span></th>
+                              <th><span class="ly-th">学时类型</span></th>
+                              <th><span class="ly-th">起止周</span></th>
+                              <th><span class="ly-th">周学时</span></th>
+                              <th><span class="ly-th">总学时</span></th>
+                              <th><span class="ly-th">教师</span></th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                          <tr>
+                            <td>1</td>
+                            <td>Corporate Finance（Group 1）</td>
+                            <td>理论</td>
+                            <td>1-14</td>
+                            <td>3</td>
+                            <td>42</td>
+                            <td>未安排</td>
+                          </tr>
+                          <tr>
+                            <td>2</td>
+                            <td>Corporate Finance（Group 1）</td>
+                            <td>辅导</td>
+                            <td>1-14</td>
+                            <td>1</td>
+                            <td>14</td>
+                            <td>未安排</td>
+                          </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="ly-col-check"><input type="checkbox" aria-label="选择 MKT210" /></td>
+                    <td class="ly-col-expand">
+                      <button type="button" class="ly-row-expand" aria-expanded="false" aria-label="展开安排"></button>
+                    </td>
+                    <td><span class="ly-tag ly-tag-success">已开课</span></td>
+                    <td><span class="ly-tag ly-tag-success">已确认</span></td>
+                    <td><span class="ly-tag ly-tag-success">已生效</span></td>
+                    <td>2025/09</td>
+                    <td>MKT210</td>
+                    <td>MKT210-01 市场营销</td>
+                    <td>选修</td>
+                    <td>专业课</td>
+                    <td>管理学院</td>
+                    <td>2025-08-01 已生效</td>
+                    <td>是</td>
+                    <td><button type="button" class="ly-link">查看</button></td>
+                    <td class="ly-ops"><div class="ly-handle"><button type="button">合班</button><span class="ly-handle-sep">|</span><button type="button">编辑</button></div></td>
+                  </tr>
+                  <tr class="ly-table-detail-row" hidden>
+                    <td colspan="15">
+                    <div class="ly-subpanel">
+                      <div class="ly-subpanel-hd">
+                        <strong>开课任务安排</strong>
+                        <button type="button" class="ly-btn ly-btn-primary" data-goto-step="1">前往修改</button>
+                      </div>
+                      <div class="ly-table ly-subtable">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th><span class="ly-th">序号</span></th>
+                              <th><span class="ly-th">课程组</span></th>
+                              <th><span class="ly-th">学时类型</span></th>
+                              <th><span class="ly-th">起止周</span></th>
+                              <th><span class="ly-th">周学时</span></th>
+                              <th><span class="ly-th">总学时</span></th>
+                              <th><span class="ly-th">教师</span></th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                          <tr>
+                            <td>1</td>
+                            <td>Marketing（Group 1）</td>
+                            <td>总学时</td>
+                            <td>1-14</td>
+                            <td>3</td>
+                            <td>42</td>
+                            <td>王晓燕</td>
+                          </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="ly-col-check"><input type="checkbox" aria-label="选择 ECO101" /></td>
+                    <td class="ly-col-expand">
+                      <button type="button" class="ly-row-expand" aria-expanded="false" aria-label="展开安排"></button>
+                    </td>
+                    <td><span class="ly-tag ly-tag-warning">待开课</span></td>
+                    <td><span class="ly-tag ly-tag-processing">待确认</span></td>
+                    <td><span class="ly-tag ly-tag-muted">草稿</span></td>
+                    <td>2025/09</td>
+                    <td>ECO101</td>
+                    <td>ECO101-03 微观经济</td>
+                    <td>必修</td>
+                    <td>公共课</td>
+                    <td>经济学院</td>
+                    <td>—</td>
+                    <td>否</td>
+                    <td><button type="button" class="ly-link">查看</button></td>
+                    <td class="ly-ops"><div class="ly-handle"><button type="button">合班</button><span class="ly-handle-sep">|</span><button type="button">编辑</button></div></td>
+                  </tr>
+                  <tr class="ly-table-detail-row" hidden>
+                    <td colspan="15">
+                    <div class="ly-subpanel">
+                      <div class="ly-subpanel-hd">
+                        <strong>开课任务安排</strong>
+                        <button type="button" class="ly-btn ly-btn-primary" data-goto-step="1">前往修改</button>
+                      </div>
+                      <div class="ly-table ly-subtable">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th><span class="ly-th">序号</span></th>
+                              <th><span class="ly-th">课程组</span></th>
+                              <th><span class="ly-th">学时类型</span></th>
+                              <th><span class="ly-th">起止周</span></th>
+                              <th><span class="ly-th">周学时</span></th>
+                              <th><span class="ly-th">总学时</span></th>
+                              <th><span class="ly-th">教师</span></th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                          <tr>
+                            <td>1</td>
+                            <td>Microeconomics（Group 1）</td>
+                            <td>理论</td>
+                            <td>1-14</td>
+                            <td>2</td>
+                            <td>28</td>
+                            <td>未安排</td>
+                          </tr>
+                          <tr>
+                            <td>2</td>
+                            <td>Microeconomics（Group 2）</td>
+                            <td>理论</td>
+                            <td>1-14</td>
+                            <td>2</td>
+                            <td>28</td>
+                            <td>未安排</td>
+                          </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="ly-col-check"><input type="checkbox" aria-label="选择 LAW220" /></td>
+                    <td class="ly-col-expand">
+                      <button type="button" class="ly-row-expand" aria-expanded="false" aria-label="展开安排"></button>
+                    </td>
+                    <td><span class="ly-tag ly-tag-success">已开课</span></td>
+                    <td><span class="ly-tag ly-tag-success">已确认</span></td>
+                    <td><span class="ly-tag ly-tag-success">已生效</span></td>
+                    <td>2026/04</td>
+                    <td>LAW220</td>
+                    <td>LAW220-01 商法</td>
+                    <td>必修</td>
+                    <td>专业课</td>
+                    <td>法学院</td>
+                    <td>2026-03-08 已同步共同授课</td>
+                    <td>是</td>
+                    <td><button type="button" class="ly-link">查看</button></td>
+                    <td class="ly-ops"><div class="ly-handle"><button type="button">合班</button><span class="ly-handle-sep">|</span><button type="button">编辑</button></div></td>
+                  </tr>
+                  <tr class="ly-table-detail-row" hidden>
+                    <td colspan="15">
+                    <div class="ly-subpanel">
+                      <div class="ly-subpanel-hd">
+                        <strong>开课任务安排</strong>
+                        <button type="button" class="ly-btn ly-btn-primary" data-goto-step="1">前往修改</button>
+                      </div>
+                      <div class="ly-table ly-subtable">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th><span class="ly-th">序号</span></th>
+                              <th><span class="ly-th">课程组</span></th>
+                              <th><span class="ly-th">学时类型</span></th>
+                              <th><span class="ly-th">起止周</span></th>
+                              <th><span class="ly-th">周学时</span></th>
+                              <th><span class="ly-th">总学时</span></th>
+                              <th><span class="ly-th">教师</span></th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                          <tr>
+                            <td>1</td>
+                            <td>Business Law（Group 1）</td>
+                            <td>总学时</td>
+                            <td>1-14</td>
+                            <td>3</td>
+                            <td>42</td>
+                            <td>赵文博</td>
+                          </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="ly-col-check"><input type="checkbox" aria-label="选择 STA201" /></td>
+                    <td class="ly-col-expand">
+                      <button type="button" class="ly-row-expand" aria-expanded="false" aria-label="展开安排"></button>
+                    </td>
+                    <td><span class="ly-tag ly-tag-success">已开课</span></td>
+                    <td><span class="ly-tag ly-tag-processing">待确认</span></td>
+                    <td><span class="ly-tag ly-tag-success">已生效</span></td>
+                    <td>2026/04</td>
+                    <td>STA201</td>
+                    <td>STA201-02 商务统计</td>
+                    <td>必修</td>
+                    <td>专业课</td>
+                    <td>数学学院</td>
+                    <td>2026-03-15 已生效</td>
+                    <td>否</td>
+                    <td><button type="button" class="ly-link">查看</button></td>
+                    <td class="ly-ops"><div class="ly-handle"><button type="button">合班</button><span class="ly-handle-sep">|</span><button type="button">编辑</button></div></td>
+                  </tr>
+                  <tr class="ly-table-detail-row" hidden>
+                    <td colspan="15">
+                    <div class="ly-subpanel">
+                      <div class="ly-subpanel-hd">
+                        <strong>开课任务安排</strong>
+                        <button type="button" class="ly-btn ly-btn-primary" data-goto-step="1">前往修改</button>
+                      </div>
+                      <div class="ly-table ly-subtable">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th><span class="ly-th">序号</span></th>
+                              <th><span class="ly-th">课程组</span></th>
+                              <th><span class="ly-th">学时类型</span></th>
+                              <th><span class="ly-th">起止周</span></th>
+                              <th><span class="ly-th">周学时</span></th>
+                              <th><span class="ly-th">总学时</span></th>
+                              <th><span class="ly-th">教师</span></th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                          <tr>
+                            <td>1</td>
+                            <td>Business Statistics（Group 1）</td>
+                            <td>理论</td>
+                            <td>1-14</td>
+                            <td>2</td>
+                            <td>28</td>
+                            <td>刘佳</td>
+                          </tr>
+                          <tr>
+                            <td>2</td>
+                            <td>Business Statistics（Group 1）</td>
+                            <td>辅导</td>
+                            <td>1-14</td>
+                            <td>1</td>
+                            <td>14</td>
+                            <td>未安排</td>
+                          </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+<div class="ly-pager">
+              <span class="ly-pager-summary">当前 1–6 条 总数 6 条</span>
+              <div class="ly-pager-controls">
+                <button type="button" class="ly-btn" disabled>上一页</button>
+                <button type="button" class="ly-btn ly-btn-primary" aria-current="page">1</button>
+                <button type="button" class="ly-btn" disabled>下一页</button>
+                <label class="ly-field ly-field-select">
+                  <select aria-label="每页条数">
+                    <option selected>10 条/页</option>
+                    <option>15 条/页</option>
+                    <option>20 条/页</option>
+                  </select>
+                </label>
+                <label class="ly-field ly-field-input">
+                  <input type="text" inputmode="numeric" value="1" aria-label="跳至页" />
+                </label>
+              </div>
+            </div>
+          </div>
+                    <!-- 步骤 2：师资 / 学时安排（可编辑示意，不提交）；原师资列表改为可编排学时 -->
+          <div class="ly-step-panel" hidden>
+            <div class="ly-note">为各小组安排理论 / 辅导 / 实践 / 其他学时的任课教师，并指定起止周；骨架级仅本地改表单项，不发请求。</div>
+            <div class="ly-toolbar">
+              <div class="ly-toolbar-start">
+                <button type="button" class="ly-btn ly-btn-primary">添加学时安排</button>
+                <button type="button" class="ly-btn ly-btn-primary">保存安排</button>
+                <button type="button" class="ly-btn">安排教师</button>
+                <button type="button" class="ly-btn">导入</button>
+                <button type="button" class="ly-btn">导出</button>
+              </div>
+              <div class="ly-search">
+                <label class="ly-search-field">
+                  <input type="search" placeholder="搜索课程组 / 教师" />
+                  <span class="ly-search-ico" aria-hidden="true"></span>
+                </label>
+                <button type="button" class="ly-btn ly-btn-primary ly-search-submit">查询</button>
+                <button type="button" class="ly-btn ly-search-reset">重置</button>
+              </div>
+            </div>
+            <div class="ly-meta">
+              <span>当前课程 <strong>ACC201-01 财务会计</strong></span>
+              <span>学期 <strong>2026/04</strong></span>
+              <span>计划总学时 <strong>56</strong></span>
+            </div>
+            <div class="ly-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="ly-col-check"><input type="checkbox" aria-label="全选学时行" /></th>
+                    <th><span class="ly-th">课程组</span></th>
+                    <th><span class="ly-th">学时类型</span></th>
+                    <th><span class="ly-th">起止周</span></th>
+                    <th><span class="ly-th">周学时</span></th>
+                    <th><span class="ly-th">总学时</span></th>
+                    <th><span class="ly-th">教师</span></th>
+                    <th class="ly-ops">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="ly-col-check"><input type="checkbox" aria-label="选择学时行 1" /></td>
+                    <td>
+                      <label class="ly-field ly-field-select is-optional">
+                        <!-- 选择课程组：决定该行学时归属哪个分组 -->
+                        <select aria-label="课程组">
+                          <option selected>Financial Accounting（Group 1）</option>
+                          <option>Financial Accounting（Group 2）</option>
+                          <option>Financial Accounting（Group 3）</option>
+                        </select>
+                      </label>
+                    </td>
+                    <td>
+                      <label class="ly-field ly-field-select is-optional">
+                        <!-- 学时类型示例：总学时 / 理论 / 辅导 / 实践 / 其他 -->
+                        <select aria-label="学时类型">
+                          <option selected>总学时</option>
+                          <option>理论</option>
+                          <option>辅导</option>
+                          <option>实践</option>
+                          <option>其他</option>
+                        </select>
+                      </label>
+                    </td>
+                    <td><label class="ly-field ly-field-input is-optional"><input value="1-14" aria-label="起止周" /></label></td>
+                    <td><label class="ly-field ly-field-input is-optional"><input value="4" aria-label="周学时" /></label></td>
+                    <td><label class="ly-field ly-field-input is-optional"><input value="56" aria-label="总学时" /></label></td>
+                    <td>
+                      <label class="ly-field ly-field-select is-optional">
+                        <select aria-label="教师">
+                          <option selected>Dr. Xavier Tan</option>
+                          <option>Dr. Yuki Sato</option>
+                          <option>Dr. Zara Malik</option>
+                          <option>未安排</option>
+                        </select>
+                      </label>
+                    </td>
+                    <td class="ly-ops"><div class="ly-handle"><button type="button">复制</button><span class="ly-handle-sep">|</span><button type="button">删除</button></div></td>
+                  </tr>
+                  <tr>
+                    <td class="ly-col-check"><input type="checkbox" aria-label="选择学时行 2" /></td>
+                    <td>
+                      <label class="ly-field ly-field-select is-optional">
+                        <select aria-label="课程组">
+                          <option>Financial Accounting（Group 1）</option>
+                          <option selected>Financial Accounting（Group 2）</option>
+                          <option>Financial Accounting（Group 3）</option>
+                        </select>
+                      </label>
+                    </td>
+                    <td>
+                      <label class="ly-field ly-field-select is-optional">
+                        <select aria-label="学时类型">
+                          <option selected>总学时</option>
+                          <option>理论</option>
+                          <option>辅导</option>
+                          <option>实践</option>
+                        </select>
+                      </label>
+                    </td>
+                    <td><label class="ly-field ly-field-input is-optional"><input value="1-14" aria-label="起止周" /></label></td>
+                    <td><label class="ly-field ly-field-input is-optional"><input value="4" aria-label="周学时" /></label></td>
+                    <td><label class="ly-field ly-field-input is-optional"><input value="56" aria-label="总学时" /></label></td>
+                    <td>
+                      <label class="ly-field ly-field-select is-optional">
+                        <select aria-label="教师">
+                          <option>Dr. Xavier Tan</option>
+                          <option selected>Dr. Yuki Sato</option>
+                          <option>Dr. Zara Malik</option>
+                          <option>未安排</option>
+                        </select>
+                      </label>
+                    </td>
+                    <td class="ly-ops"><div class="ly-handle"><button type="button">复制</button><span class="ly-handle-sep">|</span><button type="button">删除</button></div></td>
+                  </tr>
+                  <tr>
+                    <td class="ly-col-check"><input type="checkbox" aria-label="选择学时行 3" /></td>
+                    <td>
+                      <label class="ly-field ly-field-select is-optional">
+                        <select aria-label="课程组">
+                          <option>Financial Accounting（Group 1）</option>
+                          <option>Financial Accounting（Group 2）</option>
+                          <option selected>Financial Accounting（Group 3）</option>
+                        </select>
+                      </label>
+                    </td>
+                    <td>
+                      <label class="ly-field ly-field-select is-optional">
+                        <select aria-label="学时类型">
+                          <option selected>总学时</option>
+                          <option>理论</option>
+                          <option>辅导</option>
+                          <option>实践</option>
+                        </select>
+                      </label>
+                    </td>
+                    <td><label class="ly-field ly-field-input is-optional"><input value="1-14" aria-label="起止周" /></label></td>
+                    <td><label class="ly-field ly-field-input is-optional"><input value="4" aria-label="周学时" /></label></td>
+                    <td><label class="ly-field ly-field-input is-optional"><input value="56" aria-label="总学时" /></label></td>
+                    <td>
+                      <label class="ly-field ly-field-select is-optional">
+                        <select aria-label="教师">
+                          <option>Dr. Xavier Tan</option>
+                          <option>Dr. Yuki Sato</option>
+                          <option selected>Dr. Zara Malik</option>
+                          <option>未安排</option>
+                        </select>
+                      </label>
+                    </td>
+                    <td class="ly-ops"><div class="ly-handle"><button type="button">复制</button><span class="ly-handle-sep">|</span><button type="button">删除</button></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="ly-pager">
+              <span class="ly-pager-summary">当前 1–3 条 总数 3 条</span>
+              <div class="ly-pager-controls">
+                <button type="button" class="ly-btn" disabled>上一页</button>
+                <button type="button" class="ly-btn ly-btn-primary" aria-current="page">1</button>
+                <button type="button" class="ly-btn" disabled>下一页</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/ly.js"></script>
+</body>
+</html>

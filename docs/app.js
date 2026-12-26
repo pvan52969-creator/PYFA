@@ -88393,7 +88393,8 @@ function openApprovalLog(id) {
 const MODULES = {
   curriculum: { titleZh: '培养方案管理', titleEn: 'Curriculum Management' },
   course: { titleZh: '开课管理', titleEn: 'Course Management' },
-  schedule: { titleZh: '排课管理', titleEn: 'Scheduling Management' }
+  schedule: { titleZh: '排课管理', titleEn: 'Scheduling Management' },
+  exam: { titleZh: '考务管理', titleEn: 'Examination Management' }
 };
 
 const COURSE_PAGE_IDS = new Set([
@@ -88469,6 +88470,19 @@ const SCHEDULE_PAGE_IDS = new Set([
   'adjustment-batch',
   'adjustment-record'
 ]);
+
+const EXAM_PAGE_ID_LIST = [
+  'exam-setting',
+  'exam-arrange',
+  'exam-room',
+  'exam-invigilate',
+  'exam-invigilator',
+  'exam-seat',
+  'exam-hall',
+  'exam-check',
+  'exam-query',
+  'exam-status'
+];
 
 /** 旧排教室 page-id → 新 page-id（兼容深链） */
 const SCHEDULE_PAGE_ALIASES = {
@@ -88579,6 +88593,7 @@ let portalActiveTab = 'all';
 function getPageModule(pageId) {
   if (COURSE_PAGE_IDS.has(pageId)) return 'course';
   if (SCHEDULE_PAGE_IDS.has(pageId)) return 'schedule';
+  if (EXAM_PAGE_ID_LIST.includes(pageId)) return 'exam';
   if (pageId === 'portal') return null;
   return 'curriculum';
 }
@@ -88594,9 +88609,11 @@ function setActiveModule(moduleId) {
   const navCurriculum = document.getElementById('sidebar-nav-curriculum');
   const navCourse = document.getElementById('sidebar-nav-course');
   const navSchedule = document.getElementById('sidebar-nav-schedule');
+  const navExam = document.getElementById('sidebar-nav-exam');
   if (navCurriculum) navCurriculum.hidden = moduleId !== 'curriculum';
   if (navCourse) navCourse.hidden = moduleId !== 'course';
   if (navSchedule) navSchedule.hidden = moduleId !== 'schedule';
+  if (navExam) navExam.hidden = moduleId !== 'exam';
 }
 
 const PORTAL_APPS = [
@@ -88654,11 +88671,59 @@ const PORTAL_APPS = [
     badge: '跳转选课原型Demo',
     icon: 'elective',
     action: 'enterElectiveModule'
+  },
+  // 原考务管理为建设中占位。原因：第一版教务端原型已可进入
+  // 原 category: 'teaching'。原因：三模块改归学生考评栏目
+  {
+    id: 'exam',
+    name: 'Examination Management',
+    nameZh: '考务管理',
+    category: 'assessment',
+    disabled: false,
+    icon: 'exam',
+    action: 'enterExamModule'
+  },
+  {
+    id: 'grade',
+    name: 'Grade Management',
+    nameZh: '成绩管理',
+    category: 'assessment',
+    disabled: true,
+    badge: 'Under development',
+    icon: 'grade',
+    action: null
+  },
+  {
+    id: 'evaluation',
+    name: 'Teaching Evaluation',
+    nameZh: '评教管理',
+    category: 'assessment',
+    disabled: true,
+    badge: 'Under development',
+    icon: 'evaluation',
+    action: null
   }
 ];
 
+/** 考务走 ly 新壳；其它模块回到旧 .app 壳 */
+function syncExamLyShell(pageId) {
+  const examOn = EXAM_PAGE_ID_LIST.includes(pageId);
+  document.body.classList.toggle('exam-ly-mode', examOn);
+  const lyApp = document.getElementById('ly-exam-app');
+  const appEl = document.querySelector('.app');
+  if (examOn) {
+    lyApp?.removeAttribute('hidden');
+    appEl?.setAttribute('hidden', '');
+  } else {
+    lyApp?.setAttribute('hidden', '');
+    appEl?.removeAttribute('hidden');
+    if (typeof closeExamDrawer === 'function') closeExamDrawer();
+  }
+}
+
 function goPortal() {
   const appEl = document.querySelector('.app');
+  syncExamLyShell('portal');
   appEl?.classList.add('portal-mode');
   appEl?.classList.remove('is-offering-grouping-immersive');
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -88699,6 +88764,12 @@ function enterScheduleModule() {
   goPage('schedule-workflow');
 }
 
+function enterExamModule() {
+  document.querySelector('.app')?.classList.remove('portal-mode');
+  setActiveModule('exam');
+  goPage('exam-setting');
+}
+
 function enterElectiveModule() {
   window.location.assign(ELECTIVE_MODULE_EXTERNAL_URL);
 }
@@ -88722,7 +88793,11 @@ function portalAppIcon(type) {
     book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 012-2h11v16H6a2 2 0 00-2 2V5z"/><path d="M6 3v16a2 2 0 002 2h11"/></svg>',
     calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>',
     schedule: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h2M12 14h2M16 14h2M8 18h2M12 18h2"/></svg>',
-    elective: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>'
+    elective: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>',
+    // 考务：试卷/准考证轮廓；成绩：成绩单折线；评教：星标反馈
+    exam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+    grade: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>',
+    evaluation: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.8 7.2 18.4l.9-5.4L4.2 9.2l5.4-.8L12 3.5z"/></svg>'
   };
   return icons[type] || icons.grid;
 }
@@ -88748,7 +88823,9 @@ function renderPortalAppCards(apps) {
 
 const PORTAL_APP_SECTIONS = [
   { category: 'basic', gridId: 'portal-app-grid-basic', sectionKey: 'basic' },
-  { category: 'teaching', gridId: 'portal-app-grid-teaching', sectionKey: 'teaching' }
+  { category: 'teaching', gridId: 'portal-app-grid-teaching', sectionKey: 'teaching' },
+  // 学生考评：考务 / 成绩 / 评教
+  { category: 'assessment', gridId: 'portal-app-grid-assessment', sectionKey: 'assessment' }
 ];
 
 function renderPortalApps() {
@@ -89214,6 +89291,7 @@ function goPage(id) {
   //   id = 'course-major-offering-task';
   // } // 原无数据时拦截入口，改允许进入并展示空列表
   const appEl = document.querySelector('.app');
+  syncExamLyShell(id);
   appEl?.classList.remove('portal-mode');
   if (id === 'offering-grouping') appEl?.classList.add('is-offering-grouping-immersive');
   else appEl?.classList.remove('is-offering-grouping-immersive');
@@ -89321,6 +89399,7 @@ function goPage(id) {
   if (id === 'adjustment-holiday') renderAdjustmentHolidayPage();
   if (id === 'adjustment-batch') renderAdjustmentBatchPage();
   if (id === 'adjustment-record') renderAdjustmentRecordPage();
+  if (typeof renderExamPage === 'function' && EXAM_PAGE_ID_LIST.includes(id)) renderExamPage(id);
   const pageEl = document.getElementById('page-' + id);
   if (pageEl?.classList.contains('schedule-page')) enhanceAllSelects(pageEl);
 }

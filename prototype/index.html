@@ -60,7 +60,8 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
-  <meta name="portal-build" content="ccc8a3e">
+  <link rel="stylesheet" href="css/ly.css">
+  <meta name="portal-build" content="f604f88">
 </head>
 <body>
 <div id="sch-detail-boot-loading" class="sch-detail-boot-loading" aria-live="polite" aria-busy="true">
@@ -192,6 +193,19 @@
       <a href="#" class="nav-item" data-page="adjustment-holiday">公假日停课</a>
       <a href="#" class="nav-item" data-page="adjustment-batch">批量调课管理</a>
     </nav>
+    <nav class="sidebar-nav" id="sidebar-nav-exam" hidden>
+      <div class="nav-group">考试管理</div>
+      <a href="#" class="nav-item" data-page="exam-setting">设置</a>
+      <a href="#" class="nav-item" data-page="exam-arrange">考试</a>
+      <a href="#" class="nav-item" data-page="exam-room">考场</a>
+      <a href="#" class="nav-item" data-page="exam-invigilate">监考</a>
+      <a href="#" class="nav-item" data-page="exam-invigilator">监考人员</a>
+      <a href="#" class="nav-item" data-page="exam-seat">座位</a>
+      <a href="#" class="nav-item" data-page="exam-hall">大考场</a>
+      <a href="#" class="nav-item" data-page="exam-check">检查</a>
+      <a href="#" class="nav-item" data-page="exam-query">查询</a>
+      <a href="#" class="nav-item" data-page="exam-status">考试情况</a>
+    </nav>
     <div class="sidebar-footer">
       <span class="batch-tag b02">02</span>
       <span class="batch-tag b04">04</span>
@@ -239,6 +253,8 @@
               <button type="button" class="portal-tab active" data-portal-tab="all" onclick="setPortalTab('all')">All</button>
               <button type="button" class="portal-tab" data-portal-tab="basic" onclick="setPortalTab('basic')">Basic Service</button>
               <button type="button" class="portal-tab" data-portal-tab="teaching" onclick="setPortalTab('teaching')">教学运行</button>
+              <!-- 考务/成绩/评教单独成栏，与教学运行并列 -->
+              <button type="button" class="portal-tab" data-portal-tab="assessment" onclick="setPortalTab('assessment')">学生考评</button>
             </div>
             <div class="portal-section" data-portal-section="basic">
               <h3 class="portal-section-title"><span class="portal-section-bar"></span>Basic Service</h3>
@@ -248,12 +264,17 @@
               <h3 class="portal-section-title"><span class="portal-section-bar"></span>教学运行</h3>
               <div class="portal-app-grid" id="portal-app-grid-teaching"></div>
             </div>
+            <!-- 原考务/成绩/评教挂在教学运行。原因：产品要求归入学生考评栏目 -->
+            <div class="portal-section" data-portal-section="assessment">
+              <h3 class="portal-section-title"><span class="portal-section-bar"></span>学生考评</h3>
+              <div class="portal-app-grid" id="portal-app-grid-assessment"></div>
+            </div>
             <!-- <div class="portal-section">
               <h3 class="portal-section-title"><span class="portal-section-bar"></span>Basic Service</h3>
               <div class="portal-app-grid" id="portal-app-grid"></div>
             </div> --> <!-- 原单区块展示全部应用，改 Basic Service / 教学运行 分组 -->
           </div>
-          <div class="portal-build-version" aria-label="原型版本" title="git ccc8a3e">1225排课</div>
+          <div class="portal-build-version" aria-label="原型版本" title="git f604f88">1226排考</div>
         </div>
       </div>
     </section>
@@ -7019,8 +7040,441 @@
         <div class="pagination" id="adjustment-record-pagination"></div>
       </div>
     </section>
+
+    <!-- 弃用：考务页已迁到 ly 壳 #ly-exam-app。原因：考务模块改为最新后台风格，旧列表壳仅保留备查
+    ‹!-- ═══ 考务管理 ═══ --›
+    <section class="page-list page exam-page" id="page-exam-setting">
+      <div class="page-header"><div><h1>设置</h1><p class="subtitle">维护期末考试批次、教务编辑截止时间、师生查询时间窗、发布与锁定</p></div></div>
+      <div class="legend-bar">新学期开始后，请取消上一学期考试安排的发布。</div>
+      <div class="card schedule-query-card">
+        <div class="schedule-query-row">
+          <div class="schedule-query-fields">
+            <div class="schedule-query-field">
+              <label for="exam-setting-filter-term">学年学期</label>
+              <input class="input input-sm" id="exam-setting-filter-term" placeholder="如 2026/09">
+            </div>
+            <div class="schedule-query-field">
+              <label for="exam-setting-filter-publish">发布状态</label>
+              <select class="input input-sm" id="exam-setting-filter-publish">
+                <option value="">全部</option>
+                <option value="yes">已发布</option>
+                <option value="no">未发布</option>
+              </select>
+            </div>
+          </div>
+          <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryExamSettingPage()">查询</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="resetExamSettingQuery()">重置</button>
+          </div>
+        </div>
+      </div>
+      <div class="card schedule-card">
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr>
+            <th>学年学期</th><th>考试批次</th><th class="col-center">类型</th><th>教务编辑截止</th><th>师生查询时间</th>
+            <th class="col-center">发布</th><th class="col-center">锁定</th><th class="col-center">操作</th>
+          </tr></thead>
+          <tbody id="exam-setting-body"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="page-list page exam-page" id="page-exam-arrange">
+      <div class="page-header"><div><h1>考试</h1><p class="subtitle">仅成绩构成含 Final Exam 的课程班进入集中期末排考；期中考试不在此排考</p></div></div>
+      <div class="card schedule-query-card">
+        <div class="schedule-query-row">
+          <div class="schedule-query-fields">
+            <div class="schedule-query-field">
+              <label for="exam-arrange-filter-batch">考试批次</label>
+              <select class="input input-sm" id="exam-arrange-filter-batch"></select>
+            </div>
+            <div class="schedule-query-field">
+              <label for="exam-arrange-filter-code">课程号</label>
+              <input class="input input-sm" id="exam-arrange-filter-code" placeholder="课程号">
+            </div>
+            <div class="schedule-query-field">
+              <label for="exam-arrange-filter-name">课程班</label>
+              <input class="input input-sm" id="exam-arrange-filter-name" placeholder="课程班名称">
+            </div>
+            <div class="schedule-query-field">
+              <label for="exam-arrange-filter-status">安排状态</label>
+              <select class="input input-sm" id="exam-arrange-filter-status">
+                <option value="">全部</option>
+                <option value="待安排">待安排</option>
+                <option value="已安排">已安排</option>
+              </select>
+            </div>
+          </div>
+          <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryExamArrangePage()">查询</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="resetExamArrangeQuery()">重置</button>
+          </div>
+        </div>
+      </div>
+      <div class="card schedule-card">
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr>
+            <th>负责人</th><th>课程号</th><th>课程班</th><th>任课教师</th><th class="col-center">人数</th>
+            <th class="col-center">时长</th><th class="col-center">开闭卷</th><th class="col-center">考试日期</th>
+            <th class="col-center">周次</th><th class="col-center">星期</th><th class="col-center">考试时间</th>
+            <th class="col-center">节次</th><th>教室类型</th><th class="col-center">监考要求</th>
+            <th class="col-center">审核状态</th><th class="col-center">试卷号</th><th class="col-center">操作</th>
+          </tr></thead>
+          <tbody id="exam-arrange-body"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="page-list page exam-page" id="page-exam-room">
+      <div class="page-header"><div><h1>考场</h1><p class="subtitle">按教室考试座位数排考场，不按上课座位数</p></div></div>
+      <div class="card schedule-query-card">
+        <div class="schedule-query-row">
+          <div class="schedule-query-fields">
+            <div class="schedule-query-field">
+              <label for="exam-room-filter-batch">考试批次</label>
+              <select class="input input-sm" id="exam-room-filter-batch"></select>
+            </div>
+            <div class="schedule-query-field">
+              <label for="exam-room-filter-code">课程号 / 课程班</label>
+              <input class="input input-sm" id="exam-room-filter-code" placeholder="课程号或课程班">
+            </div>
+            <div class="schedule-query-field">
+              <label for="exam-room-filter-assigned">排考场状态</label>
+              <select class="input input-sm" id="exam-room-filter-assigned">
+                <option value="">全部</option>
+                <option value="yes">已排考场</option>
+                <option value="no">未排考场</option>
+              </select>
+            </div>
+          </div>
+          <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryExamRoomPage()">查询</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="resetExamRoomQuery()">重置</button>
+          </div>
+        </div>
+      </div>
+      <div class="card schedule-card">
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr>
+            <th>课程号</th><th>课程班</th><th class="col-center">人数</th><th>考试时间</th><th>教室类型</th>
+            <th>考场</th><th class="col-center">考试座位</th><th class="col-center">合班/分班</th><th class="col-center">操作</th>
+          </tr></thead>
+          <tbody id="exam-room-body"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="page-list page exam-page" id="page-exam-invigilate">
+      <div class="page-header"><div><h1>监考</h1><p class="subtitle">从监考人员库为已排课程班安排监考</p></div></div>
+      <div class="card schedule-query-card">
+        <div class="schedule-query-row">
+          <div class="schedule-query-fields">
+            <div class="schedule-query-field">
+              <label for="exam-invigilate-filter-batch">考试批次</label>
+              <select class="input input-sm" id="exam-invigilate-filter-batch"></select>
+            </div>
+            <div class="schedule-query-field">
+              <label for="exam-invigilate-filter-code">课程号 / 课程班</label>
+              <input class="input input-sm" id="exam-invigilate-filter-code" placeholder="课程号或课程班">
+            </div>
+          </div>
+          <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryExamInvigilatePage()">查询</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="resetExamInvigilateQuery()">重置</button>
+          </div>
+        </div>
+      </div>
+      <div class="card schedule-card">
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr>
+            <th>课程号</th><th>课程班</th><th>考试时间</th><th>考场</th><th>任课教师</th><th>监考</th><th class="col-center">操作</th>
+          </tr></thead>
+          <tbody id="exam-invigilate-body"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="page-list page exam-page" id="page-exam-invigilator">
+      <div class="page-header"><div><h1>监考人员</h1><p class="subtitle">全校教职工监考库，不限任课教师</p></div></div>
+      <div class="card schedule-query-card">
+        <div class="schedule-query-row">
+          <div class="schedule-query-fields">
+            <div class="schedule-query-field">
+              <label for="exam-invigilator-filter-kw">工号 / 姓名 / 部门</label>
+              <input class="input input-sm" id="exam-invigilator-filter-kw" placeholder="工号、姓名或部门">
+            </div>
+            <div class="schedule-query-field">
+              <label for="exam-invigilator-filter-leave">请假状态</label>
+              <select class="input input-sm" id="exam-invigilator-filter-leave">
+                <option value="">全部</option>
+                <option value="在岗">在岗</option>
+                <option value="请假">请假</option>
+              </select>
+            </div>
+          </div>
+          <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryExamInvigilatorPage()">查询</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="resetExamInvigilatorQuery()">重置</button>
+          </div>
+        </div>
+      </div>
+      <div class="card schedule-card">
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr>
+            <th>工号</th><th>姓名</th><th>部门</th><th class="col-center">是否可见</th><th class="col-center">请假状态</th>
+          </tr></thead>
+          <tbody id="exam-invigilator-body"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="page-list page exam-page" id="page-exam-seat">
+      <div class="page-header"><div><h1>座位</h1><p class="subtitle">按考试日期、时段、考场查看座位；同一考场多班时座位号连续</p></div></div>
+      <div class="card schedule-query-card">
+        <div class="schedule-query-row">
+          <div class="schedule-query-fields">
+            <div class="schedule-query-field">
+              <label for="exam-seat-filter-batch">考试批次</label>
+              <select class="input input-sm" id="exam-seat-filter-batch"></select>
+            </div>
+            <div class="schedule-query-field">
+              <label for="exam-seat-filter-date">考试日期</label>
+              <input class="input input-sm" id="exam-seat-filter-date" type="date">
+            </div>
+            <div class="schedule-query-field">
+              <label for="exam-seat-filter-room">考场</label>
+              <input class="input input-sm" id="exam-seat-filter-room" placeholder="考场名称">
+            </div>
+          </div>
+          <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryExamSeatPage()">查询</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="resetExamSeatQuery()">重置</button>
+          </div>
+        </div>
+      </div>
+      <div class="card schedule-card">
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr>
+            <th>考试日期</th><th>考试时间</th><th>考场</th><th class="col-center">考试座位</th><th>课程班</th>
+            <th class="col-center">考生数</th><th>任课教师</th><th>监考</th><th>试卷号</th><th class="col-center">操作</th>
+          </tr></thead>
+          <tbody id="exam-seat-body"></tbody>
+        </table></div>
+        <div class="exam-seat-map-wrap" id="exam-seat-map"></div>
+      </div>
+    </section>
+
+    <section class="page-list page exam-page" id="page-exam-hall">
+      <div class="page-header"><div><h1>大考场</h1><p class="subtitle">同一考场同一时段可安排多个课程班，座位号跨班连续</p></div></div>
+      <div class="card schedule-query-card">
+        <div class="schedule-query-row">
+          <div class="schedule-query-fields">
+            <div class="schedule-query-field">
+              <label for="exam-hall-filter-batch">考试批次</label>
+              <select class="input input-sm" id="exam-hall-filter-batch"></select>
+            </div>
+          </div>
+          <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryExamHallPage()">查询</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="resetExamHallQuery()">重置</button>
+          </div>
+        </div>
+      </div>
+      <div class="card schedule-card">
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr>
+            <th>大考场</th><th>考试时间</th><th class="col-center">考试座位</th><th class="col-center">课程班数</th>
+            <th class="col-center">考生数</th><th>课程班</th><th>座位号</th>
+          </tr></thead>
+          <tbody id="exam-hall-body"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="page-list page exam-page" id="page-exam-check">
+      <div class="page-header"><div><h1>检查</h1><p class="subtitle">课程班名单若在排考后改过，需要重新确认考场</p></div></div>
+      <div class="card schedule-query-card">
+        <div class="schedule-query-row">
+          <div class="schedule-query-fields">
+            <div class="schedule-query-field">
+              <label for="exam-check-filter-batch">考试批次</label>
+              <select class="input input-sm" id="exam-check-filter-batch"></select>
+            </div>
+          </div>
+          <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryExamCheckPage()">查询</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="resetExamCheckQuery()">重置</button>
+          </div>
+        </div>
+      </div>
+      <div class="card schedule-card">
+        <div class="panel-toolbar">
+          <button class="btn btn-outline btn-sm" type="button" onclick="simulateExamRosterChange()">模拟名单变更</button>
+        </div>
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr>
+            <th>课程号</th><th>课程班</th><th class="col-center">人数</th><th>考场</th><th>检查说明</th><th class="col-center">操作</th>
+          </tr></thead>
+          <tbody id="exam-check-body"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="page-list page exam-page" id="page-exam-query">
+      <div class="page-header"><div><h1>查询</h1><p class="subtitle">教务视角查看已发布且在查询时间窗内的考试安排</p></div></div>
+      <div class="legend-bar" id="exam-query-hint"></div>
+      <div class="card schedule-query-card">
+        <div class="schedule-query-row">
+          <div class="schedule-query-fields">
+            <div class="schedule-query-field">
+              <label for="exam-query-filter-batch">考试批次</label>
+              <select class="input input-sm" id="exam-query-filter-batch"></select>
+            </div>
+            <div class="schedule-query-field">
+              <label for="exam-query-filter-student">学号</label>
+              <input class="input input-sm" id="exam-query-filter-student" placeholder="学号">
+            </div>
+          </div>
+          <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryExamQueryPage()">查询</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="resetExamQueryPage()">重置</button>
+          </div>
+        </div>
+      </div>
+      <div class="card schedule-card">
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr>
+            <th>学号</th><th>姓名</th><th>课程号</th><th>课程班</th><th>考试时间</th><th>考场</th>
+            <th class="col-center">座位号</th><th>监考</th>
+          </tr></thead>
+          <tbody id="exam-query-body"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="page-list page exam-page" id="page-exam-status">
+      <div class="page-header"><div><h1>考试情况</h1><p class="subtitle">按学生记录考试异常状态；本版只展示现网代码，不提供申诉或缴费</p></div></div>
+      <div class="card schedule-query-card">
+        <div class="schedule-query-row">
+          <div class="schedule-query-fields">
+            <div class="schedule-query-field">
+              <label for="exam-status-filter-batch">考试批次</label>
+              <select class="input input-sm" id="exam-status-filter-batch"></select>
+            </div>
+            <div class="schedule-query-field">
+              <label for="exam-status-filter-code">状态代码</label>
+              <select class="input input-sm" id="exam-status-filter-code">
+                <option value="">全部</option>
+                <option value="DE">DE</option>
+                <option value="AB">AB</option>
+                <option value="CH">CH</option>
+                <option value="DP">DP</option>
+                <option value="TR">TR</option>
+                <option value="EAC">EAC</option>
+              </select>
+            </div>
+          </div>
+          <div class="schedule-query-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="queryExamStatusPage()">查询</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="resetExamStatusQuery()">重置</button>
+          </div>
+        </div>
+      </div>
+      <div class="card schedule-card">
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr>
+            <th>学号</th><th>姓名</th><th>课程号</th><th>课程班</th><th class="col-center">状态代码</th><th class="col-center">考试日期</th>
+          </tr></thead>
+          <tbody id="exam-status-body"></tbody>
+        </table></div>
+      </div>
+    </section>
+    -->
   </main>
 </div>
+
+<!-- 弃用：考务弹窗已改为 ly 抽屉。原因：考务模块改为最新后台风格，旧 modal 仅保留备查
+‹!-- 考务：批次时间窗 --›
+<div class="modal-overlay" id="modal-exam-batch">
+  <div class="modal">
+    <div class="modal-head"><h3>修改考试批次</h3><button class="modal-close" type="button" onclick="closeModal('modal-exam-batch')">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="exam-batch-edit-id">
+      <div class="form-grid">
+        <div class="form-item"><label>教务编辑截止</label><input class="input" id="exam-batch-edit-deadline"></div>
+        <div class="form-item"><label>查询开始</label><input class="input" id="exam-batch-edit-query-start" type="date"></div>
+        <div class="form-item"><label>查询结束</label><input class="input" id="exam-batch-edit-query-end" type="date"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" onclick="closeModal('modal-exam-batch')">取消</button>
+      <button class="btn btn-primary" type="button" onclick="saveExamBatchModal()">保存</button>
+    </div>
+  </div>
+</div>
+
+‹!-- 考务：手工排考 --›
+<div class="modal-overlay" id="modal-exam-arrange">
+  <div class="modal">
+    <div class="modal-head"><h3>安排考试</h3><button class="modal-close" type="button" onclick="closeModal('modal-exam-arrange')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-item"><label>时长（分钟）</label><input class="input" id="exam-arrange-duration" type="number" min="30" step="10"></div>
+        <div class="form-item"><label>开闭卷</label>
+          <select class="input" id="exam-arrange-mode"><option>Closed Book</option><option>Open Book</option></select>
+        </div>
+        <div class="form-item"><label>考试日期</label><input class="input" id="exam-arrange-date" type="date"></div>
+        <div class="form-item"><label>考试时间</label><input class="input" id="exam-arrange-time" placeholder="09:00-11:00"></div>
+        <div class="form-item"><label>周次</label><input class="input" id="exam-arrange-week"></div>
+        <div class="form-item"><label>节次</label><input class="input" id="exam-arrange-period" placeholder="1-2"></div>
+        <div class="form-item"><label>教室类型</label>
+          <select class="input" id="exam-arrange-room-type">
+            <option>Lecture Hall</option><option>Lecture Room</option><option>Tutorial Room</option><option>Lab</option><option>Computer Lab</option>
+          </select>
+        </div>
+        <div class="form-item"><label>监考要求</label>
+          <select class="input" id="exam-arrange-invigilate"><option>需要</option><option>不需要</option></select>
+        </div>
+        <div class="form-item"><label>试卷号</label><input class="input" id="exam-arrange-paper"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" onclick="closeModal('modal-exam-arrange')">取消</button>
+      <button class="btn btn-primary" type="button" onclick="saveExamArrangeModal()">保存</button>
+    </div>
+  </div>
+</div>
+
+‹!-- 考务：排考场 --›
+<div class="modal-overlay" id="modal-exam-room">
+  <div class="modal">
+    <div class="modal-head"><h3>安排考场</h3><button class="modal-close" type="button" onclick="closeModal('modal-exam-room')">×</button></div>
+    <div class="modal-body">
+      <p class="exam-modal-hint" id="exam-room-assign-hint"></p>
+      <div class="form-item"><label>考场</label><select class="input" id="exam-room-assign-select"></select></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" onclick="closeModal('modal-exam-room')">取消</button>
+      <button class="btn btn-primary" type="button" onclick="saveExamRoomModal()">保存</button>
+    </div>
+  </div>
+</div>
+
+‹!-- 考务：安排监考 --›
+<div class="modal-overlay" id="modal-exam-invigilate">
+  <div class="modal">
+    <div class="modal-head"><h3>安排监考</h3><button class="modal-close" type="button" onclick="closeModal('modal-exam-invigilate')">×</button></div>
+    <div class="modal-body">
+      <div class="form-item"><label>监考人员</label><select class="input" id="exam-invigilate-select"></select></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" onclick="closeModal('modal-exam-invigilate')">取消</button>
+      <button class="btn btn-primary" type="button" onclick="saveExamInvigilateModal()">保存</button>
+    </div>
+  </div>
+</div>
+
+-->
 
 <!-- ═══ 弹窗：新增版本 ═══ -->
 <div class="modal-overlay" id="modal-new-version">
@@ -13187,10 +13641,941 @@
   <button type="button" class="schedule-ctx-item" data-sch-ctx="roomLock" role="menuitem">锁定</button>
   <button type="button" class="schedule-ctx-item is-danger" data-sch-ctx="roomRevoke" role="menuitem">撤回</button>
 </div>
+<!-- 考务管理：最新 ly 后台壳（list + layout-2）。培养方案 / 开课 / 排课仍用上方旧壳 -->
+<div class="ly-app ly-exam-app" id="ly-exam-app" data-layout="layout-2" data-page="list" hidden>
+  <aside class="ly-sidebar" id="ly-sidebar">
+    <div class="ly-brand" role="button" tabindex="0" title="返回 Academic Portal 主菜单" onclick="goPortal()" onkeydown="if(event.key==='Enter'||event.key===' ')goPortal()">
+      <span class="ly-brand-logo">XM</span>
+      <strong>考务管理</strong>
+      <small>Examination Management</small>
+    </div>
+    <button type="button" class="ly-btn ly-exam-portal-back" onclick="goPortal()">返回门户</button>
+    <nav class="ly-nav">
+      <div class="ly-nav-group">
+        <div class="ly-nav-group-label">考试管理</div>
+        <button type="button" class="ly-nav-item is-current" data-page="exam-setting" onclick="goPage('exam-setting')"><span class="ly-nav-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.4"/><path d="M10 3.2v1.6M10 15.2v1.6M3.2 10h1.6M15.2 10h1.6M5.2 5.2l1.1 1.1M13.7 13.7l1.1 1.1M14.8 5.2l-1.1 1.1M6.3 13.7l-1.1 1.1"/></svg></span><span class="ly-nav-label">设置</span></button>
+        <button type="button" class="ly-nav-item" data-page="exam-arrange" onclick="goPage('exam-arrange')"><span class="ly-nav-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="12" height="11.5" rx="1.6"/><path d="M7 3.4v2.4M13 3.4v2.4M4 8.2h12"/></svg></span><span class="ly-nav-label">考试</span></button>
+        <button type="button" class="ly-nav-item" data-page="exam-room" onclick="goPage('exam-room')"><span class="ly-nav-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.2V7.4L10 3.8l6 3.6v8.8"/><path d="M8 16.2v-4.4h4v4.4"/></svg></span><span class="ly-nav-label">考场</span></button>
+        <button type="button" class="ly-nav-item" data-page="exam-invigilate" onclick="goPage('exam-invigilate')"><span class="ly-nav-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7.2" r="2.4"/><path d="M5.2 16c.6-2.6 2.4-4 4.8-4s4.2 1.4 4.8 4"/></svg></span><span class="ly-nav-label">监考</span></button>
+        <button type="button" class="ly-nav-item" data-page="exam-invigilator" onclick="goPage('exam-invigilator')"><span class="ly-nav-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.4" cy="7.4" r="2.1"/><circle cx="13.2" cy="8" r="1.8"/><path d="M3.6 15.6c.5-2.2 2-3.4 3.8-3.4s3.3 1.2 3.8 3.4M11.4 12.6c1.5.1 2.7 1.1 3.2 3"/></svg></span><span class="ly-nav-label">监考人员</span></button>
+        <button type="button" class="ly-nav-item" data-page="exam-seat" onclick="goPage('exam-seat')"><span class="ly-nav-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="4.2" width="5" height="5" rx="1"/><rect x="11.2" y="4.2" width="5" height="5" rx="1"/><rect x="3.8" y="10.8" width="5" height="5" rx="1"/><rect x="11.2" y="10.8" width="5" height="5" rx="1"/></svg></span><span class="ly-nav-label">座位</span></button>
+        <button type="button" class="ly-nav-item" data-page="exam-hall" onclick="goPage('exam-hall')"><span class="ly-nav-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 16.2V8.2L10 4.2l6.4 4v8"/><path d="M7.2 16.2v-3.6h5.6v3.6M3.6 8.2h12.8"/></svg></span><span class="ly-nav-label">大考场</span></button>
+        <button type="button" class="ly-nav-item" data-page="exam-check" onclick="goPage('exam-check')"><span class="ly-nav-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.2"/><path d="M7.2 10.2 9.1 12l3.8-4.2"/></svg></span><span class="ly-nav-label">检查</span></button>
+        <button type="button" class="ly-nav-item" data-page="exam-query" onclick="goPage('exam-query')"><span class="ly-nav-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="4.4"/><path d="M12.4 12.4 16 16"/></svg></span><span class="ly-nav-label">查询</span></button>
+        <button type="button" class="ly-nav-item" data-page="exam-status" onclick="goPage('exam-status')"><span class="ly-nav-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.6" width="10" height="12.8" rx="1.5"/><path d="M7.4 7.4h5.2M7.4 10h5.2M7.4 12.6h3.4"/></svg></span><span class="ly-nav-label">考试情况</span></button>
+      </div>
+    </nav>
+    <button type="button" class="ly-collapse" id="ly-collapse">收起</button>
+  </aside>
+  <div class="ly-main">
+    <header class="ly-topbar">
+      <div class="ly-breadcrumb" id="ly-exam-breadcrumb">当前位置：考试管理 / <strong>设置</strong></div>
+      <div class="ly-topbar-actions">
+        <div class="ly-theme">
+          <button type="button" class="ly-theme-trigger" aria-label="换肤" title="换肤" aria-expanded="false" aria-haspopup="listbox"><svg class="ly-theme-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 1.4A6.6 6.6 0 1 0 14.6 8c0-.7-.6-1.2-1.2-1.2h-1.5a1.3 1.3 0 0 1 0-2.6h.4A6.6 6.6 0 0 0 8 1.4zm-3.1 6.2a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm2.2-2.6a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm3.3.3a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM4.6 10a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg></button>
+          <div class="ly-theme-pop" role="listbox" aria-label="选择主题颜色" hidden>
+            <!-- 弃用：azure 亮蓝肤。原因：默认肤改为学校藏青，仍走原 azure 默认槽位 -->
+            <button type="button" class="ly-theme-swatch" data-theme-set="azure" role="option" aria-label="藏青" title="藏青"></button>
+            <button type="button" class="ly-theme-swatch" data-theme-set="teal" role="option" aria-label="teal" title="teal"></button>
+            <button type="button" class="ly-theme-swatch" data-theme-set="violet" role="option" aria-label="violet" title="violet"></button>
+            <button type="button" class="ly-theme-swatch" data-theme-set="amber" role="option" aria-label="amber" title="amber"></button>
+            <button type="button" class="ly-theme-swatch" data-theme-set="rose" role="option" aria-label="rose" title="rose"></button>
+          </div>
+        </div>
+        <button type="button" class="ly-topbar-notice has-unread" aria-label="通知" title="通知"><svg class="ly-topbar-notice-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 1.6a3.6 3.6 0 0 0-3.6 3.6v1.5c0 .7-.2 1.4-.7 2L2.8 10h10.4l-.9-1.3c-.5-.6-.7-1.3-.7-2V5.2A3.6 3.6 0 0 0 8 1.6zM6.4 11.2a1.6 1.6 0 0 0 3.2 0H6.4z"/></svg><span class="ly-topbar-notice-dot" aria-hidden="true"></span></button>
+        <button type="button" class="ly-topbar-role" aria-label="角色 教务管理员" aria-haspopup="true" aria-expanded="false">教务管理员<span class="ly-topbar-role-caret" aria-hidden="true"></span></button>
+        <button type="button" class="ly-topbar-user" aria-label="个人信息 张建校"><span class="ly-avatar" aria-hidden="true">张</span><span class="ly-topbar-user-name">张建校</span></button>
+      </div>
+    </header>
+    <header class="ly-page-head">
+      <h1 id="ly-exam-page-title">设置</h1>
+      <p id="ly-exam-page-desc">维护期末考试批次、教务编辑截止时间、师生查询时间窗、发布与锁定</p>
+    </header>
+    <div class="ly-body" id="ly-body">
+
+    <section class="page exam-page" id="page-exam-setting">
+      <div class="ly-note">新学期开始后，请取消上一学期考试安排的发布。</div>
+      <!-- 弃用：高级搜索气泡。原因：考务列表改为工具栏内筛选，一行最多 4 个条件 -->
+      <div class="ly-toolbar ly-exam-query">
+        <div class="ly-exam-query-fields">
+          <label class="ly-exam-query-field"><span>学期</span>
+            <input type="search" id="exam-setting-filter-term" placeholder="请输入" />
+          </label>
+          <label class="ly-exam-query-field"><span>发布</span>
+            <select id="exam-setting-filter-publish">
+              <option value="">全部</option>
+              <option value="yes">已发布</option>
+              <option value="no">未发布</option>
+            </select>
+          </label>
+        </div>
+        <div class="ly-exam-query-actions">
+          <button type="button" class="ly-btn ly-btn-primary" onclick="queryExamSettingPage()">查询</button>
+          <button type="button" class="ly-btn" onclick="resetExamSettingQuery()">重置</button>
+        </div>
+      </div>
+      <div class="ly-toolbar ly-exam-funcbar">
+        <div class="ly-toolbar-start">
+          <button type="button" class="ly-btn" onclick="openExamHistoryDrawer('setting')">修改记录</button>
+        </div>
+      </div>
+      <div class="ly-table">
+        <table>
+          <thead><tr>
+            <!-- 弃用：学年学期 / 考试批次 / 教务编辑截止 / 师生查询时间。原因：设置列表字段对齐原系统 -->
+            <th><span class="ly-th">考试名称</span></th>
+            <th><span class="ly-th">学期</span></th>
+            <th><span class="ly-th">类型</span></th>
+            <th><span class="ly-th">教务员编辑截止时间</span></th>
+            <th><span class="ly-th">学生、教师查询时间点</span></th>
+            <th><span class="ly-th">发布</span></th>
+            <th><span class="ly-th">锁定</span></th>
+            <th class="ly-ops"><span class="ly-th">操作</span></th>
+          </tr></thead>
+          <tbody id="exam-setting-body"></tbody>
+        </table>
+      </div>
+      <div class="ly-pager"><span class="ly-pager-summary" id="exam-setting-pager">当前 0 条 总数 0 条</span></div>
+    </section>
+
+    <section class="page exam-page" id="page-exam-arrange">
+      <!-- 弃用：高级搜索气泡。原因：考务列表改为工具栏内筛选，一行最多 4 个条件 -->
+      <div class="ly-toolbar ly-exam-query">
+        <div class="ly-exam-query-fields">
+          <label class="ly-exam-query-field"><span>考试</span>
+            <select id="exam-arrange-filter-batch" onchange="queryExamArrangePage()"></select>
+          </label>
+          <label class="ly-exam-query-field"><span>负责人</span>
+            <select id="exam-arrange-filter-officer"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>考试日期</span>
+            <select id="exam-arrange-filter-date"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>时段</span>
+            <select id="exam-arrange-filter-slot">
+              <option value="">全部</option>
+              <option value="上午">上午</option>
+              <option value="中午">中午</option>
+              <option value="下午">下午</option>
+              <option value="晚上">晚上</option>
+            </select>
+          </label>
+        </div>
+        <div class="ly-exam-query-actions">
+          <button type="button" class="ly-btn ly-btn-primary" onclick="queryExamArrangePage()">查询</button>
+          <button type="button" class="ly-btn" onclick="resetExamArrangeQuery()">重置</button>
+          <button type="button" class="ly-exam-query-fold" aria-expanded="false" aria-label="展开筛选" onclick="toggleExamQueryMore(this)">
+            <span class="ly-exam-query-caret" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="ly-exam-query-more">
+          <label class="ly-exam-query-field"><span>课程</span>
+            <input type="search" id="exam-arrange-filter-code" placeholder="课程代码 / 名称" />
+          </label>
+          <label class="ly-exam-query-field"><span>课程组</span>
+            <input type="search" id="exam-arrange-filter-group" placeholder="请输入" />
+          </label>
+          <label class="ly-exam-query-field"><span>任课教师</span>
+            <select id="exam-arrange-filter-teacher"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>考核</span>
+            <select id="exam-arrange-filter-mode">
+              <option value="">全部</option>
+              <option value="Open Book">Open Book</option>
+              <option value="Closed Book">Closed Book</option>
+            </select>
+          </label>
+          <label class="ly-exam-query-field"><span>状态</span>
+            <select id="exam-arrange-filter-status">
+              <option value="">全部</option>
+              <option value="待安排">待安排</option>
+              <option value="已安排">已安排</option>
+            </select>
+          </label>
+          <label class="ly-exam-query-field"><span>编号</span>
+            <select id="exam-arrange-filter-paper">
+              <option value="">全部</option>
+              <option value="yes">有编号</option>
+              <option value="no">无编号</option>
+            </select>
+          </label>
+          <label class="ly-exam-query-field"><span>课程代码|名称|教师</span>
+            <input type="search" id="exam-arrange-filter-kw" placeholder="请输入" />
+          </label>
+        </div>
+      </div>
+      <div class="ly-toolbar ly-exam-funcbar">
+        <div class="ly-toolbar-start">
+          <button type="button" class="ly-btn ly-btn-primary" onclick="openExamGenerateDrawer()">生成</button>
+          <button type="button" class="ly-btn" onclick="exportExamArrangePage()">导出</button>
+          <button type="button" class="ly-btn" onclick="openExamHistoryDrawer('arrange')">修改记录</button>
+        </div>
+      </div>
+      <div class="ly-table">
+        <table>
+          <thead><tr>
+            <th class="ly-col-check"><input type="checkbox" id="exam-arrange-check-all" aria-label="全选" onchange="toggleExamArrangeCheckAll(this.checked)"></th>
+            <th><span class="ly-th">负责人</span></th>
+            <!-- 弃用：课程号 / 课程班 / 人数 / 时长 / 开闭卷 / 周次 / 审核状态 / 试卷号。原因：考试列表字段对齐原系统，并保留课程组 -->
+            <th><span class="ly-th">课程代码</span></th>
+            <th><span class="ly-th">课程班名称</span></th>
+            <th><span class="ly-th">课程组</span></th>
+            <th><span class="ly-th">任课教师</span></th>
+            <th><span class="ly-th">修课人数</span></th>
+            <th><span class="ly-th">考试时长</span></th>
+            <th><span class="ly-th">考核方式</span></th>
+            <th><span class="ly-th">考试日期</span></th>
+            <th><span class="ly-th">周数</span></th>
+            <th><span class="ly-th">星期</span></th>
+            <th><span class="ly-th">考试时间</span></th>
+            <th><span class="ly-th">节次</span></th>
+            <th><span class="ly-th">教室类型</span></th>
+            <th><span class="ly-th">监考要求</span></th>
+            <th><span class="ly-th">状态</span></th>
+            <th><span class="ly-th">试卷编号</span></th>
+            <th class="ly-ops"><span class="ly-th">操作</span></th>
+          </tr></thead>
+          <tbody id="exam-arrange-body"></tbody>
+        </table>
+      </div>
+      <div class="ly-pager"><span class="ly-pager-summary" id="exam-arrange-pager">当前 0 条 总数 0 条</span></div>
+    </section>
+
+    <section class="page exam-page" id="page-exam-room">
+      <!-- 弃用：高级搜索气泡。原因：考务列表改为工具栏内筛选，一行最多 4 个条件 -->
+      <div class="ly-toolbar ly-exam-query">
+        <div class="ly-exam-query-fields">
+          <label class="ly-exam-query-field"><span>考试</span>
+            <select id="exam-room-filter-batch" onchange="queryExamRoomPage()"></select>
+          </label>
+          <label class="ly-exam-query-field"><span>负责人</span>
+            <select id="exam-room-filter-officer"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>考试日期</span>
+            <select id="exam-room-filter-date"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>时段</span>
+            <select id="exam-room-filter-slot">
+              <option value="">全部</option>
+              <option value="上午">上午</option>
+              <option value="中午">中午</option>
+              <option value="下午">下午</option>
+              <option value="晚上">晚上</option>
+            </select>
+          </label>
+        </div>
+        <div class="ly-exam-query-actions">
+          <button type="button" class="ly-btn ly-btn-primary" onclick="queryExamRoomPage()">查询</button>
+          <button type="button" class="ly-btn" onclick="resetExamRoomQuery()">重置</button>
+          <button type="button" class="ly-exam-query-fold" aria-expanded="false" aria-label="展开筛选" onclick="toggleExamQueryMore(this)">
+            <span class="ly-exam-query-caret" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="ly-exam-query-more">
+          <label class="ly-exam-query-field"><span>课程</span>
+            <input type="search" id="exam-room-filter-code" placeholder="课程代码 / 名称" />
+          </label>
+          <label class="ly-exam-query-field"><span>课程组</span>
+            <input type="search" id="exam-room-filter-group" placeholder="请输入" />
+          </label>
+          <label class="ly-exam-query-field"><span>任课教师</span>
+            <select id="exam-room-filter-teacher"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>考核</span>
+            <select id="exam-room-filter-mode">
+              <option value="">全部</option>
+              <option value="Open Book">Open Book</option>
+              <option value="Closed Book">Closed Book</option>
+            </select>
+          </label>
+          <label class="ly-exam-query-field"><span>状态</span>
+            <select id="exam-room-filter-status">
+              <option value="">全部</option>
+              <option value="待安排">待安排</option>
+              <option value="已安排">已安排</option>
+            </select>
+          </label>
+          <label class="ly-exam-query-field"><span>合分</span>
+            <select id="exam-room-filter-merge">
+              <option value="">全部</option>
+              <option value="正常">正常</option>
+              <option value="合班">合班</option>
+              <option value="分班">分班</option>
+            </select>
+          </label>
+          <label class="ly-exam-query-field"><span>周数</span>
+            <select id="exam-room-filter-week"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>星期</span>
+            <select id="exam-room-filter-weekday">
+              <option value="">全部</option>
+              <option value="星期一">星期一</option>
+              <option value="星期二">星期二</option>
+              <option value="星期三">星期三</option>
+              <option value="星期四">星期四</option>
+              <option value="星期五">星期五</option>
+              <option value="星期六">星期六</option>
+              <option value="星期日">星期日</option>
+            </select>
+          </label>
+          <label class="ly-exam-query-field"><span>教室类型</span>
+            <select id="exam-room-filter-room-type"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>排考场状态</span>
+            <select id="exam-room-filter-assigned">
+              <option value="">全部</option>
+              <option value="yes">已排考场</option>
+              <option value="no">未排考场</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="ly-toolbar ly-exam-funcbar">
+        <div class="ly-toolbar-start">
+          <button type="button" class="ly-btn" onclick="exportExamInvigilateSheet()">监考表</button>
+        </div>
+      </div>
+      <div class="ly-table">
+        <table>
+          <thead><tr>
+            <!-- 弃用：课程号 / 课程班 / 人数 / 考试时间 / 考试座位 / 合班/分班。原因：考场列表字段对齐原系统考场页，并保留课程组 -->
+            <th><span class="ly-th">ID</span></th>
+            <th><span class="ly-th">负责人</span></th>
+            <th><span class="ly-th">课程代码</span></th>
+            <th><span class="ly-th">课程班名称</span></th>
+            <th><span class="ly-th">课程组</span></th>
+            <th><span class="ly-th">学分</span></th>
+            <th><span class="ly-th">任课教师</span></th>
+            <th><span class="ly-th">修课人数</span></th>
+            <th><span class="ly-th">考核方式</span></th>
+            <th><span class="ly-th">考试日期</span></th>
+            <th><span class="ly-th">周数</span></th>
+            <th><span class="ly-th">星期</span></th>
+            <th><span class="ly-th">考试时间</span></th>
+            <th><span class="ly-th">节次</span></th>
+            <th><span class="ly-th">教室类型</span></th>
+            <th><span class="ly-th">监考要求</span></th>
+            <th><span class="ly-th">状态</span></th>
+            <th><span class="ly-th">考场</span></th>
+            <th><span class="ly-th">合分</span></th>
+            <th class="ly-ops"><span class="ly-th">操作</span></th>
+          </tr></thead>
+          <tbody id="exam-room-body"></tbody>
+        </table>
+      </div>
+      <div class="ly-pager"><span class="ly-pager-summary" id="exam-room-pager">当前 0 条 总数 0 条</span></div>
+    </section>
+
+    <section class="page exam-page" id="page-exam-invigilate">
+      <div class="ly-toolbar ly-exam-query">
+        <div class="ly-exam-query-fields">
+          <label class="ly-exam-query-field"><span>考试</span>
+            <select id="exam-invigilate-filter-batch" onchange="queryExamInvigilatePage()"></select>
+          </label>
+          <label class="ly-exam-query-field"><span>负责人</span>
+            <select id="exam-invigilate-filter-officer"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>考试日期</span>
+            <select id="exam-invigilate-filter-date"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>时段</span>
+            <select id="exam-invigilate-filter-slot">
+              <option value="">全部</option>
+              <option value="上午">上午</option>
+              <option value="中午">中午</option>
+              <option value="下午">下午</option>
+              <option value="晚上">晚上</option>
+            </select>
+          </label>
+        </div>
+        <div class="ly-exam-query-actions">
+          <button type="button" class="ly-btn ly-btn-primary" onclick="queryExamInvigilatePage()">查询</button>
+          <button type="button" class="ly-btn" onclick="resetExamInvigilateQuery()">重置</button>
+          <button type="button" class="ly-exam-query-fold" aria-expanded="false" aria-label="展开筛选" onclick="toggleExamQueryMore(this)">
+            <span class="ly-exam-query-caret" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="ly-exam-query-more">
+          <label class="ly-exam-query-field"><span>课程</span>
+            <input type="search" id="exam-invigilate-filter-code" placeholder="课程代码 / 名称" />
+          </label>
+          <label class="ly-exam-query-field"><span>课程组</span>
+            <input type="search" id="exam-invigilate-filter-group" placeholder="请输入" />
+          </label>
+          <label class="ly-exam-query-field"><span>任课教师</span>
+            <select id="exam-invigilate-filter-teacher"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>考核</span>
+            <select id="exam-invigilate-filter-mode">
+              <option value="">全部</option>
+              <option value="Open Book">Open Book</option>
+              <option value="Closed Book">Closed Book</option>
+            </select>
+          </label>
+          <label class="ly-exam-query-field"><span>合分</span>
+            <select id="exam-invigilate-filter-merge">
+              <option value="">全部</option>
+              <option value="正常">正常</option>
+              <option value="合班">合班</option>
+              <option value="分班">分班</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="ly-table">
+        <table>
+          <thead><tr>
+            <!-- 弃用：课程号 / 课程班 / 考试时间拼在一列。原因：监考列表字段对齐原系统，并保留课程组 -->
+            <th><span class="ly-th">ID</span></th>
+            <th><span class="ly-th">负责人</span></th>
+            <th><span class="ly-th">课程代码</span></th>
+            <th><span class="ly-th">课程班名称</span></th>
+            <th><span class="ly-th">课程组</span></th>
+            <th><span class="ly-th">任课教师</span></th>
+            <th><span class="ly-th">修课人数</span></th>
+            <th><span class="ly-th">考核方式</span></th>
+            <th><span class="ly-th">考试日期</span></th>
+            <th><span class="ly-th">周数</span></th>
+            <th><span class="ly-th">星期</span></th>
+            <th><span class="ly-th">考试时间</span></th>
+            <th><span class="ly-th">教室类型</span></th>
+            <th><span class="ly-th">监考要求</span></th>
+            <th><span class="ly-th">考场</span></th>
+            <th><span class="ly-th">合分</span></th>
+            <th><span class="ly-th">监考</span></th>
+            <th class="ly-ops"><span class="ly-th">操作</span></th>
+          </tr></thead>
+          <tbody id="exam-invigilate-body"></tbody>
+        </table>
+      </div>
+      <div class="ly-pager"><span class="ly-pager-summary" id="exam-invigilate-pager">当前 0 条 总数 0 条</span></div>
+    </section>
+
+    <section class="page exam-page" id="page-exam-invigilator">
+      <!-- 弃用：高级搜索气泡。原因：考务列表改为工具栏内筛选，一行最多 4 个条件 -->
+      <div class="ly-toolbar ly-exam-query">
+        <div class="ly-exam-query-fields">
+          <label class="ly-exam-query-field"><span>监考类型</span>
+            <select id="exam-invigilator-filter-type">
+              <option value="">全部</option>
+              <option value="Use">Use</option>
+              <option value="NoUse">NoUse</option>
+            </select>
+          </label>
+          <label class="ly-exam-query-field"><span>部门</span>
+            <select id="exam-invigilator-filter-dept"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>姓名 / campusID</span>
+            <input type="search" id="exam-invigilator-filter-kw" placeholder="请输入" />
+          </label>
+        </div>
+        <div class="ly-exam-query-actions">
+          <button type="button" class="ly-btn ly-btn-primary" onclick="queryExamInvigilatorPage()">查询</button>
+          <button type="button" class="ly-btn" onclick="resetExamInvigilatorQuery()">重置</button>
+        </div>
+      </div>
+      <div class="ly-table">
+        <table>
+          <thead><tr>
+            <!-- 弃用：工号 / 是否可见 / 请假状态。原因：监考人员列表字段对齐原系统 -->
+            <th><span class="ly-th">ID</span></th>
+            <th><span class="ly-th">campusID</span></th>
+            <th><span class="ly-th">类型</span></th>
+            <th><span class="ly-th">是否显示</span></th>
+            <th><span class="ly-th">姓名</span></th>
+            <th><span class="ly-th">原记录姓名</span></th>
+            <th><span class="ly-th">中文姓名</span></th>
+            <th><span class="ly-th">类别</span></th>
+            <th><span class="ly-th">部门</span></th>
+            <th><span class="ly-th">离职</span></th>
+            <th><span class="ly-th">Email</span></th>
+          </tr></thead>
+          <tbody id="exam-invigilator-body"></tbody>
+        </table>
+      </div>
+      <div class="ly-pager"><span class="ly-pager-summary" id="exam-invigilator-pager">当前 0 条 总数 0 条</span></div>
+    </section>
+
+    <section class="page exam-page" id="page-exam-seat">
+      <!-- 弃用：高级搜索气泡。原因：考务列表改为工具栏内筛选，一行最多 4 个条件 -->
+      <div class="ly-toolbar ly-exam-query">
+        <div class="ly-exam-query-fields">
+          <label class="ly-exam-query-field"><span>考试</span>
+            <select id="exam-seat-filter-batch" onchange="queryExamSeatPage()"></select>
+          </label>
+          <label class="ly-exam-query-field"><span>负责人</span>
+            <select id="exam-seat-filter-officer"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>教学楼</span>
+            <select id="exam-seat-filter-building"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>考试日期</span>
+            <select id="exam-seat-filter-date"><option value="">全部</option></select>
+          </label>
+        </div>
+        <div class="ly-exam-query-actions">
+          <button type="button" class="ly-btn ly-btn-primary" onclick="queryExamSeatPage()">查询</button>
+          <button type="button" class="ly-btn" onclick="resetExamSeatQuery()">重置</button>
+          <button type="button" class="ly-exam-query-fold" aria-expanded="false" aria-label="展开筛选" onclick="toggleExamQueryMore(this)">
+            <span class="ly-exam-query-caret" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="ly-exam-query-more">
+          <label class="ly-exam-query-field"><span>课程</span>
+            <input type="search" id="exam-seat-filter-course" placeholder="课程代码 / 名称" />
+          </label>
+          <label class="ly-exam-query-field"><span>课程组</span>
+            <input type="search" id="exam-seat-filter-group" placeholder="请输入" />
+          </label>
+          <label class="ly-exam-query-field"><span>考位</span>
+            <select id="exam-seat-filter-diff">
+              <option value="">全部</option>
+              <option value="enough">考位足够</option>
+              <option value="short">考位不足</option>
+            </select>
+          </label>
+          <label class="ly-exam-query-field"><span>教室</span>
+            <input type="search" id="exam-seat-filter-room" placeholder="请输入" />
+          </label>
+        </div>
+      </div>
+      <div class="ly-table">
+        <table>
+          <thead><tr>
+            <!-- 弃用：按考场汇总成一行。原因：座位列表改为原系统一口课程班/课程组一行 -->
+            <th><span class="ly-th">序号</span></th>
+            <th><span class="ly-th">负责人</span></th>
+            <th><span class="ly-th">考试日期</span></th>
+            <th><span class="ly-th">考试时间</span></th>
+            <th><span class="ly-th">教室</span></th>
+            <th><span class="ly-th">考位数</span></th>
+            <th><span class="ly-th">考试课程班</span></th>
+            <th><span class="ly-th">课程组</span></th>
+            <th><span class="ly-th">考生数</span></th>
+            <th><span class="ly-th">任课教师</span></th>
+            <th><span class="ly-th">教师类型</span></th>
+            <th><span class="ly-th">监考一</span></th>
+            <th><span class="ly-th">监考二</span></th>
+            <th><span class="ly-th">监考三</span></th>
+            <th><span class="ly-th">试卷号</span></th>
+            <th class="ly-ops"><span class="ly-th">操作</span></th>
+          </tr></thead>
+          <tbody id="exam-seat-body"></tbody>
+        </table>
+      </div>
+      <div class="exam-seat-map-wrap" id="exam-seat-map"></div>
+      <div class="ly-pager"><span class="ly-pager-summary" id="exam-seat-pager">当前 0 条 总数 0 条</span></div>
+    </section>
+
+    <section class="page exam-page" id="page-exam-hall">
+      <div class="ly-toolbar ly-exam-query">
+        <div class="ly-exam-query-fields">
+          <label class="ly-exam-query-field"><span>考试</span>
+            <select id="exam-hall-filter-batch" onchange="queryExamHallPage()"></select>
+          </label>
+        </div>
+        <div class="ly-exam-query-actions">
+          <button type="button" class="ly-btn ly-btn-primary" onclick="queryExamHallPage()">查询</button>
+          <button type="button" class="ly-btn" onclick="resetExamHallQuery()">重置</button>
+        </div>
+      </div>
+      <div class="ly-table">
+        <table>
+          <thead><tr>
+            <!-- 弃用：大考场 / 考试时间拼在一列 / 考试座位。原因：大考场列表字段对齐原系统，查看进入座位明细 -->
+            <th><span class="ly-th">序号</span></th>
+            <th><span class="ly-th">考试日期</span></th>
+            <th><span class="ly-th">考试时段</span></th>
+            <th><span class="ly-th">考试时间</span></th>
+            <th><span class="ly-th">教室</span></th>
+            <th><span class="ly-th">考位数</span></th>
+            <th><span class="ly-th">课程班个数</span></th>
+            <th><span class="ly-th">考生数</span></th>
+            <th><span class="ly-th">课程组</span></th>
+            <th class="ly-ops"><span class="ly-th">查看</span></th>
+          </tr></thead>
+          <tbody id="exam-hall-body"></tbody>
+        </table>
+      </div>
+      <div class="ly-pager"><span class="ly-pager-summary" id="exam-hall-pager">当前 0 条 总数 0 条</span></div>
+    </section>
+
+    <section class="page exam-page" id="page-exam-check">
+      <div class="ly-toolbar ly-exam-query">
+        <div class="ly-exam-query-fields">
+          <label class="ly-exam-query-field"><span>考试</span>
+            <select id="exam-check-filter-batch" onchange="queryExamCheckPage()"></select>
+          </label>
+          <label class="ly-exam-query-field"><span>检查规则</span>
+            <select id="exam-check-filter-rule">
+              <option value="1">1. 课程班学生名单 - 编辑时间</option>
+            </select>
+          </label>
+        </div>
+        <div class="ly-exam-query-actions">
+          <button type="button" class="ly-btn ly-btn-primary" onclick="queryExamCheckPage()">查询</button>
+          <button type="button" class="ly-btn" onclick="resetExamCheckQuery()">重置</button>
+        </div>
+      </div>
+      <div class="ly-toolbar ly-exam-funcbar">
+        <div class="ly-toolbar-start">
+          <button type="button" class="ly-btn" onclick="simulateExamRosterChange()">模拟名单变更</button>
+        </div>
+      </div>
+      <div class="ly-table">
+        <table>
+          <thead><tr>
+            <!-- 弃用：课程号 / 课程班 / 人数 / 考场 / 检查说明。原因：检查列表字段对齐原系统，并保留课程组 -->
+            <th><span class="ly-th">序号</span></th>
+            <th><span class="ly-th">负责人</span></th>
+            <th><span class="ly-th">课程班名称</span></th>
+            <th><span class="ly-th">课程组</span></th>
+            <th><span class="ly-th">任课教师</span></th>
+            <th><span class="ly-th">考试开始时间</span></th>
+            <th><span class="ly-th">最后修改时间</span></th>
+            <th><span class="ly-th">修改记录</span></th>
+            <th><span class="ly-th">名单记录</span></th>
+            <th><span class="ly-th">考场安排</span></th>
+            <th class="ly-ops"><span class="ly-th">操作</span></th>
+          </tr></thead>
+          <tbody id="exam-check-body"></tbody>
+        </table>
+      </div>
+      <div class="ly-pager"><span class="ly-pager-summary" id="exam-check-pager">当前 0 条 总数 0 条</span></div>
+    </section>
+
+    <section class="page exam-page" id="page-exam-query">
+      <div class="ly-note" id="exam-query-hint"></div>
+      <div class="ly-toolbar ly-exam-query">
+        <div class="ly-exam-query-fields">
+          <label class="ly-exam-query-field"><span>考试ID</span>
+            <select id="exam-query-filter-batch" onchange="queryExamQueryPage()"></select>
+          </label>
+          <label class="ly-exam-query-field"><span>专业</span>
+            <select id="exam-query-filter-programme"><option value="">不限</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>批次</span>
+            <select id="exam-query-filter-intake"><option value="">不限</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>性别</span>
+            <select id="exam-query-filter-gender">
+              <option value="">不限</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </label>
+        </div>
+        <div class="ly-exam-query-actions">
+          <button type="button" class="ly-btn ly-btn-primary" onclick="queryExamQueryPage()">查询</button>
+          <button type="button" class="ly-btn" onclick="resetExamQueryPage()">重置</button>
+          <button type="button" class="ly-exam-query-fold" aria-expanded="false" aria-label="展开筛选" onclick="toggleExamQueryMore(this)">
+            <span class="ly-exam-query-caret" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="ly-exam-query-more">
+          <label class="ly-exam-query-field"><span>学号</span>
+            <input type="search" id="exam-query-filter-student" placeholder="请输入" />
+          </label>
+          <label class="ly-exam-query-field"><span>查询方式</span>
+            <select id="exam-query-filter-mode">
+              <option value="detail">明细记录</option>
+              <option value="ratio">比率统计</option>
+              <option value="count">人数统计</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="ly-toolbar ly-exam-funcbar">
+        <div class="ly-toolbar-start">
+          <label class="ly-exam-query-field" style="min-width:220px"><span>学生名单</span>
+            <input type="file" id="exam-query-upload-file" />
+          </label>
+          <button type="button" class="ly-btn" onclick="uploadExamQueryRoster()">上传</button>
+          <button type="button" class="ly-btn" onclick="clearExamQueryRoster()">清除</button>
+          <span class="ly-exam-generate-count" id="exam-query-upload-count">0</span>
+        </div>
+      </div>
+      <div class="ly-table">
+        <table>
+          <thead id="exam-query-head"><tr>
+            <!-- 弃用：课程号 / 课程班 / 座位号 / 监考。原因：查询明细字段对齐原系统，并保留课程组 -->
+            <th><span class="ly-th">学号</span></th>
+            <th><span class="ly-th">姓名</span></th>
+            <th><span class="ly-th">学籍异动</span></th>
+            <th><span class="ly-th">考试日期</span></th>
+            <th><span class="ly-th">星期</span></th>
+            <th><span class="ly-th">考试时段</span></th>
+            <th><span class="ly-th">考试时间</span></th>
+            <th><span class="ly-th">考试地点</span></th>
+            <th><span class="ly-th">考试课程</span></th>
+            <th><span class="ly-th">课程组</span></th>
+            <th><span class="ly-th">考核方式</span></th>
+            <th><span class="ly-th">状态</span></th>
+          </tr></thead>
+          <tbody id="exam-query-body"></tbody>
+        </table>
+      </div>
+      <div class="ly-pager"><span class="ly-pager-summary" id="exam-query-pager">当前 0 条 总数 0 条</span></div>
+    </section>
+
+    <section class="page exam-page" id="page-exam-status">
+      <!-- 弃用：高级搜索气泡。原因：考务列表改为工具栏内筛选，一行最多 4 个条件 -->
+      <div class="ly-toolbar ly-exam-query">
+        <div class="ly-exam-query-fields">
+          <label class="ly-exam-query-field"><span>考试</span>
+            <select id="exam-status-filter-batch" onchange="queryExamStatusPage()"></select>
+          </label>
+          <label class="ly-exam-query-field"><span>负责人</span>
+            <select id="exam-status-filter-officer"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>考试情况</span>
+            <select id="exam-status-filter-code">
+              <option value="">全部</option>
+              <option value="DE">DE</option>
+              <option value="AB">AB</option>
+              <option value="CH">CH</option>
+              <option value="DP">DP</option>
+              <option value="TR">TR</option>
+              <option value="EAC">EAC</option>
+            </select>
+          </label>
+          <label class="ly-exam-query-field"><span>考试日期</span>
+            <select id="exam-status-filter-date"><option value="">全部</option></select>
+          </label>
+        </div>
+        <div class="ly-exam-query-actions">
+          <button type="button" class="ly-btn ly-btn-primary" onclick="queryExamStatusPage()">查询</button>
+          <button type="button" class="ly-btn" onclick="resetExamStatusQuery()">重置</button>
+          <button type="button" class="ly-exam-query-fold" aria-expanded="false" aria-label="展开筛选" onclick="toggleExamQueryMore(this)">
+            <span class="ly-exam-query-caret" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="ly-exam-query-more">
+          <label class="ly-exam-query-field"><span>专业</span>
+            <select id="exam-status-filter-programme"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>批次</span>
+            <select id="exam-status-filter-intake"><option value="">全部</option></select>
+          </label>
+          <label class="ly-exam-query-field"><span>学籍异动</span>
+            <select id="exam-status-filter-change">
+              <option value="">全部</option>
+              <option value="无">无</option>
+              <option value="未注册">未注册</option>
+              <option value="转专业">转专业</option>
+              <option value="降级">降级</option>
+              <option value="跳级">跳级</option>
+              <option value="退学">退学</option>
+              <option value="休学">休学</option>
+            </select>
+          </label>
+          <label class="ly-exam-query-field"><span>学号 / 姓名 / 课程</span>
+            <input type="search" id="exam-status-filter-kw" placeholder="请输入" />
+          </label>
+        </div>
+      </div>
+      <div class="ly-toolbar ly-exam-funcbar">
+        <div class="ly-toolbar-start">
+          <button type="button" class="ly-btn" onclick="exportExamStatusPage()">导出Excel</button>
+          <button type="button" class="ly-btn" onclick="openExamHistoryDrawer('status')">修改记录</button>
+        </div>
+      </div>
+      <div class="ly-table">
+        <table>
+          <thead><tr>
+            <!-- 弃用：课程号 / 课程班 / 状态代码。原因：考试情况列表字段对齐原系统，并保留课程号与课程组 -->
+            <th><span class="ly-th">负责人</span></th>
+            <th><span class="ly-th">课程代码</span></th>
+            <th><span class="ly-th">课程班名称</span></th>
+            <th><span class="ly-th">课程组</span></th>
+            <th><span class="ly-th">教师</span></th>
+            <th><span class="ly-th">学号</span></th>
+            <th><span class="ly-th">姓名</span></th>
+            <th><span class="ly-th">批次</span></th>
+            <th><span class="ly-th">专业</span></th>
+            <th><span class="ly-th">异动</span></th>
+            <th><span class="ly-th">考试情况</span></th>
+            <th><span class="ly-th">考试日期</span></th>
+            <th><span class="ly-th">录入者</span></th>
+            <th><span class="ly-th">录入时间</span></th>
+          </tr></thead>
+          <tbody id="exam-status-body"></tbody>
+        </table>
+      </div>
+      <div class="ly-pager"><span class="ly-pager-summary" id="exam-status-pager">当前 0 条 总数 0 条</span></div>
+    </section>
+
+    </div>
+  </div>
+</div>
+
+<div class="ly-mask" id="ly-exam-mask" hidden></div>
+
+<aside class="ly-drawer" id="modal-exam-batch" hidden data-variant="Default" data-scene="edit">
+  <header class="ly-drawer-hd">
+    <h2>修改考试批次</h2>
+    <button type="button" class="ly-drawer-close" aria-label="关闭" onclick="closeExamDrawer('modal-exam-batch')"></button>
+  </header>
+  <div class="ly-drawer-body">
+    <input type="hidden" id="exam-batch-edit-id">
+    <label class="ly-field ly-field-input is-optional"><span>教务编辑截止</span><input id="exam-batch-edit-deadline"></label>
+    <label class="ly-field ly-field-input is-optional"><span>查询开始</span><input id="exam-batch-edit-query-start" type="date"></label>
+    <label class="ly-field ly-field-input is-optional"><span>查询结束</span><input id="exam-batch-edit-query-end" type="date"></label>
+  </div>
+  <footer class="ly-drawer-ft">
+    <button type="button" class="ly-btn ly-drawer-dismiss" onclick="closeExamDrawer('modal-exam-batch')">取消</button>
+    <button type="button" class="ly-btn ly-btn-primary" onclick="saveExamBatchModal()">确定</button>
+  </footer>
+</aside>
+
+<aside class="ly-drawer" id="modal-exam-arrange" hidden data-variant="Default" data-scene="edit">
+  <header class="ly-drawer-hd">
+    <h2>安排考试</h2>
+    <button type="button" class="ly-drawer-close" aria-label="关闭" onclick="closeExamDrawer('modal-exam-arrange')"></button>
+  </header>
+  <div class="ly-drawer-body">
+    <label class="ly-field ly-field-input is-optional"><span>时长（分钟）</span><input id="exam-arrange-duration" type="number" min="30" step="10"></label>
+    <label class="ly-field ly-field-select is-optional"><span>开闭卷</span>
+      <select id="exam-arrange-mode"><option>Closed Book</option><option>Open Book</option></select>
+    </label>
+    <label class="ly-field ly-field-input is-optional"><span>考试日期</span><input id="exam-arrange-date" type="date"></label>
+    <label class="ly-field ly-field-input is-optional"><span>考试时间</span><input id="exam-arrange-time" placeholder="09:00-11:00"></label>
+    <label class="ly-field ly-field-input is-optional"><span>周次</span><input id="exam-arrange-week"></label>
+    <label class="ly-field ly-field-input is-optional"><span>节次</span><input id="exam-arrange-period" placeholder="1-2"></label>
+    <label class="ly-field ly-field-select is-optional"><span>教室类型</span>
+      <select id="exam-arrange-room-type">
+        <option>Lecture Hall</option><option>Lecture Room</option><option>Tutorial Room</option><option>Lab</option><option>Computer Lab</option>
+      </select>
+    </label>
+    <label class="ly-field ly-field-select is-optional"><span>监考要求</span>
+      <select id="exam-arrange-invigilate"><option>需要</option><option>不需要</option></select>
+    </label>
+    <label class="ly-field ly-field-input is-optional"><span>试卷号</span><input id="exam-arrange-paper"></label>
+  </div>
+  <footer class="ly-drawer-ft">
+    <button type="button" class="ly-btn ly-drawer-dismiss" onclick="closeExamDrawer('modal-exam-arrange')">取消</button>
+    <button type="button" class="ly-btn ly-btn-primary" onclick="saveExamArrangeModal()">确定</button>
+  </footer>
+</aside>
+
+<aside class="ly-drawer" id="modal-exam-room" hidden data-variant="Default" data-scene="edit">
+  <header class="ly-drawer-hd">
+    <h2>安排考场</h2>
+    <button type="button" class="ly-drawer-close" aria-label="关闭" onclick="closeExamDrawer('modal-exam-room')"></button>
+  </header>
+  <div class="ly-drawer-body">
+    <p class="exam-modal-hint" id="exam-room-assign-hint"></p>
+    <label class="ly-field ly-field-select is-optional"><span>考场</span><select id="exam-room-assign-select"></select></label>
+  </div>
+  <footer class="ly-drawer-ft">
+    <button type="button" class="ly-btn ly-drawer-dismiss" onclick="closeExamDrawer('modal-exam-room')">取消</button>
+    <button type="button" class="ly-btn ly-btn-primary" onclick="saveExamRoomModal()">确定</button>
+  </footer>
+</aside>
+
+<aside class="ly-drawer" id="modal-exam-generate" hidden data-variant="Default" data-scene="edit">
+  <header class="ly-drawer-hd">
+    <h2>生成考试</h2>
+    <button type="button" class="ly-drawer-close" aria-label="关闭" onclick="closeExamDrawer('modal-exam-generate')"></button>
+  </header>
+  <div class="ly-drawer-body">
+    <p class="ly-exam-generate-hint" id="exam-generate-hint">请选择要生成到当前批次的课程组。仅成绩构成含 Final Exam 的课程可生成；无课程组维度时以课程班代组。</p>
+    <!-- 弃用：卡片勾选列表。原因：生成候选改为与主列表同类的筛选栏 + 表格勾选 -->
+    <!--
+    <label class="ly-exam-generate-all"><input type="checkbox" id="exam-generate-check-all" onchange="toggleExamGenerateCheckAll(this.checked)"> 全选</label>
+    <div class="ly-exam-generate-list" id="exam-generate-list"></div>
+    -->
+    <div class="ly-toolbar ly-exam-query">
+      <div class="ly-exam-query-fields">
+        <label class="ly-exam-query-field"><span>课程号</span>
+          <input type="search" id="exam-generate-filter-code" placeholder="请输入" />
+        </label>
+        <label class="ly-exam-query-field"><span>课程班</span>
+          <input type="search" id="exam-generate-filter-name" placeholder="请输入" />
+        </label>
+        <label class="ly-exam-query-field"><span>课程组</span>
+          <input type="search" id="exam-generate-filter-group" placeholder="请输入" />
+        </label>
+        <label class="ly-exam-query-field"><span>任课教师</span>
+          <input type="search" id="exam-generate-filter-teacher" placeholder="请输入" />
+        </label>
+      </div>
+      <div class="ly-exam-query-actions">
+        <button type="button" class="ly-btn ly-btn-primary" onclick="queryExamGeneratePicker()">查询</button>
+        <button type="button" class="ly-btn" onclick="resetExamGenerateQuery()">重置</button>
+      </div>
+    </div>
+    <div class="ly-table">
+      <table>
+        <thead><tr>
+          <th class="ly-col-check"><input type="checkbox" id="exam-generate-check-all" aria-label="全选" onchange="toggleExamGenerateCheckAll(this.checked)"></th>
+          <th><span class="ly-th">负责人</span></th>
+          <th><span class="ly-th">课程号</span></th>
+          <th><span class="ly-th">课程班</span></th>
+          <th><span class="ly-th">课程组</span></th>
+          <th><span class="ly-th">任课教师</span></th>
+          <th><span class="ly-th">人数</span></th>
+          <th><span class="ly-th">时长</span></th>
+          <th><span class="ly-th">开闭卷</span></th>
+        </tr></thead>
+        <tbody id="exam-generate-body"></tbody>
+      </table>
+    </div>
+    <div class="ly-exam-generate-count" id="exam-generate-count">共 0 条，已选 0 条</div>
+  </div>
+  <footer class="ly-drawer-ft">
+    <button type="button" class="ly-btn ly-drawer-dismiss" onclick="closeExamDrawer('modal-exam-generate')">取消</button>
+    <button type="button" class="ly-btn ly-btn-primary" onclick="confirmExamGenerate()">确定</button>
+  </footer>
+</aside>
+
+<aside class="ly-drawer" id="modal-exam-history" hidden data-variant="Default" data-scene="edit">
+  <header class="ly-drawer-hd">
+    <h2>修改记录</h2>
+    <button type="button" class="ly-drawer-close" aria-label="关闭" onclick="closeExamDrawer('modal-exam-history')"></button>
+  </header>
+  <div class="ly-drawer-body">
+    <div class="ly-table">
+      <table>
+        <thead><tr>
+          <th><span class="ly-th">时间</span></th>
+          <th><span class="ly-th">操作人</span></th>
+          <th><span class="ly-th">内容</span></th>
+        </tr></thead>
+        <tbody id="exam-history-body"></tbody>
+      </table>
+    </div>
+  </div>
+  <footer class="ly-drawer-ft">
+    <button type="button" class="ly-btn ly-drawer-dismiss" onclick="closeExamDrawer('modal-exam-history')">关闭</button>
+  </footer>
+</aside>
+
+<!-- 弃用：误插入的空抽屉节点。原因：修改记录抽屉只需一份，监考抽屉需保留原 aside 开头 -->
+<!-- <aside class="ly-drawer" id="modal-exam-history-dup-skip" hidden></aside> -->
+
+<aside class="ly-drawer" id="modal-exam-invigilate" hidden data-variant="Default" data-scene="edit">
+  <header class="ly-drawer-hd">
+    <h2>安排监考</h2>
+    <button type="button" class="ly-drawer-close" aria-label="关闭" onclick="closeExamDrawer('modal-exam-invigilate')"></button>
+  </header>
+  <div class="ly-drawer-body">
+    <label class="ly-field ly-field-select is-optional"><span>监考一</span><select id="exam-invigilate-select"></select></label>
+    <label class="ly-field ly-field-select is-optional"><span>监考二</span><select id="exam-invigilate-select-2"><option value="">不安排</option></select></label>
+    <label class="ly-field ly-field-select is-optional"><span>监考三</span><select id="exam-invigilate-select-3"><option value="">不安排</option></select></label>
+  </div>
+  <footer class="ly-drawer-ft">
+    <button type="button" class="ly-btn ly-drawer-dismiss" onclick="closeExamDrawer('modal-exam-invigilate')">取消</button>
+    <button type="button" class="ly-btn ly-btn-primary" onclick="saveExamInvigilateModal()">确定</button>
+  </footer>
+</aside>
+
 <script src="mock-data.js"></script>
 <!-- 弃用：联合排课（演示版本）数据脚本。原因：演示模块已去掉，不再加载 JOINT_DEMO_DATA；文件 joint-demo-data.js 保留备查
 <script src="joint-demo-data.js"></script>
 -->
 <script src="app.js"></script>
+<script src="js/ly.js"></script>
+<script src="exam.js"></script>
 </body>
 </html>

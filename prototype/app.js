@@ -27794,31 +27794,40 @@ function renderTeacherCourseConfirmationLetterNotes(termCode, staffId = '') {
   const deadline = staffId
     ? formatResolvedTeacherConfirmDeadlineDisplay(termCode, staffId)
     : formatTeacherCourseConfirmationDeadlineDisplay(termCode);
-  const deadlineHtml = `<code>${escapeHtml(deadline)}</code>`;
+  // 原 deadline 用 <code>。原因：确认函模板里截止日期是加粗正文，不是代码样式
+  const deadlineHtml = `<strong>${escapeHtml(deadline)}</strong>`;
   return `<div class="tcc-letter-notes">
     <p class="tcc-letter-notes-heading"><strong>Notes:</strong></p>
     <ol>
       <li>
         <strong>Syllabus:</strong><br>
-        Please find the attached courses syllabus and prepare according to syllabus. No change is allowed. Should you have any questions or concerns about it, please feel free to contact your respective Dean/HOD/HOP before ${deadlineHtml}.
+        <!-- 原联系人 Dean/HOD/HOP。原因：按最新确认函补上 PC；截止日期仍取本学期/本人解析结果，不写死 4 March 2025 -->
+        <!-- 加粗对齐模板：your respective Dean/HOD/HOP/PC、截止日期 -->
+        Please find the attached courses syllabus and prepare according to syllabus. No change is allowed. Should you have any questions or concerns about it, please feel free to contact <strong>your respective Dean/HOD/HOP/PC</strong> before ${deadlineHtml}.
       </li>
       <li>
         <strong>Course Preparation:</strong><br>
-        Please pay attention to the course classification especially General Elective Course. General Elective Course is designed for students who do not have any specialized knowledge on that particular course because they are from different programmes.<br>
+        <!-- 加粗对齐模板：classification、第二处 General Elective Course、different programmes；第一处 General Elective Course 不加粗 -->
+        Please pay attention to the course <strong>classification</strong> especially General Elective Course. <strong>General Elective Course</strong> is designed for students who do not have any specialized knowledge on that particular course because they are from <strong>different programmes</strong>.<br>
         Please take it into consideration when you prepare your assessments.
       </li>
       <li>
         <strong>Textbook:</strong><br>
-        Library had purchased the textbook(s) of your course based on the list of textbook stated in the syllabus. If you intend to change the textbook, please contact your respective Dean/HOD/HOP before ${deadlineHtml}.
+        <!-- 原联系人 Dean/HOD/HOP。原因：按最新确认函补上 PC -->
+        <!-- 加粗对齐模板：your respective Dean/HOD/HOP/PC、截止日期 -->
+        Library had purchased the textbook(s) of your course based on the list of textbook stated in the syllabus. If you intend to change the textbook, please contact <strong>your respective Dean/HOD/HOP/PC</strong> before ${deadlineHtml}.
       </li>
       <li>
         <strong>Timetable:</strong><br>
-        If you have any special requirement for the timetable, please discuss with me before ${deadlineHtml}. Kindly take note that this special requirement is only applicable for part timer.
+        <!-- 原 discuss with me。原因：按最新确认函改为 respective AC -->
+        <!-- 加粗对齐模板：仅截止日期；your respective AC、part timer 不加粗 -->
+        If you have any special requirement for the timetable, please discuss with your respective AC before ${deadlineHtml}. Kindly take note that this special requirement is only applicable for part timer.
       </li>
       <li>
         <strong>IT Support:</strong><br>
-        If you need to install/purchase any software for the course, please contact SCDS Lab Technician, Mr Abdullah Bin Ibrahim at <a href="mailto:abdullah.ibrahim@xmu.edu.my">abdullah.ibrahim@xmu.edu.my</a> for further details.<br>
-        If you have any questions or concerns about software or any other IT-related issues, please contact IT department at <a href="mailto:it@xmu.edu.my">it@xmu.edu.my</a>.
+        <!-- 原 SCDS Lab Technician, Mr Abdullah Bin Ibrahim / abdullah.ibrahim@xmu.edu.my。原因：按最新确认函改为 Laboratory Centre, Dr. Yong Yean Kong / ykyong@xmu.edu.my -->
+        If you need to install/purchase any software for the course, please contact the Laboratory Centre, Dr. Yong Yean Kong at <a href="mailto:ykyong@xmu.edu.my">ykyong@xmu.edu.my</a> for further details.<br>
+        If you have any questions or concerns about software or any other IT-related issues, please contact the IT department at <a href="mailto:it@xmu.edu.my">it@xmu.edu.my</a>.
       </li>
     </ol>
   </div>`;

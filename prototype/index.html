@@ -61,7 +61,7 @@
   </script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="css/ly.css">
-  <meta name="portal-build" content="f604f88">
+  <meta name="portal-build" content="928c74c">
 </head>
 <body>
 <div id="sch-detail-boot-loading" class="sch-detail-boot-loading" aria-live="polite" aria-busy="true">
@@ -274,7 +274,7 @@
               <div class="portal-app-grid" id="portal-app-grid"></div>
             </div> --> <!-- 原单区块展示全部应用，改 Basic Service / 教学运行 分组 -->
           </div>
-          <div class="portal-build-version" aria-label="原型版本" title="git f604f88">1226排考</div>
+          <div class="portal-build-version" aria-label="原型版本" title="git 928c74c">1230排课</div>
         </div>
       </div>
     </section>
@@ -4881,9 +4881,12 @@
         <div class="schedule-tt-fieldbar" id="schedule-intake-tt-fields"></div>
         <div class="schedule-timetable-scroll">
           <div id="schedule-intake-tt-grid" class="schedule-timetable-grid"></div>
-        </div>
-        <div class="schedule-tt-no-schedule" id="schedule-intake-tt-no-schedule" hidden>
-          <div class="schedule-tt-no-schedule-head">不排课课程（是否排课 = 否）</div>
+          <!-- 原放在滚动区外。原因：滚动区会撑满剩余高度，清单被顶到卡片底部，和课表之间空一大块 -->
+          <div class="schedule-tt-no-schedule" id="schedule-intake-tt-no-schedule" hidden>
+          <!-- 原标题「不排课课程（是否排课 = 否）」。原因：对齐课表底部清单，标题只保留「不排课课程」，门数由脚本写入 -->
+          <div class="schedule-tt-no-schedule-head"><span>不排课课程</span><span class="schedule-tt-no-schedule-count"></span></div>
+          <!-- 原表格：tbody#schedule-intake-tt-no-schedule-body。原因：产品要求图形课表下方改用多个框框展示 -->
+          <!--
           <div class="schedule-tt-no-schedule-scroll">
             <table class="data-table schedule-tt-no-schedule-table">
               <thead>
@@ -4897,6 +4900,9 @@
               </thead>
               <tbody id="schedule-intake-tt-no-schedule-body"></tbody>
             </table>
+          </div>
+          -->
+          <div class="schedule-tt-no-schedule-cards" id="schedule-intake-tt-no-schedule-cards"></div>
           </div>
         </div>
       </div>
@@ -4940,6 +4946,12 @@
         <div class="schedule-tt-fieldbar" id="schedule-teacher-tt-fields"></div>
         <div class="schedule-timetable-scroll">
           <div id="schedule-teacher-tt-grid" class="schedule-timetable-grid"></div>
+          <!-- 原放在滚动区外。原因：清单要紧贴课表，不落到卡片底部 -->
+          <div class="schedule-tt-no-schedule" id="schedule-teacher-tt-no-schedule" hidden>
+            <!-- 原标题「不排课课程（是否排课 = 否）」。原因：与入学批次、学生课表同一底部清单样式 -->
+            <div class="schedule-tt-no-schedule-head"><span>不排课课程</span><span class="schedule-tt-no-schedule-count"></span></div>
+            <div class="schedule-tt-no-schedule-cards" id="schedule-teacher-tt-no-schedule-cards"></div>
+          </div>
         </div>
       </div>
       </div>
@@ -4984,6 +4996,12 @@
         <div class="schedule-tt-fieldbar" id="schedule-student-tt-fields"></div>
         <div class="schedule-timetable-scroll">
           <div id="schedule-student-tt-grid" class="schedule-timetable-grid"></div>
+          <!-- 原放在滚动区外。原因：清单要紧贴课表，不落到卡片底部 -->
+          <div class="schedule-tt-no-schedule" id="schedule-student-tt-no-schedule" hidden>
+            <!-- 原标题「不排课课程（是否排课 = 否）」。原因：与入学批次、教师课表同一底部清单样式 -->
+            <div class="schedule-tt-no-schedule-head"><span>不排课课程</span><span class="schedule-tt-no-schedule-count"></span></div>
+            <div class="schedule-tt-no-schedule-cards" id="schedule-student-tt-no-schedule-cards"></div>
+          </div>
         </div>
       </div>
       </div>

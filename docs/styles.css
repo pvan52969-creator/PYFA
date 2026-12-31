@@ -15425,7 +15425,7 @@ code {
 .main .page.schedule-tt-query-page.active > .tab-panel.active .schedule-tt-no-schedule {
   padding-left: 16px;
   padding-right: 16px;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
 }
 /* 查询字段条：对齐详情「课表卡片显示」样式 */
 .main .page.schedule-tt-query-page.active > .tab-panel.active .schedule-tt-fieldbar.schedule-query-view-settings {
@@ -15499,6 +15499,10 @@ code {
 /* 查询页详情同款格子：补齐 .schedule-detail-main 作用域下的表头/左轴/节次样式 */
 .main .page.schedule-tt-query-page.active > .tab-panel.active .schedule-timetable-grid {
   min-height: 100%;
+}
+/* 有不排课清单时，格子不再撑满滚动区。原因：min-height 100% 会把清单顶到可视区外面 */
+.main .page.schedule-tt-query-page.active > .tab-panel.active .schedule-timetable-scroll:has(.schedule-tt-no-schedule:not([hidden])) .schedule-timetable-grid {
+  min-height: 0;
 }
 .main .page.schedule-tt-query-page.active .schedule-grid-table.is-schedule-query-grid {
   --sch-period-w: 72px;
@@ -24205,15 +24209,24 @@ select.input:not(.ss-native):disabled {
   color: #334155 !important;
 }
 .schedule-tt-no-schedule {
-  margin-top: 14px;
+  /* 原 margin-top: 14px; padding-top: 12px。原因：改成贴在图形课表下方的清单，不再和课表拉开空隙 */
+  margin-top: 0;
   border-top: 1px solid var(--border);
-  padding-top: 12px;
+  padding-top: 8px;
+  background: #f8fafc;
 }
 .schedule-tt-no-schedule-head {
-  font-size: 13px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-1);
-  margin-bottom: 8px;
+  margin-bottom: 4px;
+}
+.schedule-tt-no-schedule-count {
+  font-weight: 400;
+  color: var(--text-2, #64748b);
 }
 .schedule-tt-no-schedule-scroll {
   /* 表头 + 最多 3 门课程，超出纵向滚动 */
@@ -24241,6 +24254,149 @@ select.input:not(.ss-native):disabled {
   white-space: normal;
   word-break: break-word;
 }
+/* 原独立框框：每门课一张描边卡片，字段未标名。原因：先改成分行清单；现按用户要求改回卡片，并补字段名 */
+/*
+.schedule-tt-no-schedule-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.schedule-tt-no-schedule-card {
+  flex: 1 1 220px;
+  max-width: 320px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  padding: 8px 10px;
+  line-height: 1.4;
+}
+.schedule-tt-no-schedule-card-code {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+.schedule-tt-no-schedule-card-name {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-1);
+}
+.schedule-tt-no-schedule-card-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-2, #64748b);
+}
+*/
+.schedule-tt-no-schedule-cards {
+  display: flex;
+  flex-wrap: wrap;
+  /* 原 gap: 6px。原因：卡片略放宽后，卡间距回到 8px */
+  gap: 8px;
+  /* 原 max-height: 132px 内滚。原因：清单已放进课表滚动区，全部列出 */
+  max-height: none;
+  overflow: visible;
+}
+.schedule-tt-no-schedule-card {
+  /* 原 flex: 1 1 320px，卡片会被拉到半行约 570px。原因：按内容收窄，最长一行封顶 */
+  flex: 0 1 auto;
+  width: max-content;
+  /* 原 max-width: 260px，课程组会折成两行。原因：略放宽，给长组名多留一点宽度 */
+  max-width: 360px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  /* 原 padding: 6px 8px。原因：略放宽后内边距也稍回一点 */
+  padding: 8px 10px;
+  line-height: 1.4;
+}
+.schedule-tt-no-schedule-card-code {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1d4f91;
+}
+.schedule-tt-no-schedule-card-name {
+  /* 原 margin-top: 1px。原因：字段之间留一点间距 */
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-1);
+  word-break: break-word;
+}
+.schedule-tt-no-schedule-card-meta {
+  /* 原 margin-top: 1px。原因：字段之间留一点间距 */
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-2, #64748b);
+  word-break: break-word;
+}
+/* 原卡片字段名网格。原因：用户确认卡片不需要字段名 */
+/*
+.schedule-tt-no-schedule-card-field {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 2px 8px;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.schedule-tt-no-schedule-card-k {
+  color: var(--text-2, #64748b);
+}
+.schedule-tt-no-schedule-card-v {
+  min-width: 0;
+  color: var(--text-1);
+  word-break: break-word;
+}
+*/
+/* 原分行清单样式。原因：用户要求改回卡片形式对比 */
+/*
+.schedule-tt-no-schedule-row {
+  display: grid;
+  grid-template-columns: 88px minmax(140px, 1.2fr) minmax(120px, 0.9fr) minmax(160px, 1.4fr) 72px;
+  gap: 8px 12px;
+  align-items: baseline;
+  padding: 5px 0;
+  border-top: 1px solid #e8eef5;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-1);
+}
+.schedule-tt-no-schedule-row:first-child {
+  border-top: none;
+}
+.schedule-tt-no-schedule-row.is-head {
+  padding-top: 2px;
+  padding-bottom: 4px;
+  color: var(--text-2, #64748b);
+  font-weight: 600;
+}
+.schedule-tt-no-schedule-row.is-head span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.schedule-tt-no-schedule-code {
+  font-weight: 600;
+  color: #1d4f91;
+}
+.schedule-tt-no-schedule-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.schedule-tt-no-schedule-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2, #64748b);
+}
+.schedule-tt-no-schedule-weeks {
+  text-align: right;
+  color: var(--text-2, #64748b);
+  white-space: nowrap;
+}
+*/
 /* 排课管理：页面与课表文字可选中复制（框选排课时 mousedown 仍会 preventDefault） */
 .main .page.schedule-page,
 .main .page.adjustment-page,

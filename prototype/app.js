@@ -13781,7 +13781,8 @@ function ensureSectionOfferingFields(sec) {
   ensureSectionWeekRangeFromTerm(sec);
   // 同课程号学分/学时/开课单位对齐目录，避免不同专业批次出现不同学分总学时或开课单位
   // 排课演示课（冲突锚点/查询演示/待排教室）保留样本学时，勿被目录默认 60 学时盖掉（否则永远进不了「已排完」）
-  const isScheduleDemoSection = !!(sec.conflictDemo || sec.queryConflictDemo || sec.roomPendingDemo);
+  // 原不含不排课演示。原因：MEC930/MEC931 学时为 0，不能被目录默认学时盖成可排
+  const isScheduleDemoSection = !!(sec.conflictDemo || sec.queryConflictDemo || sec.roomPendingDemo || sec.noScheduleDemo);
   if ((!sec.offeringType || sec.offeringType === 'major') && !isScheduleDemoSection) {
     applyCanonicalMajorOfferingCourseMetrics(
       sec,
@@ -64698,6 +64699,170 @@ function patchScheduleRoomPendingDemoSections(store) {
 }
 
 /** 补齐「已排时间、待排教室」示例课（已种子环境也可追加） */
+/**
+ * 课表查询演示：MEC-2024/09 论文课、实习课。
+ * 处理效果：是否排课=否、无上课时间；A 组写入学生课表演示的 A 组学号，B 组写入 B 组学号。
+ * 不进排时间 lean 白名单，避免侧栏多出这两门课。
+ * 示例：MEC930 Final Year Project、MEC931 Industrial Training，教师周明远（T3201）
+ */
+function ensureScheduleTimetableNoScheduleDemoCourses() {
+  if (!COURSE_OFFERING_PLAN_STORE) return;
+  const { programmeKey, intake } = getScheduleGlobalDemoBatch();
+  if (!programmeKey || !intake) return;
+  const p = typeof parseIntake === 'function' ? parseIntake(intake) : null;
+  const grade = p ? String(p.year) : '';
+  const samples = [
+    {
+      code: 'MEC930',
+      name: 'Final Year Project',
+      dept: '海洋科学学院',
+      teacherId: 'T3201',
+      teachers: '周明远',
+      groups: 2,
+      groupNames: ['A组', 'B组'],
+      simultaneousGroups: false,
+      theory: 0,
+      practice: 0,
+      tutor: 0,
+      other: 0,
+      weeks: '1-14周',
+      slots: [],
+      isScheduled: 'no',
+      courseNature: '论文',
+      remark: '示例数据·课表查询不排课·论文课'
+    },
+    {
+      code: 'MEC931',
+      name: 'Industrial Training',
+      dept: '海洋科学学院',
+      teacherId: 'T3201',
+      teachers: '周明远',
+      groups: 2,
+      groupNames: ['A组', 'B组'],
+      simultaneousGroups: false,
+      theory: 0,
+      practice: 0,
+      tutor: 0,
+      other: 0,
+      weeks: '1-14周',
+      slots: [],
+      isScheduled: 'no',
+      courseNature: '实践',
+      remark: '示例数据·课表查询不排课·实习课'
+    }
+  ];
+  const existing = new Set(
+    (COURSE_OFFERING_PLAN_STORE.sections || [])
+      .filter(s => s.programmeKey === programmeKey && String(s.intake || '') === String(intake))
+      .map(s => String(s.code || '').toUpperCase())
+  );
+  samples.forEach(s => {
+    const codeKey = String(s.code || '').toUpperCase();
+    const sec = (COURSE_OFFERING_PLAN_STORE.sections || []).find(row =>
+      String(row.code || '').toUpperCase() === codeKey
+      && row.programmeKey === programmeKey
+      && String(row.intake || '') === String(intake)
+    );
+    if (sec) {
+      // 旧会话若已种过，仍钉死「是否排课=否」和 0 学时。原因：ensureSectionOfferingFields 会按目录默认学时盖掉 0
+      pinScheduleTimetableNoScheduleDemoSection(sec);
+      return;
+    }
+    if (existing.has(codeKey)) return;
+    pushScheduleGlobalDemoSample(s, programmeKey, intake, grade);
+    existing.add(codeKey);
+  });
+  seedScheduleTimetableNoScheduleDemoRosters(programmeKey, intake);
+  if (typeof ensureScheduleTasksFromOffering === 'function') ensureScheduleTasksFromOffering();
+  // 任务重建会再跑 ensureSectionOfferingFields，学时可能被目录默认值盖掉，这里再钉一次
+  (COURSE_OFFERING_PLAN_STORE.sections || []).forEach(sec => {
+    if (!/^MEC93[01]$/.test(String(sec.code || '').toUpperCase())) return;
+    if (sec.programmeKey !== programmeKey || String(sec.intake || '') !== String(intake)) return;
+    pinScheduleTimetableNoScheduleDemoSection(sec);
+  });
+}
+
+/**
+ * 钉死课表查询不排课演示课：是否排课=否、无节次、学时为 0。
+ * 处理效果：论文课、实习课不会被目录默认学时改成可排课。
+ * 示例：MEC930 → isScheduled=no，totalHours=0，timeSlots=[]
+ * @param {object} sec 开课任务
+ */
+function pinScheduleTimetableNoScheduleDemoSection(sec) {
+  if (!sec) return;
+  sec.isScheduled = 'no';
+  sec.timeSlots = [];
+  sec.totalHours = 0;
+  sec.theoryHours = 0;
+  sec.practiceHours = 0;
+  sec.tutorHours = 0;
+  sec.tutorialHours = 0;
+  sec.otherHours = 0;
+  sec.noScheduleDemo = true;
+}
+
+/**
+ * 把学生课表演示学号写入论文课、实习课对应课程组。
+ * 处理效果：A 组学生只在 A 组名单，B 组学生只在 B 组名单，学生课表底部才能按组过滤。
+ * 示例：20240988101 → MEC930 A组；20240988201 → MEC930 B组
+ * @param {string} programmeKey
+ * @param {string} intake
+ */
+function seedScheduleTimetableNoScheduleDemoRosters(programmeKey, intake) {
+  if (typeof majorOfferingStudentRosterStore === 'undefined') return;
+  const cohortA = [
+    { no: '20240988101', name: 'Olivia Chen' },
+    { no: '20240988102', name: 'Noah Li' }
+  ];
+  const cohortB = [
+    { no: '20240988201', name: 'Lucas Zhou' },
+    { no: '20240988202', name: 'Emma Wu' }
+  ];
+  const demoSource = (typeof MAJOR_OFFERING_ROSTER_SOURCE_MANUAL !== 'undefined'
+    ? MAJOR_OFFERING_ROSTER_SOURCE_MANUAL
+    : '手动添加');
+  ['MEC930', 'MEC931'].forEach(code => {
+    const sec = (COURSE_OFFERING_PLAN_STORE.sections || []).find(row =>
+      String(row.code || '').toUpperCase() === code
+      && row.programmeKey === programmeKey
+      && String(row.intake || '') === String(intake)
+    );
+    if (!sec?.id || !(sec.groups || []).length) return;
+    if (typeof getMajorOfferingStudentRoster === 'function') getMajorOfferingStudentRoster(sec.id);
+    if (!Array.isArray(majorOfferingStudentRosterStore[sec.id])) {
+      majorOfferingStudentRosterStore[sec.id] = [];
+    }
+    const roster = majorOfferingStudentRosterStore[sec.id];
+    const put = (groupShortName, studentNo, name) => {
+      const group = (sec.groups || []).find(g => String(g.name || '').trim() === groupShortName);
+      if (!group) return;
+      const fullLabel = typeof formatMajorOfferingGroupName === 'function'
+        ? formatMajorOfferingGroupName(sec.name, group.name)
+        : `${sec.name || ''}（${group.name}）`;
+      let stu = roster.find(s => String(s.studentNo || '') === String(studentNo));
+      if (!stu) {
+        roster.push({
+          id: `sch-stu-nosched-${sec.id}-${studentNo}`,
+          studentNo: String(studentNo),
+          name: name || String(studentNo),
+          intake: String(sec.intake || intake),
+          groupNames: [fullLabel, groupShortName],
+          groupName: fullLabel,
+          source: demoSource
+        });
+        return;
+      }
+      const names = Array.isArray(stu.groupNames) ? stu.groupNames.map(String) : [];
+      if (!names.includes(fullLabel)) names.push(fullLabel);
+      if (!names.includes(groupShortName)) names.push(groupShortName);
+      stu.groupNames = names;
+      stu.groupName = fullLabel;
+    };
+    cohortA.forEach(p => put('A组', p.no, p.name));
+    cohortB.forEach(p => put('B组', p.no, p.name));
+  });
+}
+
 function ensureScheduleRoomPendingDemoCourses() {
   if (!COURSE_OFFERING_PLAN_STORE) return;
   const { programmeKey, intake } = getScheduleGlobalDemoBatch();
@@ -65958,6 +66123,10 @@ function ensureScheduleGlobalDemo() {
     if (typeof ensureSchedulePlaceStudentConflictDemoRosters === 'function') {
       ensureSchedulePlaceStudentConflictDemoRosters();
     }
+    // 同会话回访也补不排课演示课和名单，避免旧会话底部没有论文课、实习课
+    if (typeof ensureScheduleTimetableNoScheduleDemoCourses === 'function') {
+      ensureScheduleTimetableNoScheduleDemoCourses();
+    }
     if (typeof syncApprovedAdjustmentsToSchedule === 'function') syncApprovedAdjustmentsToSchedule();
     // sync 可能把调课演示「第9周·周五第3节」又写回 CST201/CST202 → 再清超排残片
     if (typeof purgeScheduleLeanCstSharedTeachingWeek9OverHourOrphans === 'function') {
@@ -65975,6 +66144,10 @@ function ensureScheduleGlobalDemo() {
   }
   ensureScheduleJointGeDemoCourses();
   ensureScheduleRoomPendingDemoCourses();
+  // 课表查询底部：论文课、实习课（是否排课=否），不进排时间 lean 白名单
+  if (typeof ensureScheduleTimetableNoScheduleDemoCourses === 'function') {
+    ensureScheduleTimetableNoScheduleDemoCourses();
+  }
   patchScheduleRoomPendingDemoSections(COURSE_OFFERING_PLAN_STORE);
   patchScheduleSharedTeachingDemoCodes(COURSE_OFFERING_PLAN_STORE);
   patchScheduleDemoCourseDisplayNames(COURSE_OFFERING_PLAN_STORE);
@@ -66002,6 +66175,10 @@ function ensureScheduleGlobalDemo() {
   // sync/seed 之后再清 CST 共同授课「第9周·周五第3节」残片，避免 29/28 回潮
   if (typeof purgeScheduleLeanCstSharedTeachingWeek9OverHourOrphans === 'function') {
     purgeScheduleLeanCstSharedTeachingWeek9OverHourOrphans(COURSE_OFFERING_PLAN_STORE);
+  }
+  // 放在任务重建之后：避免目录默认学时把论文课、实习课改回可排
+  if (typeof ensureScheduleTimetableNoScheduleDemoCourses === 'function') {
+    ensureScheduleTimetableNoScheduleDemoCourses();
   }
   return true;
 }
@@ -79289,25 +79466,165 @@ function invalidateHiddenScheduleTimeDetailCloneAfterJointRender() {
   if (grid) grid.innerHTML = '';
 }
 
-/** 课表查询（入学批次）底部：展示「是否排课」为否的课程 */
-function renderScheduleIntakeNoScheduleList(programmeKey, intake) {
-  const mount = document.getElementById('schedule-intake-tt-no-schedule');
-  const body = document.getElementById('schedule-intake-tt-no-schedule-body');
-  if (!mount || !body) return;
-  // 不排课课程同样只看课表查询所选学期
-  const rows = filterScheduleTasksByTimetableQueryTerm(getScheduleNoScheduleTasksForBatch(programmeKey, intake));
-  mount.hidden = !rows.length;
-  if (!rows.length) {
-    body.innerHTML = '';
+/**
+ * 课表查询底部不排课框框。
+ * 处理效果：每门「是否排课=否」的课一张框，写出课号、课程班名称、教师、课程组、起止周。
+ * 示例：MEC930 / Final Year Project / T3201/周明远 / Final Year Project（A组） / 1-14
+ * @param {string} mountId 外层容器 id
+ * @param {string} cardsId 框框列表 id
+ * @param {object[]} rows 已按页签口径筛好的任务
+ * @param {(task: object) => string} [groupLabelOf] 课程组文案；学生页签只写该生所在组
+ */
+function renderScheduleTimetableNoScheduleCards(mountId, cardsId, rows, groupLabelOf) {
+  const mount = document.getElementById(mountId);
+  const cards = document.getElementById(cardsId);
+  if (!mount || !cards) return;
+  const list = rows || [];
+  mount.hidden = !list.length;
+  const countEl = mount.querySelector('.schedule-tt-no-schedule-count');
+  if (!list.length) {
+    cards.innerHTML = '';
+    if (countEl) countEl.textContent = '';
     return;
   }
-  body.innerHTML = rows.map(task => `<tr>
-    <td><code>${escapeHtml(formatScheduleCourseCode(task.code))}</code></td>
-    <td>${escapeHtml(task.name || '—')}</td>
-    <td>${escapeHtml(formatScheduleTeacherIdName(task))}</td>
-    <td>${escapeHtml(formatScheduleGroupNames(task))}</td>
-    <td>${escapeHtml(getScheduleCourseWeeksLabel(task))}</td>
-  </tr>`).join('');
+  // 门数写在标题右侧，示例：2 门
+  if (countEl) countEl.textContent = `${list.length} 门`;
+  // 原分行清单（带表头）。原因：用户要求改回卡片形式对比
+  // const headHtml = `<div class="schedule-tt-no-schedule-row is-head">...</div>`;
+  // cards.innerHTML = headHtml + list.map(task => `<div class="schedule-tt-no-schedule-row">...</div>`).join('');
+  cards.innerHTML = list.map(task => {
+    const groupText = typeof groupLabelOf === 'function'
+      ? groupLabelOf(task)
+      : formatScheduleGroupNames(task);
+    const weeks = String(getScheduleCourseWeeksLabel(task) || '—');
+    // 起止周补「周」，示例：1-14 → 1-14周；已带「周」则不重复
+    const weeksText = weeks === '—' || /周/.test(weeks) ? weeks : `${weeks}周`;
+    const nameText = task.name || '—';
+    const teacherText = formatScheduleTeacherIdName(task);
+    const groupLabel = groupText || '—';
+    // 原卡片带字段名。原因：用户确认卡片不需要字段名，只保留课号、名称、教师、课程组、起止周
+    // return `<article class="schedule-tt-no-schedule-card">...字段名...</article>`;
+    return `<article class="schedule-tt-no-schedule-card">
+      <div class="schedule-tt-no-schedule-card-code">${escapeHtml(formatScheduleCourseCode(task.code))}</div>
+      <div class="schedule-tt-no-schedule-card-name" title="${escapeHtml(nameText)}">${escapeHtml(nameText)}</div>
+      <div class="schedule-tt-no-schedule-card-meta" title="${escapeHtml(teacherText)}">${escapeHtml(teacherText)}</div>
+      <div class="schedule-tt-no-schedule-card-meta" title="${escapeHtml(groupLabel)}">${escapeHtml(groupLabel)}</div>
+      <div class="schedule-tt-no-schedule-card-meta">${escapeHtml(weeksText)}</div>
+    </article>`;
+  }).join('');
+}
+
+/**
+ * 学生是否在该不排课任务的任一课程组名单里。
+ * 处理效果：只保留该生所在组的论文课、实习课；不在名单里的课不出现。
+ * @param {object} stu 学生课表演示行
+ * @param {object} task 排课任务
+ * @returns {boolean}
+ */
+function isScheduleStudentInNoScheduleTask(stu, task) {
+  const studentNo = String(stu?.studentNo || stu?.id || '').trim();
+  if (!studentNo || !task) return false;
+  const sec = typeof getScheduleOfferingSection === 'function'
+    ? getScheduleOfferingSection(task)
+    : null;
+  const groupIds = (sec?.groups || []).map(g => g?.id).filter(Boolean);
+  if (!groupIds.length || typeof collectScheduleGroupStudentNos !== 'function') return false;
+  return collectScheduleGroupStudentNos(task, groupIds).has(studentNo);
+}
+
+/**
+ * 学生课表框框上的课程组：只写该生所在组。
+ * 示例：Olivia 在 A 组 → Final Year Project（A组）
+ * @param {object} task 排课任务
+ * @param {object} stu 学生
+ * @returns {string}
+ */
+function formatScheduleStudentNoScheduleGroupLabel(task, stu) {
+  const studentNo = String(stu?.studentNo || stu?.id || '').trim();
+  const sec = typeof getScheduleOfferingSection === 'function'
+    ? getScheduleOfferingSection(task)
+    : null;
+  const courseName = (typeof getScheduleTaskCourseName === 'function'
+    ? getScheduleTaskCourseName(task)
+    : '') || task?.name || '';
+  const hit = (sec?.groups || []).filter(g => {
+    if (!g?.id || typeof collectScheduleGroupStudentNos !== 'function') return false;
+    return collectScheduleGroupStudentNos(task, [g.id]).has(studentNo);
+  });
+  if (!hit.length) return '—';
+  return hit.map(g => formatScheduleCourseGroupLabel(courseName, g.name)).join('、');
+}
+
+/** 课表查询（入学批次）底部：展示「是否排课」为否的课程 */
+function renderScheduleIntakeNoScheduleList(programmeKey, intake) {
+  // 原写入表格 #schedule-intake-tt-no-schedule-body。原因：改为框框，字段口径不变
+  // const mount = document.getElementById('schedule-intake-tt-no-schedule');
+  // const body = document.getElementById('schedule-intake-tt-no-schedule-body');
+  if (!programmeKey || !intake) {
+    renderScheduleTimetableNoScheduleCards(
+      'schedule-intake-tt-no-schedule',
+      'schedule-intake-tt-no-schedule-cards',
+      []
+    );
+    return;
+  }
+  // 不排课课程同样只看课表查询所选学期
+  const rows = filterScheduleTasksByTimetableQueryTerm(getScheduleNoScheduleTasksForBatch(programmeKey, intake));
+  renderScheduleTimetableNoScheduleCards(
+    'schedule-intake-tt-no-schedule',
+    'schedule-intake-tt-no-schedule-cards',
+    rows
+  );
+}
+
+/**
+ * 教师课表底部：该教师任教、且「是否排课=否」的课程。
+ * 不走 lean 已排可见课，否则论文课、实习课进不了列表。
+ * @param {string} teacherId 教师工号；空则清空
+ */
+function renderScheduleTeacherNoScheduleList(teacherId) {
+  if (!teacherId) {
+    renderScheduleTimetableNoScheduleCards(
+      'schedule-teacher-tt-no-schedule',
+      'schedule-teacher-tt-no-schedule-cards',
+      []
+    );
+    return;
+  }
+  const rows = filterScheduleTasksByTimetableQueryTerm(
+    (getScheduleTaskRows() || []).filter(t =>
+      !isScheduleTaskSchedulable(t) && taskHasScheduleTeacher(t, teacherId)
+    )
+  ).sort((a, b) => String(a.code || '').localeCompare(String(b.code || '')));
+  renderScheduleTimetableNoScheduleCards(
+    'schedule-teacher-tt-no-schedule',
+    'schedule-teacher-tt-no-schedule-cards',
+    rows
+  );
+}
+
+/**
+ * 学生课表底部：该生所在课程组里「是否排课=否」的课程。
+ * @param {object|null} stu 已选学生；空则清空
+ */
+function renderScheduleStudentNoScheduleList(stu) {
+  if (!stu) {
+    renderScheduleTimetableNoScheduleCards(
+      'schedule-student-tt-no-schedule',
+      'schedule-student-tt-no-schedule-cards',
+      []
+    );
+    return;
+  }
+  const rows = filterScheduleTasksByTimetableQueryTerm(
+    getScheduleNoScheduleTasksForBatch(stu.programmeKey, stu.intake)
+  ).filter(task => isScheduleStudentInNoScheduleTask(stu, task));
+  renderScheduleTimetableNoScheduleCards(
+    'schedule-student-tt-no-schedule',
+    'schedule-student-tt-no-schedule-cards',
+    rows,
+    task => formatScheduleStudentNoScheduleGroupLabel(task, stu)
+  );
 }
 
 /** 更新「已排教室将随改时间清空」校验提示（仅排时间侧重排时） */
@@ -83606,6 +83923,7 @@ function renderScheduleTeacherTimetableGrid() {
   if (!scheduleTeacherTimetableKey) {
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择教师</span>';
     renderScheduleTimetableView('schedule-teacher-tt-grid', getScheduleTimetableQueryTermCode(), []);
+    renderScheduleTeacherNoScheduleList('');
     return;
   }
   const week = getScheduleTimetableWeekFilter('schedule-teacher-tt-week');
@@ -83620,6 +83938,7 @@ function renderScheduleTeacherTimetableGrid() {
     hint.innerHTML = `<span class="legend-item">${escapeHtml(teacherName)}（${escapeHtml(teacherId)}） · 已排 <strong>${tasks.length}</strong> 门${weekNote}</span>`;
   }
   renderScheduleTimetableView('schedule-teacher-tt-grid', getScheduleTimetableQueryTermCode(), tasks, { week, context: 'teacher' });
+  renderScheduleTeacherNoScheduleList(teacherId);
 }
 
 function renderScheduleTeacherTimetablePage() {
@@ -83633,6 +83952,7 @@ function renderScheduleTeacherTimetablePage() {
     const hint = document.getElementById('schedule-teacher-tt-hint');
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">暂无课程数据，请先在开课管理中完成开课计划</span>';
     renderScheduleTimetableView('schedule-teacher-tt-grid', getScheduleTimetableQueryTermCode(), []);
+    renderScheduleTeacherNoScheduleList('');
     return;
   }
   rebuildScheduleTeacherTimetableSelect();
@@ -83641,6 +83961,7 @@ function renderScheduleTeacherTimetablePage() {
     const hint = document.getElementById('schedule-teacher-tt-hint');
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择教师并点击查询</span>';
     renderScheduleTimetableView('schedule-teacher-tt-grid', getScheduleTimetableQueryTermCode(), []);
+    renderScheduleTeacherNoScheduleList('');
   }
 }
 
@@ -83757,6 +84078,7 @@ function renderScheduleStudentTimetableGrid() {
   if (!scheduleStudentTimetableKey) {
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择学生</span>';
     renderScheduleTimetableView('schedule-student-tt-grid', getScheduleTimetableQueryTermCode(), [], { context: 'student' });
+    renderScheduleStudentNoScheduleList(null);
     return;
   }
   const week = getScheduleTimetableWeekFilter('schedule-student-tt-week');
@@ -83764,6 +84086,7 @@ function renderScheduleStudentTimetableGrid() {
   if (!stu) {
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">未找到学生</span>';
     renderScheduleTimetableView('schedule-student-tt-grid', getScheduleTimetableQueryTermCode(), [], { context: 'student' });
+    renderScheduleStudentNoScheduleList(null);
     return;
   }
   // 按该生所在开课小组过滤节次（A 组生不看 B 组卡）
@@ -83776,6 +84099,7 @@ function renderScheduleStudentTimetableGrid() {
     hint.innerHTML = `<span class="legend-item">${escapeHtml(stu.name)}（${escapeHtml(stu.id)}）· ${escapeHtml(stu.programmeName)} · ${escapeHtml(formatIntakeDisplay(stu.intake))}${cohortNote} · 已排 <strong>${tasks.length}</strong> 门${weekNote}</span>`;
   }
   renderScheduleTimetableView('schedule-student-tt-grid', getScheduleTimetableQueryTermCode(), tasks, { week, context: 'student' });
+  renderScheduleStudentNoScheduleList(stu);
 }
 
 function renderScheduleStudentTimetablePage() {
@@ -83790,6 +84114,7 @@ function renderScheduleStudentTimetablePage() {
     const hint = document.getElementById('schedule-student-tt-hint');
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">暂无课程数据，请先在开课管理中完成开课计划</span>';
     renderScheduleTimetableView('schedule-student-tt-grid', getScheduleTimetableQueryTermCode(), [], { context: 'student' });
+    renderScheduleStudentNoScheduleList(null);
     return;
   }
   rebuildScheduleStudentTimetableSelect();
@@ -83798,6 +84123,7 @@ function renderScheduleStudentTimetablePage() {
     const hint = document.getElementById('schedule-student-tt-hint');
     if (hint) hint.innerHTML = '<span class="legend-item text-muted">请选择学生并点击查询</span>';
     renderScheduleTimetableView('schedule-student-tt-grid', getScheduleTimetableQueryTermCode(), [], { context: 'student' });
+    renderScheduleStudentNoScheduleList(null);
   }
 }
 
@@ -85796,6 +86122,8 @@ function resetScheduleTimetableQuery(kind) {
   if (hint) hint.innerHTML = `<span class="legend-item text-muted">${escapeHtml(cfg[4])}</span>`;
   renderScheduleTimetableView(cfg[3], term, []);
   if (kind === 'intake') renderScheduleIntakeNoScheduleList('', '');
+  if (kind === 'teacher') renderScheduleTeacherNoScheduleList('');
+  if (kind === 'student') renderScheduleStudentNoScheduleList(null);
   if (termChanged) switchScheduleTimetableQueryTab(kind);
 }
 
